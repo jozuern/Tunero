@@ -132,12 +132,12 @@ public sealed class ScheduledTaskDeleteAction : TweakAction
     public override string TargetKey => $"taskdelete:{Path}".ToLowerInvariant();
     public override TargetText TargetLabel(ActionContext c) => TargetText.Of("target.taskDelete", (Path.StartsWith('\\') ? "" : "\\") + Path);
 
-    public override StoredValue Desired(ActionContext c) => StoredValue.Missing;
+    public override StoredValue Desired(ActionContext c) => StoredValue.Removed("taskXml");
 
     /// <summary>The XML as data; null (unsupported) when the task keeps a password and so could not be registered again.</summary>
     public override StoredValue? Read(ActionContext c)
     {
-        if (c.Tasks.ExportXml(Path) is not { } xml) return StoredValue.Missing;
+        if (c.Tasks.ExportXml(Path) is not { } xml) return Desired(c);
         return ScheduledTaskXml.Principal(xml) is null ? null : new StoredValue(true, "taskXml", ScheduledTaskXml.WithSecurity(xml, c.Tasks.SecurityDescriptor(Path)));
     }
 
@@ -155,20 +155,96 @@ public sealed class ScheduledTaskDeleteAction : TweakAction
 }
 
 /// <summary>
-/// Deletes a file from a Startup folder (a shortcut, or a program or script placed there), as Autoruns does, after its
-/// bytes went into the backup: undo writes the same file back. Only files in a Startup folder and up to
-/// <see cref="MaxBytes"/>; the folder may belong to the signed-in user, so delete and restore go through
-/// <see cref="SafeDelete"/>, which refuses a path that was redirected by a link.
+/// Deletes a file from a Startup folder (a shortcut, or a program or script placed there), as Autoruns does: it moves into a
+/// folder of the app's data that only administrators can change (<see cref="ActionContext.KeptFolder"/>), and undo moves
+/// it back, whatever its size, with its times, attributes and permissions. The backup says what the file was like.
+/// </summary>
+public sealed class StartupFileMoveAction : TweakAction
+{
+    /// <summary>The stored value of a file that is kept beside the backup: what it was like (<see cref="KeptFile"/>).</summary>
+    public const string FileKind = "keptFile";
+
+    public string Path { get; init; } = "";
+
+    /// <summary>The kept file's name: a GUID of this deletion, without the file's own name and ending, so nothing there can be started by mistake.</summary>
+    public string KeptAs { get; init; } = "";
+
+    public override string TargetKey => StartupFileDeleteAction.KeyOf(Path);
+
+    public override TargetText TargetLabel(ActionContext c) => TargetText.Verbatim(Path);
+
+    public override StoredValue Desired(ActionContext c) => StoredValue.Removed(FileKind);
+
+    /// <summary>What the file is like; null (unsupported) for a path outside a Startup folder and for one that a link leads to.</summary>
+    public override StoredValue? Read(ActionContext c)
+    {
+        if (!StartupFileDeleteAction.IsStartupFile(Path)) return null;
+        if (!File.Exists(Path)) return StoredValue.Removed(FileKind);
+        return KeptFiles.Look(Path) is { } file ? new StoredValue(true, FileKind, file.ToJson()) : null;
+    }
+
+    public override void Apply(ActionContext c)
+    {
+        Check();
+        KeptFiles.Keep(Path, c.KeptFolder, KeptAs);
+    }
+
+    public override void Restore(ActionContext c, StoredValue original)
+    {
+        Check();
+        if (KeptFile.Parse(original.Data) is not { } file)
+        {
+            if (original.Existed) throw new InvalidOperationException($"the backup does not say what \"{Path}\" was like");
+            if (File.Exists(Path)) SafeDelete.DeleteFile(Path);
+            return;
+        }
+        // Never moved (a program held it), or back since: the file itself is there.
+        if (!KeptFiles.Has(c.KeptFolder, KeptAs) && Read(c) is { } now && now.SameAs(original)) return;
+        KeptFiles.PutBack(Path, c.KeptFolder, KeptAs, file);
+    }
+
+    /// <summary>
+    /// A file that has the name by now stops the undo with a reason instead of ending it: the kept file is the only one
+    /// there is, and the backup must stay as long as it does.
+    /// </summary>
+    public override RestoreOutcome RestoreIfUnchanged(ActionContext c, StoredValue original, StoredValue? applied)
+    {
+        Restore(c, original);
+        return RestoreOutcome.Restored;
+    }
+
+    public override void Forget(ActionContext c)
+    {
+        if (IsName(KeptAs)) KeptFiles.Forget(c.KeptFolder, KeptAs);
+    }
+
+    // Before every write, so a changed backup cannot make undo write or read somewhere else.
+    private void Check()
+    {
+        if (!StartupFileDeleteAction.IsStartupFile(Path)) throw new InvalidOperationException($"\"{Path}\" is not in a Startup folder");
+        if (!IsName(KeptAs)) throw new InvalidOperationException($"\"{KeptAs}\" is not the name of a kept file");
+    }
+
+    private static bool IsName(string name) => Guid.TryParseExact(name, "N", out _);
+}
+
+/// <summary>
+/// The deletion of a file in a Startup folder up to version 1.x, which put the file's bytes into the backup (up to
+/// <see cref="MaxBytes"/>): only its undo is still used, a new deletion is a <see cref="StartupFileMoveAction"/>. The folder
+/// may belong to the signed-in user, so delete and restore go through <see cref="SafeDelete"/>, which refuses a path that
+/// was redirected by a link.
 /// </summary>
 public sealed class StartupFileDeleteAction : TweakAction
 {
-    /// <summary>A shortcut is a few KB; a larger file is not copied into the backup.</summary>
+    /// <summary>A larger file was not copied into the backup.</summary>
     public const long MaxBytes = 4 * 1024 * 1024;
 
     public string Path { get; init; } = "";
 
+    public override string TargetKey => KeyOf(Path);
+
     /// <summary>A file in a user's Startup folder is that account's (its backup too); one in the machine's folder is the PC's.</summary>
-    public override string TargetKey => (IsMachineStartupFile(Path) ? $"startupfile:{Path}" : $"startupfile:user:{Path}").ToLowerInvariant();
+    internal static string KeyOf(string path) => (IsMachineStartupFile(path) ? $"startupfile:{path}" : $"startupfile:user:{path}").ToLowerInvariant();
 
     private static bool IsMachineStartupFile(string path) =>
         System.IO.Path.GetDirectoryName(path) is { } folder && Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup) is { Length: > 0 } common

@@ -828,11 +828,13 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         var added = new HashSet<string>(StringComparer.Ordinal);
         try
         {
-            if (RecordOriginals(t, actions, backup, pendingUndo, before, added) is { } error) return Abort(error);
+            var replaced = new List<BackupEntry>();
+            if (RecordOriginals(t, actions, backup, pendingUndo, before, added, replaced) is { } error) return Abort(error);
             // Runtime tweaks keep one id while their content can change (a service's start type, a game list): the latest
             // definition is what detection compares against; each entry restores itself through its own action.
             if (_catalog.Get(t.Id) is null) backup.Definition = JsonSerializer.Serialize(t, TweakCatalog.JsonOptions);
             store.Save(backup); // persisted before the first write, so a crash mid-way still has the originals
+            foreach (var old in replaced) StoredAction(old)?.Forget(ctx);
         }
         catch (Exception ex)
         {
@@ -961,10 +963,11 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     /// <summary>
     /// Reads every target before the change and records its original in the backup (first-original rule: an entry is
     /// written once and never overwritten by a later apply). Fills <paramref name="before"/> with the values read and
-    /// <paramref name="added"/> with the entries this run made. Returns an error when nothing may be written.
+    /// <paramref name="added"/> with the entries this run made and <paramref name="replaced"/> with those whose original a
+    /// newer one replaces. Returns an error when nothing may be written.
     /// </summary>
     private ChangeFailure? RecordOriginals(TweakDefinition t, IReadOnlyList<TweakAction> actions, TweakBackup backup, PendingUndo? pendingUndo,
-        Dictionary<string, StoredValue> before, HashSet<string> added)
+        Dictionary<string, StoredValue> before, HashSet<string> added, List<BackupEntry> replaced)
     {
         foreach (var a in actions)
         {
@@ -990,10 +993,12 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
                 added.Add(a.TargetKey);
             }
             // A startup entry its program put back is deleted again: undo restores this content (the program's
-            // current command), not the first one, which may point to a file the program has removed since.
-            else if (Startup.StartupTweaks.IsDelete(t) && current.Existed && !current.SameAs(entry.Original))
+            // current command), not the first one, which may point to a file the program has removed since. The action of
+            // this deletion restores it: a moved file is kept under a name of its own each time.
+            else if (Startup.StartupTweaks.IsDelete(t) && current.Existed)
             {
-                entry = Renew(backup, entry, current, null, entry.Action);
+                replaced.Add(entry);
+                entry = Renew(backup, entry, current, null, JsonSerializer.Serialize(a, TweakCatalog.JsonOptions));
             }
             // A later catalog version writes more under the same target than the action that wrote the change first (the
             // battery side of a power setting): undo goes through this action, with the first original for what was

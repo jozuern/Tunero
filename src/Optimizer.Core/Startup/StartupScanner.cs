@@ -877,7 +877,7 @@ public static class StartupTweaks
             {
                 // Target is "<StartupApproved key>|<file name>", Location the folder.
                 StartupKind.StartupFolder when e.Target?.Split('|') is [_, var file] && StartupFileDeleteAction.IsStartupFile(System.IO.Path.Combine(e.Location, file))
-                    => new StartupFileDeleteAction { Path = System.IO.Path.Combine(e.Location, file) },
+                    => new StartupFileMoveAction { Path = System.IO.Path.Combine(e.Location, file), KeptAs = Guid.NewGuid().ToString("N") },
                 StartupKind.LogonTask when e.Target is { Length: > 0 } task && !StartupScanner.IsWindowsTask(task) && !StartupScanner.IsOwnTask(task) => new ScheduledTaskDeleteAction { Path = task },
                 // The monitor is the program's key: the command Windows starts when the program ends and how it reports
                 // (dump folder, notification) are values of that one key, set and removed together.

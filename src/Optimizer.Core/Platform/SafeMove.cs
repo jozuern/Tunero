@@ -66,7 +66,7 @@ public static class SafeMove
     /// inherited, CREATOR OWNER and CREATOR GROUP replaced by the file's owner and group, generic rights mapped to file
     /// rights. Set on the handle as given; nothing is computed from a path.
     /// </summary>
-    private static void TakeFolderPermissions(SafeFileHandle file, SafeFileHandle folder)
+    internal static void TakeFolderPermissions(SafeFileHandle file, SafeFileHandle folder)
     {
         var folderDescriptor = new RawSecurityDescriptor(Security(folder, DaclSecurityInformation), 0);
         var fileDescriptor = new RawSecurityDescriptor(Security(file, OwnerSecurityInformation | GroupSecurityInformation), 0);
@@ -100,7 +100,8 @@ public static class SafeMove
         return specific;
     }
 
-    private static byte[] Security(SafeFileHandle handle, uint parts)
+    /// <summary>The asked parts of the security descriptor, read through the handle.</summary>
+    internal static byte[] Security(SafeFileHandle handle, uint parts)
     {
         Native.GetKernelObjectSecurity(handle, parts, null, 0, out var needed);
         var error = Marshal.GetLastWin32Error();

@@ -107,6 +107,8 @@ public class BackupFormatTests : IDisposable
             new OptionalCapabilityAction { Capability = "Media.WindowsMediaPlayer~~~~0.0.12.0", Installed = false }),
         new("startupFileDelete", _ => SetUpStartupFile(),
             new Startup.StartupFileDeleteAction { Path = FixtureStartupFile }),
+        new("startupFileMove", _ => SetUpStartupFile(),
+            new Startup.StartupFileMoveAction { Path = FixtureStartupFile, KeptAs = "5d1f0c6e8b7a4f2391c2d3e4f5a6b7c8" }),
         new("scheduledTaskDelete", fx => fx.Tasks.Xml[@"\Fixture\Updater"] = FixtureTaskXml,
             new Startup.ScheduledTaskDeleteAction { Path = @"\Fixture\Updater" }),
         new("ownTask", _ => { },
@@ -393,7 +395,7 @@ public class BackupFormatTests : IDisposable
         Assert.Equal(
             ["accessibilityShortcut", "bcd", "displayMode", "dns", "dns6", "dohAutoUpgrade", "hibernation", "memoryCompression", "nicProperty", "nvidiaDrs",
              "optionalCapability", "optionalFeature", "ownTask", "powerMode", "powerScheme", "powerSetting", "registry", "registryBinaryBits", "registryBits",
-             "registryKey", "registryToken", "reservedStorage", "scheduledTask", "scheduledTaskDelete", "service", "startupApproved", "startupFileDelete", "systemParameter"],
+             "registryKey", "registryToken", "reservedStorage", "scheduledTask", "scheduledTaskDelete", "service", "startupApproved", "startupFileDelete", "startupFileMove", "systemParameter"],
             types);
     }
 }

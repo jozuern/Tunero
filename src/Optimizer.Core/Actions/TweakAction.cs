@@ -9,14 +9,23 @@ public sealed record StoredValue(bool Existed, string? Kind = null, string? Data
 {
     public static readonly StoredValue Missing = new(false);
 
+    /// <summary>A file or a task that is gone: nothing Windows has a default for, so it reads "removed", not "not set".</summary>
+    public static StoredValue Removed(string kind) => new(false, kind);
+
     /// <summary>
     /// The value for people: a whole registry key by its size, a deleted startup file (its bytes stay in the backup) by its
     /// size and a deleted task (its XML) by the program it ran, never the raw content (megabytes of Base64 in a dialog).
     /// </summary>
-    public string Display => !Existed ? Kind == NvidiaDrsAction.StoredKind ? "(driver default)" : "(not set)" : Kind switch
+    public string Display => !Existed ? Kind switch
+    {
+        NvidiaDrsAction.StoredKind => "(driver default)",
+        Startup.StartupFileMoveAction.FileKind or "taskXml" => "(removed)",
+        _ => "(not set)",
+    } : Kind switch
     {
         "regkey" => RegistryKeyAction.Summary(Data),
         "file" => FormattableString.Invariant($"@file:{Base64Bytes(Data)}"),
+        Startup.StartupFileMoveAction.FileKind => FormattableString.Invariant($"@file:{Platform.KeptFile.Parse(Data)?.Size ?? 0}"),
         "taskXml" => Startup.ScheduledTaskXml.Command(Data ?? "") ?? "@task",
         HibernationAction.FileKind => HibernationAction.Display(Data ?? ""),
         _ when IsBytes(Kind) && Data is { Length: > 0 } && Data.Length % 2 == 0 => string.Join(' ', Data.Chunk(2).Select(b => new string(b))),
@@ -35,9 +44,11 @@ public sealed record StoredValue(bool Existed, string? Kind = null, string? Data
         Existed == other.Existed && (!Existed || (SameData(other) &&
                                                   (!IsRegistryKind(Kind) || !IsRegistryKind(other.Kind) || string.Equals(Kind, other.Kind, StringComparison.Ordinal))));
 
-    // A task registered again reports the same permissions in other words: its definition decides.
+    // A task registered again, or a file moved back, reports the same permissions in other words: its definition decides,
+    // and for the file its size, times and attributes.
     private bool SameData(StoredValue other) => string.Equals(Data, other.Data, StringComparison.Ordinal)
-        || (Kind == "taskXml" && other.Kind == "taskXml" && Startup.ScheduledTaskXml.SameTask(Data, other.Data));
+        || (Kind == "taskXml" && other.Kind == "taskXml" && Startup.ScheduledTaskXml.SameTask(Data, other.Data))
+        || (Kind == Startup.StartupFileMoveAction.FileKind && other.Kind == Kind && Platform.KeptFile.Parse(Data)?.SameFile(Platform.KeptFile.Parse(other.Data)) == true);
 
     // Other actions use the kind for their own purposes (a label, or the raw bytes of a startup entry).
     private static bool IsRegistryKind(string? kind) => kind is "dword" or "qword" or "string" or "expandString" or "multiString" || IsBytes(kind);
@@ -143,6 +154,7 @@ public enum EarlyRead
 [JsonDerivedType(typeof(ReservedStorageAction), "reservedStorage")]
 [JsonDerivedType(typeof(Startup.StartupApprovedAction), "startupApproved")]
 [JsonDerivedType(typeof(Startup.StartupFileDeleteAction), "startupFileDelete")]
+[JsonDerivedType(typeof(Startup.StartupFileMoveAction), "startupFileMove")]
 [JsonDerivedType(typeof(Startup.ScheduledTaskDeleteAction), "scheduledTaskDelete")]
 [JsonDerivedType(typeof(Tools.OptionalFeatureAction), "optionalFeature")]
 [JsonDerivedType(typeof(Tools.OptionalCapabilityAction), "optionalCapability")]
@@ -246,6 +258,14 @@ public abstract class TweakAction
         if (applied is not null && !IsStillApplied(c, applied)) return RestoreOutcome.ChangedSince;
         Restore(c, original);
         return RestoreOutcome.Restored;
+    }
+
+    /// <summary>
+    /// A newer original took the place of the one this action recorded (a deleted entry came back and is deleted again), so
+    /// nothing restores it any more: what the action keeps beside the backup goes.
+    /// </summary>
+    public virtual void Forget(ActionContext c)
+    {
     }
 
     public ChangeLine Change(ActionContext c)

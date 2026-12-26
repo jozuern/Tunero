@@ -466,6 +466,7 @@ public sealed partial class Labels
         "(not set)" => Get(lang, "value.notSet"),
         "(driver default)" => Get(lang, "value.driverDefault"),
         "(empty)" => Get(lang, "value.empty"),
+        "(removed)" => Get(lang, "value.removed"),
         // A large whole number also in hex, as guides and explanation pages write it: "4294967295 (0xFFFFFFFF)".
         _ when value.Length > 4 && ulong.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var big) && big >= 0x10000 =>
             FormattableString.Invariant($"{value} (0x{big:X})"),
@@ -482,7 +483,7 @@ public sealed partial class Labels
         // A whole registry key (RegistryKeyAction): its size instead of the saved JSON
         _ when value.StartsWith("@regkey:", StringComparison.Ordinal) && value.Split(':') is [_, var values, var keys] =>
             string.Format(System.Globalization.CultureInfo.InvariantCulture, Get(lang, "value.regkey"), Count(lang, "value.regkey.values", values), Count(lang, "value.regkey.subkeys", keys)),
-        // A deleted startup file (StartupFileDeleteAction) and a deleted task without a program (a COM handler)
+        // A deleted startup file (StartupFileMoveAction) and a deleted task without a program (a COM handler)
         _ when value.StartsWith("@file:", StringComparison.Ordinal) && long.TryParse(value.AsSpan(6), out var bytes) =>
             string.Format(System.Globalization.CultureInfo.GetCultureInfo(lang), Get(lang, "value.file"), bytes),
         "@task" => Get(lang, "value.task"),

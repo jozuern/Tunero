@@ -177,6 +177,10 @@ public static class SafeDelete
             : null;
     }
 
+    /// <summary>The file has further names (hard links), which share its content and its permissions.</summary>
+    internal static bool HasOtherNames(SafeFileHandle handle) =>
+        GetFileInformationByHandleEx(handle, FileStandardInfoClass, out FileStandardInfo info, Marshal.SizeOf<FileStandardInfo>()) && info.NumberOfLinks > 1;
+
     /// <summary>The errors a file system gives for an information class it does not have (FAT32, exFAT).</summary>
     private static bool ClassUnsupported(int error) => error is ErrorInvalidFunction or ErrorNotSupported or ErrorInvalidParameter;
 
@@ -411,7 +415,7 @@ public static class SafeDelete
     /// handle, after clearing a read-only attribute through it when <paramref name="clearReadOnly"/> (the plain class has
     /// no flag for it). False with the last error set when it failed.
     /// </summary>
-    private static bool MarkForDeletion(SafeFileHandle handle, bool clearReadOnly)
+    internal static bool MarkForDeletion(SafeFileHandle handle, bool clearReadOnly)
     {
         var info = new FileDispositionInfoEx { Flags = DispositionDelete | DispositionPosixSemantics | DispositionIgnoreReadOnly };
         if (SetFileInformationByHandle(handle, FileDispositionInfoExClass, ref info, Marshal.SizeOf<FileDispositionInfoEx>())) return true;
@@ -445,7 +449,7 @@ public static class SafeDelete
         return s.StartsWith(@"\\?\", StringComparison.Ordinal) ? s[4..] : s;
     }
 
-    private static string FinalPath(SafeFileHandle handle)
+    internal static string FinalPath(SafeFileHandle handle)
     {
         var buffer = new char[1024];
         var length = GetFinalPathNameByHandleW(handle, buffer, (uint)buffer.Length, 0);
@@ -464,7 +468,7 @@ public static class SafeDelete
     private const uint Delete_ = 0x00010000, FileReadAttributes = 0x80, FileWriteAttributes = 0x100, FileListDirectory = 0x1, GenericWrite = 0x40000000, GenericRead = 0x80000000;
     private const uint FileShareRead = 1, FileShareWrite = 2, FileShareDelete = 4, OpenExisting = 3, CreateNew_ = 1;
     private const uint FileFlagOpenReparsePoint = 0x00200000, FileFlagBackupSemantics = 0x02000000;
-    private const int FileDispositionInfoExClass = 21, FileAttributeTagInfoClass = 9, FileBasicInfoClass = 0, FileDispositionInfoClass = 4;
+    private const int FileDispositionInfoExClass = 21, FileAttributeTagInfoClass = 9, FileBasicInfoClass = 0, FileStandardInfoClass = 1, FileDispositionInfoClass = 4;
     private const int ErrorInvalidFunction = 1, ErrorAccessDenied = 5, ErrorNotSupported = 50, ErrorInvalidParameter = 87;
     private const uint DispositionDelete = 0x1, DispositionPosixSemantics = 0x2, DispositionIgnoreReadOnly = 0x10;
 
@@ -502,6 +506,19 @@ public static class SafeDelete
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetFileInformationByHandleEx(SafeFileHandle handle, int infoClass, out FileBasicInfo info, int size);
+
+    /// <summary>FILE_STANDARD_INFO: 24 bytes with padding.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    private struct FileStandardInfo
+    {
+        public long AllocationSize, EndOfFile;
+        public uint NumberOfLinks;
+        public byte DeletePending, Directory;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetFileInformationByHandleEx(SafeFileHandle handle, int infoClass, out FileStandardInfo info, int size);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern SafeFileHandle CreateFileW(string name, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);

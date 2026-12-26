@@ -117,7 +117,7 @@ public class StartupDeleteTests
 
             var entry = Assert.Single(new StartupScanner(fx.Registry, fx.Tasks, profile) { CommonStartupFolder = Path.Combine(profile, "no-startup") }.StartupFolders());
             var delete = StartupTweaks.Delete(entry)!;
-            Assert.Equal(file, Assert.IsType<StartupFileDeleteAction>(Assert.Single(delete.Actions)).Path, ignoreCase: true);
+            Assert.Equal(file, Assert.IsType<StartupFileMoveAction>(Assert.Single(delete.Actions)).Path, ignoreCase: true);
             Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(delete, Facts, Options)).Outcome);
             Assert.False(File.Exists(file));
 

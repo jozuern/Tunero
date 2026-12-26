@@ -1120,7 +1120,12 @@
     "trigger.maintenance": "During automatic maintenance",
     "trigger.unknown": "On a schedule or event",
     "trigger.none": "Only when a program or a person starts it",
-    "trigger.allOff": "Never by itself: its triggers are off"
+    "trigger.allOff": "Never by itself: its triggers are off",
+    "value.removed": "removed",
+    "refused.fileInUse": "A program is using \"{0}\". Close it and try again.",
+    "refused.fileThere": "There is a file named \"{0}\" in the Startup folder again. Move or delete it, then undo again.",
+    "refused.folderGone": "The folder \"{0}\" is gone or leads somewhere else.",
+    "refused.keptGone": "The file \"{0}\" that Tunero kept is gone, so it cannot be put back."
   },
   "de": {
     "fact.display": "Bildschirm",
@@ -2243,6 +2248,11 @@
     "trigger.maintenance": "Bei der automatischen Wartung",
     "trigger.unknown": "Nach Zeitplan oder Ereignis",
     "trigger.none": "Nur, wenn ein Programm oder ein Mensch sie startet",
-    "trigger.allOff": "Nie von selbst: Ihre Auslöser sind aus"
+    "trigger.allOff": "Nie von selbst: Ihre Auslöser sind aus",
+    "value.removed": "entfernt",
+    "refused.fileInUse": "Ein Programm benutzt \"{0}\". Schließe es und versuche es noch einmal.",
+    "refused.fileThere": "Im Autostart-Ordner gibt es wieder eine Datei namens \"{0}\". Verschiebe oder lösche sie und mache die Änderung dann rückgängig.",
+    "refused.folderGone": "Den Ordner \"{0}\" gibt es nicht mehr, oder er führt woanders hin.",
+    "refused.keptGone": "Die Datei \"{0}\", die Tunero aufbewahrt hat, ist weg und lässt sich nicht zurückholen."
   }
 }

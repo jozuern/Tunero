@@ -1,0 +1,43 @@
+{
+  "Format": 1,
+  "TweakId": "fixture.startupFileMove",
+  "Created": "2026-12-26T17:27:31.9993336+01:00",
+  "LastApplied": "2026-12-26T17:27:32.0088426+01:00",
+  "WindowsBuild": 26300,
+  "AppVersion": "test",
+  "CatalogVersion": "7be206a0c03d",
+  "Entries": [
+    {
+      "TargetKey": "startupfile:user:c:\\tunerobackupfixture\\microsoft\\windows\\start menu\\programs\\startup\\fixture.lnk",
+      "Description": "C:\\TuneroBackupFixture\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\Fixture.lnk",
+      "Label": {
+        "Key": null,
+        "Args": [
+          "C:\\TuneroBackupFixture\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\Fixture.lnk"
+        ]
+      },
+      "Original": {
+        "Existed": true,
+        "Kind": "keptFile",
+        "Data": "{\u0022Size\u0022:8,\u0022Created\u0022:\u00222026-12-26T16:27:31.9513295Z\u0022,\u0022Modified\u0022:\u00222026-12-26T16:27:31.9798915Z\u0022,\u0022Attributes\u0022:32,\u0022Security\u0022:\u0022O:S-1-5-21-1-2-3-1001D:(A;;FA;;;SY)(A;;FA;;;BA)(A;;FA;;;AU)\u0022}",
+        "Display": "@file:8"
+      },
+      "Applied": {
+        "Existed": false,
+        "Kind": "keptFile",
+        "Data": null,
+        "Display": "(removed)"
+      },
+      "Action": "{\u0022type\u0022:\u0022startupFileMove\u0022,\u0022Path\u0022:\u0022C:\\\\TuneroBackupFixture\\\\Microsoft\\\\Windows\\\\Start Menu\\\\Programs\\\\Startup\\\\Fixture.lnk\u0022,\u0022KeptAs\u0022:\u00225d1f0c6e8b7a4f2391c2d3e4f5a6b7c8\u0022,\u0022TargetKey\u0022:\u0022startupfile:user:c:\\\\tunerobackupfixture\\\\microsoft\\\\windows\\\\start menu\\\\programs\\\\startup\\\\fixture.lnk\u0022,\u0022IsBootCritical\u0022:false,\u0022TakesEffectAfterRestart\u0022:false,\u0022TakesMinutes\u0022:false,\u0022EarlyRead\u0022:\u0022none\u0022}"
+    }
+  ],
+  "AppliedOnVersion": "26300",
+  "KeptOnVersion": null,
+  "GoneOnVersion": null,
+  "LeftAt": null,
+  "RunId": null,
+  "PendingRestartSince": null,
+  "Exports": [],
+  "Owner": null,
+  "Definition": "{\u0022Id\u0022:\u0022fixture.startupFileMove\u0022,\u0022Category\u0022:\u0022Test\u0022,\u0022Subject\u0022:null,\u0022Docs\u0022:null,\u0022Impact\u0022:{\u0022Gaming\u0022:0,\u0022Basis\u0022:\u0022situational\u0022,\u0022Effect\u0022:[\u0022none\u0022]},\u0022ImpactOverrides\u0022:[],\u0022Risk\u0022:\u0022safe\u0022,\u0022Reversibility\u0022:\u0022reversible\u0022,\u0022Restart\u0022:false,\u0022SignOut\u0022:false,\u0022Scope\u0022:\u0022machine\u0022,\u0022BootCritical\u0022:false,\u0022AntiCheatSensitive\u0022:false,\u0022Preview\u0022:false,\u0022Undocumented\u0022:false,\u0022Proof\u0022:[],\u0022Tried\u0022:null,\u0022PreviewKey\u0022:\u0022preview.warning\u0022,\u0022ProvenOn\u0022:null,\u0022BrokenFrom\u0022:null,\u0022SettingsUri\u0022:null,\u0022CanAffect\u0022:[],\u0022Touches\u0022:[],\u0022IgnoredInMicrosoftProfile\u0022:false,\u0022Hidden\u0022:true,\u0022AppliesTo\u0022:{\u0022MinBuild\u0022:26100,\u0022MaxBuild\u0022:null,\u0022CpuVendor\u0022:null,\u0022GpuVendor\u0022:null,\u0022FormFactor\u0022:\u0022any\u0022,\u0022When\u0022:null},\u0022Actions\u0022:[{\u0022type\u0022:\u0022startupFileMove\u0022,\u0022Path\u0022:\u0022C:\\\\TuneroBackupFixture\\\\Microsoft\\\\Windows\\\\Start Menu\\\\Programs\\\\Startup\\\\Fixture.lnk\u0022,\u0022KeptAs\u0022:\u00225d1f0c6e8b7a4f2391c2d3e4f5a6b7c8\u0022,\u0022TargetKey\u0022:\u0022startupfile:user:c:\\\\tunerobackupfixture\\\\microsoft\\\\windows\\\\start menu\\\\programs\\\\startup\\\\fixture.lnk\u0022,\u0022IsBootCritical\u0022:false,\u0022TakesEffectAfterRestart\u0022:false,\u0022TakesMinutes\u0022:false,\u0022EarlyRead\u0022:\u0022none\u0022}],\u0022ConflictsWith\u0022:[],\u0022BlockedWhen\u0022:[],\u0022RecommendWhen\u0022:null,\u0022RecommendReasonKey\u0022:null,\u0022Verify\u0022:\u0022actions\u0022,\u0022Sources\u0022:[],\u0022Fixes\u0022:[]}"
+}
