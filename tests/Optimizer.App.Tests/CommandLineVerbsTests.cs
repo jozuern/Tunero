@@ -24,6 +24,13 @@ public sealed partial class CommandLineVerbsTests
     // The first sign-in comes first, as it did before any other run.
     [InlineData(new[] { "--undo-all", "--first-sign-in" }, "--first-sign-in")]
     [InlineData(new[] { "--APPLY", "changes.json" }, "--apply")]
+    [InlineData(new[] { "--set", "explorer.fileExtensions,updates.qualityUpdatesWeekLater=14" }, "--set")]
+    [InlineData(new[] { "--undo", "explorer.fileExtensions" }, "--undo")]
+    [InlineData(new[] { "--setup", "Play" }, "--setup")]
+    [InlineData(new[] { "--list", "--json" }, "--list")]
+    [InlineData(new[] { "--help" }, "--help")]
+    // Somebody who asks for help gets no change of the PC.
+    [InlineData(new[] { "--undo-all", "--help" }, "--help")]
     public void TheStartRunsTheVerbItNames(string[] args, string verb)
     {
         var cli = new App.CliArgs(args);
@@ -36,6 +43,7 @@ public sealed partial class CommandLineVerbsTests
     [InlineData]
     [InlineData("--apply")]
     [InlineData("--plan")]
+    [InlineData("--set")]
     [InlineData("--allow", "preview")]
     [InlineData("--json")]
     [InlineData("--export")]
@@ -64,7 +72,8 @@ public sealed partial class CommandLineVerbsTests
     [InlineData(null, "my-changes.tunero.json")]
     [InlineData("--aply", "--aply", "changes.json", "--log", "result.txt")]
     [InlineData("--quiet", "--undo-all", "--quiet")]
-    [InlineData("--help", "--help")]
+    [InlineData(null, "--help")]
+    [InlineData("--halp", "--halp")]
     [InlineData("--log=result.txt", "--status", "--log=result.txt")]
     public void AnUnknownSwitchIsFound(string? unknown, params string[] args) => Assert.Equal(unknown, CommandLineVerbs.Unknown(args));
 
@@ -89,7 +98,7 @@ public sealed partial class CommandLineVerbsTests
         var old = Path.Combine(folder, "result.txt");
         File.WriteAllText(old, "the last run");
         var ran = 0;
-        var verb = new CliVerb("--undo-all", false, CliHelp.Readme, _ => Task.FromResult(ran++ * 0));
+        var verb = new CliVerb("--undo-all", null, CliHelp.Readme, _ => Task.FromResult(ran++ * 0));
         Task<int> Run(AppFixture fx, params string[] args) => CommandLineVerbs.RunAsync(verb, new App.CliArgs(["--undo-all", .. args]), fx.Services, new AppSettings());
 
         using var elevated = new AppFixture();
@@ -109,6 +118,23 @@ public sealed partial class CommandLineVerbsTests
         TestFolders.Delete(folder);
     }
 
+    /// <summary>PowerShell splits "a, b" and a name without quotation marks: all of it belongs to the verb, up to the next switch.</summary>
+    [Fact]
+    public async Task AListAndANameGoOnUpToTheNextSwitch()
+    {
+        using var fx = new AppFixture();
+        var got = new List<string?>();
+        async Task<string?> Value(string? joins, params string[] args)
+        {
+            await CommandLineVerbs.RunAsync(new CliVerb("--set", "<x>", CliHelp.Readme, r => { got.Add(r.Value); return Task.FromResult(0); }, Joins: joins), new App.CliArgs(args), fx.Services, new AppSettings());
+            return got[^1];
+        }
+        Assert.Equal("a,,b=3", await Value(",", "--set", "a,", "b=3", "--no-restore-point"));
+        Assert.Equal("My evening", await Value(" ", "--set", "My", "evening", "--log", "--x"));
+        Assert.Equal("a.json", await Value(null, "--set", "a.json", "b"));
+        Assert.Equal([",", ",", " "], CommandLineVerbs.Verbs.Where(v => v.Joins is not null).Select(v => v.Joins));
+    }
+
     [Fact]
     public void EachSwitchIsListedOnce()
     {
@@ -123,9 +149,10 @@ public sealed partial class CommandLineVerbsTests
         var readme = File.ReadAllText(Path.Combine(Root, "README.md"));
         var section = readme[readme.IndexOf("## Command line", StringComparison.Ordinal)..];
         section = section[..section.IndexOf("\n## ", 3, StringComparison.Ordinal)];
-        var documented = SwitchRow().Matches(section).Select(m => m.Groups[1].Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var expected = CommandLineVerbs.Verbs.Where(v => v.Help == CliHelp.Readme).Select(v => v.Name)
-            .Concat(CommandLineVerbs.Switches.Where(s => s.Help == CliHelp.Readme).Select(s => s.Name)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // With what each takes, as --help prints it.
+        var documented = UsageRow().Matches(section).Select(m => m.Groups[1].Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var expected = CommandLineVerbs.Verbs.Where(v => v.Help == CliHelp.Readme).Select(v => v.Usage)
+            .Concat(CommandLineVerbs.Switches.Where(s => s.Help == CliHelp.Readme).Select(s => s.Usage)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         Assert.Equal(expected.Order(StringComparer.Ordinal), documented.Order(StringComparer.Ordinal));
     }
 
@@ -243,6 +270,21 @@ public sealed partial class CommandLineVerbsTests
     /// <summary>A table row that explains a switch: "| `--name" at the start of the line.</summary>
     [GeneratedRegex(@"^\| `(--[a-z-]+)", RegexOptions.Multiline)]
     private static partial Regex SwitchRow();
+
+    [GeneratedRegex(@"^\| `(--[^`]+)`", RegexOptions.Multiline)]
+    private static partial Regex UsageRow();
+
+    /// <summary>README names every exit code a run of its verbs can end with.</summary>
+    [Fact]
+    public void ReadmeExplainsEveryExitCode()
+    {
+        var readme = File.ReadAllText(Path.Combine(Root, "README.md"));
+        var line = readme[readme.IndexOf("\nExit codes: ", StringComparison.Ordinal)..].Trim().Split('\n')[0];
+        var codes = typeof(CommandLineApply).GetFields().Where(f => f is { IsLiteral: true } && f.FieldType == typeof(int)).Select(f => (int)f.GetRawConstantValue()!).Order().ToList();
+        Assert.Equal(codes.Count, codes.Distinct().Count());
+        // 11 is --build-media's, which CONTRIBUTING explains.
+        Assert.Equal([], codes.Where(c => c != CommandLineApply.MediaBuildFailed && !Regex.IsMatch(line, $@"(?:: |, ){c} [A-Za-z]")));
+    }
 
     private static string Root { get; } = FindRoot();
 

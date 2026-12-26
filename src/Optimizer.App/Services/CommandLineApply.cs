@@ -19,14 +19,14 @@ namespace Optimizer.App.Services;
 /// would do and <c>--status</c> how every setting stands, both without changing anything, <c>--apply-recommended</c> applies the Overview's recommended list for the profile
 /// (<c>--profile &lt;id&gt;</c>, else the saved one), <c>--export &lt;file&gt;</c> writes the changes file the Changes
 /// page exports (<c>--include</c> adds its opt-in sections), and <c>--undo-all</c> undoes every
-/// change of this app. Removed apps in a file are listed by <c>--apply</c> and removed only with
+/// change of this app. <c>--set</c>, <c>--undo</c>, <c>--setup</c> and <c>--list</c> are in CommandLineApply.Named.cs. Removed apps in a file are listed by <c>--apply</c> and removed only with
 /// <c>--allow remove-apps</c>, since that cannot be undone; programs to install are always left to the app. An apply creates a restore point
 /// first, as the window does, and stops when that is not possible unless <c>--no-restore-point</c> is given. A run waits
-/// for a change of another Tunero (<see cref="ChangeLock"/>). The result goes to the session log and, with
-/// <c>--log &lt;file&gt;</c>, to a new file, as text or with <c>--json</c> as JSON (<see cref="CliReport"/>); the exit code says how
+/// for a change of another Tunero (<see cref="ChangeLock"/>). The result goes to the session log, to the terminal the run was
+/// started from (<see cref="CliConsole"/>) and, with <c>--log &lt;file&gt;</c>, to a new file, as text or with <c>--json</c> as JSON (<see cref="CliReport"/>); the exit code says how
 /// it went.
 /// </summary>
-public static class CommandLineApply
+public static partial class CommandLineApply
 {
     public const int Done = 0;
     public const int SomeFailed = 1;
@@ -53,6 +53,9 @@ public static class CommandLineApply
 
     /// <summary>The names --include takes, in the order of the Changes page.</summary>
     public static readonly IReadOnlyList<string> Sections = ["apps", "services", "startup", "existing", "installed", "power"];
+
+    /// <summary>Prints the result; <see cref="Program.Main"/> sets it for a run from the command line.</summary>
+    internal static Action<string>? Print { get; set; }
 
     /// <summary>How long a run waits for a change of another Tunero (the window, another run) to finish.</summary>
     public static TimeSpan LockWait { get; set; } = TimeSpan.FromMinutes(5);
@@ -103,8 +106,10 @@ public static class CommandLineApply
     internal static void Describe(IReadOnlyList<TweakStatus> states, Func<TweakDefinition, DefaultMatch> compare, CliReport report)
     {
         foreach (var s in states) report.Status(s, compare(s.Tweak));
-        report.Lines.Add(Loc.Instance.Format("Cli_StatusSummary", states.Count, states.Count(s => s.IsOn), states.Count(s => s.HasBackup)));
+        report.Lines.Add(StatusSummary(states));
     }
+
+    private static string StatusSummary(IReadOnlyList<TweakStatus> states) => Loc.Instance.Format("Cli_StatusSummary", states.Count, states.Count(s => s.IsOn), states.Count(s => s.HasBackup));
 
     /// <summary>The plan of a file as --apply would carry it out, one entry each.</summary>
     /// <param name="block">Why the engine would refuse a change that fits this PC (a conflict with another one), or null.</param>
@@ -379,27 +384,19 @@ public static class CommandLineApply
     /// --apply after its scan: what applies together in one go, then what --allow covers one by one, each named as such in the
     /// log, then the profile and the apps to remove. The rest is listed for the app.
     /// </summary>
-    internal static async Task<int> ApplyPlanAsync(AppServices services, Facts facts, ImportPlan plan, CliAllow allow, bool withoutRestorePoint, Action<string>? saveUsage, CliReport report)
+    /// <param name="nameSkipped">Everything left out is named in the log (--set), not only counted.</param>
+    internal static async Task<int> ApplyPlanAsync(AppServices services, Facts facts, ImportPlan plan, CliAllow allow, bool withoutRestorePoint, Action<string>? saveUsage, CliReport report,
+        bool nameSkipped = false)
     {
         var lang = Loc.Instance.Language;
         var allowed = plan.OneByOne.Where(allow.Covers).ToList();
-        var extra = new List<BatchItemResult>();
+        if (nameSkipped)
+            foreach (var s in plan.Skipped) report.Skipped(s);
         // Named in the log, not only counted: an administrator wants to see that the run kept to the policies of the PC.
-        report.Lines.AddRange(plan.Skipped.Where(s => s.Reason == SkipReason.SetByPolicy)
+        else report.Lines.AddRange(plan.Skipped.Where(s => s.Reason == SkipReason.SetByPolicy)
             .Select(s => Loc.Instance.Format("Cli_NotAppliedNamed", ViewModels.ImportChecklist.TitleOf(s, lang), ViewModels.ImportChecklist.ReasonOf(s, lang))));
-        var code = await ApplyTogetherAsync(Apply(services, facts, withoutRestorePoint), plan.Together, plan.OneByOne.Except(allowed).ToList(), report, async () =>
-        {
-            foreach (var t in allowed)
-            {
-                var result = await services.Session.ApplyAsync(t, facts, new ApplyOptions { ExpertMode = true, ContinueWithoutRestorePoint = withoutRestorePoint }, () => RestorePointChoice.Cancel);
-                if (result is null) return null;
-                if (result.Outcome is ApplyOutcome.Applied or ApplyOutcome.AppliedIneffective)
-                    report.Lines.Add(Loc.Instance.Format("Cli_AllowedBySwitch", ChangeRunner.TitleOf(t, lang), string.Join(", ", CliReport.NeedsOf(t))));
-                report.Applied(t, result);
-                extra.Add(new BatchItemResult(t, result));
-            }
-            return extra;
-        }, (ok, failed, skipped) => Loc.Instance.Format("Cli_Summary", ok, failed, skipped + plan.SetByPolicy, plan.AlreadyOn, plan.NotForThisPc, plan.Unknown));
+        var code = await ApplyTogetherAsync(Apply(services, facts, withoutRestorePoint), plan.Together, plan.OneByOne.Except(allowed).ToList(), report,
+            () => ApplyAllowedAsync(services, facts, allowed, new ApplyOptions { ContinueWithoutRestorePoint = withoutRestorePoint }, report), (ok, failed, skipped) => Loc.Instance.Format("Cli_Summary", ok, failed, skipped + plan.SetByPolicy, plan.AlreadyOn, plan.NotForThisPc, plan.Unknown));
         if (code == NoRestorePoint) return code;
         if (plan.Profile is { } profile && saveUsage is not null)
         {
@@ -427,9 +424,25 @@ public static class CommandLineApply
         }
         InstallsInApp(plan, report);
         // The text of the log keeps to its counts; the reasons are in the entries, and --plan lists them.
-        report.Items.AddRange(plan.Skipped.Select(s => new CliItem(CliReport.Word(s.Part), s.Tweak?.Id ?? s.Name, ViewModels.ImportChecklist.TitleOf(s, lang), "skipped")
+        if (!nameSkipped) report.Items.AddRange(plan.Skipped.Select(s => new CliItem(CliReport.Word(s.Part), s.Tweak?.Id ?? s.Name, ViewModels.ImportChecklist.TitleOf(s, lang), "skipped")
             { Reason = CliReport.Word(s.Reason), Text = ViewModels.ImportChecklist.ReasonOf(s, lang) }));
         return code;
+    }
+
+    /// <summary>What --allow covers, one by one, each named as such in the log; null when no restore point came of it.</summary>
+    private static async Task<List<BatchItemResult>?> ApplyAllowedAsync(AppServices services, Facts facts, IReadOnlyList<TweakDefinition> allowed, ApplyOptions options, CliReport report)
+    {
+        var results = new List<BatchItemResult>();
+        foreach (var t in allowed)
+        {
+            var result = await services.Session.ApplyAsync(t, facts, options with { ExpertMode = true }, () => RestorePointChoice.Cancel);
+            if (result is null) return null;
+            if (result.Outcome is ApplyOutcome.Applied or ApplyOutcome.AppliedIneffective)
+                report.Lines.Add(Loc.Instance.Format("Cli_AllowedBySwitch", ChangeRunner.TitleOf(t, Loc.Instance.Language), string.Join(", ", CliReport.NeedsOf(t))));
+            report.Applied(t, result);
+            results.Add(new BatchItemResult(t, result));
+        }
+        return results;
     }
 
     /// <summary>
@@ -584,16 +597,20 @@ public static class CommandLineApply
             return NotElevated;
         }
         var outcome = await services.Session.UndoAllAsync();
-        var lang = Loc.Instance.Language;
+        ReportUndone(outcome, report);
+        lines.Add(Loc.Instance.Format("Cli_UndoSummary", outcome.Undone, outcome.Failed));
+        return outcome.Failed > 0 ? SomeFailed : Done;
+    }
+
+    private static void ReportUndone(UndoAllOutcome outcome, CliReport report)
+    {
         foreach (var (tweak, result) in outcome.Results)
         {
-            var title = ChangeRunner.TitleOf(tweak, lang);
-            lines.Add(ChangeRunner.UndoneText(title, result));
+            var title = ChangeRunner.TitleOf(tweak, Loc.Instance.Language);
+            report.Lines.Add(ChangeRunner.UndoneText(title, result));
             report.Items.Add(new CliItem("change", tweak.Id, title, result.Success ? "undone" : "notUndone")
                 { Restart = result.Restart ? true : null, Text = result.Success ? null : ChangeRunner.UndoneText(title, result) });
         }
-        lines.Add(Loc.Instance.Format("Cli_UndoSummary", outcome.Undone, outcome.Failed));
-        return outcome.Failed > 0 ? SomeFailed : Done;
     }
 
     /// <summary>Ends a start with a switch nobody knows; the --log file, if it has one, says which.</summary>
@@ -603,6 +620,18 @@ public static class CommandLineApply
         report.Lines.Add(Loc.Instance.Format("Cli_UnknownSwitch", name));
         Finish(report, UnknownSwitch, log, null);
         return UnknownSwitch;
+    }
+
+    /// <summary>
+    /// An elevated run never writes over a file, so one whose --log file cannot be created is refused before it changes
+    /// anything: at its end the result would be lost, and the file that is there would pass for it.
+    /// </summary>
+    internal static bool LogRefused(string verb, string? log, bool elevated)
+    {
+        if (log is null || !elevated || CanCreate(log)) return false;
+        Log.Warn("cli", $"{verb} not run: the log file exists or cannot be created", new { log, exitCode = LogNotNew });
+        Print?.Invoke(Loc.Instance.Format("Cli_LogNotNew", log));
+        return true;
     }
 
     /// <summary>A new file can be created at <paramref name="path"/>: tried with an empty one that is gone again at once.</summary>
@@ -620,14 +649,16 @@ public static class CommandLineApply
     }
 
     /// <summary>
-    /// Logs every line and writes them to the file of --log. An elevated run only creates a new file there,
-    /// never overwrites one: whoever starts the exe names the path, and the app writes with administrator rights.
+    /// Logs and prints every line and writes them to the file of --log. JSON goes to that file, or without one to whoever
+    /// reads what the run prints. An elevated run only creates a new file there, never overwrites one: whoever starts the exe names the path, and the app writes with administrator rights.
     /// </summary>
     private static void Finish(CliReport report, int code, CliLog? log, AppServices? services)
     {
         foreach (var line in report.Lines) Log.Info("cli", line);
         Log.Info("cli", $"{report.Command} finished", new { exitCode = code });
-        if (log is null) return;
+        Print?.Invoke(log is { Path: null, Json: true } ? report.ToJson(code, services?.Os.BuildString, ascii: true)
+            : string.Join("\r\n", code == Done ? report.Lines : [.. report.Lines, Loc.Instance.Format("Cli_ExitCode", code)]));
+        if (log?.Path is null) return;
         try
         {
             using var file = new FileStream(log.Path, DataPaths.ProcessIsElevated ? FileMode.CreateNew : FileMode.Create, FileAccess.Write, FileShare.None);

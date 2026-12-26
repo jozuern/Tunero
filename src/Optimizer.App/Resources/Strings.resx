@@ -3829,4 +3829,41 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Import_Why_ValueNotAllowed" xml:space="preserve">
     <value>The file names a number that this version does not set for this change.</value>
   </data>
+  <data name="Cli_LogNotNew" xml:space="preserve"><value>The file {0} exists already or cannot be created, so nothing was done. Give --log the name of a new file.</value></data>
+  <data name="Cli_UnknownTweak" xml:space="preserve"><value>Tunero does not know the change "{0}", so nothing was changed. --list shows every ID.</value></data>
+  <data name="Cli_NumberRefused" xml:space="preserve"><value>{0} does not take "{1}", so nothing was changed. It takes a whole number from {2} to {3}.</value></data>
+  <data name="Cli_NoNumber" xml:space="preserve"><value>{0} has no number to choose, so nothing was changed. Leave out "={1}".</value></data>
+  <data name="Cli_UnknownSetup" xml:space="preserve"><value>There is no setup "{0}", so nothing was changed. Setups: {1}</value></data>
+  <data name="Cli_NothingToUndo" xml:space="preserve"><value>Nothing to undo, there is no change of Tunero: {0}</value></data>
+  <data name="Cli_ListId" xml:space="preserve"><value>ID</value></data>
+  <data name="Cli_ListState" xml:space="preserve"><value>State</value></data>
+  <data name="Cli_ListRisk" xml:space="preserve"><value>Risk</value></data>
+  <data name="Cli_ListRestart" xml:space="preserve"><value>Restart</value></data>
+  <data name="Cli_ListRestartYes" xml:space="preserve"><value>yes</value></data>
+  <data name="Cli_ListNumber" xml:space="preserve"><value>Number</value></data>
+  <data name="Cli_ListTitle" xml:space="preserve"><value>Title</value></data>
+  <data name="Cli_HelpTitle" xml:space="preserve"><value>Tunero {0}. Started without a switch, it opens its window.</value></data>
+  <data name="Cli_HelpMore" xml:space="preserve"><value>Exit codes and examples: {0}</value></data>
+  <data name="Cli_Help_Help" xml:space="preserve"><value>Shows this list.</value></data>
+  <data name="Cli_Help_Set" xml:space="preserve"><value>Turns changes on, some with a number of your own (=14).</value></data>
+  <data name="Cli_Help_Undo" xml:space="preserve"><value>Undoes these changes of Tunero.</value></data>
+  <data name="Cli_Help_Setup" xml:space="preserve"><value>Switches to a setup: undoes what another setup turned on and applies its own changes.</value></data>
+  <data name="Cli_Help_List" xml:space="preserve"><value>Lists every change with its ID, state, risk and number. Changes nothing.</value></data>
+  <data name="Cli_Help_Apply" xml:space="preserve"><value>Applies an exported changes file.</value></data>
+  <data name="Cli_Help_Plan" xml:space="preserve"><value>Says what --apply would do with the file. Changes nothing.</value></data>
+  <data name="Cli_Help_Status" xml:space="preserve"><value>Names every change with its state on this PC. Changes nothing.</value></data>
+  <data name="Cli_Help_ApplyRecommended" xml:space="preserve"><value>Applies the recommended list of the Overview.</value></data>
+  <data name="Cli_Help_Export" xml:space="preserve"><value>Writes your changes to a new file.</value></data>
+  <data name="Cli_Help_Reapply" xml:space="preserve"><value>Applies again what a Windows update reset.</value></data>
+  <data name="Cli_Help_UndoAll" xml:space="preserve"><value>Undoes every change of Tunero.</value></data>
+  <data name="Cli_Help_FirstSignIn" xml:space="preserve"><value>Only for install media made with Tunero: the first sign-in on the new PC.</value></data>
+  <data name="Cli_Help_BuildMedia" xml:space="preserve"><value>For developers: builds install media from a request file.</value></data>
+  <data name="Cli_Help_Profile" xml:space="preserve"><value>Profile for --apply-recommended: gaming, laptopGaming, battery, office, quiet or lowEnd.</value></data>
+  <data name="Cli_Help_Include" xml:space="preserve"><value>Adds parts to --export: apps, services, startup, existing, installed.</value></data>
+  <data name="Cli_Help_Allow" xml:space="preserve"><value>Lets --apply, --set and --setup do more: preview, expert, and --apply also remove-apps.</value></data>
+  <data name="Cli_Help_Uninstall" xml:space="preserve"><value>Opens the window with the question that uninstalls Tunero.</value></data>
+  <data name="Cli_Help_NoRestorePoint" xml:space="preserve"><value>Goes on when no restore point can be created.</value></data>
+  <data name="Cli_Help_Account" xml:space="preserve"><value>Only for the task behind --reapply: the account it works for.</value></data>
+  <data name="Cli_Help_Log" xml:space="preserve"><value>Also writes the result to a new file.</value></data>
+  <data name="Cli_Help_Json" xml:space="preserve"><value>Gives the result as JSON: in the file of --log, or without one in the terminal.</value></data>
 </root>

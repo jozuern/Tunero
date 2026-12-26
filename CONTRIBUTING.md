@@ -134,7 +134,8 @@ A file with a `setup` is a setup (`Optimizer.Core/Setups`): the same file with t
 higher `format` is refused. An installed program is offered for the import only with an id
 that passes `Winget.IsSafeId`, and one that is not in `apps.json` is marked as not reviewed and not ticked.
 
-`--json` writes the `--log` file of a command line run as JSON (`CliReport`). Scripts may rely on it: `format` goes up when a field or
+`--json` gives the result of a command line run as JSON (`CliReport`): in the `--log` file, or printed when there is none, then with
+every character beyond ASCII escaped. Scripts may rely on it: `format` goes up when a field or
 a word changes its meaning or goes away; new fields and words can come without that, so ignore what you do not know.
 
 | Field | Meaning |
@@ -145,13 +146,17 @@ a word changes its meaning or goes away; new fields and words can come without t
 | `messages` | the lines the text log has, in the app's language |
 | `items` | one entry each, with `part` (`change`, `priority`, `service`, `startup`, `removedApp`, `installedApp`, `profile`, `powerSetting`), `id` (of the catalog, or the name in the file), `title` and `result` |
 
-`result` is with `--status` the state (`applied`, `notApplied`, `partial`, `notApplicable`, `unsupported`, `appliedIneffective`,
+`result` is with `--status` and `--list` the state (`applied`, `notApplied`, `partial`, `notApplicable`, `unsupported`, `appliedIneffective`,
 `revertedByWindows`, `enforcedByPolicy`, `pendingRestart`, `undoPendingRestart`), with `--plan` `wouldApply`, `wouldRemove`, `blocked`, `needsApp`
 or `skipped`, and after a run `applied`, `appliedIneffective`, `failed`, `blocked`, `nothingToDo`, `needsRestorePointDecision`, `removed`, `undone`, `notUndone`, `needsApp` or `skipped`.
 Where they apply, an entry also has `reason` (why it was skipped: `alreadySet`, `notForThisPc`, `notOnThisPc`, `notAllowed`, `setByPolicy`, `unknown`, `noWinget`, `valueNotAllowed`),
 `needs` (what keeps a change for the app: `preview`, `expert`, `boot`, `antiCheat`, `notReversible`, `caution`: a power plan setting with a consequence people do not expect, which `text` names), `text` (for people), `restart`,
 `byTunero` and `windowsDefault` (`same`, `different`, `unknown`), and `left`: true for a change that was turned back and
-that the user leaves that way.
+that the user leaves that way. With `--status` and `--list` every entry has `risk` (`safe`, `moderate`, `expert`) and `needsRestart`, and a change that
+takes a number has `min` and `max`, and `value` when Windows has one set.
+
+What a run prints goes through `CliConsole`: Tunero is a window program and joins the console it was started from only while it
+writes, so that Ctrl+C or closing the terminal never ends a run that is changing the PC.
 
 ## Layout
 

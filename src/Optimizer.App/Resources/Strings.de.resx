@@ -3829,4 +3829,41 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Import_Why_ValueNotAllowed" xml:space="preserve">
     <value>Die Datei nennt eine Zahl, die diese Version für die Änderung nicht setzt.</value>
   </data>
+  <data name="Cli_LogNotNew" xml:space="preserve"><value>Die Datei {0} gibt es schon, oder sie lässt sich nicht anlegen. Deshalb wurde nichts getan. Gib bei --log eine neue Datei an.</value></data>
+  <data name="Cli_UnknownTweak" xml:space="preserve"><value>Tunero kennt die Änderung "{0}" nicht, deshalb wurde nichts geändert. --list zeigt alle IDs.</value></data>
+  <data name="Cli_NumberRefused" xml:space="preserve"><value>{0} nimmt "{1}" nicht an, deshalb wurde nichts geändert. Möglich ist eine ganze Zahl von {2} bis {3}.</value></data>
+  <data name="Cli_NoNumber" xml:space="preserve"><value>Bei {0} lässt sich keine Zahl wählen, deshalb wurde nichts geändert. Lass "={1}" weg.</value></data>
+  <data name="Cli_UnknownSetup" xml:space="preserve"><value>Ein Setup "{0}" gibt es nicht, deshalb wurde nichts geändert. Setups: {1}</value></data>
+  <data name="Cli_NothingToUndo" xml:space="preserve"><value>Nichts rückgängig zu machen, von Tunero gibt es hier keine Änderung: {0}</value></data>
+  <data name="Cli_ListId" xml:space="preserve"><value>ID</value></data>
+  <data name="Cli_ListState" xml:space="preserve"><value>Zustand</value></data>
+  <data name="Cli_ListRisk" xml:space="preserve"><value>Risiko</value></data>
+  <data name="Cli_ListRestart" xml:space="preserve"><value>Neustart</value></data>
+  <data name="Cli_ListRestartYes" xml:space="preserve"><value>ja</value></data>
+  <data name="Cli_ListNumber" xml:space="preserve"><value>Zahl</value></data>
+  <data name="Cli_ListTitle" xml:space="preserve"><value>Titel</value></data>
+  <data name="Cli_HelpTitle" xml:space="preserve"><value>Tunero {0}. Ohne Schalter gestartet öffnet es sein Fenster.</value></data>
+  <data name="Cli_HelpMore" xml:space="preserve"><value>Exit-Codes und Beispiele: {0}</value></data>
+  <data name="Cli_Help_Help" xml:space="preserve"><value>Zeigt diese Liste.</value></data>
+  <data name="Cli_Help_Set" xml:space="preserve"><value>Schaltet Änderungen ein, manche mit einer eigenen Zahl (=14).</value></data>
+  <data name="Cli_Help_Undo" xml:space="preserve"><value>Macht diese Änderungen von Tunero rückgängig.</value></data>
+  <data name="Cli_Help_Setup" xml:space="preserve"><value>Wechselt zu einem Setup: macht rückgängig, was ein anderes eingeschaltet hat, und wendet seine Änderungen an.</value></data>
+  <data name="Cli_Help_List" xml:space="preserve"><value>Listet alle Änderungen mit ID, Zustand, Risiko und Zahl. Ändert nichts.</value></data>
+  <data name="Cli_Help_Apply" xml:space="preserve"><value>Wendet eine exportierte Änderungsdatei an.</value></data>
+  <data name="Cli_Help_Plan" xml:space="preserve"><value>Sagt, was --apply mit der Datei tun würde. Ändert nichts.</value></data>
+  <data name="Cli_Help_Status" xml:space="preserve"><value>Nennt alle Änderungen mit ihrem Zustand auf diesem PC. Ändert nichts.</value></data>
+  <data name="Cli_Help_ApplyRecommended" xml:space="preserve"><value>Wendet die Empfehlungen der Übersicht an.</value></data>
+  <data name="Cli_Help_Export" xml:space="preserve"><value>Schreibt deine Änderungen in eine neue Datei.</value></data>
+  <data name="Cli_Help_Reapply" xml:space="preserve"><value>Wendet erneut an, was ein Windows-Update zurückgesetzt hat.</value></data>
+  <data name="Cli_Help_UndoAll" xml:space="preserve"><value>Macht alle Änderungen von Tunero rückgängig.</value></data>
+  <data name="Cli_Help_FirstSignIn" xml:space="preserve"><value>Nur für Installationsmedien von Tunero: die erste Anmeldung am neuen PC.</value></data>
+  <data name="Cli_Help_BuildMedia" xml:space="preserve"><value>Für Entwickler: erstellt ein Installationsmedium aus einer Auftragsdatei.</value></data>
+  <data name="Cli_Help_Profile" xml:space="preserve"><value>Profil für --apply-recommended: gaming, laptopGaming, battery, office, quiet oder lowEnd.</value></data>
+  <data name="Cli_Help_Include" xml:space="preserve"><value>Nimmt Teile in --export auf: apps, services, startup, existing, installed.</value></data>
+  <data name="Cli_Help_Allow" xml:space="preserve"><value>Erlaubt --apply, --set und --setup mehr: preview, expert, und --apply auch remove-apps.</value></data>
+  <data name="Cli_Help_Uninstall" xml:space="preserve"><value>Öffnet das Fenster mit der Frage zum Deinstallieren von Tunero.</value></data>
+  <data name="Cli_Help_NoRestorePoint" xml:space="preserve"><value>Macht weiter, wenn sich kein Wiederherstellungspunkt erstellen lässt.</value></data>
+  <data name="Cli_Help_Account" xml:space="preserve"><value>Nur für die Aufgabe hinter --reapply: das Konto, für das sie arbeitet.</value></data>
+  <data name="Cli_Help_Log" xml:space="preserve"><value>Schreibt das Ergebnis zusätzlich in eine neue Datei.</value></data>
+  <data name="Cli_Help_Json" xml:space="preserve"><value>Gibt das Ergebnis als JSON aus: in der Datei von --log, ohne sie im Terminal.</value></data>
 </root>

@@ -29,9 +29,15 @@ public static class Program
         var cli = new App.CliArgs(args);
         var unknown = Services.CommandLineVerbs.Unknown(args);
         var commandLineRun = cli.IsCommandLineRun || unknown is not null;
+        if (commandLineRun)
+        {
+            Services.CliConsole.Open();
+            Services.CommandLineApply.Print = Services.CliConsole.Write;
+        }
         int Refuse(string text)
         {
-            if (!commandLineRun) ShowError(text);
+            if (commandLineRun) Services.CliConsole.Write(text);
+            else ShowError(text);
             return commandLineRun ? Services.CommandLineApply.StartRefused : 1;
         }
         // A data folder from before the rename gets the new name first, before anything reads or secures it.
@@ -57,10 +63,12 @@ public static class Program
             return Refuse(string.Format(Text("Startup_DataFolderUnsafe"), DataPaths.Root));
         }
         Log.EnableFile();
-        if (unknown is not null)
+        if (unknown is not null || cli.Has(Services.CommandLineVerbs.Help))
         {
             Services.Loc.Instance.SetLanguage(Services.AppSettings.Load().Language ?? Services.Loc.Instance.Language);
-            return Services.CommandLineApply.RefuseUnknown(unknown, cli.Value(Services.CommandLineVerbs.Log) is { } log ? new Services.CliLog(log, cli.Has(Services.CommandLineVerbs.Json)) : null);
+            var log = new Services.CliLog(cli.Value(Services.CommandLineVerbs.Log), cli.Has(Services.CommandLineVerbs.Json));
+            if (unknown is not null) return Services.CommandLineApply.RefuseUnknown(unknown, log);
+            return Services.CommandLineApply.LogRefused(Services.CommandLineVerbs.Help, log.Path, DataPaths.ProcessIsElevated) ? Services.CommandLineApply.LogNotNew : Services.CommandLineApply.Help(log);
         }
         // Signature results of earlier sessions are trusted only from the locked data folder of the elevated app; without
         // elevation it is the user's own folder, which any program can write to.
@@ -91,7 +99,7 @@ public static class Program
             restarted, DataPaths.ProcessIsElevated);
         if (start == RuntimeStart.Restart)
         {
-            if (RunWithProtectedRuntime(args, runtimeBase) is { } exitCode) return exitCode;
+            if (RunWithProtectedRuntime(args, runtimeBase, commandLineRun) is { } exitCode) return exitCode;
             start = SingleFileRuntime.AfterFailedRestart(DataPaths.ProcessIsElevated);
         }
         if (start == RuntimeStart.Refuse)
@@ -216,7 +224,7 @@ public static class Program
     /// Starts this exe again with the extraction folder inside the data folder and waits for it (developer switches
     /// such as --report wait for the exit code). Null when that is not possible.
     /// </summary>
-    private static int? RunWithProtectedRuntime(string[] args, string runtimeBase)
+    private static int? RunWithProtectedRuntime(string[] args, string runtimeBase, bool commandLineRun)
     {
         if (Environment.ProcessPath is not { } exe) return null;
         try
@@ -235,11 +243,13 @@ public static class Program
                 start.Environment[SingleFileRuntime.LaunchedVariable] = self.StartTime.ToUniversalTime().Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 start.Environment[SingleFileRuntime.ParentVariable] = self.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
             }
+            if (commandLineRun) Services.CliConsole.Lend(start);
             using var child = Process.Start(start);
             if (child is null) return null;
             hold.Dispose();
             SingleInstance.PassForeground(child.Id);
-            child.WaitForExit();
+            if (commandLineRun) Services.CliConsole.WaitFor(child);
+            else child.WaitForExit();
             return child.ExitCode;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)

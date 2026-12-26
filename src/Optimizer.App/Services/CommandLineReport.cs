@@ -10,8 +10,8 @@ using Optimizer.Core.Tweaks;
 
 namespace Optimizer.App.Services;
 
-/// <summary>Where a run without the window writes its result (--log), and whether as JSON (--json).</summary>
-public sealed record CliLog(string Path, bool Json = false)
+/// <summary>Where a run without the window writes its result (--log; null: it is only printed), and whether as JSON (--json).</summary>
+public sealed record CliLog(string? Path, bool Json = false)
 {
     public static implicit operator CliLog?(string? path) => path is null ? null : new CliLog(path);
 }
@@ -43,6 +43,20 @@ internal sealed record CliItem(string Part, string Id, string Title, string Resu
 
     /// <summary>The change was applied and works only after a restart.</summary>
     public bool? Restart { get; init; }
+
+    /// <summary>--list and --status: safe, moderate or expert.</summary>
+    public string? Risk { get; init; }
+
+    /// <summary>--list and --status: turning the change on or off works only after a restart.</summary>
+    public bool? NeedsRestart { get; init; }
+
+    /// <summary>--list and --status: the number on this PC (<see cref="TweakStatus.CurrentValue"/>), for a change that takes one.</summary>
+    public long? Value { get; init; }
+
+    /// <summary>--list and --status: the numbers the change takes.</summary>
+    public long? Min { get; init; }
+
+    public long? Max { get; init; }
 }
 
 /// <summary>
@@ -54,6 +68,9 @@ internal sealed class CliReport(string command)
 {
     public const string Kind = "tunero-report";
     public const int Format = 1;
+
+    /// <summary>For what is printed: a pipe has no fixed encoding, and with every other character escaped it needs none.</summary>
+    private static readonly Lazy<JsonSerializerOptions> Ascii = new(() => new JsonSerializerOptions(Options!) { Encoder = JavaScriptEncoder.Default });
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -68,7 +85,7 @@ internal sealed class CliReport(string command)
     public List<string> Lines { get; } = [];
     public List<CliItem> Items { get; } = [];
 
-    public string ToJson(int exitCode, string? windowsBuild) => JsonSerializer.Serialize(new
+    public string ToJson(int exitCode, string? windowsBuild, bool ascii = false) => JsonSerializer.Serialize(new
     {
         kind = Kind,
         format = Format,
@@ -79,7 +96,7 @@ internal sealed class CliReport(string command)
         restart = Items.Any(i => i.Restart == true),
         messages = Lines,
         items = Items,
-    }, Options);
+    }, ascii ? Ascii.Value : Options);
 
     /// <summary>"notForThisPc" from <c>NotForThisPc</c>: the words of the format are the names of the enums.</summary>
     public static string Word<T>(T value) where T : struct, Enum => JsonNamingPolicy.CamelCase.ConvertName(value.ToString());
@@ -127,9 +144,17 @@ internal sealed class CliReport(string command)
     {
         var lang = Loc.Instance.Language;
         var title = ChangeRunner.TitleOf(s.Tweak, lang);
-        Lines.Add(Loc.Instance.Format("Cli_StatusLine", Labels.Current.Get(lang, s.LeftAsIs ? "state.LeftAsIs" : $"state.{s.State}"), title, s.Tweak.Id));
-        Items.Add(new CliItem("change", s.Tweak.Id, title, Word(s.State)) { ByTunero = s.HasBackup, Left = s.LeftAsIs ? true : null, WindowsDefault = Word(match) });
+        Lines.Add(Loc.Instance.Format("Cli_StatusLine", StateText(s, lang), title, s.Tweak.Id));
+        StatusItem(s, match);
     }
+
+    public static string StateText(TweakStatus s, string lang) => Labels.Current.Get(lang, s.LeftAsIs ? "state.LeftAsIs" : $"state.{s.State}");
+
+    public void StatusItem(TweakStatus s, DefaultMatch match) => Items.Add(new CliItem("change", s.Tweak.Id, ChangeRunner.TitleOf(s.Tweak, Loc.Instance.Language), Word(s.State))
+    {
+        ByTunero = s.HasBackup, Left = s.LeftAsIs ? true : null, WindowsDefault = Word(match),
+        Risk = Word(s.Tweak.EffectiveRisk), NeedsRestart = s.Tweak.Restart, Value = s.CurrentValue, Min = s.Tweak.Value?.Min, Max = s.Tweak.Value?.Max,
+    });
 }
 
 /// <summary>What --allow lets a run without the window do, each only because the switch names it.</summary>

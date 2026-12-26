@@ -691,6 +691,13 @@ public partial class App : Application
             return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
         }
 
+        /// <summary>The value of a switch that goes on up to the next one (<see cref="CliVerb.Joins"/>).</summary>
+        public string? Values(string name, string join)
+        {
+            var i = Array.FindIndex(args, a => string.Equals(a, name, StringComparison.OrdinalIgnoreCase));
+            return i >= 0 && i + 1 < args.Length ? string.Join(join, args.Skip(i + 1).Take(1).Concat(args.Skip(i + 2).TakeWhile(a => !a.StartsWith("--", StringComparison.Ordinal)))) : null;
+        }
+
         public bool Has(string name) => args.Any(a => string.Equals(a, name, StringComparison.OrdinalIgnoreCase));
 
         /// <summary>A verb of <see cref="CommandLineVerbs"/>: no window, the result is the exit code (and the --log file).</summary>

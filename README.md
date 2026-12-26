@@ -135,14 +135,28 @@ Start-Process Tunero.exe -ArgumentList '--apply', 'C:\Temp\my-changes.tunero.jso
 Start-Process Tunero.exe -ArgumentList '--apply-recommended', '--profile', 'gaming', '--log', 'C:\Temp\recommended.txt' -Verb RunAs -Wait
 ```
 
-Give full paths: a run started as administrator may not begin in your folder. Nothing is printed in the terminal, the result is in the file of `--log`. An elevated run never overwrites a file, so use a new name for each run: when the file exists or cannot be created, nothing is done (exit code 13).
+Or name single changes, with a number of your own where one is possible, or a setup:
+
+```powershell
+.\Tunero.exe --list | Out-Host
+.\Tunero.exe --set 'explorer.fileExtensions,updates.qualityUpdatesWeekLater=14' | Out-Host
+.\Tunero.exe --setup 'Play' | Out-Host
+```
+
+A run prints its result in the terminal it was started from, which has to run as administrator for that. Tunero is a window program, so the terminal does not wait for it by itself: `| Out-Host` (in cmd `start /wait`) makes it wait. Ctrl+C or a closed terminal does not cut a change off halfway.
+
+Give full paths: a run started as administrator may not begin in your folder. With `--log` the result is also in a file. An elevated run never overwrites a file, so use a new name for each run: when the file exists or cannot be created, nothing is done (exit code 13).
 
 | Switch | Effect |
 |---|---|
 | `--apply <file>` | Applies an exported changes file with the rules of Import: Preview, risky and anti-cheat sensitive changes and power plan settings with a consequence you should know (such as no password after sleep) are listed in the log, not applied (see `--allow`), a change that a policy of your organization holds is left out and named, and apps to install are only named. A usage profile in the file is saved. |
-| `--plan <file>` | Writes to the file of `--log` what `--apply` would do with this file and the same `--allow`, entry by entry, and changes nothing. |
-| `--status` | Writes every tweak with its state on this PC to the file of `--log`, and changes nothing. |
-| `--allow <kinds>` | Lets `--apply` do more without asking, separated by commas: `preview` (preview tweaks), `expert` (risky changes), `remove-apps` (removes the apps the file names together with their data on this PC, which cannot be undone). Changes to the boot configuration, changes that can affect anti-cheat, changes that cannot be undone completely and those power plan settings stay in the app. |
+| `--plan <file>` | Says what `--apply` would do with this file and the same `--allow`, entry by entry, and changes nothing. |
+| `--set <id[=number],...>` | Applies the changes with these ids, separated by commas. Some take a number of your own (`=14`; `--list` shows the range); without one you get what Tunero recommends. An unknown id or a number outside the range is named and stops the run before anything changes. What does not fit this PC, is held by a policy of your organization or needs its own confirmation (see `--allow`) is named and left out, and the rest is applied. |
+| `--undo <id,...>` | Undoes these changes of Tunero, also one to a service or a startup entry. One that Tunero did not make is named, which is no error. |
+| `--setup <name>` | Switches to a setup you saved, or to `play` or `everyday`: undoes what another setup turned on and this one does not have, then applies its changes with the rules of `--set`. What you turned on yourself stays. |
+| `--list` | Lists every change with its id, state, risk, number and whether it needs a restart, and changes nothing. |
+| `--status` | Names every tweak with its state on this PC, and changes nothing. |
+| `--allow <kinds>` | Lets `--apply`, `--set` and `--setup` do more without asking, separated by commas: `preview` (preview tweaks), `expert` (risky changes), `remove-apps` (only `--apply`: removes the apps the file names together with their data on this PC, which cannot be undone). Changes to the boot configuration, changes that can affect anti-cheat, changes that cannot be undone completely and those power plan settings stay in the app. |
 | `--apply-recommended` | Applies the Overview's recommended list (fixes of problems found, then what the profile recommends for this PC) with the same rules: what needs its own confirmation is listed in the log, not applied, and nothing is applied for a result or recommendation ignored in the app. |
 | `--profile <id>` | The profile for `--apply-recommended`: gaming, laptopGaming, battery, office, quiet or lowEnd. Without it, the profile the window would use: the one saved in the app, the one that fits this PC best when none is saved, and Gaming when the saved one is not offered on this PC (a laptop profile on a desktop). |
 | `--export <file>` | Writes the changes file the Changes page exports, to a new file. |
@@ -152,14 +166,15 @@ Give full paths: a run started as administrator may not begin in your folder. No
 | `--undo-all` | Undoes every change of this app. |
 | `--uninstall` | Opens the window with Settings > Uninstall's question; Uninstall under Windows' Installed apps starts this. |
 | `--no-restore-point` | Continues when no restore point can be created (System Protection off); without it, nothing is changed then. |
-| `--log <file>` | Writes the result to a new text file (see above). |
-| `--json` | Writes the `--log` file as JSON for scripts ([format](CONTRIBUTING.md#changes-file-and-json-result)). |
+| `--log <file>` | Also writes the result to a new text file (see above). |
+| `--json` | Gives the result as JSON for scripts ([format](CONTRIBUTING.md#changes-file-and-json-result)): in the file of `--log`, or without one in the terminal, for example for `ConvertFrom-Json`. |
+| `--help` | Prints every switch with one line, and changes nothing. |
 
-While `--apply`, `--apply-recommended` or `--undo-all` changes the PC, a small Tunero window shows in the corner of the screen, so a sign-out or shutdown waits for the run instead of ending it halfway. `--reapply`, `--export`, `--plan` and `--status` show nothing.
+While `--apply`, `--apply-recommended`, `--set`, `--setup`, `--undo` or `--undo-all` changes the PC, a small Tunero window shows in the corner of the screen, so a sign-out or shutdown waits for the run instead of ending it halfway. `--reapply`, `--export`, `--plan`, `--status` and `--list` show no window.
 
 More switches, such as `--report` for a scan as a Markdown file and `--build-media` with its exit code 11, are in [CONTRIBUTING](CONTRIBUTING.md#build-and-run).
 
-Exit codes: 0 done (what was left out is in the log), 1 some changes failed, 2 not a valid changes file, or `--export` could not write its file (an existing file is never overwritten), 3 no administrator rights, 4 no restore point, 5 another Tunero window or run was changing the PC for 5 minutes, 6 unexpected error (details in the log), 7 Windows version not supported, 8 the start was refused for safety (a profiler variable, or a data or runtime folder that other accounts can change), 9 unknown profile or one this PC does not offer (a laptop profile on a desktop), 10 unknown part for `--include` or unknown kind for `--allow`, 12 a search for the cause of a problem is running in Tunero, so nothing was changed, 13 the file of `--log` exists or cannot be created, so nothing was done, 14 a switch this version does not know, so nothing was started.
+Exit codes: 0 done (what was left out is in the log), 1 some changes failed, or with `--set`, `--undo` and `--setup` something they name was not done, 2 not a valid changes file, or `--export` could not write its file (an existing file is never overwritten), 3 no administrator rights, 4 no restore point, 5 another Tunero window or run was changing the PC for 5 minutes, 6 unexpected error (details in the log), 7 Windows version not supported, 8 the start was refused for safety (a profiler variable, or a data or runtime folder that other accounts can change), 9 unknown profile or one this PC does not offer (a laptop profile on a desktop), 10 unknown part for `--include` or unknown kind for `--allow`, 12 a search for the cause of a problem is running in Tunero, so nothing was changed, 13 the file of `--log` exists or cannot be created, so nothing was done, 14 a switch this version does not know, so nothing was started, 15 an unknown id for `--set` or `--undo` or an unknown setup, so nothing was changed, 16 a number that the change does not take, so nothing was changed.
 
 ## Building and contributing
 

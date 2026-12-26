@@ -65,7 +65,7 @@ public sealed class ShutdownBlockTests
     public void OnlyRunsAPersonStartsShowTheWindow()
     {
         var holding = CommandLineVerbs.Verbs.Where(v => v.HoldsSignOut).Select(v => v.Name).Order().ToArray();
-        Assert.Equal(["--apply", "--apply-recommended", "--build-media", "--undo-all"], holding);
+        Assert.Equal(["--apply", "--apply-recommended", "--build-media", "--set", "--setup", "--undo", "--undo-all"], holding);
     }
 
     [DllImport("user32.dll")]

@@ -368,8 +368,8 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     /// Switches to a setup as one run: undoes what a setup turned on and this one does not have, then applies what belongs
     /// together (<see cref="ImportPlan.Together"/>). The changes that need a confirmation of their own
     /// (<see cref="ImportPlan.OneByOne"/>) are applied by the caller with <see cref="ApplyAsync"/> and
-    /// <see cref="ApplyOptions.Setup"/>, best inside the same <see cref="ExclusiveAsync"/>. The question about the restore
-    /// point comes before the first undo, so a Cancel leaves everything as it was.
+    /// <see cref="ApplyOptions.Setup"/>, best inside the same <see cref="ExclusiveAsync"/>; the plan passed here has only those
+    /// that will be. The question about the restore point comes before the first undo, so a Cancel leaves everything as it was.
     /// </summary>
     public Task<Setups.SetupOutcome> SwitchSetupAsync(Setups.SetupPlan plan, Facts facts, ApplyOptions options, Func<RestorePointChoice> decide,
         IProgress<BatchStep>? progress = null, CancellationToken stop = default) => Locked(async () =>
@@ -377,7 +377,7 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
         // The apply would be refused anyway, and an undo on its own is half a switch.
         if (engine.SearchRuns) return Setups.SetupOutcome.Nothing with { Refused = new Block(TweakEngine.SearchBlock) };
         options = options with { Setup = plan.Setup.Name };
-        if (plan.Apply.Together.Count > 0 && !await RestorePointReady(options))
+        if (plan.Apply.Together.Count + plan.Apply.OneByOne.Count > 0 && !await RestorePointReady(options))
         {
             if (await AfterDecision(options, decide) is not { } again) return Setups.SetupOutcome.Nothing with { Cancelled = true };
             options = again;
