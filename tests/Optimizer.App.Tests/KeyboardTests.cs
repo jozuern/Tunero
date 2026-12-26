@@ -533,4 +533,56 @@ public sealed class KeyboardTests(RealWindow real)
             Assert.Same(Headings.First(View(window, Page.Tweaks)), Focus);
         }
     });
+
+    // ---- arrow keys in the navigation and in a row of tabs ----
+
+    /// <summary>
+    /// Tab stops once in the navigation and once in a row of tabs: without the arrow keys the other pages and tabs would be out
+    /// of reach. The scroll viewer around them took these keys for itself.
+    /// </summary>
+    [Fact]
+    public void TheArrowKeysGoThroughTheNavigation() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Settings);
+        var items = window.Nav.MenuItems.OfType<Wpf.Ui.Controls.NavigationViewItem>().Concat(window.Nav.FooterMenuItems.OfType<Wpf.Ui.Controls.NavigationViewItem>()).Where(i => i.IsVisible).ToList();
+        items[0].Focus();
+        Assert.Equal(items.Skip(1).Append(items[^1]).Select(Name), await Reached(Key.Down, items.Count));
+        Assert.Equal(items.AsEnumerable().Reverse().Skip(1).Append(items[0]).Select(Name), await Reached(Key.Up, items.Count));
+        Assert.Equal([Name(items[^1])], await Reached(Key.End, 1));
+        Assert.Equal([Name(items[0])], await Reached(Key.Home, 1));
+        Assert.Equal(Page.Settings, fixture.Vm.CurrentPage);
+    });
+
+    [Fact]
+    public void TheArrowKeysGoThroughARowOfTabs() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tools);
+        var tabs = Shown<TabItem>(View(window, Page.Tools)).Where(t => t.IsVisible && t.IsEnabled).ToList();
+        Assert.True(tabs.Count > 2);
+        tabs[0].Focus();
+        Assert.Equal(tabs.Skip(1).Append(tabs[0]).Select(Name), await Reached(Key.Right, tabs.Count));
+        Assert.Equal([Name(tabs[^1])], await Reached(Key.Left, 1));
+        Assert.True(tabs[^1].IsSelected);
+        Assert.Equal([Name(tabs[0])], await Reached(Key.Home, 1));
+        Assert.Equal([Name(tabs[^1])], await Reached(Key.End, 1));
+    });
+
+    private static string? Name(object? element) => element switch
+    {
+        HeaderedContentControl headered => headered.Header?.ToString(),
+        ContentControl control => control.Content?.ToString(),
+        _ => element?.ToString(),
+    };
+
+    /// <summary>What has the focus after each of so many presses of a key.</summary>
+    private static async Task<List<string?>> Reached(Key key, int times)
+    {
+        List<string?> reached = [];
+        for (var i = 0; i < times; i++)
+        {
+            await Press(key);
+            reached.Add(Name(Focus));
+        }
+        return reached;
+    }
 }

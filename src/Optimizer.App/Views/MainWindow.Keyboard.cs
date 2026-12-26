@@ -121,8 +121,11 @@ public partial class MainWindow
     internal NavigationViewItem? OpenPageItem()
     {
         var view = PageRegistry.Of(_vm.CurrentPage).View;
-        return Nav.MenuItems.OfType<NavigationViewItem>().Concat(Nav.FooterMenuItems.OfType<NavigationViewItem>()).FirstOrDefault(i => i.TargetPageType == view);
+        return PageItems.FirstOrDefault(i => i.TargetPageType == view);
     }
+
+    /// <summary>The items of all pages in the navigation, from top to bottom.</summary>
+    private IEnumerable<NavigationViewItem> PageItems => Nav.MenuItems.OfType<NavigationViewItem>().Concat(Nav.FooterMenuItems.OfType<NavigationViewItem>());
 
     private static bool TakesFocus(UIElement element) => element.Focus() || ReferenceEquals(FocusManager.GetFocusedElement(FocusManager.GetFocusScope(element)), element);
 

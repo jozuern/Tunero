@@ -1,17 +1,29 @@
 using System.Globalization;
 using Optimizer.Core.Backup;
+using Optimizer.Core.History;
 using Optimizer.Core.Tweaks;
 
 namespace Optimizer.Core.Stability;
 
 /// <summary>A change Tunero made or undid, from its backups: context for the faults, and Tunero is a suspect like any other.</summary>
 /// <param name="Time">UTC.</param>
-public sealed record OwnChange(DateTime Time, string TweakId, bool Undone);
+public sealed record OwnChange(DateTime Time, string TweakId, bool Undone)
+{
+    /// <summary>The page with its title, when that is not the id's own.</summary>
+    public string? Page { get; init; }
+
+    /// <summary>What a shared page is about here: the service, the startup entry, the game.</summary>
+    public string? Subject { get; init; }
+}
 
 public static class OwnChanges
 {
     /// <summary>The changes of the last 30 days that the backup store still knows, newest first. Undone ones count with both times.</summary>
-    public static IReadOnlyList<OwnChange> Read(BackupStore store, DateTime? now = null)
+    /// <param name="resolve">
+    /// The definition of a backup's tweak (<see cref="TweakEngine.Resolve(TweakBackup)"/>): once a change built for this PC is
+    /// undone, only its archived backup still knows its name.
+    /// </param>
+    public static IReadOnlyList<OwnChange> Read(BackupStore store, Func<TweakBackup, TweakDefinition?>? resolve = null, DateTime? now = null)
     {
         var since = (now ?? DateTime.UtcNow).AddDays(-StabilityReader.Days);
         var list = new List<OwnChange>();
@@ -21,16 +33,22 @@ public static class OwnChanges
             // A change that failed and was rolled back went to the same folder: it was never in place.
             if (b.Entries.All(e => e.Applied is null)) continue;
             Applied(b);
-            list.Add(new OwnChange(undone.UtcDateTime, b.TweakId, Undone: true));
+            if (undone.UtcDateTime >= since) list.Add(Change(b, undone, undone: true));
         }
         // The task that applies reset changes again is no setting of Windows.
-        return list.Where(c => c.Time >= since && c.TweakId != ReapplyTask.TweakId).OrderByDescending(c => c.Time).ToList();
+        return list.Where(c => c.TweakId != ReapplyTask.TweakId).OrderByDescending(c => c.Time).ToList();
 
         void Applied(TweakBackup b)
         {
-            list.Add(new OwnChange(b.Created.UtcDateTime, b.TweakId, Undone: false));
+            if (b.Created.UtcDateTime >= since) list.Add(Change(b, b.Created));
             // Applied again later, with other values or after an update reset it: that is a change too.
-            if (b.LastApplied - b.Created > TimeSpan.FromMinutes(1)) list.Add(new OwnChange(b.LastApplied.UtcDateTime, b.TweakId, Undone: false));
+            if (b.LastApplied - b.Created > TimeSpan.FromMinutes(1) && b.LastApplied.UtcDateTime >= since) list.Add(Change(b, b.LastApplied));
+        }
+
+        OwnChange Change(TweakBackup b, DateTimeOffset at, bool undone = false)
+        {
+            var t = resolve?.Invoke(b);
+            return new OwnChange(at.UtcDateTime, b.TweakId, undone) { Page = HistoryRecorder.PageOf(t), Subject = HistoryRecorder.SubjectOf(t) };
         }
     }
 }

@@ -321,7 +321,7 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
 
     internal string? TitleOfGame(string exe) => Processes.FirstOrDefault(p => SameProgram(p.Exe, exe))?.Title;
 
-    private string TitleOf(string id) => _owner.ResolveTweak(id) is { } tweak ? _owner.Runner.Title(tweak) : id;
+    private string TitleOf(string id) => PageHosts.ChangeTitle(_owner, id) ?? id;
 
     // ---------------- Recording ----------------
 

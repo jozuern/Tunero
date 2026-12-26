@@ -43,3 +43,16 @@ public interface IPageHost : IShell
     string? VirusTotalKey { get; }
     string? PickSaveFile(string defaultName, string filterName, string extension);
 }
+
+/// <summary>What several pages ask the window in the same way.</summary>
+internal static class PageHosts
+{
+    /// <summary>
+    /// The title of a change by its id. One built for this PC (a game, a service, a leftover) is in no catalog, and once undone
+    /// in no active backup either: the last scan read its page and subject from the archived one. Null when nothing knows it.
+    /// </summary>
+    public static string? ChangeTitle(IPageHost owner, string id) =>
+        owner.ResolveTweak(id) is { } tweak ? owner.Runner.Title(tweak)
+        : owner.Profile?.Extras?.OwnChanges?.FirstOrDefault(c => c.TweakId == id) is { } made ? ChangeRunner.StoredTitle(id, made.Page, made.Subject, Loc.Instance.Language)
+        : null;
+}

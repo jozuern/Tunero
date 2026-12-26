@@ -146,7 +146,7 @@ public sealed partial class HealthViewModel(IPageHost owner) : PageViewModel(own
             : ShowAllDays ? Loc.Instance["Health_ShowFewerDays"] : Loc.Instance.Format("Health_ShowAllDays", _days.Count);
     }
 
-    private string? ChangeTitle(string id) => Owner.ResolveTweak(id) is { } tweak ? Owner.Runner.Title(tweak) : null;
+    private string? ChangeTitle(string id) => PageHosts.ChangeTitle(Owner, id);
 
     // ---------------- condition ----------------
 

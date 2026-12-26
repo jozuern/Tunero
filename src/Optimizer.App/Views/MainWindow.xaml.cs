@@ -333,17 +333,18 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     }
 
     /// <summary>
-    /// The navigation pane is one Tab stop, as in Windows Settings: Tab moves on to the page, the arrow keys move between
-    /// the pages of the rail. Sixteen Tab stops before every page were the first thing a keyboard user met.
+    /// The navigation pane is one Tab stop, as in Windows Settings (its footer another): Tab moves on to the page, the arrow
+    /// keys move between all pages of the rail. Sixteen Tab stops before every page were the first thing a keyboard user met.
     /// </summary>
     private void NavTabStops()
     {
         Nav.ApplyTemplate();
         foreach (var part in new[] { "PART_MenuItemsItemsControl", "PART_FooterMenuItemsItemsControl" })
-            if (Nav.Template?.FindName(part, Nav) is DependencyObject items)
+            if (Nav.Template?.FindName(part, Nav) is UIElement items)
             {
                 KeyboardNavigation.SetTabNavigation(items, KeyboardNavigationMode.Once);
                 KeyboardNavigation.SetDirectionalNavigation(items, KeyboardNavigationMode.Contained);
+                items.KeyDown += (_, e) => ArrowKeys.Move(PageItems, e, System.Windows.Input.Key.Up, System.Windows.Input.Key.Down);
             }
     }
 
@@ -508,7 +509,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         if (compact != _compactNav)
         {
             _compactNav = compact;
-            foreach (var item in Nav.MenuItems.OfType<NavigationViewItem>().Concat(Nav.FooterMenuItems.OfType<NavigationViewItem>()))
+            foreach (var item in PageItems)
             {
                 item.Height = compact ? CompactItemHeight : double.NaN;
                 // The part that draws the highlight is at least 40 px high in WPF-UI's template: in a lower item its bottom

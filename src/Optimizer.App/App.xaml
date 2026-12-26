@@ -546,7 +546,8 @@
 
             <!-- The row of tab headers: one line that never wraps. TabPanel broke a long row into two, stretched the tabs and
                  moved the selected row down (Startup in German at the narrowest window); a row wider than the page scrolls
-                 sideways instead, and a tab reached by keyboard scrolls into view. The arrow keys move along the row as in TabPanel. -->
+                 sideways instead, and a tab reached by keyboard scrolls into view. The arrow keys move along the row as in TabPanel
+                 (ArrowKeys: the scroll viewer would take them). -->
             <Style x:Key="SelectorTabScroll" TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
                 <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
                 <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
@@ -559,6 +560,7 @@
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="KeyboardNavigation.TabNavigation" Value="Once" />
                 <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Cycle" />
+                <Setter Property="v:ArrowKeys.TabRow" Value="True" />
                 <Style.Triggers>
                     <!-- The scroll bar under the tabs, not over the selected tab's accent line -->
                     <DataTrigger Binding="{Binding ComputedHorizontalScrollBarVisibility, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" Value="Visible">

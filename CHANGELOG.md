@@ -178,6 +178,7 @@
 - **Storage** left out most files of Windows and Store apps, because it took them for files that are only in OneDrive; now they count.
 - **Byte values** in confirmations and details read as in the Registry Editor (`90 12 03 80`); some were converted as if they were a number.
 - **Undo confirmations** say "Set by Tunero" over the values Tunero wrote. They said "Now", also for a value that was changed since and that Undo leaves alone.
+- **Keyboard:** the arrow keys, Home and End move through the pages in the navigation and through a row of tabs. They did nothing there, so Tab reached only one page and one tab of each row.
 
 ## 1.8.5
 

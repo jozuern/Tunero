@@ -13,7 +13,7 @@ internal sealed class AppScanSource(AppServices services, CatalogData catalog, A
 {
     /// <summary>The scan pipeline (hardware probes, reads ahead for the tweak detection, checks), the same as --report uses.</summary>
     private ScanService ScanService => new(catalog, services.Context.Registry, services.BcdValues, services.Engine, services.Catalog.Visible,
-        ownChanges: () => Optimizer.Core.Stability.OwnChanges.Read(services.Store),
+        ownChanges: () => Optimizer.Core.Stability.OwnChanges.Read(services.Store, services.Engine.Resolve),
         addedGames: () => AddedGames.ResolveAll(settings.AddedGames, catalog.Games));
 
     /// <summary>

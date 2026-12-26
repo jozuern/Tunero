@@ -508,6 +508,31 @@ public class StabilityCheckTests
         }
     }
 
+    /// <summary>A change built for this PC is in no catalog: once undone, only its archived backup still knows what it was.</summary>
+    [Fact]
+    public void AnUndoneChangeKeepsThePageAndTheSubjectOfItsBackup()
+    {
+        var folder = Directory.CreateTempSubdirectory("tunero-test").FullName;
+        try
+        {
+            var store = new BackupStore(folder, secure: false);
+            store.Save(new TweakBackup
+            {
+                TweakId = "startup.example", Created = Day(3), LastApplied = Day(3),
+                Entries = [new BackupEntry { TargetKey = "k", Description = "d", Original = Optimizer.Core.Actions.StoredValue.Missing, Applied = new Optimizer.Core.Actions.StoredValue(true, "dword", "1") }],
+            });
+            store.Archive("startup.example");
+            var definition = new Tweaks.TweakDefinition { Id = "startup.example", Category = "startup", Impact = new Tweaks.ImpactInfo(), Actions = [], Docs = "startup.service", Subject = "Example Updater" };
+            var changes = OwnChanges.Read(store, b => b.TweakId == definition.Id ? definition : null);
+            Assert.Equal(2, changes.Count);
+            Assert.All(changes, c => Assert.Equal(("startup.service", "Example Updater"), (c.Page, c.Subject)));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     [Fact]
     public void TheTimelineCollapsesADayAndMarksWhatWasClose()
     {

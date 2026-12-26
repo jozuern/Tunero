@@ -202,6 +202,20 @@ public sealed class HealthPartsTests
         Assert.Contains(since, limits, StringComparison.Ordinal);
     });
 
+    /// <summary>Undone, a change built for this PC is neither in the catalog nor among the active backups: its name still shows, never its id.</summary>
+    [Fact]
+    public void AnUndoneChangeBuiltForThisPcHasItsName() => In("en", () =>
+    {
+        var host = new FakePageHost { Profile = Laptop() };
+        var at = DateTime.UtcNow.AddMinutes(-5);
+        host.Profile = host.Profile with { Extras = new HardwareExtras { Stability = new StabilityData { Since = at.AddDays(-40) }, OwnChanges = [new OwnChange(at, "default.gpu.gameMode", true) { Page = "gpu.gameMode" }] } };
+        var page = new HealthViewModel(host);
+        page.BuildDays();
+        var row = Assert.Single(page.Days.SelectMany(d => d.Rows));
+        Assert.EndsWith(": " + ChangeRunner.StoredTitle("default.gpu.gameMode", "gpu.gameMode", null, "en"), row.Title, StringComparison.Ordinal);
+        Assert.DoesNotContain("default.", row.Title, StringComparison.Ordinal);
+    });
+
     [Fact]
     public void AMonthWithManyDaysShowsTheNewestFirst()
     {

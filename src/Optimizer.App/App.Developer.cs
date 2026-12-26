@@ -433,7 +433,7 @@ public partial class App
             // The window's scan pipeline, waiting for the background CPU sample (no tweak detection follows here).
             var (profile, findings, _) = await new ScanService(catalog, services.Context.Registry, services.BcdValues,
                 leftovers: Optimizer.Core.Findings.Checks.LeftoverReads.From(services.Engine),
-                ownChanges: () => Optimizer.Core.Stability.OwnChanges.Read(services.Store),
+                ownChanges: () => Optimizer.Core.Stability.OwnChanges.Read(services.Store, services.Engine.Resolve),
                 addedGames: () => Optimizer.Core.Hardware.AddedGames.ResolveAll(settings.AddedGames, catalog.Games)).RunAsync();
             var sb = new StringBuilder();
             sb.AppendLine($"# Tunero scan report ({DateTime.Now:yyyy-MM-dd HH:mm})").AppendLine();
