@@ -3746,7 +3746,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
     <value>Deine Ordner Dokumente, Bilder und Downloads gehören nie dazu. Im Papierkorb und in einem vorherigen Windows können aber eigene Dateien liegen, beide sind deshalb nicht angehakt. Was sich gefahrlos löschen lässt, ist schon angehakt; gelöschte Dateien kommen nicht in den Papierkorb. Dateien in Benutzung und Links auf andere Ordner überspringt Tunero immer.</value>
   </data>
   <data name="Storage_PageHintMore" xml:space="preserve">
-    <value>Windows-, Programm- und Spieleordner werden nie zum Löschen angeboten, und gelöschte Dateien kommen in den Papierkorb.</value>
+    <value>Windows-, Programm- und Spieleordner werden nie zum Löschen angeboten, und gelöschte Dateien kommen in den Papierkorb. Die Größen sind die der Dateien; was Windows komprimiert ablegt, belegt weniger Platz auf dem Laufwerk.</value>
   </data>
   <data name="Startup_HintMore" xml:space="preserve">
     <value>Schalte Apps aus, die du nicht gleich nach der Anmeldung brauchst: Sie bleiben installiert und öffnen sich weiterhin, wenn du sie selbst startest. Der Schalter funktioniert wie der im Task-Manager, und auf der Seite „Änderungen“ kannst du das Ausschalten rückgängig machen.</value>

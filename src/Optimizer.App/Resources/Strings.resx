@@ -3746,7 +3746,7 @@ In the navigation the arrow keys move between pages.</value></data>
     <value>Your Documents, Pictures and Downloads folders are never part of it, but the Recycle Bin and a previous Windows can hold files of yours: neither is ticked. What is safe to delete is ticked already; deleted files do not go to the Recycle Bin. Files in use and links to other folders are always skipped.</value>
   </data>
   <data name="Storage_PageHintMore" xml:space="preserve">
-    <value>Windows, program and game folders are never offered for deletion, and deleted files go to the Recycle Bin.</value>
+    <value>Windows, program and game folders are never offered for deletion, and deleted files go to the Recycle Bin. Sizes are those of the files; what Windows keeps compressed takes less space on the drive.</value>
   </data>
   <data name="Startup_HintMore" xml:space="preserve">
     <value>Turn off apps you do not need right after sign-in: they stay installed and still open when you start them yourself. The switch works like the one in Task Manager, and the Changes page undoes it.</value>
