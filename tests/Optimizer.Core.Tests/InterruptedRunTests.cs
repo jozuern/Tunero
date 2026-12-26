@@ -230,6 +230,26 @@ public sealed class InterruptedRunTests : IDisposable
         Assert.Equal(TweakState.UndoPendingRestart, _fx.Engine.DetectState(t, Facts));
     }
 
+    /// <summary>An update took the value back and Windows started without it: undone and put back since, it still waits for the restart.</summary>
+    [Fact]
+    public async Task AppliedAgainAfterAResetStillWaitsForTheRestart()
+    {
+        var boot = DateTimeOffset.Now.AddDays(-1);
+        _fx.Engine.BootTime = () => boot;
+        var t = Tweak("test.boot", restart: true);
+        await _fx.Engine.ApplyAsync(t, Facts, Options);
+        var action = Assert.Single(_fx.Engine.Expand(t));
+        action.Restore(_fx.Context, _fx.Store.Get(t.Id)!.Entries[0].Original);
+        boot = DateTimeOffset.Now;
+        await Task.Delay(20);
+        await _fx.Engine.ApplyAsync(t, Facts, Options);
+        Assert.Equal(TweakState.PendingRestart, _fx.Engine.DetectState(t, Facts));
+
+        await _session.UndoAsync(t);
+        await _fx.Engine.ApplyAsync(t, Facts, Options);
+        Assert.Equal(TweakState.PendingRestart, _fx.Engine.DetectState(t, Facts));
+    }
+
     [Fact]
     public async Task UndoSaysThatASignOutIsNeeded()
     {

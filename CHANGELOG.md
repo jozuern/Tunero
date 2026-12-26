@@ -1,184 +1,32 @@
 # Changelog
 
-## Unreleased
+## 2.0.0
 
 ### Added
 
-- **Games** from Steam, Xbox, Epic, GOG, Ubisoft Connect, EA, Riot, Battle.net and Rockstar, found by the program that really draws them (Counter-Strike 2 and Unreal games too).
-- **Games on a hard disk** are named, with the steps to move them for each launcher; the drive OBS records to counts as well.
-- **History:** Tunero remembers what each scan found and what it changed, undid, cleaned or removed. It stays on your PC, and Settings > Delete history empties it.
-- **Ignored results** show again when they get worse, with a line that says why.
-- **Every problem** has a plain line: where the fix happens, about how long it takes and whether it is free.
-- **G-SYNC setup** (Preview): one fix sets V-Sync and a frame limit 3 FPS below the refresh rate, and one undo takes both back.
-- **DLSS on GeForce RTX 20 and 30:** a note when the driver forces the slower model 4.5, with a fix (Preview).
-- **Solved problems** disappear by themselves and are named, whether you solved them on another page or in Windows Settings.
-- **15 tweaks:** Firefox without AI features, telemetry, sponsored content and tips, Edge that stays closed at Windows start, finer Start and File Explorer settings, the Widgets board off (26H2), no keyboard layout switch with Alt+Shift, and as Preview Office privacy.
-- **Tweaks that do not apply** say why, with the Windows Settings page that has the same switch.
-- **Benchmark:** a run starts 5 to 20 seconds after the button or with a key in the game, and also shows 0.1 % lows, spikes, delay and what sets the pace: graphics card, frame limit or V-Sync.
-- **Benchmark sets** per game with a name, driver, Windows version, display and active changes; any two compare.
-- **Protection** on the Overview: virus protection, firewall, User Account Control, missing or paused updates, risky Defender exclusions, the recovery environment, unusual autostart entries and remote control programs.
-- **Known faults:** drivers, BIOS versions and SSD firmware with a fault the maker confirmed, and the version that fixes it.
-- **Memory and graphics card:** installed memory Windows cannot use, and graphics cards whose 8 GB run out where the link or the PC's memory is small.
-- **Stability checks** for crashes and freezes: hardware errors, graphics card resets, drive errors, drivers Windows refuses to load and devices that do not work, read from Windows' own logs.
-- **Games page** with every installed game, its launcher and its drive, next to the NVIDIA settings and the profiles per game.
-- **Performance page** with the live readings, the frame rate benchmark and the throttle check; Health keeps the drives.
-- **Something is not working?** The Changes page shows which changes can affect the problem, or turns them off and narrows them down to the one it came with.
-- **History tab** on Changes: what Tunero did on this PC, by date and kind, with an export to CSV.
-- **A run cut off** by a crash or power loss is named at the next start; finish it, undo it or leave it.
-- **A row per game** with its drive, graphics card, anti-cheat, NVIDIA profile, start priority, last measurement and the makers' tips; add games that no launcher lists.
-- **No tearing or lowest delay** per game in its NVIDIA profile (Preview), and the fast graphics card for a game on PCs with two.
-- **Precompiled shaders and Xbox mode:** what they need, and whether this PC can use them.
-- **Slow right now?** Tunero watches the PC for 20 seconds and names what is overloaded, by which program and what to do.
-- **Cooling test:** Tunero loads the processor itself and stops at its limit temperature, to show whether the cooler keeps up.
-- **Graphs** of the last two minutes in the live readings, and the benchmark result as a chart.
-- **Filters on Tweaks** by state and property, a view of what differs from the Windows default, and **Set back to Windows default** where a source names that default.
-- **Power and sleep** on the Tools page: screen, sleep, power button and lid, on mains and on battery.
-- **8 more tweaks** for the Start menu, the taskbar on several displays, File Explorer, the Windows Photo Viewer and update hours.
-- **For people who check:** copy a tweak's registry paths or a PowerShell script, or open the key in the Registry Editor.
-- **Every tweak, every check and everything left out** has its own page on tunero.dev, in English and German, with a search that also finds registry values.
-- **Every problem says what to do next:** a button opens the right setting, page or program, or shows the steps. Where nothing can go back by itself, the steps say what to do when the PC does not start afterwards.
-- **For your next visit to the BIOS:** one list of every BIOS setting your results ask for, with the menu paths of your board, to copy and take along. Tools > Fixes can restart the PC into the BIOS.
-- **Is something bothering you?** Choose a symptom (stutter, noise, slow PC and more) on the Overview or find it in the search, and see the checks, tests and tweaks that have to do with it.
-- **Technical words are explained** where they appear: point at an underlined word or focus it.
-- **Health** answers in three parts: is the PC stable, protected, and are its drives and battery in good condition? The last 30 days show faults day by day, with updates, new drivers and your changes with Tunero beside them.
-- **Battery** on laptops: capacity now and when new, what it uses, and whether a change made it last longer, once there is enough data.
-- **System info** shows for each part how fast it runs and how fast it could, and for a slow PC whether an upgrade is enough.
-- **USB 3 devices at USB 2 speed** are named (new check).
-- **Startup explains programs:** what 119 known ones do, whether they can stay off and what is missing then. It also shows how long Windows took to start, before and after your changes, and says when Windows reopens apps after a restart.
-- **Program icons** on Startup, Services & tasks, Installed programs and Install & update.
-- **Programs whose uninstaller is missing or broken** can be taken off the list, with undo.
-- **Cleanup shows what you get:** the free space, a goal you can set and what each category brings, largest first. Windows can remove its previous installation (Windows.old) from there.
-- **Storage starts with your drives:** several analyses stay open side by side, and "What grew" compares a drive with an earlier analysis.
-- **Moving to another PC:** the export can also hold settings that were already set, your installed apps and your profile. The import shows a list to tick first and says what is left out and why.
-- **Install several apps in one run,** and leave apps out of "Update all apps" for good.
-- **Install media** can carry your own changes and the apps installed here.
-- **Command line:** `--status`, `--plan`, `--allow` and `--json` for scripts.
-- **Short lists on Changes** for finishing a new PC and for passing one on.
-- **What limits my game?** Tunero records while you play, up to 6 hours, and then says what set the pace (graphics card, processor, a frame limit, V-Sync), how often the game stuttered, and what happened at the same moments. Where it cannot tell, it says so.
-- **Check the internet connection** (Tools > Network): Tunero says where it breaks, from the adapter over the router to the names of websites, and offers the fix that fits.
-- **DNS presets set IPv6 servers too**, and one undo puts both back. The page says when lookups go to servers other than the ones shown.
-- **Network drives** are listed with their server path; as Preview, programs run as administrator can use them as well.
-- **Share your result** from the Overview: a short text for a forum or chat, the whole report as a web page or Markdown, or a picture, also with your last benchmark. You see everything first; names, folders, serial numbers and device IDs are left out, and Tunero sends nothing.
-- **Save problem report** (Settings > Diagnostics): one file with what somebody needs to help you, without names. Copy log leaves them out too.
-- **Search understands questions** such as "game stutters", registry paths as guides write them, small typos and both languages' words. It also finds pages, your games, Windows' own settings and why something is left out, and shows the closest results when nothing matches.
-- **The Overview says what to do in one sentence:** how many things can be improved and how many of them Tunero does for you. Your own steps stand apart, each with its place, time and cost.
-- **After Review and apply** a card says what was solved, the readiness before and after, what waits for a restart and what was not applied; after the restart it says what works now.
-- **Since your last visit:** up to six changes on this PC, Windows updates included, each leading to its place.
-- **What's new** shows once after an update, and again under Settings > About.
-- **First start:** a small start window appears at once, and the Overview offers to install Tunero or to use it without installing, with the most important things in two sentences.
-- **From a USB stick or network drive,** installing copies Tunero and leaves the file on the stick.
-- **The whole app by keyboard:** F6 goes round the parts of the window, Ctrl+Down and Ctrl+Up from section to section, and explanations can be read line by line and copied. A page opened by the search starts at the place you looked for.
-- **Measure first:** before you apply changes for games, the Overview offers to measure your game, so you can see whether they helped. The benchmark also names its method and how often chance alone looks like a difference.
+- **The Overview in one sentence:** what can be improved, what Tunero does for you, and your own steps with time and cost.
+- **Is something bothering you?** Pick stutter, noise or a slow PC and see what has to do with it.
+- **Games:** each installed game with its drive, graphics card and anti-cheat.
+- **Performance:** what limits your game and what slows Windows right now.
+- **Health:** crashes, protection, drives and battery.
+- **Changes:** find the change behind a problem, and undo whole groups.
+- **An internet check,** moving to another PC, and a report without names.
+- **24 more tweaks.**
 
 ### Changed
 
-- **After a Windows update** the Overview says once which changes were applied again. When Windows was set back to an earlier version, Tunero leaves the changes that went with it alone.
-- **Explanations** lead with the steps, and a tweak's page starts with what you give up. Office, older PC, battery and quiet profiles read without game talk.
-- **BIOS steps** mention the recovery key only when your Windows drive is encrypted.
-- **Overview:** one unexpected shutdown is a note, stability no longer lowers the gaming score, and results with nothing to do count as passed.
-- **V-Sync, G-SYNC and the frame limit** give one piece of advice instead of two that contradict each other.
-- **Memory integrity** is shown as a protection without a rating; with Riot Vanguard or FACEIT the advice is to keep it on.
-- **Game access** lists every known anti-cheat with what is missing.
-- **Security:** the task that applies your changes again runs as SYSTEM, so no other program can slip code into it. Tunero refuses to run as administrator with more .NET variables set, such as `DOTNET_GCName` or `DOTNET_DiagnosticPorts=0`; the message names the one to remove.
-- **Self-update** keeps the previous version until the new one has finished its first scan, and offers to go back when a start never gets that far.
-- **Uninstall** names the accounts whose changes would stay, and changes whose backup cannot be read.
-- **Windows install media:** files your own ISO adds are listed, and its scripts are left out unless you keep them.
-- **Switches** stay usable after a change: turn on several tweaks in a row, and each is applied in the order of your clicks.
-- **Gaming and Ultimate plan** keep your times for screen, sleep and hibernation and what your buttons and the lid do. A plan an earlier version created keeps its own; set yours under Tools > Power and sleep.
-- **Storage Sense** is no longer recommended: undo cannot bring back files Windows deleted.
-- **Profiles:** Older PC up to 8 GB without a graphics card, Office for desktops without a graphics card and without games.
-- **Benchmark results** say how large the real difference very likely is. Saved comparisons can get another verdict: the old rule was wrong in 1 of 10 cases with three runs.
-- **Leftovers of other tweak tools:** 59 settings are checked instead of one, each with what it does; most go back to the Windows default in one change you can undo.
-- **Hardware checks look closer:** a monitor that is only fast at a low resolution, a laptop charger that is too weak, an NVMe drive that overheats, and many more memory brands. 8 lanes of PCIe 5.0 are no problem anymore.
-- **Unexpected shutdowns** names the stop code in plain words with its steps, and what was installed or changed in the week before.
-- **Cleanup** keeps error reports and crash dumps of the last 30 days, because they explain a crash.
-- **Navigation** in five groups: Gaming, Windows, Clean up, Maintain and Advanced. After the update a note says which pages moved, and the search still finds the old names.
-- **Manual checks** are part of the Overview now, with one verdict and one count of problems.
-- **DNS servers and the DNS test** moved to Tools, next to the network repairs.
-- **Dates and times** use the format of your Windows region everywhere, also in the English app on a PC outside the USA.
-- **Details of a result** fit its state: a passed check no longer lists repair steps ("upgrade to 16 GB" with 32 GB installed), a note says what you can do, and a result that could not be read says how to get an answer.
-- **Changes** are grouped by run and day, with undo for a whole group, details and a search box, and backups that cannot be read are listed with the reason.
-- **Undo** says when a restart or a new sign-in is needed, and the restart notice has a Restart now button.
-- **The throttle check** lists its last ten results and names the PCIe link under load, the power limit and a battery that drains while plugged in.
-- **Tweaks page:** what can help in games comes first, and tweaks Windows blocks on this PC stand together with a button to the right page of Windows Settings.
-- **Check for a new version at start** is on for new installations; you can turn it off in Settings. If you already use Tunero, your setting stays as it is.
-- **Services on Startup** have the same start type box as on Services & tasks.
-- **Before the Recycle Bin is emptied,** Tunero says how many pictures and videos in it would be gone for good.
-- **Overview:** the profile is chosen at the top, and the counts filter the results; screen readers hear why a row is listed, and the keyboard focus stays in place after a fix.
-- **Explanations** corrected after every new page's sources were opened again; the steps for G-SYNC and V-Sync name the NVIDIA App, because a clean driver installation no longer brings the NVIDIA Control Panel.
-- **Install media:** choosing an ISO says what to enter for a file on a network drive.
-- **A part of the PC that does not answer** no longer holds up the scan: the other results show, and its own join when they are there.
-- **On a Windows that is too old,** Tunero says what to do next and opens the right page for it.
-- **Changes that are no longer in place:** you decide for each one whether Tunero applies it again or leaves it as it is and stops mentioning it. Tunero no longer blames Windows for what you may have changed back yourself.
-- **Titles of checks:** a check that passed or could not run no longer carries the title of the problem, such as "Display refresh rate below its maximum" with a green tick.
-- **German:** more than 50 texts in the app and on the website read more naturally, and names of pages stand in quotes.
-- **New version:** the Overview says it once, in the bar at the top; the bar at the bottom says it only on the other pages.
-- **Buttons and switches that are off** say why.
-- **Light mode:** cards stand out from the page, as in Windows Settings.
-- **Ratings**: a problem and its fix show the same impact, an estimate is called one, and "Disputed" and "Preview" say exactly what is known. Ultimate Performance is rated 0 for games.
-- **Command line**: an unknown switch ends with exit code 14 instead of opening the window, and an elevated run whose log file exists with 13, before it changes anything.
-- **Confirmations** say where you may notice a change, which one has a moderate risk, and that removing an app deletes its data.
-- **One look for boxes and buttons** on every page, and the rows on Changes keep room for their text in a small window.
-- **Error reports for GitHub** leave out every folder and file name, not only the profile folder.
-- **Two ratings** follow NVIDIA's own tests: a monitor plugged into the motherboard rates 4 instead of 5, a laptop screen behind the integrated graphics 3 instead of 2.
-- **Search in a list** (Tweaks, Startup, Services & tasks): when a filter hides matches, a link names how many and shows them.
+- **Navigation** in five groups; the search finds the old names.
+- **Changes that are no longer in place:** you decide for each one, and Tunero no longer blames Windows.
+- **Ratings** follow new sources, down as well as up.
+- **The check for a new version at start** is on for new installations. Settings turns it off.
 
 ### Fixed
 
-- **DNS:** undo works while the network adapter is unplugged, and no longer blocks the other presets.
-- **Undo** puts back what is left of a change that you partly changed yourself.
-- **Power cut:** a power cut in or right after a run no longer leaves settings changed that Tunero shows as undone, or takes back changes it shows as made.
-- **Refresh rate fix:** no false reset notice after swapping monitor cables.
-- **Startup, Services & tasks, Tools** show the current state after a change was undone elsewhere, and a start type changed in two places is no longer refused.
-- **Startup:** Windows' own tasks keep their publisher, and task titles leave out account numbers.
-- **Installed programs:** Stop for an uninstaller that hangs.
-- **Search winget** installs more packages and shows the real result.
-- **Search** finds the Windows install media page, more repairs and more settings.
-- **Uninstall** names backups of other Windows accounts before it deletes them.
-- **Results:** a failed change stays in the message after an import, Apply again or undoing several.
-- **Confirmations** scroll, so you see every change of a large batch, and risks stand out.
-- **Mouse wheel:** over a closed drop-down it scrolls the page instead of changing the value.
-- **Tweaks:** Select mode has check boxes on closed groups.
-- **Windows install media:** Resume keeps the image of the saved build, a second build asks before it replaces an ISO, and a lost connection or a full drive is named as the reason.
-- **Tweaks** are applied, not turned on: the buttons say Apply, also where a title ends in "off".
-- **Memory check:** B560 and H570 boards with a 10th generation Intel processor get a note that XMP may raise the speed.
-- **Graphics cards:** Radeon R9 Fury, R9 Nano and AI PRO count as graphics cards.
-- **Explanations:** German pages name settings and policies as German Windows shows them, and three settings whose policy Home ignores are no longer offered there.
-- **Undo** of Auto HDR and three more tweaks leaves no empty registry keys.
-- **System Protection:** turning it on keeps a larger limit for restore points.
-- **An open window rests:** after you opened a page a second time, a hidden loading ring kept Tunero drawing at the full speed of your screen. An untouched window now uses next to no processor time.
-- **Installed programs:** the scroll bar no longer covers the button in the first row while programs are being uninstalled.
-- **Undo during a search for a cause:** an undo that worked only in part keeps what it restored, an undo of the found change ends the search, and a restart that is still needed is said.
-- **Cleanup** counts the Recycle Bin again when you open the page and before it asks, so the question names what is in it now.
-- **`--apply` and `--apply-recommended`** end with their own exit code (12) while a search for a cause runs, before anything is saved or removed.
-- **Installed programs:** Refresh forgets a crashed uninstaller, since the program can be repaired by now.
-- **Secure Boot and Resizable BAR:** on a PC that starts without UEFI the steps always say to convert the drive first, or Windows would not start any more.
-- **Throttle check:** where Windows does not report the processor's limit, the result says so instead of "no throttling".
-- **Memory and Resizable BAR checks:** ready-made PCs and laptops no longer get the BIOS menu path of a retail board.
-- **Benchmark:** closing Tunero during a run ends the recording and leaves no file behind.
-- **Exports:** saving over an older file no longer loses the older one when the drive is full or pulled out.
-- **Changes, updates and the installation** no longer fail because a virus scanner or the search index has a file open at that moment: Tunero waits for it.
-- **Keyboard:** the focus stays on a result when the list is updated a few seconds after a scan.
-- **Fix button:** a problem whose tweak is already set in part gets one too, for example a power plan that caps the processor but leaves its boost on.
-- **Memory modules:** boards that number their slots per channel no longer show "DIMM 1" twice; the channel stands behind the name.
-- **Drivers:** Windows' own drivers (NVMe, SATA, Bluetooth services) are a group of their own instead of pointing to the mainboard maker.
-- **Laptop memory:** for a model Tunero does not know, it no longer says that the fast profile is probably off, because most laptops fix the speed.
-- **Work PCs**: a policy your organization has set stays as it is, also with an import, the command line and "Apply again".
-- **Changed by Tunero** on Tweaks also lists changes that no longer apply to this PC, with Undo.
+- **Work PCs:** policies of your organization stay as they are.
+- **Laptops:** "Hibernation off" is no longer offered: an empty battery could cost you unsaved work.
+- **Secure Boot:** on a PC without UEFI, the steps say to convert the drive first.
 - **Tweaks** no longer hangs at some window widths.
-- **Unexpected shutdowns** show in every profile, also Battery and Quiet.
-- **Laptops:** the steps for crashes and for a hard disk fit a laptop, with the backup first. "Hibernation off" is no longer offered there: with an empty battery, unsaved work could be lost.
-- **Keyboard:** typing in a search box while an explanation is open no longer moves the keyboard into the explanation.
-- **Command line over a remote connection:** settings of the signed-in desktop are left out there, instead of being read and set in the wrong session.
-- **Startup:** titles leave out the install id at the end (Mozilla-Firefox instead of Mozilla-Firefox-308046B0AF4A39CB).
-- **Keyboard:** after a confirmation, the focus is back on the switch you used. Before, it was nowhere, and Tab started at the top again.
-- **Buttons with a menu** (Share result, Copy, More) open with Enter, Space and a screen reader too, not only by mouse.
-- **Restart the graphics driver** no longer reports a failure on PCs that were used over Remote Desktop, and quick fixes that fail give the reason in one sentence.
-- **Startup** lists a program redirect (IFEO) once, not once for 32-bit and once for 64-bit programs.
-- **Storage** left out most files of Windows and Store apps, because it took them for files that are only in OneDrive; now they count.
-- **Byte values** in confirmations and details read as in the Registry Editor (`90 12 03 80`); some were converted as if they were a number.
-- **Undo confirmations** say "Set by Tunero" over the values Tunero wrote. They said "Now", also for a value that was changed since and that Undo leaves alone.
-- **Keyboard:** the arrow keys, Home and End move through the pages in the navigation and through a row of tabs. They did nothing there, so Tab reached only one page and one tab of each row.
+- **Keyboard:** the arrow keys move between the pages and between the tabs.
 
 ## 1.8.5
 

@@ -434,8 +434,15 @@ public sealed class WindowFlowTests : IDisposable
     [Fact]
     public void TheBarAboutMovedPagesShowsUntilItIsClosed() => SingleThread.Run(async () =>
     {
-        _window.Settings.MovedPagesSeen = false;
+        (_window.Settings.MovedPagesSeen, _window.Settings.NewsSeenFor) = (false, null);
+        // A version with news of its own says it in their card.
+        Vm.RunningVersion = new Version(2, 0, 0);
         await Vm.ScanAsync();
+        Assert.NotNull(Vm.News);
+        Assert.DoesNotContain(Vm.Banners, b => b.Text == Loc.Instance["Moved_Text"]);
+        Vm.RunningVersion = new Version(1, 9, 0);
+        await Vm.ScanAsync();
+        Assert.Null(Vm.News);
         var bar = Assert.Single(Vm.Banners, b => b.Text == Loc.Instance["Moved_Text"]);
         Assert.False(bar.IsWarning);
         bar.Action!.Execute(null);

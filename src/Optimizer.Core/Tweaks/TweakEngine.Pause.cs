@@ -151,7 +151,7 @@ public sealed partial class TweakEngine
         if (result.Success && waits)
             SaveAfterChange(() => store.SavePendingUndo(new PendingUndo
             {
-                TweakId = change.TweakId, UntilBoot = true,
+                TweakId = change.TweakId, UntilBoot = true, InEffect = true,
                 Entries = change.Entries.Select(e => new BackupEntry { TargetKey = e.TargetKey, Description = e.TargetKey, Original = e.Original, Applied = e.Applied, Action = e.Action }).ToList(),
             }), change.TweakId);
         return result with { AlreadyRevertedByWindows = [], Restart = waits };

@@ -244,6 +244,27 @@ public class EngineTests
         Assert.Equal(1, fx.RestorePoints.Created);
     }
 
+    /// <summary>The confirmation announces a change of its own only when the restore point really makes one.</summary>
+    [Fact]
+    public void ALimitThatIsLiftedAlreadyIsNotAnnounced()
+    {
+        using var fx = new EngineFixture();
+        Assert.True(fx.Engine.LiftsRestorePointLimit);
+        var limit = Assert.Single(fx.Engine.Expand(T(TweakEngine.RestorePointFrequencyTweak)));
+        limit.Apply(fx.Context);
+        Assert.Equal((true, false), (fx.Engine.RestorePointPending, fx.Engine.LiftsRestorePointLimit));
+    }
+
+    [Fact]
+    public void ALimitWithADamagedBackupIsNotAnnounced()
+    {
+        using var fx = new EngineFixture();
+        var file = fx.Store.DamagedFile(TweakEngine.RestorePointFrequencyTweak);
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        File.WriteAllText(file, "{");
+        Assert.False(fx.Engine.LiftsRestorePointLimit);
+    }
+
     [Fact]
     public async Task RestorePointOncePerSessionAndFrequencyIsBackedUp()
     {

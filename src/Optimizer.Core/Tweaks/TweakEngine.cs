@@ -217,8 +217,9 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     /// <summary>The next change of this session first creates a restore point (when System Protection is on).</summary>
     public bool RestorePointPending => !_restorePointDone;
 
-    /// <summary>For it, that change also lifts Windows' limit of one restore point a day; not where Tunero lifted it before.</summary>
-    public bool LiftsRestorePointLimit => RestorePointPending && PeekBackup(RestorePointFrequencyTweak) is null;
+    /// <summary>For it, that change also lifts Windows' limit of one restore point a day; not where it is lifted already, or its backup is damaged.</summary>
+    public bool LiftsRestorePointLimit => RestorePointPending && PeekBackup(RestorePointFrequencyTweak) is null && !store.IsDamaged(RestorePointFrequencyTweak)
+        && _catalog.Get(RestorePointFrequencyTweak) is { } limit && Expand(limit).Any(a => SafeState(a) == ActionState.NotApplied);
 
     public ActionContext Context => ctx;
     public BackupStore Store => store;
@@ -1076,7 +1077,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         backup.GoneOnVersion = null;
         backup.LeftAt = null;
         // Undone since Windows started and now put back: Windows started with these values and runs with them all along.
-        var inEffect = pendingUndo is { UntilBoot: true } && done.All(a => pendingUndo.Entries.Any(e => e.TargetKey == a.TargetKey));
+        var inEffect = pendingUndo is { InEffect: true } && done.All(a => pendingUndo.Entries.Any(e => e.TargetKey == a.TargetKey));
         if (!inEffect && (t.Restart || t.Verify == "afterRestart" || done.Any(a => a.TakesEffectAfterRestart))) backup.PendingRestartSince = DateTimeOffset.Now;
         // The originals were saved before the first write; this save adds what was written and when.
         var saved = SaveAfterChange(() => store.Save(backup), t.Id);
@@ -1187,7 +1188,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             if (!SaveAfterChange(() => store.Save(backup), t.Id)) errors.Add(new("The backup file could not be updated."));
         }
         // Restored values that take effect after a restart: shown as "off after restart" until then.
-        if (restartBound.Count > 0) SaveAfterChange(() => store.SavePendingUndo(new PendingUndo { TweakId = t.Id, Entries = restartBound, UntilBoot = waitsForBoot }), t.Id);
+        if (restartBound.Count > 0) SaveAfterChange(() => store.SavePendingUndo(new PendingUndo { TweakId = t.Id, Entries = restartBound, UntilBoot = waitsForBoot, InEffect = waitsForBoot && !pending }), t.Id);
         return new RevertResult(errors.Count == 0, skipped, errors) { Restart = restartBound.Count > 0, SignOut = t.SignOut && skipped.Count < backup.Entries.Count };
     }
 

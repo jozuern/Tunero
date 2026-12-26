@@ -122,6 +122,12 @@ public sealed class PendingUndo
     /// </summary>
     public bool UntilBoot { get; init; }
 
+    /// <summary>
+    /// The change was in effect when it was undone: Windows started with its values, so put back before the next start it
+    /// needs none. False when it still waited for a restart itself.
+    /// </summary>
+    public bool InEffect { get; init; }
+
     /// <summary>The restored entries: their originals are what the system will have after the restart.</summary>
     public List<BackupEntry> Entries { get; init; } = [];
 }
