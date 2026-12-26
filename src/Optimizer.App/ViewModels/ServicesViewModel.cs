@@ -30,11 +30,15 @@ public sealed partial class ServiceRowVm : ObservableObject
     private readonly IServiceStartPage _page;
     private bool _suppress;
 
-    public ServiceRowVm(ServiceRow row, string lang, IServiceStartPage page)
+    /// <param name="allowRisky">Expert mode is on: Windows' own services that are not protected can get every start type.</param>
+    public ServiceRowVm(ServiceRow row, string lang, IServiceStartPage page, bool allowRisky = false)
     {
         _page = page;
         Row = row;
-        Note = WithoutName(row.Note?.Text(lang), row.DisplayName);
+        var edit = row.EditWhen(allowRisky);
+        CanEdit = edit == ServiceEdit.Full;
+        // Why a protected service stays as it is, else what the catalog knows about it.
+        Note = row.Protection?.Text(lang) ?? WithoutName(row.Note?.Text(lang), row.DisplayName);
         // A description that only repeats the name ("ChatGPT") adds nothing under it.
         Description = string.Equals(row.Description?.Trim(), row.DisplayName.Trim(), StringComparison.CurrentCultureIgnoreCase) ? null : row.Description;
         StateText = Loc.Instance[row.Running ? "Svc_Running" : "Svc_Stopped"];
@@ -43,23 +47,21 @@ public sealed partial class ServiceRowVm : ObservableObject
         // The state starts this line (the service's name is left out), so it takes the capital letter: "Running, Valve Corp.".
         var state = StartupRow.Capital(StateText);
         SimpleMetaText = string.Join(", ", new[] { state, Publisher }.Where(x => x.Length > 0));
-        CanSetManual = row.Edit == ServiceEdit.ManualOnly && row.Start != ServiceStart.Manual;
+        CanSetManual = edit == ServiceEdit.ManualOnly && row.Start != ServiceStart.Manual;
         // Every row shows its start type in the same combo box, so the column reads the same all the way down: all four
         // start types, the current one and Manual for a Windows service the app explains, or only the current one
         // (disabled, with a lock) when there is nothing to choose. Choosing goes through the same confirmation.
-        Options = row.Edit == ServiceEdit.Full
-            ? [Opt(ServiceStart.Automatic, lang), Opt(ServiceStart.AutomaticDelayed, lang), Opt(ServiceStart.Manual, lang), Opt(ServiceStart.Disabled, lang)]
-            : CanSetManual ? [Opt(ServiceStart.Manual, lang)] : [];
-        LockTip = row.Edit == ServiceEdit.ReadOnly ? Loc.Instance["Svc_LockTipReadOnly"] : Loc.Instance["Svc_LockTipManual"];
+        Options = CanEdit || CanSetManual ? row.Choices(allowRisky).Select(s => Opt(s, lang)).ToList() : [];
+        LockTip = row.Protection is not null ? Note! : Loc.Instance[edit == ServiceEdit.ReadOnly ? "Svc_LockTipExpert" : "Svc_LockTipManual"];
         if (row.Start is { } current && Options.All(o => o.Start != current)) Options = [Opt(current, lang), .. Options];
         _selected = Options.FirstOrDefault(o => o.Start == row.Start);
-        EditText = row.Edit switch
+        EditText = edit switch
         {
-            ServiceEdit.ReadOnly => Loc.Instance["Svc_ReadOnly"],
-            // A warning only when there is something to choose. A service already on Manual says so: its disabled box with
-            // the lock would otherwise look broken.
-            ServiceEdit.ManualOnly => !CanSetManual ? Loc.Instance["Svc_AlreadyManual"] : row.Note?.Mode == ServiceMode.Warn ? Loc.Instance["Svc_Warn"] : null,
-            _ => null,
+            ServiceEdit.ReadOnly => Loc.Instance[row.Protection is not null ? "Svc_ReadOnly" : "Startup_NeedsExpert"],
+            // A service already on Manual says so: its disabled box with the lock would otherwise look broken.
+            ServiceEdit.ManualOnly when !CanSetManual => Loc.Instance["Svc_AlreadyManual"],
+            // A warning only when there is something to choose.
+            _ => row.Note?.Mode == ServiceMode.Warn ? Loc.Instance["Svc_Warn"] : null,
         };
     }
 
@@ -108,7 +110,7 @@ public sealed partial class ServiceRowVm : ObservableObject
 
     public string? EditText { get; }
     public IReadOnlyList<StartOption> Options { get; }
-    public bool CanEdit => Row.Edit == ServiceEdit.Full;
+    public bool CanEdit { get; }
 
     /// <summary>A Windows service the app explains: the only change offered is Manual.</summary>
     public bool CanSetManual { get; }
@@ -212,9 +214,9 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
     internal Func<IReadOnlyList<ServiceRow>> ReadServices { get; init; } = () =>
     {
         var list = ServiceManager.List(services.Context.Services, CatalogData.Current.Services);
-        // Signature decides "Microsoft" for services the catalog does not explain.
+        // The signature decides whose a service is where the catalog does not say it.
         var rows = list.AsParallel().AsOrdered().WithDegreeOfParallelism(SignatureVerifier.Parallelism)
-            .Select(r => r.Note is null ? r with { Signature = SignatureVerifier.VerifyRemembered(r.File) } : r).ToList();
+            .Select(r => r with { Signature = SignatureVerifier.VerifyRemembered(r.File) }).ToList();
         SignatureVerifier.SaveRemembered();
         return rows;
     };
@@ -224,6 +226,7 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
 
     protected override async Task LoadAsync()
     {
+        WatchExpertMode();
         _serviceRows = await Task.Run(ReadServices);
         ShowServices(_serviceRows);
 
@@ -283,6 +286,21 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
         return first ?? new TaskCheck(null, null, verify(null), false);
     }
 
+    private bool _watchingExpertMode;
+
+    /// <summary>Expert mode turned on or off in Settings: what can be chosen follows, from the services and tasks already read.</summary>
+    private void WatchExpertMode()
+    {
+        if (_watchingExpertMode || Owner is not System.ComponentModel.INotifyPropertyChanged host) return;
+        _watchingExpertMode = true;
+        host.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(IPageHost.ExpertMode) || _serviceRows is not { } rows) return;
+            ShowServices(rows);
+            FillTasks();
+        };
+    }
+
     // A language switch builds the rows from the services and tasks already read.
     protected override Task RelabelAsync()
     {
@@ -295,7 +313,7 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
     private void ShowServices(IReadOnlyList<ServiceRow> rows)
     {
         var lang = Lang;
-        _all = rows.OrderBy(r => r.DisplayName, StringComparer.CurrentCultureIgnoreCase).Select(r => new ServiceRowVm(r, lang, this)).ToList();
+        _all = rows.OrderBy(r => r.DisplayName, StringComparer.CurrentCultureIgnoreCase).Select(r => new ServiceRowVm(r, lang, this, Owner.ExpertMode)).ToList();
         services.Search.UpdateRuntime(Optimizer.Core.Search.SearchKind.Service, _all.Select(r => ("Services", r.Name, r.DisplayName, r.Description ?? r.Name)));
         Filter();
     }
@@ -340,7 +358,7 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
                 Suspicious = check?.UserOwnClass == true,
             };
             var path = t.Path;
-            var row = new StartupRow(entry, lang, services, runner, on => TaskSwitched(path, on)) { OwnChange = OwnChange };
+            var row = new StartupRow(entry, lang, services, runner, on => TaskSwitched(path, on), Owner.ExpertMode) { OwnChange = OwnChange };
             if (sameTitles.Contains(entry.Name)) row.ShowFullName();
             if (check is not null)
             {

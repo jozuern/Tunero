@@ -42,6 +42,50 @@ public interface IServiceManager
 
     /// <summary>True when running, false when stopped, null when the service does not exist or is starting or stopping.</summary>
     bool? IsRunning(string name) => null;
+
+    /// <summary>
+    /// The delayed start flag, whatever the start type is: Windows keeps it also for a service set to Manual (BITS), where
+    /// it has no effect. Null when the service does not exist.
+    /// </summary>
+    bool? IsDelayed(string name) => null;
+
+    void SetDelayed(string name, bool delayed) { }
+
+    /// <summary>
+    /// Starts the service and waits until it runs. False when it does not (it refuses, it is turned off, it takes longer
+    /// than <see cref="ControlWait"/>): the start type decides what happens from the next restart on, so nothing here fails.
+    /// </summary>
+    bool TryStart(string name) => false;
+
+    /// <summary>As <see cref="TryStart"/>. A service that others running now need is not stopped, and neither are those.</summary>
+    bool TryStop(string name) => false;
+
+    /// <summary>What Windows has registered about every service and driver, for the dependencies between them.</summary>
+    IReadOnlyList<ServiceConfig> Configs() => [];
+
+    static readonly TimeSpan ControlWait = TimeSpan.FromSeconds(10);
+}
+
+/// <summary>What Windows has registered about a service or a driver (its key below Services).</summary>
+/// <param name="Type">SERVICE_* bits: 0x1 and 0x2 a driver, 0x10 and 0x20 a service, 0x40 a per-user service, with 0x80 one of its instances.</param>
+/// <param name="ErrorControl">What Windows does at startup when the service fails: 0 nothing, 1 writes an event, 2 and 3 starts again with the last known good configuration.</param>
+/// <param name="LaunchProtected">Other than 0: Windows refuses changes by programs that are not protected themselves.</param>
+/// <param name="DependsOn">The services and drivers it needs, without load order groups.</param>
+/// <param name="HasStartTrigger">Windows starts it on an event (a device, a network address), also while it is set to Manual.</param>
+public sealed record ServiceConfig(string Name, ServiceStart Start, int Type, int ErrorControl = 1, int LaunchProtected = 0,
+    IReadOnlyList<string>? DependsOn = null, bool HasStartTrigger = false)
+{
+    public string? DisplayName { get; init; }
+
+    public bool IsDriver => (Type & 0x3) != 0;
+
+    /// <summary>
+    /// A per-user service: Windows makes an instance under a new name (CDPUserSvc_1a2b3c) from this template at each
+    /// sign-in, with the template's start type.
+    /// </summary>
+    public bool IsPerUserTemplate => (Type & 0xC0) == 0x40;
+
+    public bool IsPerUserInstance => (Type & 0x80) != 0;
 }
 
 public interface IPowerManager
@@ -99,7 +143,22 @@ public interface ITaskScheduler
 /// <param name="ComHandler">The CLSID of a COM handler the task runs instead of a program (many of Windows' own tasks), or besides one.</param>
 /// <param name="OtherComHandlers">The CLSIDs of further COM handlers it runs after the first.</param>
 public sealed record ScheduledTaskInfo(string Path, bool Enabled, string? Author, string? Command, string? Arguments, bool AtLogon, bool AtBoot, DateTime? LastRun,
-    IReadOnlyList<(string Command, string? Arguments)>? OtherActions = null, string? ComHandler = null, IReadOnlyList<string>? OtherComHandlers = null);
+    IReadOnlyList<(string Command, string? Arguments)>? OtherActions = null, string? ComHandler = null, IReadOnlyList<string>? OtherComHandlers = null)
+{
+    /// <summary>What starts it, as its registration says; empty when nothing does (another program or a person starts it).</summary>
+    public IReadOnlyList<Startup.TaskTrigger> Triggers { get; init; } = [];
+
+    /// <summary>When Task Scheduler starts it next; null when no trigger gives a time, or the task is off.</summary>
+    public DateTime? NextRun { get; init; }
+
+    public ScheduledTaskState State { get; init; }
+
+    /// <summary>What it is for in its author's words, in Windows' language for one of its own.</summary>
+    public string? Description { get; init; }
+}
+
+/// <summary>TASK_STATE of Task Scheduler.</summary>
+public enum ScheduledTaskState { Unknown, Disabled, Queued, Ready, Running }
 
 public interface IDisplayManager
 {

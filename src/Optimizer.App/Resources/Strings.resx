@@ -967,7 +967,7 @@ These apps are removed for all users and new accounts. Their own data on this PC
   <data name="Svc_Loading" xml:space="preserve"><value>Reading the services and scheduled tasks and checking their signatures.</value></data>
   <data name="Svc_ShowWindows" xml:space="preserve"><value>Show Windows services</value></data>
   <data name="Svc_Rules" xml:space="preserve">
-    <value>Automatic starts with Windows, Automatic (delayed) shortly after, Manual only when a program needs the service, Disabled never. Of Windows' own services, only those Tunero explains can be changed, and only to Manual. Services of other vendors can be set to any start type.</value>
+    <value>Automatic starts with Windows, Automatic (delayed) shortly after, Manual only when a program or Windows needs the service, Disabled never. Of Windows' own services, those Tunero explains can go to Manual. With "Allow risky changes" in Settings the others can get any start type too, except the protected ones, which say why they stay. Services of other vendors can be set to any start type.</value>
   </data>
   <data name="Svc_ReadOnly" xml:space="preserve">
     <value>Not changed here</value>
@@ -985,9 +985,8 @@ These apps are removed for all users and new accounts. Their own data on this PC
   <data name="Task_ShowMicrosoft" xml:space="preserve">
     <value>Show Windows tasks</value>
   </data>
-  <data name="Task_ReadOnlyTip" xml:space="preserve"><value>Tunero does not switch Windows' own tasks or its own.</value></data>
   <data name="Task_Hint" xml:space="preserve">
-    <value>Tasks from other vendors are often updaters and telemetry. Leave the updaters of browsers and security software on: without them these apps may no longer update by themselves. A task you switch off is kept and can be switched on again.</value>
+    <value>Tasks from other vendors are often updaters and telemetry. Leave the updaters of browsers and security software on: without them these apps may no longer update by themselves. A task you switch off is kept and can be switched on again. Windows' own tasks need "Allow risky changes" in Settings, and the protected ones stay on.</value>
   </data>
   <data name="Task_AtLogon" xml:space="preserve">
     <value>At sign-in</value>
@@ -2616,8 +2615,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Confirm_RestorePointLimit" xml:space="preserve"><value>For it, Tunero lifts Windows' limit of one restore point a day; that shows on the Changes page as a change of its own.</value></data>
   <data name="Confirm_ItemsHeader" xml:space="preserve"><value>What changes: {0}</value></data>
   <data name="Confirm_ShowChanges" xml:space="preserve"><value>Show the exact values ({0})</value></data>
-  <data name="Svc_LockTipReadOnly" xml:space="preserve"><value>Tunero has no explanation for this Windows service, so it does not change it.</value></data>
-  <data name="Svc_LockTipManual" xml:space="preserve"><value>Already on Manual, the only start type Tunero offers for this Windows service.</value></data>
+  <data name="Svc_LockTipManual" xml:space="preserve"><value>Already on Manual. Every other start type of this Windows service needs "Allow risky changes" in Settings.</value></data>
   <data name="Svc_FromWindows" xml:space="preserve"><value>Service description:</value></data>
   <data name="Rec_SafetyNote" xml:space="preserve"><value>Before the first change Tunero creates a restore point, or asks you if System Protection is off. Every change then shows up on the Changes page and can be undone there.</value></data>
   <data name="Rec_MeasureFirst" xml:space="preserve"><value>Want to know whether it helps? Measure your game first, then apply.</value></data>
@@ -3763,7 +3761,7 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
     <value>Tunero preselects this PC's edition if it is offered, otherwise Pro. With your own ISO, you choose from the editions it holds.</value>
   </data>
   <data name="Svc_RulesShort" xml:space="preserve">
-    <value>Of Windows' own services, only those Tunero explains can be changed, and only to Manual. A lock means there is nothing to choose.</value>
+    <value>Of Windows' own services, those Tunero explains can go to Manual; "Allow risky changes" in Settings opens the rest. A lock says why there is nothing to choose.</value>
   </data>
   <data name="Debloat_CannotUndoMore" xml:space="preserve">
     <value>Apps that are still in the Microsoft Store can be installed again from the Removed apps section at the end of the list. Tunero offers apps from a reviewed list, never parts of Windows; apps nobody reviewed show only when you turn them on below.</value>
@@ -3827,4 +3825,5 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Import_Why_NoPowerSetting" xml:space="preserve">
     <value>The Windows of this PC does not have this power plan setting.</value>
   </data>
+  <data name="Svc_LockTipExpert" xml:space="preserve"><value>One of Windows' own services. Turn on "Allow risky changes" in Settings to change its start type.</value></data>
 </root>

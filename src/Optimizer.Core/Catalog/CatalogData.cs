@@ -35,6 +35,8 @@ public sealed class CatalogData
     public required GameCatalog Games { get; init; }
     public required Debloat.AppxCatalog Appx { get; init; }
     public required Services.ServiceCatalog Services { get; init; }
+    public required Services.ProtectedServiceCatalog ProtectedServices { get; init; }
+    public required Startup.ProtectedTaskCatalog ProtectedTasks { get; init; }
     public required Apps.AppCatalog Apps { get; init; }
     public required Tools.FeatureCatalog Features { get; init; }
     public required Profiles.ProfileCatalog Profiles { get; init; }
@@ -64,6 +66,8 @@ public sealed class CatalogData
     {
         Appx = Read<Debloat.AppxCatalog>("appx.json"),
         Services = Read<Services.ServiceCatalog>("services.json"),
+        ProtectedServices = Read<Services.ProtectedServiceCatalog>("protected-services.json"),
+        ProtectedTasks = Read<Startup.ProtectedTaskCatalog>("protected-tasks.json"),
         Apps = Read<Apps.AppCatalog>("apps.json"),
         Features = Read<Tools.FeatureCatalog>("features.json"),
         Profiles = Read<Profiles.ProfileCatalog>("profiles.json"),

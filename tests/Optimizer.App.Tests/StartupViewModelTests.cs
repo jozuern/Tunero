@@ -367,13 +367,17 @@ public sealed class StartupViewModelTests : IDisposable
         var off = WindowsTask(enabled: false);
         Assert.False(off.CanToggle);
         Assert.Equal((Loc.Instance["Startup_Disabled"], Loc.Instance["Startup_ReadOnly"]), (off.ReadOnlyState, off.ReadOnlyNote));
-        Assert.Equal(Loc.Instance["Startup_ReadOnlyTip"], off.ReadOnlyTip);
+        // One of the protected tasks: the note's tooltip says why, also in Expert mode.
+        Assert.StartsWith("Windows itself needs it", off.ReadOnlyTip, StringComparison.Ordinal);
+        off.SetExpertMode(true);
+        Assert.False(off.CanToggle);
         Assert.Equal(Loc.Instance["Startup_Enabled"], WindowsTask(enabled: true).ReadOnlyState);
         // A Windows service the catalog keeps read-only: the box with its start type, locked.
         var dhcp = OnPage(Entry(StartupKind.Service, "Dhcp"), Microsoft);
         Assert.Equal((false, null, true, ServiceStart.Automatic), (dhcp.CanToggle, dhcp.ReadOnlyState, dhcp.Service!.IsLocked, dhcp.Service.Selected!.Start));
         var driver = Row(Entry(StartupKind.Driver, "Vendor Driver", enabled: null), Vendor);
         Assert.Equal((null, Loc.Instance["Startup_ReadOnly"]), (driver.ReadOnlyState, driver.ReadOnlyNote));
+        Assert.Equal(Loc.Instance["Startup_ReadOnlyTip"], driver.ReadOnlyTip);
         // A row with a switch needs neither.
         var steam = Row(Entry(StartupKind.RunKey, "Steam"), Vendor);
         Assert.Equal((true, null, null), (steam.CanToggle, steam.ReadOnlyState, steam.ReadOnlyNote));

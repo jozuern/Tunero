@@ -65,7 +65,7 @@ public class ChangeTransferSectionTests
         var targets = new TransferTargets(
             Services:
             [
-                Row("Dhcp", ServiceStart.Automatic, ServiceMode.Protected, @"C:\Windows\System32\dhcpcore.dll"),
+                Row("Dhcp", ServiceStart.Automatic, null, @"C:\Windows\System32\dhcpcore.dll"),
                 Row("VendorUpdater", ServiceStart.Automatic, null, @"C:\Program Files\Vendor\updater.exe"),
             ],
             Startup: [Entry("DHCP Client", "Dhcp"), Entry("Vendor Updater", "VendorUpdater")],
@@ -88,7 +88,7 @@ public class ChangeTransferSectionTests
             [
                 // A third-party service: Manual is allowed and safe, so it goes with the others.
                 Row("VendorUpdater", ServiceStart.Automatic, null, @"C:\Program Files\Vendor\updater.exe"),
-                // A Windows service the catalog does not explain: read-only here, so Disabled is not applied.
+                // A Windows service the catalog does not explain: a risky change, so it is confirmed on its own.
                 Row("SomeVendorSvc", ServiceStart.Automatic, null, @"C:\Windows\System32\svc.dll"),
             ],
             Startup: [new StartupEntry(StartupKind.RunKey, "Steam", "steam.exe -silent", null, @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", Hive.User, true, "run:steam")
@@ -96,11 +96,24 @@ public class ChangeTransferSectionTests
             Apps: []);
         var plan = ChangeTransfer.Plan(file, Catalog, Pro, new HashSet<string>(), targets);
         Assert.Contains(plan.Together, t => t.Actions.OfType<ServiceAction>().Any(a => a.Name == "VendorUpdater" && a.StartType == ServiceStart.Manual));
-        Assert.DoesNotContain(plan.Together.Concat(plan.OneByOne), t => t.Actions.OfType<ServiceAction>().Any(a => a.Name == "SomeVendorSvc"));
+        Assert.DoesNotContain(plan.Together, t => t.Actions.OfType<ServiceAction>().Any(a => a.Name == "SomeVendorSvc"));
+        Assert.Contains(plan.OneByOne, t => t.Risk == Risk.Expert && t.Actions.OfType<ServiceAction>().Any(a => a.Name == "SomeVendorSvc"));
         Assert.Contains(plan.Together, t => t.Actions.OfType<StartupApprovedAction>().Any(a => a.Name == "Steam" && !a.Enabled));
-        // The removed app is not on this PC, and the Windows service may not be disabled here.
-        Assert.Equal(2, plan.NotForThisPc);
+        // The removed app is not on this PC.
+        Assert.Equal(1, plan.NotForThisPc);
         Assert.Empty(plan.Apps);
+    }
+
+    /// <summary>A file cannot turn off what Tunero protects, whatever it says.</summary>
+    [Fact]
+    public void AProtectedServiceIsNotImported()
+    {
+        var file = ChangeTransfer.Create([], new HashSet<string>(), Catalog, [], "2.0.0", "26300.1",
+            new ExportSections(null, [new TransferService("RpcSs", ServiceStart.Disabled)], null)).File;
+        var plan = ChangeTransfer.Plan(file, Catalog, Pro, new HashSet<string>(),
+            new TransferTargets(Services: [Row("RpcSs", ServiceStart.Automatic, null, @"C:\Windows\System32\rpcss.dll")], Startup: [], Apps: []));
+        Assert.Empty(plan.Together.Concat(plan.OneByOne));
+        Assert.Equal(1, plan.NotForThisPc);
     }
 
     [Fact]

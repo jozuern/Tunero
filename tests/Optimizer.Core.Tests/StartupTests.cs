@@ -243,8 +243,8 @@ public class StartupTests
 
     /// <summary>
     /// Every program of a task is its own entry (a second one cannot hide behind a signed first one); a COM handler task
-    /// shows the DLL registered for it; Windows' own tasks are listed but switched only on Services &amp; tasks; tasks of
-    /// other programs are listed whatever starts them, as in Autoruns.
+    /// shows the DLL registered for it; switching one of Windows' own tasks is an Expert change; tasks of other programs
+    /// are listed whatever starts them, as in Autoruns.
     /// </summary>
     [Fact]
     public void TasksShowEveryProgramTheirHandlerAndWhoMaySwitchThem()
@@ -264,7 +264,8 @@ public class StartupTests
         Assert.Equal(2, all.Where(e => e.Target == @"\Vendor\Two").Select(e => e.Key).Distinct().Count());
         var handler = Assert.Single(all, e => e.Target == @"\Microsoft\Windows\Fixture\Handler");
         Assert.Equal(@"C:\Windows\System32\fixture.dll", handler.ImagePath, ignoreCase: true);
-        Assert.Null(StartupTweaks.Set(handler, false));
+        Assert.Equal(Risk.Expert, StartupTweaks.Set(handler, false)!.Risk);
+        Assert.Null(StartupTweaks.Delete(handler));
         Assert.Contains(all, e => e.Target == @"\Vendor\Daily");
         Assert.DoesNotContain(all, e => e.Target == @"\Microsoft\Windows\Fixture\Daily");
         // The startup check counts only what starts with Windows.

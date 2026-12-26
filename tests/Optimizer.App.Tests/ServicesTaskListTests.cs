@@ -89,6 +89,25 @@ public sealed class ServicesTaskListTests : IDisposable
         Assert.Null(page.HiddenTaskMatches);
     }
 
+    /// <summary>
+    /// Windows' own tasks have a switch in Expert mode, except the protected ones, and the rows follow when Expert mode is
+    /// turned on or off in Settings.
+    /// </summary>
+    [Fact]
+    public async Task WindowsTasksAreSwitchedInExpertMode()
+    {
+        _fx.Pc.Tasks.Listed.Add(new ScheduledTaskInfo(@"\Microsoft\Windows\Defrag\ScheduledDefrag", true, "Microsoft", Taskkill, null, false, false, null));
+        _fx.Pc.Tasks.Listed.Add(new ScheduledTaskInfo(@"\Microsoft\Windows\Maps\MapsToastTask", true, "Microsoft", Taskkill, null, false, false, null));
+        _fx.Host.ExpertMode = false;
+        var page = new ServicesViewModel(_fx.Host, _fx.Services, _fx.Runner) { ReadServices = () => [], VerifySignature = Verify, ShowMicrosoftTasks = true };
+        await page.EnsureLoadedAsync();
+        Assert.Equal([false, false], page.Tasks.Select(t => t.CanToggle));
+        Assert.Equal([Loc.Instance["Startup_ReadOnly"], Loc.Instance["Startup_NeedsExpert"]], page.Tasks.Select(t => t.ReadOnlyNote!));
+        _fx.Host.ExpertMode = true;
+        Assert.Equal([false, true], page.Tasks.Select(t => t.CanToggle));
+        _fx.Host.ExpertMode = false;
+    }
+
     /// <summary>The first action that needs a look decides; when none does, the first one (its file and its command).</summary>
     [Fact]
     public void TheActionThatNeedsALookDecides()

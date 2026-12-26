@@ -1,0 +1,256 @@
+{
+  "_comment": "Windows' own services that Tunero never changes, each group with the reason people read (en, de) and where it comes from. Microsoft's two guides are the base (a service marked \"don't disable\" there), and one too many is better than one too few: some are here although Microsoft's guide for embedded devices allows turning them off (sound, Wi-Fi, updates). What a service here depends on is protected too, read from the PC itself (ServiceProtections). A per-user service is listed by its template's name. \"advised\" is not protected: Microsoft's guide says not to turn these off, and the list says so before a change.",
+  "groups": [
+    {
+      "id": "rpc",
+      "en": "Windows and programs talk to each other through it. Without it, much of Windows does not work.",
+      "de": "Darüber sprechen Windows und Programme miteinander. Ohne ihn funktioniert vieles in Windows nicht.",
+      "services": [
+        "RpcSs",
+        "RpcEptMapper",
+        "DcomLaunch",
+        "EventSystem",
+        "COMSysApp",
+        "SENS"
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services",
+        "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+      ]
+    },
+    {
+      "id": "signIn",
+      "en": "Needed for signing in, for your user account or for saved passwords.",
+      "de": "Für die Anmeldung, dein Benutzerkonto oder gespeicherte Kennwörter nötig.",
+      "services": [
+        "LSM",
+        "ProfSvc",
+        "UserManager",
+        "SamSs",
+        "gpsvc",
+        "VaultSvc",
+        "KeyIso",
+        "TokenBroker",
+        "NgcSvc",
+        "NgcCtnrSvc",
+        "wlidsvc",
+        "CredentialEnrollmentManagerUserSvc",
+        "Netlogon",
+        "LocalKdc",
+        "cloudidsvc"
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services",
+        "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+      ]
+    },
+    {
+      "id": "desktop",
+      "en": "Needed by the desktop, the Start menu or apps.",
+      "de": "Der Desktop, das Startmenü oder Apps brauchen ihn.",
+      "services": [
+        "BrokerInfrastructure",
+        "SystemEventsBroker",
+        "TimeBrokerSvc",
+        "CoreMessagingRegistrar",
+        "StateRepository",
+        "AppReadiness",
+        "camsvc",
+        "TextInputManagementService",
+        "TabletInputService",
+        "FontCache",
+        "Themes",
+        "DispBrokerDesktopSvc",
+        "DisplayEnhancementService",
+        "WpnService",
+        "WpnUserService",
+        "UdkUserSvc",
+        "embeddedmode",
+        "Power"
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services",
+        "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+      ]
+    },
+    {
+      "id": "devices",
+      "en": "Windows finds and sets up devices and their drivers with it.",
+      "de": "Damit findet Windows Geräte und richtet sie und ihre Treiber ein.",
+      "services": [
+        "PlugPlay",
+        "DeviceInstall",
+        "DsmSvc",
+        "DevQueryBroker",
+        "hidserv"
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services",
+        "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+      ]
+    },
+    {
+      "id": "sound",
+      "en": "Without it there is no sound on this PC.",
+      "de": "Ohne ihn gibt es auf diesem PC keinen Ton.",
+      "services": [
+        "AudioSrv",
+        "AudioEndpointBuilder"
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services"
+      ]
+    },
+    {
+      "id": "network",
+      "en": "Needed for the network and the internet connection.",
+      "de": "Für das Netzwerk und die Internetverbindung nötig.",
+      "services": [
+        "Dhcp",
+        "Dnscache",
+        "nsi",
+        "NlaSvc",
+        "netprofm",
+        "Netman",
+        "NetSetupSvc",
+        "WlanSvc",
+        "Wcmsvc",
+        "WinHttpAutoProxySvc",
+        "LanmanWorkstation"
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services",
+        "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+      ]
+    },
+    {
+      "id": "security",
+      "en": "Part of the protection of this PC, such as the virus scanner, the firewall or the check of certificates.",
+      "de": "Teil des Schutzes dieses PCs, etwa Virenscanner, Firewall oder Prüfung von Zertifikaten.",
+      "services": [
+        "WinDefend",
+        "WdNisSvc",
+        "MDCoreSvc",
+        "SecurityHealthService",
+        "wscsvc",
+        "Sense",
+        "webthreatdefsvc",
+        "webthreatdefusersvc",
+        "SgrmBroker",
+        "AppIDSvc",
+        "CryptSvc",
+        "BFE",
+        "mpssvc",
+        "mpsdrv",
+        "IKEEXT",
+        "PolicyAgent"
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services",
+        "https://learn.microsoft.com/en-us/windows/win32/services/protecting-anti-malware-services-"
+      ]
+    },
+    {
+      "id": "updates",
+      "en": "Needed for Windows updates, for installing programs or for Store apps.",
+      "de": "Für Windows-Updates, das Installieren von Programmen oder Apps aus dem Store nötig.",
+      "services": [
+        "wuauserv",
+        "UsoSvc",
+        "WaaSMedicSvc",
+        "TrustedInstaller",
+        "BITS",
+        "DoSvc",
+        "msiserver",
+        "AppXSvc",
+        "ClipSVC",
+        "InstallService",
+        "LicenseManager",
+        "sppsvc",
+        "hpatchmon"
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services",
+        "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+      ]
+    },
+    {
+      "id": "storage",
+      "en": "Needed for drives, encryption, backups or restore points.",
+      "de": "Für Laufwerke, Verschlüsselung, Sicherungen oder Wiederherstellungspunkte nötig.",
+      "services": [
+        "StorSvc",
+        "vds",
+        "defragsvc",
+        "svsvc",
+        "smphost",
+        "BDESVC",
+        "EFS",
+        "VSS",
+        "swprv"
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services"
+      ]
+    },
+    {
+      "id": "system",
+      "en": "Windows itself needs it, and Tunero too.",
+      "de": "Windows selbst braucht ihn, und Tunero auch.",
+      "services": [
+        "Winmgmt",
+        "Schedule",
+        "EventLog",
+        "Appinfo"
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services",
+        "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+      ]
+    },
+    {
+      "id": "time",
+      "en": "It keeps the clock of this PC right.",
+      "de": "Er hält die Uhr dieses PCs richtig.",
+      "services": [
+        "W32Time"
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services"
+      ]
+    }
+  ],
+  "advised": {
+    "en": "Microsoft's guide for Windows IoT Enterprise advises against turning this service off.",
+    "de": "Microsofts Leitfaden für Windows IoT Enterprise rät davon ab, diesen Dienst auszuschalten.",
+    "services": [
+      "AarSvc",
+      "AssignedAccessManagerSvc",
+      "CertPropSvc",
+      "diagsvc",
+      "diagnosticshub.standardcollector.service",
+      "DPS",
+      "DsSvc",
+      "DusmSvc",
+      "fhsvc",
+      "GraphicsPerfSvc",
+      "KtmRm",
+      "LxpSvc",
+      "PerfHost",
+      "pla",
+      "seclogon",
+      "SessionEnv",
+      "TermService",
+      "UmRdpService",
+      "WdiSystemHost",
+      "Wecsvc",
+      "WerSvc",
+      "WinRM",
+      "WManSvc",
+      "wmiApSrv"
+    ],
+    "sources": [
+      "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services"
+    ]
+  }
+}

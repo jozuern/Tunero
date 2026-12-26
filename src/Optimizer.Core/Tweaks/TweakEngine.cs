@@ -114,7 +114,19 @@ public sealed record ApplyOptions
 /// <param name="Place">The target in words, for the window.</param>
 public sealed record ChangeFailure(string Reason, string? Key = null, string? Place = null)
 {
+    /// <summary>The reason in the window's language, where Tunero knows it (<see cref="ChangeRefusedException"/>).</summary>
+    public TargetText? Text { get; init; }
+
+    internal static ChangeFailure Of(Exception ex, string? key = null, string? place = null) => new(ex.Message, key, place) { Text = (ex as ChangeRefusedException)?.Reason };
+
     public override string ToString() => Place is null ? Reason : $"{Place}: {Reason}";
+
+    /// <summary>As <see cref="ToString"/>, in the window's language as far as it is known.</summary>
+    public string In(string lang)
+    {
+        var reason = Text is null ? Reason : Docs.Labels.Current.Render(lang, Text);
+        return Place is null ? reason : $"{Docs.Labels.Current.Target(lang, Place)}: {reason}";
+    }
 }
 
 public enum ApplyOutcome { Applied, AppliedIneffective, Blocked, NeedsRestorePointDecision, Failed, NothingToDo }
@@ -129,6 +141,9 @@ public sealed record ApplyResult(ApplyOutcome Outcome, IReadOnlyList<ChangeLine>
 {
     /// <summary><see cref="Error"/> per target; null when nothing failed.</summary>
     public IReadOnlyList<ChangeFailure>? Failures { get; init; }
+
+    /// <summary><see cref="Error"/> in the window's language, where the reason is one Tunero knows.</summary>
+    public string? ErrorIn(string lang) => !LeftChanged && Failures is [{ Text: { } text }] ? Docs.Labels.Current.Render(lang, text) : Error;
 }
 
 public sealed record BatchItemResult(TweakDefinition Tweak, ApplyResult Result);
@@ -822,7 +837,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         catch (Exception ex)
         {
             // Describe or the first save failed: nothing was written.
-            return Abort(new ChangeFailure(ex.Message));
+            return Abort(ChangeFailure.Of(ex));
         }
 
         // Apply in order; on failure roll back what this run changed (per-tweak transaction).
@@ -1048,7 +1063,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             var kept = SaveAfterChange(() => store.Save(backup), t.Id);
             return Fail(t, changes, $"{ex.Message} (rollback failed for {string.Join(", ", stuck.Select(s => s.TargetKey))}; " +
                 (kept ? "the backup is kept, use Undo)" : "the backup could not be updated; it still holds the original values, use Undo)"),
-                [new(ex.Message, failed.TargetKey), .. stuck.Select(s => new ChangeFailure("could not be put back", s.TargetKey))]) with { LeftChanged = true };
+                [ChangeFailure.Of(ex, failed.TargetKey), .. stuck.Select(s => new ChangeFailure("could not be put back", s.TargetKey))]) with { LeftChanged = true };
         }
         // Everything was rolled back: the entries this run added go (with an earlier backup still applied they would
         // read as "reset by Windows"), and the backup goes to history when nothing of this tweak remains applied.
@@ -1059,7 +1074,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             SaveAfterChange(() => store.Archive(t.Id), t.Id);
         else
             SaveAfterChange(() => store.Save(backup), t.Id);
-        return Fail(t, changes, ex.Message, [new(ex.Message, failed.TargetKey)]);
+        return Fail(t, changes, ex.Message, [ChangeFailure.Of(ex, failed.TargetKey)]);
     }
 
     /// <summary>
@@ -1172,7 +1187,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             catch (Exception ex)
             {
                 kept.Add(entry);
-                errors.Add(new(ex.Message, entry.TargetKey, entry.Description));
+                errors.Add(ChangeFailure.Of(ex, entry.TargetKey, entry.Description));
                 Log.Error("engine", $"undo {t.Id} {a.TargetKey} failed", ex);
             }
         }

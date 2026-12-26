@@ -85,75 +85,153 @@ public sealed class SystemRegistryRoots(string? userSid) : IRegistryRoots
 
 public sealed class SystemServiceManager : IServiceManager
 {
-    public bool? IsRunning(string name)
+    private const string ServicesKey = @"SYSTEM\CurrentControlSet\Services";
+
+    public bool? IsRunning(string name) => WithService(name, NativeWrite.ServiceQueryStatus, IsRunning);
+
+    private static bool? IsRunning(IntPtr service) => !NativeWrite.QueryServiceStatus(service, out var status) ? null : status.dwCurrentState switch
     {
-        var scm = NativeWrite.OpenSCManager(null, null, NativeWrite.ScManagerConnect);
-        if (scm == IntPtr.Zero) return null;
-        try
-        {
-            var svc = NativeWrite.OpenService(scm, name, NativeWrite.ServiceQueryStatus);
-            if (svc == IntPtr.Zero) return null;
-            try
-            {
-                if (!NativeWrite.QueryServiceStatus(svc, out var status)) return null;
-                return status.dwCurrentState switch
-                {
-                    NativeWrite.ServiceRunning => true,
-                    NativeWrite.ServiceStopped => false,
-                    _ => null,
-                };
-            }
-            finally
-            {
-                NativeWrite.CloseServiceHandle(svc);
-            }
-        }
-        finally
-        {
-            NativeWrite.CloseServiceHandle(scm);
-        }
-    }
+        NativeWrite.ServiceRunning => true,
+        NativeWrite.ServiceStopped => false,
+        _ => null,
+    };
 
     public ServiceStart? GetStartType(string name)
     {
-        var path = $@"SYSTEM\CurrentControlSet\Services\{name}";
+        var path = $@"{ServicesKey}\{name}";
         if (Reg.HklmInt(path, "Start") is not { } start) return null;
         return start == 2 && Reg.HklmInt(path, "DelayedAutostart") == 1 ? ServiceStart.AutomaticDelayed : (ServiceStart)start;
     }
 
-    public void SetStartType(string name, ServiceStart start)
+    public bool? IsDelayed(string name) => Reg.HklmInt($@"{ServicesKey}\{name}", "Start") is null ? null : Reg.HklmInt($@"{ServicesKey}\{name}", "DelayedAutostart") == 1;
+
+    public void SetStartType(string name, ServiceStart start) => Configure(name, service =>
+    {
+        var type = start == ServiceStart.AutomaticDelayed ? 2u : (uint)start;
+        // ChangeServiceConfig sets the start type; a service Windows protects (WaaSMedicSvc) returns access denied.
+        if (!NativeWrite.ChangeServiceConfig(service, NativeWrite.ServiceNoChange, type, NativeWrite.ServiceNoChange, null, null, IntPtr.Zero, null, null, null, null))
+            throw Refused($"Cannot change start type of \"{name}\"");
+        // The delayed flag only when it changes: writing "not delayed" where the value never existed would leave a
+        // DelayedAutostart=0 behind after an undo.
+        if (type == 2 && IsDelayed(name) != (start == ServiceStart.AutomaticDelayed)) WriteDelayed(service, name, start == ServiceStart.AutomaticDelayed);
+    });
+
+    public void SetDelayed(string name, bool delayed) => Configure(name, service => WriteDelayed(service, name, delayed));
+
+    private static void WriteDelayed(IntPtr service, string name, bool delayed)
+    {
+        var info = new NativeWrite.SERVICE_DELAYED_AUTO_START_INFO { fDelayedAutostart = delayed ? 1 : 0 };
+        if (!NativeWrite.ChangeServiceConfig2(service, NativeWrite.ServiceConfigDelayedAutoStartInfo, ref info)) throw Refused($"Cannot change the delayed start of \"{name}\"");
+    }
+
+    private static void Configure(string name, Action<IntPtr> change)
+    {
+        if (WithService<bool?>(name, NativeWrite.ServiceChangeConfig | NativeWrite.ServiceQueryConfig, service =>
+            {
+                change(service);
+                return true;
+            }) is null) throw Refused($"Cannot open service \"{name}\"");
+    }
+
+    /// <summary>The last error as an exception: a change Windows does not allow says so in the user's language.</summary>
+    private static Exception Refused(string what)
+    {
+        var code = Marshal.GetLastPInvokeError();
+        var error = new Win32Exception(code, $"{what}: {new Win32Exception(code).Message}");
+        return code == NativeWrite.ErrorAccessDenied ? new ChangeRefusedException(TargetText.Of("refused.service"), error) : error;
+    }
+
+    public bool TryStart(string name) => WithService<bool?>(name, NativeWrite.ServiceStart | NativeWrite.ServiceQueryStatus, service =>
+        (NativeWrite.StartService(service, 0, IntPtr.Zero) || Marshal.GetLastPInvokeError() == NativeWrite.ErrorServiceAlreadyRunning) && Reaches(service, running: true)) == true;
+
+    // Windows refuses to stop a service that others running now need; those are not touched.
+    public bool TryStop(string name) => WithService<bool?>(name, NativeWrite.ServiceStop | NativeWrite.ServiceQueryStatus, service =>
+        IsRunning(service) == false || (NativeWrite.ControlService(service, NativeWrite.ServiceControlStop, out _) && Reaches(service, running: false))) == true;
+
+    /// <summary>Waits until the service is where it was sent. One that ends up at the other end (it stopped right after it started) is not.</summary>
+    private static bool Reaches(IntPtr service, bool running)
+    {
+        for (var waited = Stopwatch.StartNew(); waited.Elapsed < IServiceManager.ControlWait; Thread.Sleep(100))
+        {
+            if (IsRunning(service) is not { } now) continue;
+            if (now == running) return true;
+            // Stopping: it can still say "running" for a moment. Starting: "stopped" means that it did not stay.
+            if (running) return false;
+        }
+        return false;
+    }
+
+    /// <summary>Runs <paramref name="use"/> on the service's handle; default when the service cannot be opened (the last error says why).</summary>
+    private static T? WithService<T>(string name, uint access, Func<IntPtr, T> use)
     {
         var scm = NativeWrite.OpenSCManager(null, null, NativeWrite.ScManagerConnect);
-        if (scm == IntPtr.Zero) throw new Win32Exception(Marshal.GetLastPInvokeError());
+        if (scm == IntPtr.Zero) return default;
         try
         {
-            var svc = NativeWrite.OpenService(scm, name, NativeWrite.ServiceChangeConfig | NativeWrite.ServiceQueryConfig);
-            if (svc == IntPtr.Zero) throw new Win32Exception(Marshal.GetLastPInvokeError(), $"Cannot open service \"{name}\"");
+            var service = NativeWrite.OpenService(scm, name, access);
+            var error = Marshal.GetLastPInvokeError();
+            if (service == IntPtr.Zero)
+            {
+                NativeWrite.CloseServiceHandle(scm);
+                scm = IntPtr.Zero;
+                Marshal.SetLastPInvokeError(error);
+                return default;
+            }
             try
             {
-                var type = start == ServiceStart.AutomaticDelayed ? 2u : (uint)start;
-                // ChangeServiceConfig sets the start type; protected services (e.g. WaaSMedicSvc) return access denied.
-                if (!NativeWrite.ChangeServiceConfig(svc, NativeWrite.ServiceNoChange, type, NativeWrite.ServiceNoChange, null, null, IntPtr.Zero, null, null, null, null))
-                    throw new Win32Exception(Marshal.GetLastPInvokeError(), $"Cannot change start type of \"{name}\"");
-                // The delayed flag only when it changes: writing "not delayed" where the value never existed would leave a
-                // DelayedAutostart=0 behind after an undo.
-                var delayedNow = Reg.HklmInt($@"SYSTEM\CurrentControlSet\Services\{name}", "DelayedAutostart") == 1;
-                if (type == 2 && delayedNow != (start == ServiceStart.AutomaticDelayed))
-                {
-                    var info = new NativeWrite.SERVICE_DELAYED_AUTO_START_INFO { fDelayedAutostart = start == ServiceStart.AutomaticDelayed ? 1 : 0 };
-                    if (!NativeWrite.ChangeServiceConfig2(svc, NativeWrite.ServiceConfigDelayedAutoStartInfo, ref info))
-                        throw new Win32Exception(Marshal.GetLastPInvokeError(), $"Cannot change the delayed start of \"{name}\"");
-                }
+                return use(service);
             }
             finally
             {
-                NativeWrite.CloseServiceHandle(svc);
+                NativeWrite.CloseServiceHandle(service);
             }
         }
         finally
         {
-            NativeWrite.CloseServiceHandle(scm);
+            if (scm != IntPtr.Zero) NativeWrite.CloseServiceHandle(scm);
         }
+    }
+
+    public IReadOnlyList<ServiceConfig> Configs()
+    {
+        var list = new List<ServiceConfig>();
+        using var root = Reg.OpenHklm(ServicesKey);
+        foreach (var name in root?.GetSubKeyNames() ?? [])
+        {
+            try
+            {
+                using var key = root!.OpenSubKey(name);
+                if (key?.GetValue("Type") is not int type || key.GetValue("Start") is not int start) continue;
+                var delayed = start == 2 && key.GetValue("DelayedAutostart") is 1;
+                list.Add(new ServiceConfig(name, delayed ? ServiceStart.AutomaticDelayed : (ServiceStart)start, type,
+                    key.GetValue("ErrorControl") is int error ? error : 1,
+                    key.GetValue("LaunchProtected") is int launch ? launch : 0,
+                    // A load order group starts with '+': its members are not named.
+                    (key.GetValue("DependOnService") as string[])?.Where(d => d.Length > 0 && d[0] != '+').ToList(),
+                    StartsOnEvent(key))
+                {
+                    // No list shows drivers or instances by these names, and each one is read from its file.
+                    DisplayName = (type & 0x83) == 0 ? Startup.StartupScanner.ResolveIndirect(key.GetValue("DisplayName")?.ToString()) : null,
+                });
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+            {
+                Log.Debug("services", $"{name} not read: {ex.Message}");
+            }
+        }
+        return list;
+    }
+
+    /// <summary>A trigger with action 1 starts the service, one with action 2 stops it (SERVICE_TRIGGER).</summary>
+    private static bool StartsOnEvent(RegistryKey service)
+    {
+        using var triggers = service.OpenSubKey("TriggerInfo");
+        foreach (var name in triggers?.GetSubKeyNames() ?? [])
+        {
+            using var trigger = triggers!.OpenSubKey(name);
+            if (trigger?.GetValue("Action") is 1) return true;
+        }
+        return false;
     }
 }
 
@@ -300,9 +378,17 @@ public sealed class SystemTaskScheduler : ITaskScheduler
     private static bool IsNotFound(Exception ex) =>
         ex is FileNotFoundException or DirectoryNotFoundException || ex.HResult is unchecked((int)0x80070002) or unchecked((int)0x80070003);
 
+    /// <summary>Some of Windows' own tasks belong to the system alone: an administrator gets "access denied", which is said in words.</summary>
     public void SetEnabled(string path, bool enabled)
     {
-        GetTask(path).Enabled = enabled;
+        try
+        {
+            GetTask(path).Enabled = enabled;
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException || ex.HResult == unchecked((int)0x80070005))
+        {
+            throw new ChangeRefusedException(TargetText.Of("refused.task"), ex);
+        }
         lock (ListGate) _list = null;
     }
 
@@ -409,6 +495,9 @@ public sealed class SystemTaskScheduler : ITaskScheduler
         var enabled = task.Enabled;
         var lastRun = DateTime.FromOADate(task.LastRunTime);
         var lastRunOrNull = lastRun.Year < 2000 ? (DateTime?)null : lastRun;
+        // A trigger that is off still counts for this time (IRegisteredTask.NextRunTime), and so does a task that is off.
+        var nextRun = enabled ? DateTime.FromOADate(task.NextRunTime) : default;
+        var state = task.State is var s and >= 0 and <= TaskSchedulerCom.StateRunning ? (ScheduledTaskState)s : ScheduledTaskState.Unknown;
         System.Xml.Linq.XElement? root;
         try
         {
@@ -418,7 +507,8 @@ public sealed class SystemTaskScheduler : ITaskScheduler
         {
             root = null;
         }
-        if (root is null || root.Name.Namespace != TaskNamespace) return DescribeByProperties(task, path, enabled, lastRunOrNull);
+        if (root is null || root.Name.Namespace != TaskNamespace)
+            return DescribeByProperties(task, path, enabled, lastRunOrNull) with { State = state, NextRun = nextRun.Year < 2000 ? null : nextRun };
 
         var ns = TaskNamespace;
         var triggers = root.Element(ns + "Triggers")?.Elements().Select(e => e.Name.LocalName).ToList() ?? [];
@@ -431,20 +521,36 @@ public sealed class SystemTaskScheduler : ITaskScheduler
             .Where(c => !string.IsNullOrWhiteSpace(c)).ToList() ?? [];
         var author = root.Element(ns + "RegistrationInfo")?.Element(ns + "Author")?.Value;
         if (author?.StartsWith("$(", StringComparison.Ordinal) == true) author = task.Definition.RegistrationInfo.Author;
+        var description = root.Element(ns + "RegistrationInfo")?.Element(ns + "Description")?.Value;
+        if (description?.StartsWith("$(", StringComparison.Ordinal) == true) description = task.Definition.RegistrationInfo.Description;
+        var starts = Startup.TaskTrigger.Read(root);
         return new ScheduledTaskInfo(path, enabled, author, execs.Count > 0 ? execs[0].Item1 : null, execs.Count > 0 ? execs[0].Item2 : null,
-            triggers.Contains("LogonTrigger"), triggers.Contains("BootTrigger"), lastRunOrNull, execs.Skip(1).ToList(), comHandlers.FirstOrDefault(), comHandlers.Skip(1).ToList());
+            triggers.Contains("LogonTrigger"), triggers.Contains("BootTrigger"), lastRunOrNull, execs.Skip(1).ToList(), comHandlers.FirstOrDefault(), comHandlers.Skip(1).ToList())
+        {
+            Triggers = starts,
+            NextRun = nextRun.Year < 2000 || !starts.Any(t => t.Enabled) ? null : nextRun,
+            State = state,
+            Description = string.IsNullOrWhiteSpace(description) || description.StartsWith("$(", StringComparison.Ordinal) ? null : description.Trim(),
+        };
     }
 
     private static ScheduledTaskInfo DescribeByProperties(TaskSchedulerCom.IRegisteredTask task, string path, bool enabled, DateTime? lastRun)
     {
         var definition = task.Definition;
         bool logon = false, boot = false;
+        var starts = new List<Startup.TaskTrigger>();
         var triggers = definition.Triggers;
         for (var i = 1; i <= triggers.Count; i++)
         {
             var t = triggers.Item(i).Type;
             if (t == TaskSchedulerCom.TriggerLogon) logon = true;
             if (t == TaskSchedulerCom.TriggerBoot) boot = true;
+            starts.Add(new Startup.TaskTrigger(t switch
+            {
+                TaskSchedulerCom.TriggerLogon => Startup.TaskTriggerKind.SignIn,
+                TaskSchedulerCom.TriggerBoot => Startup.TaskTriggerKind.Startup,
+                _ => Startup.TaskTriggerKind.Unknown,
+            }));
         }
         var execs = new List<(string Command, string? Arguments)>();
         var comHandlers = new List<string>();
@@ -458,7 +564,11 @@ public sealed class SystemTaskScheduler : ITaskScheduler
                 comHandlers.Add(handler.ClassId);
         }
         return new ScheduledTaskInfo(path, enabled, definition.RegistrationInfo.Author, execs.Count > 0 ? execs[0].Command : null,
-            execs.Count > 0 ? execs[0].Arguments : null, logon, boot, lastRun, execs.Skip(1).ToList(), comHandlers.FirstOrDefault(), comHandlers.Skip(1).ToList());
+            execs.Count > 0 ? execs[0].Arguments : null, logon, boot, lastRun, execs.Skip(1).ToList(), comHandlers.FirstOrDefault(), comHandlers.Skip(1).ToList())
+        {
+            Triggers = starts,
+            Description = definition.RegistrationInfo.Description,
+        };
     }
 
     private static TaskSchedulerCom.IRegisteredTask GetTask(string path)

@@ -323,20 +323,19 @@ public sealed partial class StartupScanner(IRegistryRoots registry, ITaskSchedul
         foreach (var t in tasks.List().Where(include))
         {
             var actions = TaskActions(t);
-            for (var i = 0; i < actions.Count; i++)
-            {
-                var (command, image, keySuffix, userOwnClass) = actions[i];
-                var name = t.Path.TrimStart('\\') + (i == 0 ? "" : $" ({i + 1})");
-                yield return new StartupEntry(StartupKind.LogonTask, name, command, image, t.Path, Hive.Machine, t.Enabled, $"task:{t.Path}{keySuffix}")
-                {
-                    Target = t.Path,
-                    StartsWithWindows = t.AtLogon || t.AtBoot,
-                    AtBootOnly = t.AtBoot && !t.AtLogon,
-                    Suspicious = userOwnClass,
-                };
-            }
+            for (var i = 0; i < actions.Count; i++) yield return TaskEntry(t, actions[i], i);
         }
     }
+
+    /// <summary>The entry of one action of a task; the first one's also stands for the whole task (its switch).</summary>
+    internal static StartupEntry TaskEntry(ScheduledTaskInfo t, TaskAction? action, int index = 0) =>
+        new(StartupKind.LogonTask, t.Path.TrimStart('\\') + (index == 0 ? "" : $" ({index + 1})"), action?.Command, action?.Image, t.Path, Hive.Machine, t.Enabled, $"task:{t.Path}{action?.KeySuffix}")
+        {
+            Target = t.Path,
+            StartsWithWindows = t.AtLogon || t.AtBoot,
+            AtBootOnly = t.AtBoot && !t.AtLogon,
+            Suspicious = action?.UserOwnClass == true,
+        };
 
     /// <summary>
     /// One action of a task: what the row shows as its command, the file it runs and the end of its entry's key.
@@ -804,9 +803,9 @@ public static class StartupTweaks
             {
                 Hive = e.Hive, Path = e.Target!.Split('|')[0], Name = e.Target.Split('|')[1], Enabled = enabled,
             },
-            // Windows' own tasks are switched on Services & tasks, where the catalog says which are safe to turn off (turning
-            // off TextServicesFramework\MsCtfMonitor, for example, stops typing in Start search).
-            StartupKind.LogonTask when StartupScanner.IsWindowsTask(e.Target) || StartupScanner.IsOwnTask(e.Target) => null,
+            // Windows' own tasks: never the ones the catalog protects (turning off TextServicesFramework\MsCtfMonitor, for
+            // example, stops typing in Start search), the others as an Expert change.
+            StartupKind.LogonTask when StartupScanner.IsOwnTask(e.Target) || Catalog.CatalogData.Current.ProtectedTasks.Find(e.Target) is not null => null,
             StartupKind.LogonTask => new ScheduledTaskAction { Path = e.Target!, Enabled = enabled },
             // Blocked shell extensions are listed by CLSID under Shell Extensions\Blocked (read by Explorer at start): the
             // machine's list, or the user's own when only that one blocks the extension (the entry's hive says which).
@@ -820,6 +819,7 @@ public static class StartupTweaks
                 Delete = enabled,
             },
             // Services are set to Manual, never Disabled, so anything that needs them can still start them.
+            StartupKind.Service when Catalog.CatalogData.Current.ProtectedServices.Find(e.Target!) is not null => null,
             StartupKind.Service => new ServiceAction { Name = e.Target!, StartType = enabled ? ServiceStart.Automatic : ServiceStart.Manual },
             StartupKind.ImageHijack when !enabled => new RegistryAction { Hive = Hive.Machine, Path = e.Target!, Name = "Debugger", Delete = true },
             _ => null,
@@ -830,6 +830,7 @@ public static class StartupTweaks
         var risk = e.Kind switch
         {
             StartupKind.ImageHijack => Risk.Expert,
+            StartupKind.LogonTask when StartupScanner.IsWindowsTask(e.Target) => Risk.Expert,
             StartupKind.Service when Catalog.CatalogData.Current.Services.Find(Services.ServiceManager.BaseName(e.Target!))?.Mode == Services.ServiceMode.Warn => Risk.Moderate,
             _ => Risk.Safe,
         };

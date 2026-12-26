@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Optimizer.App.Services;
+using Optimizer.Core;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Apps;
 using Optimizer.Core.Backup;
@@ -47,12 +48,16 @@ public sealed partial class StartupRow : SwitchRow
         var change = entry.Enabled is null || entry.Kind == StartupKind.Service ? null : StartupTweaks.Set(entry, !(entry.Enabled ?? true));
         _switchable = change is not null;
         NeedsExpertMode = change?.EffectiveRisk == Risk.Expert;
+        _protection = entry.Kind == StartupKind.LogonTask ? CatalogData.Current.ProtectedTasks.Find(entry.Target)?.Text(lang) : null;
         UpdateCanToggle();
     }
 
     private readonly bool _switchable;
 
-    /// <summary>The switch makes an Expert change (removing a program redirect): hidden while Expert mode is off, with a note why.</summary>
+    /// <summary>Why one of Windows' own tasks stays as it is.</summary>
+    private readonly string? _protection;
+
+    /// <summary>The switch makes an Expert change (removing a program redirect, one of Windows' own tasks): hidden while Expert mode is off, with a note why.</summary>
     public bool NeedsExpertMode { get; }
 
     private bool _expertMode;
@@ -63,6 +68,7 @@ public sealed partial class StartupRow : SwitchRow
         if (_expertMode == on) return;
         _expertMode = on;
         UpdateCanToggle();
+        if (Service is { } service && ServicePage is { } page) Service = new ServiceRowVm(service.Row, Loc.Instance.Language, page, on);
     }
 
     /// <summary>
@@ -184,7 +190,7 @@ public sealed partial class StartupRow : SwitchRow
         var service = Entry.Kind == StartupKind.Service;
         ReadOnlyState = CanToggle || service || Entry.Enabled is null ? null : Loc.Instance[IsOn ? "Startup_Enabled" : "Startup_Disabled"];
         ReadOnlyNote = CanToggle || service || IsOwnTask ? null : Loc.Instance[_switchable ? "Startup_NeedsExpert" : "Startup_ReadOnly"];
-        ReadOnlyTip = Loc.Instance[_switchable ? "Startup_NeedsExpertTip" : "Startup_ReadOnlyTip"];
+        ReadOnlyTip = _protection ?? Loc.Instance[_switchable ? "Startup_NeedsExpertTip" : "Startup_ReadOnlyTip"];
     }
 
     /// <summary>On or Off where a row has no switch but a state; null otherwise.</summary>
@@ -249,8 +255,8 @@ public sealed partial class StartupRow : SwitchRow
     [ObservableProperty] private string? _readOnlyNote;
 
     /// <summary>
-    /// The note's tooltip, in step with it: an Expert switch says Expert mode brings it, every other row that Tunero
-    /// does not switch it at all.
+    /// The note's tooltip, in step with it: an Expert switch says Expert mode brings it, a protected task why it stays,
+    /// every other row that Tunero does not switch it at all.
     /// </summary>
     [ObservableProperty] private string _readOnlyTip = "";
 
@@ -426,15 +432,20 @@ public sealed partial class StartupRow : SwitchRow
     /// <param name="fileDescription">The file's description (<see cref="FileDescription"/>), read with the signature; null leaves the name.</param>
     /// <param name="program">What Tunero knows about the program (<see cref="StartupProgramCatalog.Find(SignatureInfo, StartupEntry)"/>).</param>
     /// <param name="start">A service's exact start type (the scan tells only automatic from the others).</param>
-    public void SetSignature(SignatureInfo s, bool runsScriptHost, string lang, string? fileDescription = null, StartupProgram? program = null, ServiceStart? start = null)
+    /// <param name="facts">What this PC has registered about the services: a protected one says why it stays.</param>
+    public void SetSignature(SignatureInfo s, bool runsScriptHost, string lang, string? fileDescription = null, StartupProgram? program = null, ServiceStart? start = null,
+        ServiceFacts? facts = null)
     {
         if (!IsOwnTask && FriendlierName(Name, fileDescription) is { } friendlier) DisplayName = friendlier;
         _runsScriptHost = runsScriptHost;
         _signatureStatus = s.Status;
         IsMicrosoft = s.IsMicrosoft;
         if (Entry is { Kind: StartupKind.Service, Target: { } service } && ServicePage is { } page)
-            Service = new ServiceRowVm(new ServiceRow(service, Entry.Name, null, start ?? (Entry.Enabled == true ? ServiceStart.Automatic : null), Running: false, Entry.Command,
-                Entry.ImagePath, CatalogData.Current.Services.Find(ServiceManager.BaseName(service))) { Signature = s }, lang, page);
+        {
+            var row = new ServiceRow(service, Entry.Name, null, start ?? (Entry.Enabled == true ? ServiceStart.Automatic : null), Running: false, Entry.Command,
+                Entry.ImagePath, CatalogData.Current.Services.Find(ServiceManager.BaseName(service))) { Signature = s };
+            Service = new ServiceRowVm(facts?.AddTo(row) ?? row, lang, page, _expertMode);
+        }
         // A task whose COM handler is registered in a way Tunero does not know: no file was looked for, so none is missing.
         var unknown = Entry.Kind == StartupKind.LogonTask && Entry.ImagePath is null && s.Status == SignatureStatus.NotFound;
         PublisherText = s.Publisher ?? (unknown ? Capital(Loc.Instance["Startup_UnknownProgramLine"]) : Loc.Instance["Startup_NoPublisher"]);
@@ -715,8 +726,10 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
         var looked = new Dictionary<string, (VirusTotalResult Result, FileState File)>(_virusTotal, StringComparer.OrdinalIgnoreCase);
         try
         {
+            ServiceFacts? facts = null;
             var signatures = await Task.Run(() =>
             {
+                if (rows.Any(r => r.Entry.Kind == StartupKind.Service)) facts = new ServiceFacts(services.Context.Services.Configs(), []);
                 var read = rows.AsParallel().AsOrdered().WithDegreeOfParallelism(SignatureVerifier.Parallelism)
                     .Select(row =>
                     {
@@ -732,7 +745,7 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
             });
             for (var i = 0; i < rows.Count; i++)
             {
-                rows[i].SetSignature(signatures[i].Signature, signatures[i].ScriptHost, lang, signatures[i].Description, signatures[i].Program, signatures[i].Start);
+                rows[i].SetSignature(signatures[i].Signature, signatures[i].ScriptHost, lang, signatures[i].Description, signatures[i].Program, signatures[i].Start, facts);
                 if (signatures[i].VirusTotal is { } result) rows[i].ShowVirusTotal(result, lang);
             }
         }

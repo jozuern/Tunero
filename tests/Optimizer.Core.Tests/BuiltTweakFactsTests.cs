@@ -187,6 +187,7 @@ public class BuiltTweakFactsTests
         yield return Entry(StartupKind.RunKey, $@"HKLM\{run}", $@"{approved}\Run");
         yield return Entry(StartupKind.StartupFolder, folder, $@"{approved}\StartupFolder|App.lnk");
         yield return Entry(StartupKind.LogonTask, "Task Scheduler", @"\Vendor\App");
+        yield return Entry(StartupKind.LogonTask, "Task Scheduler", @"\Microsoft\Windows\Maps\MapsToastTask");
         yield return Entry(StartupKind.ShellExtension, "HKLM", "{11111111-2222-3333-4444-555555555555}");
         yield return Entry(StartupKind.Service, "HKLM", "VendorUpdater");
         // One the service list warns about.

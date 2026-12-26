@@ -1,441 +1,59 @@
 {
-  "_comment": "Service explanations for the services manager. protected = never changed here; manualOk = can be set to Manual; warn = can be changed, the note says what stops working. Unknown Microsoft services are read-only; unknown third-party services can get any start type. Kernel drivers (mpsdrv, vgk, FACEIT) never appear in the list; they stay here as documentation.",
+  "_comment": "What Tunero knows about single services, for the services list. manualOk = Windows' own, fine on Manual; warn = the note says what stops working; tweak = Windows' own, changed by a tweak of the catalog, which also undoes it. vendor = another vendor's service: any start type, the note only says what it is for. Everything else of Windows and every other start type needs \"Allow risky changes\"; protected-services.json lists what is never changed. Unknown services of other vendors can get any start type. Kernel drivers (vgk, FACEIT) never appear in the services list.",
   "services": [
     {
-      "name": "RpcSs",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "RpcEptMapper",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "DcomLaunch",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "LSM",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "BrokerInfrastructure",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "SamSs",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "EventLog",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "PlugPlay",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "Power",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "ProfSvc",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "Schedule",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "Winmgmt",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "CryptSvc",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "Dhcp",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "Dnscache",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "nsi",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "BFE",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "mpssvc",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "WinDefend",
-      "mode": "protected",
-      "en": "Part of Windows Security. Changing it can weaken the protection of this PC.",
-      "de": "Teil der Windows-Sicherheit. Eine Änderung kann den Schutz dieses PCs schwächen."
-    },
-    {
-      "name": "SecurityHealthService",
-      "mode": "protected",
-      "en": "Part of Windows Security. Changing it can weaken the protection of this PC.",
-      "de": "Teil der Windows-Sicherheit. Eine Änderung kann den Schutz dieses PCs schwächen."
-    },
-    {
-      "name": "wscsvc",
-      "mode": "protected",
-      "en": "Part of Windows Security. Changing it can weaken the protection of this PC.",
-      "de": "Teil der Windows-Sicherheit. Eine Änderung kann den Schutz dieses PCs schwächen."
-    },
-    {
-      "name": "AudioSrv",
-      "mode": "protected",
-      "en": "Windows audio. Changing it stops sound on this PC.",
-      "de": "Windows-Audio. Eine Änderung schaltet den Ton auf diesem PC ab."
-    },
-    {
-      "name": "AudioEndpointBuilder",
-      "mode": "protected",
-      "en": "Windows audio. Changing it stops sound on this PC.",
-      "de": "Windows-Audio. Eine Änderung schaltet den Ton auf diesem PC ab."
-    },
-    {
-      "name": "UserManager",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "CoreMessagingRegistrar",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "SystemEventsBroker",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "StateRepository",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "TimeBrokerSvc",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "gpsvc",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "wuauserv",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "WaaSMedicSvc",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "TrustedInstaller",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "msiserver",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "AppXSvc",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "ClipSVC",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "TokenBroker",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "camsvc",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "netprofm",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "NlaSvc",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "LanmanWorkstation",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "KeyIso",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "VaultSvc",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "DeviceInstall",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "DsmSvc",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "BITS",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "UsoSvc",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "Appinfo",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "AppIDSvc",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "EventSystem",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "FontCache",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "ShellHWDetection",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "Themes",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "TextInputManagementService",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "WlanSvc",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "Wcmsvc",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "WinHttpAutoProxySvc",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "mpsdrv",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "Sense",
-      "mode": "protected",
-      "en": "Part of Windows Security. Changing it can weaken the protection of this PC.",
-      "de": "Teil der Windows-Sicherheit. Eine Änderung kann den Schutz dieses PCs schwächen."
-    },
-    {
-      "name": "WdNisSvc",
-      "mode": "protected",
-      "en": "Part of Windows Security. Changing it can weaken the protection of this PC.",
-      "de": "Teil der Windows-Sicherheit. Eine Änderung kann den Schutz dieses PCs schwächen."
-    },
-    {
-      "name": "TabletInputService",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "InstallService",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "DispBrokerDesktopSvc",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "DisplayEnhancementService",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "CDPSvc",
-      "mode": "protected",
-      "en": "Part of Windows that other parts depend on. Changing it can break sign-in, networking, updates or the Start menu.",
-      "de": "Teil von Windows, von dem andere Teile abhängen. Eine Änderung kann Anmeldung, Netzwerk, Updates oder das Startmenü beschädigen."
-    },
-    {
-      "name": "webthreatdefsvc",
-      "mode": "protected",
-      "en": "Part of Windows Security. Changing it can weaken the protection of this PC.",
-      "de": "Teil der Windows-Sicherheit. Eine Änderung kann den Schutz dieses PCs schwächen."
-    },
-    {
       "name": "vgc",
-      "mode": "protected",
+      "mode": "warn",
+      "vendor": true,
       "en": "Anti-cheat service. Games that use it do not start without it.",
       "de": "Anti-Cheat-Dienst. Spiele, die ihn nutzen, starten ohne ihn nicht."
     },
     {
       "name": "vgk",
-      "mode": "protected",
+      "mode": "warn",
+      "vendor": true,
       "en": "Anti-cheat service. Games that use it do not start without it.",
       "de": "Anti-Cheat-Dienst. Spiele, die ihn nutzen, starten ohne ihn nicht."
     },
     {
       "name": "EasyAntiCheat",
-      "mode": "protected",
+      "mode": "warn",
+      "vendor": true,
       "en": "Anti-cheat service. Games that use it do not start without it.",
       "de": "Anti-Cheat-Dienst. Spiele, die ihn nutzen, starten ohne ihn nicht."
     },
     {
       "name": "EasyAntiCheat_EOS",
-      "mode": "protected",
+      "mode": "warn",
+      "vendor": true,
       "en": "Anti-cheat service. Games that use it do not start without it.",
       "de": "Anti-Cheat-Dienst. Spiele, die ihn nutzen, starten ohne ihn nicht."
     },
     {
       "name": "BEService",
-      "mode": "protected",
+      "mode": "warn",
+      "vendor": true,
       "en": "Anti-cheat service. Games that use it do not start without it.",
       "de": "Anti-Cheat-Dienst. Spiele, die ihn nutzen, starten ohne ihn nicht."
     },
     {
       "name": "FACEIT",
-      "mode": "protected",
+      "mode": "warn",
+      "vendor": true,
       "en": "Anti-cheat service. Games that use it do not start without it.",
       "de": "Anti-Cheat-Dienst. Spiele, die ihn nutzen, starten ohne ihn nicht."
     },
     {
       "name": "FACEITService",
-      "mode": "protected",
+      "mode": "warn",
+      "vendor": true,
       "en": "Anti-cheat service. Games that use it do not start without it.",
       "de": "Anti-Cheat-Dienst. Spiele, die ihn nutzen, starten ohne ihn nicht."
     },
     {
       "name": "EAAntiCheatService",
-      "mode": "protected",
+      "mode": "warn",
+      "vendor": true,
       "en": "Anti-cheat service. Games that use it do not start without it.",
       "de": "Anti-Cheat-Dienst. Spiele, die ihn nutzen, starten ohne ihn nicht."
     },
@@ -579,15 +197,15 @@
     },
     {
       "name": "DiagTrack",
-      "mode": "protected",
-      "en": "Connected User Experiences and Telemetry: sends diagnostic data. Turned off together with its policy by the tweak Telemetry to minimum (Tweaks, Privacy), which also undoes it; not changed here, so the two never record different originals.",
-      "de": "Benutzererfahrung und Telemetrie im verbundenen Modus: sendet Diagnosedaten. Wird zusammen mit seiner Richtlinie vom Tweak Telemetrie auf Minimum (Tweaks, Datenschutz) ausgeschaltet, der es auch rückgängig macht; hier nicht änderbar, damit beide nie unterschiedliche Ausgangswerte speichern."
+      "mode": "tweak",
+      "en": "Connected User Experiences and Telemetry: sends diagnostic data. The tweak Telemetry to minimum (Tweaks, Privacy) turns it off together with its policy and undoes both, so it is the better way.",
+      "de": "Benutzererfahrung und Telemetrie im verbundenen Modus: sendet Diagnosedaten. Der Tweak Telemetrie auf Minimum (Tweaks, Datenschutz) schaltet ihn zusammen mit seiner Richtlinie aus und macht beides rückgängig, das ist der bessere Weg."
     },
     {
       "name": "SysMain",
-      "mode": "protected",
-      "en": "SysMain (Superfetch): preloads frequently used programs. Only the tweak SysMain (Superfetch) off (Tweaks, Memory) turns it off and undoes it, so the two never record different originals. The tweak is offered only on PCs without a hard disk: preloading was designed for hard disks.",
-      "de": "SysMain (Superfetch): lädt häufig genutzte Programme vor. Nur der Tweak SysMain (Superfetch) aus (Tweaks, RAM) schaltet es aus und macht es rückgängig, damit beide nie unterschiedliche Ausgangswerte speichern. Den Tweak gibt es nur auf PCs ohne Festplatte (HDD): Das Vorladen wurde für Festplatten entwickelt."
+      "mode": "tweak",
+      "en": "SysMain (Superfetch): preloads frequently used programs. The tweak SysMain (Superfetch) off (Tweaks, Memory) turns it off and undoes it. It is offered only on PCs without a hard disk: preloading was designed for hard disks.",
+      "de": "SysMain (Superfetch): lädt häufig genutzte Programme vor. Der Tweak SysMain (Superfetch) aus (Tweaks, RAM) schaltet es aus und macht es rückgängig. Es gibt ihn nur auf PCs ohne Festplatte (HDD): Das Vorladen wurde für Festplatten entwickelt."
     },
     {
       "name": "edgeupdate",
@@ -603,19 +221,22 @@
     },
     {
       "name": "Steam Client Service",
-      "mode": "protected",
+      "mode": "warn",
+      "vendor": true,
       "en": "Steam Client Service: Steam starts it when needed for installs and anti-cheat.",
       "de": "Steam-Clientdienst: Steam startet ihn bei Bedarf für Installationen und Anti-Cheat."
     },
     {
       "name": "NVDisplay.ContainerLocalSystem",
-      "mode": "protected",
+      "mode": "warn",
+      "vendor": true,
       "en": "NVIDIA Display Container: needed for the NVIDIA Control Panel and display settings.",
       "de": "NVIDIA Display Container: für die NVIDIA Systemsteuerung und Anzeigeeinstellungen nötig."
     },
     {
       "name": "AMD External Events Utility",
-      "mode": "protected",
+      "mode": "warn",
+      "vendor": true,
       "en": "AMD External Events Utility: needed for FreeSync and display features of AMD Software.",
       "de": "AMD External Events Utility: für FreeSync und Anzeigefunktionen von AMD Software nötig."
     }

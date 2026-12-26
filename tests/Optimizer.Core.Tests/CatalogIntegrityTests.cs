@@ -194,7 +194,7 @@ public partial class CatalogIntegrityTests(ITestOutputHelper output)
     {
         var types = new Dictionary<string, Type>
         {
-            ["appx.json"] = typeof(Debloat.AppxCatalog), ["services.json"] = typeof(Services.ServiceCatalog), ["apps.json"] = typeof(Apps.AppCatalog),
+            ["appx.json"] = typeof(Debloat.AppxCatalog), ["services.json"] = typeof(Services.ServiceCatalog), ["protected-services.json"] = typeof(Services.ProtectedServiceCatalog), ["protected-tasks.json"] = typeof(Startup.ProtectedTaskCatalog), ["apps.json"] = typeof(Apps.AppCatalog),
             ["features.json"] = typeof(Tools.FeatureCatalog), ["profiles.json"] = typeof(Profiles.ProfileCatalog), ["gpu.json"] = typeof(Catalog.GpuCatalog),
             ["stopcodes.json"] = typeof(Catalog.StopCodeCatalog), ["cpu.json"] = typeof(Catalog.CpuCatalog), ["ram.json"] = typeof(Catalog.RamCatalog), ["anticheat.json"] = typeof(Catalog.AntiCheatCatalog),
             ["bios.json"] = typeof(Catalog.BiosCatalog), ["systems.json"] = typeof(Catalog.SystemsCatalog), ["findings.json"] = typeof(Findings.FindingGuide), ["storage.json"] = typeof(Catalog.StorageCatalog), ["ssdfirmware.json"] = typeof(Catalog.SsdFirmwareCatalog), ["knownissues.json"] = typeof(Catalog.KnownIssueCatalog),

@@ -8,22 +8,67 @@ public sealed class ServiceAction : TweakAction
     public string Name { get; init; } = "";
     public ServiceStart StartType { get; init; } = ServiceStart.Manual;
 
+    /// <summary>
+    /// Stops the service as well, so that turning it off counts now. Left alone when another running service needs it or it
+    /// does not stop: Windows does not start it again at the next restart. Left out of backups and files when not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool StopNow { get; init; }
+
     public override string TargetKey => $"svc:{Name}".ToLowerInvariant();
     public override TargetText TargetLabel(ActionContext c) => TargetText.Of("target.service", Name);
 
-    public override StoredValue Desired(ActionContext c) => new(true, "service", StartType.ToString());
+    private const string Kind = "service", RunningPart = "running", DelayedPart = "delayed";
 
-    public override StoredValue? Read(ActionContext c) =>
-        c.Services.GetStartType(Name) is { } s ? new StoredValue(true, "service", s.ToString()) : null;
+    public override StoredValue Desired(ActionContext c) => new(true, Kind, StartType.ToString());
 
-    public override void Apply(ActionContext c) => c.Services.SetStartType(Name, StartType);
+    /// <summary>
+    /// The start type is the value. Whether the service ran and its delayed flag (which Windows keeps also for one on
+    /// Manual) go along in the kind, "service;running=1;delayed=0": undo needs both, and neither makes a change of the
+    /// start type look like another one.
+    /// </summary>
+    public override StoredValue? Read(ActionContext c)
+    {
+        if (c.Services.GetStartType(Name) is not { } start) return null;
+        var kind = Kind;
+        if (c.Services.IsRunning(Name) is { } running) kind += $";{RunningPart}={(running ? 1 : 0)}";
+        if (c.Services.IsDelayed(Name) is { } delayed) kind += $";{DelayedPart}={(delayed ? 1 : 0)}";
+        return new StoredValue(true, kind, start.ToString());
+    }
 
-    /// <summary>A service that was uninstalled since has nothing to restore (undo would otherwise fail on every attempt).</summary>
+    /// <summary>What the kind of a stored value says; null in backups of versions that did not record it.</summary>
+    internal static bool? Part(StoredValue value, string name) =>
+        value.Kind?.Split(';').FirstOrDefault(p => p.StartsWith(name + "=", StringComparison.Ordinal)) is { } part ? part.EndsWith('1') : null;
+
+    public override void Apply(ActionContext c)
+    {
+        c.Services.SetStartType(Name, StartType);
+        if (StopNow && c.Services.IsRunning(Name) != false && !c.Services.TryStop(Name))
+            Logging.Log.Info("services", $"{Name} still runs; it is not started again at the next restart");
+    }
+
+    /// <summary>
+    /// The start type, the delayed flag and whether it ran. Only what the change can have caused: a service that did not
+    /// run is stopped only when Windows started it because it was set to Automatic since. Starting and stopping can fail
+    /// for reasons of the service (a device is gone), and the start type is back then all the same. A service that was
+    /// uninstalled since has nothing to restore (undo would otherwise fail on every attempt).
+    /// </summary>
     public override void Restore(ActionContext c, StoredValue original)
     {
-        if (c.Services.GetStartType(Name) is null) return;
-        if (original.Existed && Enum.TryParse<ServiceStart>(original.Data, out var s)) c.Services.SetStartType(Name, s);
+        if (c.Services.GetStartType(Name) is not { } changed) return;
+        if (!original.Existed || !Enum.TryParse<ServiceStart>(original.Data, out var start)) return;
+        c.Services.SetStartType(Name, start);
+        if (Part(original, DelayedPart) is { } delayed && c.Services.IsDelayed(Name) is { } now && now != delayed) c.Services.SetDelayed(Name, delayed);
+        var done = Part(original, RunningPart) switch
+        {
+            true when c.Services.IsRunning(Name) == false => c.Services.TryStart(Name),
+            false when IsAutomatic(changed) && !IsAutomatic(start) && c.Services.IsRunning(Name) == true => c.Services.TryStop(Name),
+            _ => true,
+        };
+        if (!done) Logging.Log.Info("services", $"{Name}: the start type is back, but it did not {(Part(original, RunningPart) == true ? "start" : "stop")}");
     }
+
+    private static bool IsAutomatic(ServiceStart start) => start is ServiceStart.Automatic or ServiceStart.AutomaticDelayed;
 }
 
 /// <summary>
@@ -457,12 +502,19 @@ public sealed class ScheduledTaskAction : TweakAction
     public override StoredValue? Read(ActionContext c) =>
         c.Tasks.IsEnabled(Path) is { } e ? new StoredValue(true, "task", e ? "Enabled" : "Disabled") : null;
 
-    public override void Apply(ActionContext c) => c.Tasks.SetEnabled(Path, Enabled);
+    public override void Apply(ActionContext c) => Set(c, Enabled);
 
     /// <summary>A task that was removed since (by an update or its app) has nothing to restore.</summary>
     public override void Restore(ActionContext c, StoredValue original)
     {
-        if (original.Existed && c.Tasks.IsEnabled(Path) is not null) c.Tasks.SetEnabled(Path, original.Data == "Enabled");
+        if (original.Existed && c.Tasks.IsEnabled(Path) is not null) Set(c, original.Data == "Enabled");
+    }
+
+    /// <summary>Read back: a task Windows keeps as it is would otherwise pass as changed.</summary>
+    private void Set(ActionContext c, bool enabled)
+    {
+        c.Tasks.SetEnabled(Path, enabled);
+        if (c.Tasks.IsEnabled(Path) is { } now && now != enabled) throw new ChangeRefusedException(TargetText.Of("refused.taskStays"));
     }
 }
 

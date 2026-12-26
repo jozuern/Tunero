@@ -967,7 +967,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Mit den Apps werd
   <data name="Svc_Loading" xml:space="preserve"><value>Tunero liest die Dienste und geplanten Aufgaben und prüft ihre Signaturen.</value></data>
   <data name="Svc_ShowWindows" xml:space="preserve"><value>Windows-Dienste zeigen</value></data>
   <data name="Svc_Rules" xml:space="preserve">
-    <value>Automatisch: Start mit Windows. Automatisch (verzögert): kurz danach. Manuell: nur, wenn ein Programm den Dienst braucht. Deaktiviert: nie. Von den eigenen Diensten von Windows lassen sich nur die ändern, die Tunero erklärt, und nur auf Manuell. Bei Diensten anderer Hersteller ist jeder Starttyp möglich.</value>
+    <value>Automatisch: Start mit Windows. Automatisch (verzögert): kurz danach. Manuell: nur, wenn ein Programm oder Windows den Dienst braucht. Deaktiviert: nie. Von den eigenen Diensten von Windows lassen sich die auf Manuell stellen, die Tunero erklärt. Mit „Riskante Änderungen erlauben“ in den Einstellungen ist auch bei den übrigen jeder Starttyp möglich, außer bei den geschützten, die sagen, warum sie bleiben. Bei Diensten anderer Hersteller ist jeder Starttyp möglich.</value>
   </data>
   <data name="Svc_ReadOnly" xml:space="preserve">
     <value>Hier nicht änderbar</value>
@@ -985,9 +985,8 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Mit den Apps werd
   <data name="Task_ShowMicrosoft" xml:space="preserve">
     <value>Windows-Aufgaben zeigen</value>
   </data>
-  <data name="Task_ReadOnlyTip" xml:space="preserve"><value>Tunero schaltet weder Windows-eigene Aufgaben noch seine eigene um.</value></data>
   <data name="Task_Hint" xml:space="preserve">
-    <value>Aufgaben anderer Hersteller sind oft Updater und Telemetrie. Lass die Updater von Browsern und Sicherheitssoftware an: Ohne sie aktualisieren sich diese Apps womöglich nicht mehr von selbst. Abgeschaltete Aufgaben bleiben erhalten und lassen sich wieder einschalten.</value>
+    <value>Aufgaben anderer Hersteller sind oft Updater und Telemetrie. Lass die Updater von Browsern und Sicherheitssoftware an: Ohne sie aktualisieren sich diese Apps womöglich nicht mehr von selbst. Abgeschaltete Aufgaben bleiben erhalten und lassen sich wieder einschalten. Windows-eigene Aufgaben brauchen „Riskante Änderungen erlauben“ in den Einstellungen, und die geschützten bleiben an.</value>
   </data>
   <data name="Task_AtLogon" xml:space="preserve">
     <value>Bei der Anmeldung</value>
@@ -2616,8 +2615,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Confirm_RestorePointLimit" xml:space="preserve"><value>Dafür hebt Tunero das Windows-Limit von einem Wiederherstellungspunkt pro Tag auf; das erscheint auf der Seite „Änderungen“ als eigene Änderung.</value></data>
   <data name="Confirm_ItemsHeader" xml:space="preserve"><value>Was sich ändert: {0}</value></data>
   <data name="Confirm_ShowChanges" xml:space="preserve"><value>Genaue Werte zeigen ({0})</value></data>
-  <data name="Svc_LockTipReadOnly" xml:space="preserve"><value>Für diesen Windows-Dienst hat Tunero keine Erklärung und ändert ihn deshalb nicht.</value></data>
-  <data name="Svc_LockTipManual" xml:space="preserve"><value>Schon auf Manuell, der einzige Starttyp, den Tunero für diesen Windows-Dienst anbietet.</value></data>
+  <data name="Svc_LockTipManual" xml:space="preserve"><value>Schon auf Manuell. Jeder andere Starttyp dieses Windows-Dienstes braucht „Riskante Änderungen erlauben“ in den Einstellungen.</value></data>
   <data name="Svc_FromWindows" xml:space="preserve"><value>Dienstbeschreibung:</value></data>
   <data name="Rec_SafetyNote" xml:space="preserve"><value>Vor der ersten Änderung erstellt Tunero einen Wiederherstellungspunkt oder fragt dich, wenn der Computerschutz aus ist. Jede Änderung steht danach auf der Seite „Änderungen“ und lässt sich dort rückgängig machen.</value></data>
   <data name="Rec_MeasureFirst" xml:space="preserve"><value>Willst du wissen, ob es hilft? Miss zuerst dein Spiel und wende die Änderungen danach an.</value></data>
@@ -3763,7 +3761,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
     <value>Vorausgewählt ist die Edition dieses PCs, wenn sie angeboten wird, sonst Pro. Bei einer eigenen ISO stehen ihre Editionen zur Wahl.</value>
   </data>
   <data name="Svc_RulesShort" xml:space="preserve">
-    <value>Von den eigenen Diensten von Windows lassen sich nur die ändern, die Tunero erklärt, und nur auf Manuell. Ein Schloss heißt: Es gibt nichts zur Auswahl.</value>
+    <value>Von den eigenen Diensten von Windows lassen sich die auf Manuell stellen, die Tunero erklärt. Für die übrigen gibt es „Riskante Änderungen erlauben“ in den Einstellungen. Ein Schloss sagt, warum es nichts zur Auswahl gibt.</value>
   </data>
   <data name="Debloat_CannotUndoMore" xml:space="preserve">
     <value>Apps, die es noch im Microsoft Store gibt, installierst du über den Abschnitt „Entfernte Apps“ am Ende der Liste wieder. Tunero bietet Apps aus einer geprüften Liste an, nie Teile von Windows. Nicht geprüfte Apps erscheinen nur, wenn du sie unten einblendest.</value>
@@ -3827,4 +3825,5 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Import_Why_NoPowerSetting" xml:space="preserve">
     <value>Das Windows dieses PCs hat diese Einstellung des Energiesparplans nicht.</value>
   </data>
+  <data name="Svc_LockTipExpert" xml:space="preserve"><value>Einer der eigenen Dienste von Windows. Mit „Riskante Änderungen erlauben“ in den Einstellungen kannst du seinen Starttyp ändern.</value></data>
 </root>

@@ -83,21 +83,48 @@ public sealed class ServiceStartTests : IDisposable
 
     /// <summary>
     /// A Windows service Tunero explains: Manual offered with the catalog's warning, and once it is on Manual a caption
-    /// that says there is nothing to change (the locked box alone would look broken). Unexplained ones say they are not
-    /// changed here.
+    /// that says there is nothing to change (the locked box alone would look broken). The others say that Expert mode
+    /// changes them, and with it every start type is offered.
     /// </summary>
     [Theory]
     [InlineData(ServiceMode.Warn, ServiceStart.Automatic, "Svc_Warn", false)]
     [InlineData(ServiceMode.ManualOk, ServiceStart.Automatic, null, false)]
     [InlineData(ServiceMode.Warn, ServiceStart.Manual, "Svc_AlreadyManual", true)]
     [InlineData(ServiceMode.ManualOk, ServiceStart.Manual, "Svc_AlreadyManual", true)]
-    [InlineData(ServiceMode.Protected, ServiceStart.Manual, "Svc_ReadOnly", true)]
+    [InlineData(ServiceMode.Tweak, ServiceStart.Manual, "Startup_NeedsExpert", true)]
     public void AWindowsServiceSaysWhyItsBoxIsLocked(ServiceMode mode, ServiceStart start, string? key, bool locked)
     {
         var windows = new SignatureInfo(SignatureStatus.Signed, "Microsoft Windows", Catalog: true, MicrosoftRoot: true);
-        var row = new ServiceRowVm(new ServiceRow("bthserv", "Bluetooth Support Service", null, start, false, null, @"C:\Windows\System32\bthserv.dll",
-            new ServiceNote { Name = "bthserv", Mode = mode }) { Signature = windows }, "en", null!);
+        var service = new ServiceRow("bthserv", "Bluetooth Support Service", null, start, false, null, @"C:\Windows\System32\bthserv.dll",
+            new ServiceNote { Name = "bthserv", Mode = mode }) { Signature = windows };
+        var row = new ServiceRowVm(service, "en", null!);
         Assert.Equal((key is null ? null : Loc.Instance[key], locked), (row.EditText, row.IsLocked));
+        var expert = new ServiceRowVm(service, "en", null!, allowRisky: true);
+        Assert.Equal((false, 4), (expert.IsLocked, expert.Options.Count));
+    }
+
+    /// <summary>A protected service stays locked in Expert mode too, and the row and its lock say why.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AProtectedServiceSaysWhyItStays(bool expert)
+    {
+        var row = new ServiceRowVm(new ServiceRow("Dhcp", "DHCP Client", null, ServiceStart.Automatic, true, null, @"C:\Windows\System32\dhcpcore.dll", null), "en", null!, expert);
+        Assert.Equal((true, Loc.Instance["Svc_ReadOnly"], "Needed for the network and the internet connection."), (row.IsLocked, row.EditText, row.LockTipShown));
+        Assert.Equal(row.LockTip, row.Note);
+        Assert.Equal([ServiceStart.Automatic], row.Options.Select(o => o.Start));
+    }
+
+    /// <summary>Turning a service off names the services that need it, before it is decided.</summary>
+    [Fact]
+    public async Task TheConfirmationNamesTheServicesThatNeedIt()
+    {
+        _fx.Pc.Services.Registered.Add(new ServiceConfig("TuneroTestHelper", ServiceStart.Automatic, 0x10, DependsOn: [Name]) { DisplayName = "Vendor Helper" });
+        _fx.Dialogs.ConfirmApplyResult = null;
+        await _fx.Runner.ApplyAsync(ServiceManager.Change(Read(), ServiceStart.Disabled)!);
+        Assert.Contains(_fx.Dialogs.ConfirmApplyRequests[^1].Warnings, w => w.Contains("Vendor Helper", StringComparison.Ordinal));
+        await _fx.Runner.ApplyAsync(ServiceManager.Change(Read(), ServiceStart.Manual)!);
+        Assert.DoesNotContain(_fx.Dialogs.ConfirmApplyRequests[^1].Warnings, w => w.Contains("Vendor Helper", StringComparison.Ordinal));
     }
 
     [Fact]

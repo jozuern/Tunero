@@ -343,6 +343,9 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         var currentFacts = facts();
         var status = await Task.Run(() => services.Engine.Detect(t, currentFacts));
         var request = ConfirmRequestFor(t, status, expertMode(), Title(t), Summary(t), await Task.Run(() => services.Engine.Preview(t))) with { Note = RestorePointNote() };
+        // A service turned off takes the ones that need it along: named where it is decided, from what runs right now.
+        if (t is { DocId: "service.change", Actions: [ServiceAction service] })
+            request = request with { Warnings = [.. request.Warnings, .. await Task.Run(() => Optimizer.Core.Services.ServiceManager.Warnings(service, services.Context.Services, Loc.Instance.Language))] };
         var confirm = dialogs.ConfirmApply(request);
         if (confirm is null) return false;
 
@@ -462,7 +465,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
     internal static string UndoneText(string title, RevertResult result)
     {
         var skipped = result.AlreadyRevertedByWindows.Count;
-        var text = !result.Success ? Loc.Instance.Format("Result_UndoIncomplete", title, string.Join("; ", result.Errors).TrimEnd('.'))
+        var text = !result.Success ? Loc.Instance.Format("Result_UndoIncomplete", title, string.Join("; ", result.Errors.Select(e => e.In(Loc.Instance.Language))).TrimEnd('.'))
             : skipped > 0 ? Loc.Instance.Format(skipped == 1 ? "Result_UndoneSkippedOne" : "Result_UndoneSkipped", title, skipped)
             : Loc.Instance.Format("Result_Undone", title);
         return ToFinish(text, result.Restart, result.SignOut);
@@ -557,7 +560,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
     /// </summary>
     internal static string UndoAllIncompleteText(UndoAllOutcome outcome) => Loc.Instance.Format("Result_UndoAllIncomplete", outcome.Undone,
         string.Join("; ", outcome.Results.Where(r => !r.Result.Success)
-            .Select(r => r.Result.Errors.FirstOrDefault()?.ToString() is { Length: > 0 } why ? $"{TitleOf(r.Tweak, Loc.Instance.Language)} ({why.TrimEnd('.')})" : TitleOf(r.Tweak, Loc.Instance.Language))));
+            .Select(r => r.Result.Errors.FirstOrDefault()?.In(Loc.Instance.Language) is { Length: > 0 } why ? $"{TitleOf(r.Tweak, Loc.Instance.Language)} ({why.TrimEnd('.')})" : TitleOf(r.Tweak, Loc.Instance.Language))));
 
     /// <summary>
     /// Undo all asks with the list the other undos show, the changes by name and every value that goes back: it said only
@@ -775,7 +778,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
     public static string ResultLine(TweakDefinition t, string title, ApplyResult result) => result.Outcome switch
     {
         ApplyOutcome.NothingToDo or ApplyOutcome.Blocked or ApplyOutcome.NeedsRestorePointDecision => Loc.Instance.Format("Cli_NotAppliedNamed", title, ResultText(t, title, result)),
-        ApplyOutcome.Failed when !result.LeftChanged => Loc.Instance.Format("Cli_FailedNamed", title, result.Error ?? "?"),
+        ApplyOutcome.Failed when !result.LeftChanged => Loc.Instance.Format("Cli_FailedNamed", title, result.ErrorIn(Loc.Instance.Language) ?? "?"),
         _ => ResultText(t, title, result),
     };
 
@@ -792,7 +795,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
             ApplyOutcome.NeedsRestorePointDecision => Loc.Instance["Result_NoRestorePoint"],
             // The engine keeps the backup when part of the change could not be rolled back: then say so.
             _ when result.LeftChanged => Loc.Instance.Format("Result_FailedPartly", title, result.Error),
-            _ => Loc.Instance.Format("Result_Failed", result.Error ?? "?"),
+            _ => Loc.Instance.Format("Result_Failed", result.ErrorIn(lang) ?? "?"),
         };
     }
 

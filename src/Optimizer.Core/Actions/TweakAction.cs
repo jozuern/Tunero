@@ -77,6 +77,15 @@ public sealed record TargetText
 }
 
 /// <summary>
+/// A change that Windows refuses or that Tunero does not make, with a reason people can read: the window says it in its
+/// language, logs and records in English. Names in it stand in quotation marks (a report leaves those out).
+/// </summary>
+public sealed class ChangeRefusedException(TargetText reason, Exception? inner = null) : Exception(Docs.Labels.Current.Render("en", reason), inner)
+{
+    public TargetText Reason { get; } = reason;
+}
+
+/// <summary>
 /// One exact change for the confirmation dialog and the generated "What changes" section. <see cref="Target"/> is the
 /// English text (logs); <see cref="Label"/>, when set, renders it in the UI language.
 /// </summary>

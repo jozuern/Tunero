@@ -1,0 +1,130 @@
+{
+  "_comment": "Windows' own scheduled tasks that are never turned off here, by path; one that ends with a backslash is a folder with all its tasks. Every other task below \\Microsoft\\Windows\\ can be turned off with \"Allow risky changes\". The reasons follow the descriptions the tasks have in Windows; the sources are pages where Microsoft writes about them. A task a tweak of the catalog turns off must not be here.",
+  "groups": [
+    {
+      "id": "updates",
+      "en": "Needed for Windows updates, repairs of Windows and its activation.",
+      "de": "Nötig für Windows-Updates, Reparaturen an Windows und die Aktivierung.",
+      "tasks": [
+        "\\Microsoft\\Windows\\WindowsUpdate\\",
+        "\\Microsoft\\Windows\\UpdateOrchestrator\\",
+        "\\Microsoft\\Windows\\WaaSMedic\\",
+        "\\Microsoft\\Windows\\InstallService\\",
+        "\\Microsoft\\Windows\\Hotpatch\\",
+        "\\Microsoft\\Windows\\Servicing\\",
+        "\\Microsoft\\Windows\\SoftwareProtectionPlatform\\",
+        "\\Microsoft\\Windows\\Subscription\\"
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/deployment/update/how-windows-update-works",
+        "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder"
+      ]
+    },
+    {
+      "id": "security",
+      "en": "Needed for the protection of the PC: Microsoft Defender, the firewall, certificates, BitLocker and Secure Boot.",
+      "de": "Nötig für den Schutz des PCs: Microsoft Defender, die Firewall, Zertifikate, BitLocker und Secure Boot.",
+      "tasks": [
+        "\\Microsoft\\Windows\\Windows Defender\\",
+        "\\Microsoft\\Windows\\ExploitGuard\\",
+        "\\Microsoft\\Windows\\AppID\\",
+        "\\Microsoft\\Windows\\Windows Filtering Platform\\",
+        "\\Microsoft\\Windows\\CertificateServicesClient\\",
+        "\\Microsoft\\Windows\\BitLocker\\",
+        "\\Microsoft\\Windows\\PCRPF\\",
+        "\\Microsoft\\Windows\\PI\\"
+      ],
+      "sources": [
+        "https://support.microsoft.com/en-us/servicing/os/secure-boot/2026/03/secure-boot-troubleshooting-guide"
+      ]
+    },
+    {
+      "id": "recovery",
+      "en": "Needed to repair or reset Windows: restore points, the backup of the registry and the recovery environment.",
+      "de": "Nötig, um Windows zu reparieren oder zurückzusetzen: Wiederherstellungspunkte, die Sicherung der Registrierung und die Wiederherstellungsumgebung.",
+      "tasks": [
+        "\\Microsoft\\Windows\\SystemRestore\\",
+        "\\Microsoft\\Windows\\Registry\\",
+        "\\Microsoft\\Windows\\RecoveryEnvironment\\",
+        "\\Microsoft\\Windows\\Setup\\"
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows-server/it-pro/windows-server-2019/remote/remote-desktop-services/rds-vdi-recommendations-2004",
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/installing-updates-features-roles/system-registry-no-backed-up-regback-folder"
+      ]
+    },
+    {
+      "id": "time",
+      "en": "Keeps the clock and the time zone right.",
+      "de": "Sorgt dafür, dass Uhr und Zeitzone stimmen.",
+      "tasks": [
+        "\\Microsoft\\Windows\\Time Synchronization\\",
+        "\\Microsoft\\Windows\\Time Zone\\"
+      ],
+      "sources": []
+    },
+    {
+      "id": "storage",
+      "en": "Looks after the drives: checks them for errors and optimizes them.",
+      "de": "Kümmert sich um die Laufwerke: prüft sie auf Fehler und optimiert sie.",
+      "tasks": [
+        "\\Microsoft\\Windows\\Chkdsk\\",
+        "\\Microsoft\\Windows\\Data Integrity Scan\\",
+        "\\Microsoft\\Windows\\Defrag\\",
+        "\\Microsoft\\Windows\\SpacePort\\",
+        "\\Microsoft\\Windows\\Storage Tiers Management\\"
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows-server/it-pro/windows-server-2019/remote/remote-desktop-services/rds-vdi-recommendations-2004"
+      ]
+    },
+    {
+      "id": "devices",
+      "en": "Needed to set up devices and drivers.",
+      "de": "Nötig, um Geräte und Treiber einzurichten.",
+      "tasks": [
+        "\\Microsoft\\Windows\\Plug and Play\\",
+        "\\Microsoft\\Windows\\Device Setup\\"
+      ],
+      "sources": []
+    },
+    {
+      "id": "signIn",
+      "en": "Needed to sign in and to connect this PC to an account.",
+      "de": "Nötig für die Anmeldung und die Verbindung dieses PCs mit einem Konto.",
+      "tasks": [
+        "\\Microsoft\\Windows\\CloudExperienceHost\\",
+        "\\Microsoft\\Windows\\Workplace Join\\"
+      ],
+      "sources": []
+    },
+    {
+      "id": "network",
+      "en": "Needed for Wi-Fi and mobile networks.",
+      "de": "Nötig für WLAN und Mobilfunk.",
+      "tasks": [
+        "\\Microsoft\\Windows\\WlanSvc\\",
+        "\\Microsoft\\Windows\\WwanSvc\\",
+        "\\Microsoft\\Windows\\WCM\\",
+        "\\Microsoft\\Windows\\NlaSvc\\"
+      ],
+      "sources": []
+    },
+    {
+      "id": "desktop",
+      "en": "Windows itself needs it, for typing, apps, sounds and Task Manager.",
+      "de": "Windows selbst braucht sie, für Eingaben, Apps, Töne und den Task-Manager.",
+      "tasks": [
+        "\\Microsoft\\Windows\\TextServicesFramework\\",
+        "\\Microsoft\\Windows\\BrokerInfrastructure\\",
+        "\\Microsoft\\Windows\\StateRepository\\",
+        "\\Microsoft\\Windows\\capabilityaccessmanager\\",
+        "\\Microsoft\\Windows\\Shell\\CreateObjectTask",
+        "\\Microsoft\\Windows\\Wininet\\CacheTask",
+        "\\Microsoft\\Windows\\Multimedia\\SystemSoundsService",
+        "\\Microsoft\\Windows\\Task Manager\\Interactive"
+      ],
+      "sources": []
+    }
+  ]
+}

@@ -123,7 +123,7 @@
                                                 <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding ReadOnlyState}" TextWrapping="Wrap"
                                                               Visibility="{Binding ReadOnlyState, Converter={StaticResource NullToVisibility}}" />
                                                 <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding ReadOnlyNote}" TextWrapping="Wrap"
-                                                              ToolTip="{l:Tr Task_ReadOnlyTip}" Background="Transparent"
+                                                              ToolTip="{Binding ReadOnlyTip}" Background="Transparent"
                                                               Visibility="{Binding ReadOnlyNote, Converter={StaticResource NullToVisibility}}" />
                                                 <!-- Tunero's own task is turned on and off in Settings -->
                                                 <ui:HyperlinkButton Content="{l:Tr Startup_OwnTaskLink}" Padding="0" HorizontalAlignment="Left" ToolTip="{l:Tr Startup_OwnTaskTip}"

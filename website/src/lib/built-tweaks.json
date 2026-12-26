@@ -171,7 +171,8 @@
     "preview": "sometimes",
     "risk": [
       "safe",
-      "moderate"
+      "moderate",
+      "expert"
     ]
   },
   "startup.delete": {
@@ -188,7 +189,8 @@
   },
   "startup.logontask": {
     "risk": [
-      "safe"
+      "safe",
+      "expert"
     ]
   },
   "startup.runkey": {

@@ -92,12 +92,40 @@ internal sealed class FakeServices : IServiceManager
 
     public bool? IsRunning(string name) => Running.TryGetValue(name, out var r) ? r : null;
 
+    /// <summary>The delayed start flags by name. Like Windows' own: setting Automatic or Automatic (delayed) writes it, the other start types leave it.</summary>
+    public Dictionary<string, bool> Delayed { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public bool? IsDelayed(string name) => Start.ContainsKey(name) && Delayed.TryGetValue(name, out var d) ? d : null;
+
+    public void SetDelayed(string name, bool delayed) => Delayed[name] = delayed;
+
+    /// <summary>What Windows has registered, for the dependencies.</summary>
+    public List<ServiceConfig> Registered { get; } = [];
+
+    public IReadOnlyList<ServiceConfig> Configs() => Registered;
+
+    /// <summary>Services that do not start or stop when they are told to (a device is gone, others need them).</summary>
+    public HashSet<string> Stubborn { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public bool TryStart(string name) => Control(name, running: true);
+
+    public bool TryStop(string name) => Control(name, running: false);
+
+    // Windows refuses to start a service that is turned off.
+    private bool Control(string name, bool running)
+    {
+        if (Stubborn.Contains(name) || !Start.TryGetValue(name, out var start) || (running && start == ServiceStart.Disabled)) return false;
+        Running[name] = running;
+        return true;
+    }
+
     /// <summary>Like the real adapter: a service that is not there (never seeded in <see cref="Start"/>) cannot be opened.</summary>
     public void SetStartType(string name, ServiceStart start)
     {
         if (FailOnWrite.Contains(name)) throw new InvalidOperationException($"access denied: {name}");
         if (!Start.ContainsKey(name)) throw new InvalidOperationException($"Cannot open service \"{name}\"");
         Start[name] = start;
+        if (start is ServiceStart.Automatic or ServiceStart.AutomaticDelayed && Delayed.ContainsKey(name)) Delayed[name] = start == ServiceStart.AutomaticDelayed;
     }
 }
 
@@ -198,8 +226,15 @@ internal sealed class FakeTasks : ITaskScheduler
     {
         if (!Enabled.ContainsKey(path) && !Xml.ContainsKey(path) && !Listed.Any(t => t.Path.Equals(path, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException($"no task {path}");
-        Enabled[path] = enabled;
+        if (Denied.Contains(path)) throw new ChangeRefusedException(TargetText.Of("refused.task"), new UnauthorizedAccessException());
+        if (!Stubborn.Contains(path)) Enabled[path] = enabled;
     }
+
+    /// <summary>Tasks whose folder an administrator may not write to.</summary>
+    public HashSet<string> Denied { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Tasks that take a change without an error and stay as they are.</summary>
+    public HashSet<string> Stubborn { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     public List<ScheduledTaskInfo> Listed { get; } = [];
     public IReadOnlyList<ScheduledTaskInfo> List() => Listed.Select(t => t with { Enabled = Enabled.GetValueOrDefault(t.Path, t.Enabled) }).ToList();

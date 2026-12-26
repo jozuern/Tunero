@@ -16,18 +16,21 @@ public sealed class ServiceNote : IBilingual
 {
     public string Name { get; init; } = "";
 
-    public ServiceMode Mode { get; init; } = ServiceMode.Protected;
+    public ServiceMode Mode { get; init; } = ServiceMode.Warn;
+
+    /// <summary>Another vendor's service: the note says what it is for, and every start type can be chosen.</summary>
+    public bool Vendor { get; init; }
 
     public string En { get; init; } = "";
     public string De { get; init; } = "";
-
 }
 
 /// <summary>
-/// What services.json allows for a service: never changed here, Manual is fine, or Manual with a warning (the service
-/// does something some people need).
+/// What services.json says about a service: Manual is fine, Manual with a warning (it does something some people need),
+/// or a tweak of the catalog changes it and is the better way. Services that are never changed are in
+/// <see cref="ProtectedServiceCatalog"/>.
 /// </summary>
-public enum ServiceMode { Protected, ManualOk, Warn }
+public enum ServiceMode { ManualOk, Warn, Tweak }
 
 public enum ServiceEdit { ReadOnly, ManualOnly, Full }
 
@@ -58,24 +61,72 @@ public sealed record ServiceRow(
           && !Startup.CommandLine.IsInUserWritableWindowsFolder(f);
 
     /// <summary>
-    /// What the manager allows: catalog "protected" and unknown Microsoft services are read-only; Microsoft services the
-    /// catalog explains can go to Manual; third-party services can be set to Manual or Disabled.
+    /// One of Windows' own services: the catalog's notes know them by name (a file that cannot be checked changes nothing
+    /// about that), and one it marks as another vendor's never counts as one, also when its file is in the Windows
+    /// folder (the graphics driver's).
     /// </summary>
-    public ServiceEdit Edit => EditFor(Note, IsMicrosoft);
+    public bool IsWindows => IsWindowsOwn(Note, IsMicrosoft);
 
-    /// <summary>The rule for every page that changes a service's start type (also the Startup page's switches).</summary>
-    public static ServiceEdit EditFor(ServiceNote? note, bool isMicrosoft) => note?.Mode switch
+    private static bool IsWindowsOwn(ServiceNote? note, bool isMicrosoft) => note is null ? isMicrosoft : !note.Vendor;
+
+    /// <summary>
+    /// Why this service is not changed, null when it can be. A row that was not read from this PC (<see cref="ServiceManager.List"/>)
+    /// has the catalog's protection.
+    /// </summary>
+    public ServiceProtection? Protection
     {
-        ServiceMode.Protected => ServiceEdit.ReadOnly,
-        ServiceMode.ManualOk or ServiceMode.Warn => ServiceEdit.ManualOnly,
-        _ => isMicrosoft ? ServiceEdit.ReadOnly : ServiceEdit.Full,
+        get => field ?? (Catalog.CatalogData.Current.ProtectedServices.Find(Name) is { } group ? new ServiceProtection(group) : null);
+        init;
+    }
+
+    /// <summary>The services that need this one, running ones first (<see cref="ServiceDependencies"/>).</summary>
+    public IReadOnlyList<ServiceDependent> Dependents { get; init; } = [];
+
+    /// <summary>Windows starts it on an event. On Manual it still does; only Disabled ends that.</summary>
+    public bool HasStartTrigger { get; init; }
+
+    /// <summary>
+    /// A per-user service: each account gets its own at sign-in, made from the template with its start type. A change is
+    /// written to the template and counts from the next sign-in on, for every account.
+    /// </summary>
+    public bool PerUser { get; init; }
+
+    /// <summary>Microsoft's guide advises against turning it off, though it is not protected here.</summary>
+    public bool KeepAdvised => Catalog.CatalogData.Current.ProtectedServices.Advised.Has(ServiceManager.BaseName(Name));
+
+    /// <summary>What the manager allows without risky changes: the rule of <see cref="EditFor"/>.</summary>
+    public ServiceEdit Edit => EditWhen(allowRisky: false);
+
+    /// <param name="allowRisky">Expert mode is on.</param>
+    public ServiceEdit EditWhen(bool allowRisky) => EditFor(Note, IsMicrosoft, Protection, allowRisky);
+
+    /// <summary>The start types that can be chosen, the one it has included.</summary>
+    public IReadOnlyList<ServiceStart> Choices(bool allowRisky) => EditWhen(allowRisky) switch
+    {
+        ServiceEdit.Full => ServiceManager.StartTypes,
+        ServiceEdit.ManualOnly => [ServiceStart.Manual],
+        _ => [],
     };
+
+    /// <summary>
+    /// The rule for every page that changes a service's start type (also the Startup page's switches). A protected service
+    /// is never changed. Another vendor's can get any start type. One of Windows' own can go to Manual where the catalog
+    /// explains it; everything else about those is a risky change (<paramref name="allowRisky"/>).
+    /// </summary>
+    public static ServiceEdit EditFor(ServiceNote? note, bool isMicrosoft, ServiceProtection? protection, bool allowRisky = false) =>
+        protection is not null ? ServiceEdit.ReadOnly
+        : allowRisky || !IsWindowsOwn(note, isMicrosoft) ? ServiceEdit.Full
+        : note?.Mode is ServiceMode.ManualOk or ServiceMode.Warn ? ServiceEdit.ManualOnly
+        : ServiceEdit.ReadOnly;
 }
 
 /// <summary>Service list for the services manager: WMI for state and paths, the registry for the exact start type.</summary>
 public static class ServiceManager
 {
-    public static IReadOnlyList<ServiceRow> List(IServiceManager services, ServiceCatalog catalog)
+    /// <summary>The start types a service can be set to (Boot and System are for drivers).</summary>
+    public static readonly IReadOnlyList<ServiceStart> StartTypes = [ServiceStart.Automatic, ServiceStart.AutomaticDelayed, ServiceStart.Manual, ServiceStart.Disabled];
+
+    public static IReadOnlyList<ServiceRow> List(IServiceManager services, ServiceCatalog catalog, ProtectedServiceCatalog? protectedServices = null)
     {
         var rows = new List<ServiceRow>();
         foreach (var s in Wmi.Query("SELECT Name, DisplayName, Description, State, PathName, ServiceType FROM Win32_Service"))
@@ -90,7 +141,23 @@ public static class ServiceManager
             rows.Add(new ServiceRow(name, s.Str("DisplayName"), NullIfEmpty(s.Str("Description")), services.GetStartType(name),
                 string.Equals(s.Str("State"), "Running", StringComparison.OrdinalIgnoreCase), NullIfEmpty(image), file, catalog.Find(BaseName(name))));
         }
-        return rows.OrderBy(r => r.DisplayName, StringComparer.CurrentCultureIgnoreCase).ToList();
+        var facts = new ServiceFacts(services.Configs(), rows.Where(r => r.Running).Select(r => r.Name), protectedServices);
+        return rows.Select(facts.AddTo).OrderBy(r => r.DisplayName, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    /// <summary>
+    /// What to know before <paramref name="change"/> turns a service off: the services that need it, and that Microsoft
+    /// advises against it. Nothing for the other start types: Windows starts a service on Manual when another one needs it.
+    /// </summary>
+    public static IReadOnlyList<string> Warnings(ServiceAction change, IServiceManager services, string lang, ProtectedServiceCatalog? protectedServices = null)
+    {
+        if (change.StartType != ServiceStart.Disabled) return [];
+        var warnings = new List<string>();
+        var dependents = new ServiceDependencies(services.Configs(), name => services.IsRunning(name) == true).Of(change.Name);
+        if (ServiceDependencies.Text(dependents, lang) is { } text) warnings.Add(text);
+        var advised = (protectedServices ?? Catalog.CatalogData.Current.ProtectedServices).Advised;
+        if (advised.Has(change.Name)) warnings.Add(advised.Text(lang));
+        return warnings;
     }
 
     /// <summary>Per-user services have a suffix (CDPUserSvc_1a2b3c); the catalog uses the template name.</summary>
@@ -116,18 +183,15 @@ public static class ServiceManager
     /// </summary>
     public static string ChangeId(string serviceName) => $"service.start.{Tweaks.TweakIds.Slug(serviceName)}";
 
-    /// <summary>Engine tweak for a start type change (backup and undo). Null when the manager does not allow it.</summary>
-
+    /// <summary>
+    /// Engine tweak for a start type change (backup and undo). Null for a protected service. A change that is a risky one
+    /// (<see cref="ServiceRow.EditFor"/>) is Expert: the engine applies it only in Expert mode, whoever asks.
+    /// </summary>
     public static TweakDefinition? Change(ServiceRow row, ServiceStart start)
     {
-        var allowed = row.Edit switch
-        {
-            ServiceEdit.ManualOnly => start == ServiceStart.Manual,
-            ServiceEdit.Full => start is ServiceStart.Manual or ServiceStart.Disabled or ServiceStart.Automatic or ServiceStart.AutomaticDelayed,
-            _ => false,
-        };
-        if (!allowed || row.Start == start) return null;
-        var owner = StartTypeOwner(row.Name);
+        if (row.Start == start || !row.Choices(allowRisky: true).Contains(start)) return null;
+        var risky = !row.Choices(allowRisky: false).Contains(start);
+        var owner = row.PerUser ? BaseName(row.Name) : StartTypeOwner(row.Name);
         return new TweakDefinition
         {
             Id = ChangeId(owner),
@@ -135,12 +199,42 @@ public static class ServiceManager
             Subject = row.DisplayName,
             Category = "Services",
             Impact = new ImpactInfo { Gaming = 0, Basis = "situational", Effect = ["none"] },
-            Risk = row.Note?.Mode == ServiceMode.Warn || start == ServiceStart.Disabled ? Risk.Moderate : Risk.Safe,
+            Risk = risky ? Risk.Expert : row.Note?.Mode == ServiceMode.Warn || start == ServiceStart.Disabled ? Risk.Moderate : Risk.Safe,
             // Disabling a service nobody reviewed can break the program it belongs to.
             Preview = start == ServiceStart.Disabled,
             Hidden = true,
-            Actions = [new ServiceAction { Name = owner, StartType = start }],
+            // The accounts' own instances are made from the template at sign-in; there is nothing to stop or start before.
+            SignOut = row.PerUser,
+            Actions = [new ServiceAction { Name = owner, StartType = start, StopNow = start == ServiceStart.Disabled && !row.PerUser }],
             Sources = ["https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-changeserviceconfigw"],
+        };
+    }
+}
+
+/// <summary>
+/// What the registration of this PC's services says about one of them, for its row: why it is protected, which services
+/// need it, whether an event starts it, and whether each account has its own.
+/// </summary>
+/// <param name="running">The names of the services that run now.</param>
+public sealed class ServiceFacts(IReadOnlyList<ServiceConfig> configs, IEnumerable<string> running, ProtectedServiceCatalog? protectedServices = null)
+{
+    private readonly Dictionary<string, ServiceConfig> _byName = configs.DistinctBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(c => c.Name, StringComparer.OrdinalIgnoreCase);
+    private readonly IReadOnlyDictionary<string, ServiceProtection> _protections = ServiceProtections.Of(configs, protectedServices ?? Catalog.CatalogData.Current.ProtectedServices);
+    private readonly ServiceDependencies _dependencies = new(configs, running.ToHashSet(StringComparer.OrdinalIgnoreCase).Contains);
+
+    /// <summary>The row with these facts. The name of a per-user service loses the number of this sign-in.</summary>
+    public ServiceRow AddTo(ServiceRow row)
+    {
+        var config = _byName.GetValueOrDefault(row.Name);
+        var perUser = config is { IsPerUserInstance: true } or { IsPerUserTemplate: true };
+        var owner = perUser ? ServiceManager.BaseName(row.Name) : row.Name;
+        return row with
+        {
+            DisplayName = perUser ? ServiceManager.BaseName(row.DisplayName) : row.DisplayName,
+            Protection = _protections.GetValueOrDefault(owner),
+            Dependents = _dependencies.Of(owner),
+            HasStartTrigger = (_byName.GetValueOrDefault(owner) ?? config)?.HasStartTrigger == true,
+            PerUser = perUser,
         };
     }
 }

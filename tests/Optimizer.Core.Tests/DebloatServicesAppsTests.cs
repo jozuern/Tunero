@@ -175,7 +175,11 @@ public class DebloatServicesAppsTests
         var vendor = new SignatureInfo(SignatureStatus.Signed, "Logitech Inc", false);
 
         Assert.Equal(ServiceEdit.ReadOnly, Row("RpcSs", @"C:\Windows\system32\rpcss.dll", microsoft).Edit);
-        Assert.Equal(ServiceEdit.ReadOnly, Row("vgc", @"C:\Program Files\Riot Vanguard\vgc.exe", vendor).Edit);
+        // Another vendor's service with a note: the note explains it, and every start type can be chosen.
+        Assert.Equal(ServiceEdit.Full, Row("vgc", @"C:\Program Files\Riot Vanguard\vgc.exe", vendor).Edit);
+        Assert.Equal(ServiceEdit.Full, Row("Steam Client Service", @"C:\Program Files (x86)\Common Files\Steam\steamservice.exe", vendor).Edit);
+        // Also when Microsoft signed it for the vendor and its file is in the Windows folder (a graphics driver's).
+        Assert.Equal(ServiceEdit.Full, Row("NVDisplay.ContainerLocalSystem", @"C:\Windows\System32\DriverStore\FileRepository\nv.inf\Display.NvContainer.exe", microsoft).Edit);
         Assert.Equal(ServiceEdit.ManualOnly, Row("MapsBroker", @"C:\Windows\System32\moshost.dll", microsoft).Edit);
         Assert.Equal(ServiceEdit.ReadOnly, Row("SomeUnknownWindowsSvc", @"C:\Windows\System32\x.dll", microsoft).Edit);
         Assert.Equal(ServiceEdit.Full, Row("LGHUBUpdaterService", @"C:\Program Files\LGHUB\updater.exe", vendor).Edit);
@@ -185,8 +189,7 @@ public class DebloatServicesAppsTests
         Assert.Equal(ServiceEdit.ReadOnly, Row("SomeSvc", Path.Combine(windows, @"System32\x.exe"), unsigned).Edit);
         Assert.Equal(ServiceEdit.Full, Row("SomeSvc", Path.Combine(windows, @"Temp\x.exe"), unsigned).Edit);
         Assert.Equal(ServiceEdit.Full, Row("SomeSvc", Path.Combine(windows, @"System32\Tasks\x.exe"), unsigned).Edit);
-        Assert.Null(ServiceManager.Change(Row("MapsBroker", null, microsoft), ServiceStart.Disabled));
-        Assert.NotNull(ServiceManager.Change(Row("MapsBroker", null, microsoft), ServiceStart.Manual));
+        Assert.Equal(Risk.Safe, ServiceManager.Change(Row("MapsBroker", null, microsoft), ServiceStart.Manual)!.Risk);
         Assert.Equal("CDPUserSvc", ServiceManager.BaseName("CDPUserSvc_1a2b3c"));
         Assert.Equal("Spooler", ServiceManager.BaseName("Spooler"));
     }

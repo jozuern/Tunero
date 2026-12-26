@@ -25,7 +25,9 @@ internal static partial class NativeWrite
 
     // ---------- advapi32: services ----------
     internal const uint ScManagerConnect = 0x0001;
-    internal const uint ServiceQueryConfig = 0x0001, ServiceChangeConfig = 0x0002, ServiceQueryStatus = 0x0004;
+    internal const uint ServiceQueryConfig = 0x0001, ServiceChangeConfig = 0x0002, ServiceQueryStatus = 0x0004, ServiceStart = 0x0010, ServiceStop = 0x0020;
+    internal const uint ServiceControlStop = 1;
+    internal const int ErrorAccessDenied = 5, ErrorServiceAlreadyRunning = 1056;
     internal const uint ServiceStopped = 1, ServiceRunning = 4;
     internal const uint ServiceNoChange = 0xFFFFFFFF;
     internal const uint ServiceConfigDelayedAutoStartInfo = 3;
@@ -58,6 +60,14 @@ internal static partial class NativeWrite
     [LibraryImport("advapi32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool QueryServiceStatus(IntPtr service, out SERVICE_STATUS status);
+
+    [LibraryImport("advapi32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool ControlService(IntPtr service, uint control, out SERVICE_STATUS status);
+
+    [LibraryImport("advapi32.dll", EntryPoint = "StartServiceW", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool StartService(IntPtr service, uint argumentCount, IntPtr arguments);
 
     [DllImport("advapi32.dll", EntryPoint = "ChangeServiceConfig2W", SetLastError = true)]
     internal static extern bool ChangeServiceConfig2(IntPtr service, uint infoLevel, ref SERVICE_DELAYED_AUTO_START_INFO info);

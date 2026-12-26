@@ -159,9 +159,10 @@ public sealed class StartupPathTests
         Assert.Equal(expected, StartupScanner.TaskCommand(program, arguments));
 
     /// <summary>
-    /// A service a tweak sets to another start type than Manual is not changed on the Services page: each would keep its
-    /// own original, and undoing both could leave the service changed (DiagTrack, SysMain). A tweak that sets Manual
-    /// can share a service the page only sets to Manual: both write the same value.
+    /// A service a tweak sets to another start type than Manual says so on the Services page and is locked there: the tweak
+    /// is the better way (DiagTrack, SysMain). With risky changes allowed the page can change it too, and the engine's
+    /// conflict check keeps the two from recording different originals. A tweak that sets Manual can share a service the
+    /// page only sets to Manual: both write the same value.
     /// </summary>
     [Fact]
     public void AServiceATweakChangesIsNotChangedOnTheServicesPageToo()
@@ -172,7 +173,7 @@ public sealed class StartupPathTests
             {
                 var note = catalog.Find(action.Name) ?? throw new Xunit.Sdk.XunitException($"{tweak.Id} changes {action.Name}, which services.json does not explain");
                 var shared = note.Mode is ServiceMode.ManualOk or ServiceMode.Warn && action.StartType == ServiceStart.Manual;
-                Assert.True(note.Mode == ServiceMode.Protected || shared, $"{tweak.Id} sets {action.Name} to {action.StartType}; mark it protected in services.json");
+                Assert.True(note.Mode == ServiceMode.Tweak || shared, $"{tweak.Id} sets {action.Name} to {action.StartType}; mark it \"tweak\" in services.json");
             }
     }
 }
