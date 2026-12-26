@@ -165,7 +165,7 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
 
         Task<ApplyResult> Run(ApplyOptions o) => Task.Run(async () =>
         {
-            using var journal = Journal(RunKind.Apply, [t], o.Values);
+            using var journal = Journal(RunKind.Apply, [t], o);
             return (await Recorded(async inRun => [(t, await engine.ApplyAsync(t, facts, inRun))], o))[0].Result;
         });
     });
@@ -173,8 +173,8 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     // ---------------- a run that is cut off ----------------
 
     /// <summary>The note of a run (<see cref="RunJournal"/>): gone when the run ends, there at the next start when it did not.</summary>
-    private RunJournal.Entry Journal(RunKind kind, IEnumerable<TweakDefinition> tweaks, IReadOnlyDictionary<string, long>? values = null) =>
-        RunJournal.Begin(engine.Store, kind, tweaks, id => TweakCatalog.Current.Get(id) is not null, values);
+    private RunJournal.Entry Journal(RunKind kind, IEnumerable<TweakDefinition> tweaks, ApplyOptions? options = null) =>
+        RunJournal.Begin(engine.Store, kind, tweaks, id => TweakCatalog.Current.Get(id) is not null, options?.Values, options?.Setup);
 
     private static StepNote Journaled(RunJournal.Entry journal, IProgress<BatchStep>? progress) => new(journal, progress);
 
@@ -235,7 +235,7 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
         Task<IReadOnlyList<BatchItemResult>> Run(ApplyOptions o) => Task.Run(async () =>
         {
             IReadOnlyList<BatchItemResult> results = [];
-            using var journal = Journal(RunKind.Apply, tweaks, o.Values);
+            using var journal = Journal(RunKind.Apply, tweaks, o);
             await Recorded(async inRun =>
             {
                 results = await engine.ApplyBatchAsync(tweaks, facts, inRun, Journaled(journal, progress), stop);
@@ -361,6 +361,46 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
         return new UndoAllOutcome(results);
     }));
 
+    /// <summary>The reason of a switch that Windows made no restore point for (<see cref="Setups.SetupOutcome.Refused"/>).</summary>
+    public const string NoRestorePointBlock = "block.noRestorePoint";
+
+    /// <summary>
+    /// Switches to a setup as one run: undoes what a setup turned on and this one does not have, then applies what belongs
+    /// together (<see cref="ImportPlan.Together"/>). The changes that need a confirmation of their own
+    /// (<see cref="ImportPlan.OneByOne"/>) are applied by the caller with <see cref="ApplyAsync"/> and
+    /// <see cref="ApplyOptions.Setup"/>, best inside the same <see cref="ExclusiveAsync"/>. The question about the restore
+    /// point comes before the first undo, so a Cancel leaves everything as it was.
+    /// </summary>
+    public Task<Setups.SetupOutcome> SwitchSetupAsync(Setups.SetupPlan plan, Facts facts, ApplyOptions options, Func<RestorePointChoice> decide,
+        IProgress<BatchStep>? progress = null, CancellationToken stop = default) => Locked(async () =>
+    {
+        // The apply would be refused anyway, and an undo on its own is half a switch.
+        if (engine.SearchRuns) return Setups.SetupOutcome.Nothing with { Refused = new Block(TweakEngine.SearchBlock) };
+        options = options with { Setup = plan.Setup.Name };
+        if (plan.Apply.Together.Count > 0 && !await RestorePointReady(options))
+        {
+            if (await AfterDecision(options, decide) is not { } again) return Setups.SetupOutcome.Nothing with { Cancelled = true };
+            options = again;
+            if (!await RestorePointReady(options)) return Setups.SetupOutcome.Nothing with { Refused = new Block(NoRestorePointBlock) };
+        }
+        var undone = plan.Undo.Count == 0 ? new UndoAllOutcome([]) : await UndoSetAsync(plan.Undo, progress);
+        var applied = plan.Apply.Together.Count == 0 ? new BatchOutcome([]) : await ApplyBatchAsync(plan.Apply.Together, facts, options, decide, progress, stop);
+        if (!applied.Stopped) Setups.SetupStore.NoteCurrent(engine.Store, plan.Setup.Name);
+        Logging.Log.Info("setups", $"switched to \"{plan.Setup.Name}\"", new { undone = undone.Undone, applied = applied.Applied, failed = undone.Failed + applied.Failed });
+        return new Setups.SetupOutcome(undone, applied);
+
+        async Task<bool> RestorePointReady(ApplyOptions o)
+        {
+            var ready = false;
+            await Task.Run(() => Recorded(async inRun =>
+            {
+                ready = await engine.PrepareRestorePointAsync(facts, inRun);
+                return [];
+            }, o));
+            return ready;
+        }
+    });
+
     public Task<UndoAllOutcome> UndoAllAsync(IProgress<BatchStep>? progress = null) => Locked(async () => new UndoAllOutcome(await Task.Run(() =>
     {
         using var journal = Journal(RunKind.Undo, engine.Store.All().Select(engine.Resolve).OfType<TweakDefinition>());
@@ -368,6 +408,7 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
         var results = engine.RevertAll(Journaled(journal, progress), t => search.UndoOff(t.Id));
         _history.Undone(results);
         search.Reconcile();
+        Setups.SetupStore.NoteCurrent(engine.Store, null);
         return results;
     })));
 

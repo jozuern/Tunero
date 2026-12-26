@@ -81,6 +81,10 @@ public sealed record TransferFile(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, long>? ExistingValues { get; init; }
 
+    /// <summary>The name of a setup (<see cref="Setups.Setup"/>), which is a changes file otherwise; null in an export.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Setup { get; init; }
+
     /// <summary>The changes of <see cref="Tweaks"/> and those that stand only in <see cref="Values"/>.</summary>
     [JsonIgnore]
     public IReadOnlyList<string> AllTweaks => Values is null ? Tweaks : [.. Tweaks.Union(Values.Keys, StringComparer.Ordinal)];
@@ -381,6 +385,7 @@ public static partial class ChangeTransfer
         if (file.Apps?.Any(a => a is null || !IdRegex().IsMatch(a)) == true) return null;
         if (file.Installed?.Any(a => a is null || !Winget.IsSafeId(a)) == true) return null;
         if (file.Profile is { } profile && !IdRegex().IsMatch(profile)) return null;
+        if (file.Setup is { Length: > 200 }) return null;
         if (file.Services?.Any(s => s is null || !IsServiceName(s.Name) || !Enum.IsDefined(s.Start)) == true) return null;
         if (file.Startup?.Any(s => s is null || !Enum.IsDefined(s.Kind) || s.Name is not { Length: > 0 and <= 260 } || s.Name.Any(char.IsControl)) == true) return null;
         if (file.Power?.Any(p => p is null) == true) return null;

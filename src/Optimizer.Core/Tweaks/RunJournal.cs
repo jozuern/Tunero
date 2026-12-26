@@ -29,6 +29,9 @@ public sealed class RunState
     public string? Owner { get; init; }
     public RunKind Kind { get; init; }
     public DateTimeOffset Started { get; init; } = DateTimeOffset.Now;
+
+    /// <summary>The setup the changes belong to (<see cref="ApplyOptions.Setup"/>).</summary>
+    public string? Setup { get; init; }
     public List<PlannedChange> Changes { get; init; } = [];
 
     /// <summary>The changes before this place are finished, the one at it was being made.</summary>
@@ -40,6 +43,9 @@ public sealed record InterruptedRun(RunKind Kind, DateTimeOffset Started, IReadO
 {
     /// <summary>The one it was cut off in: part of it may be written. Counted in <see cref="NotDone"/> too.</summary>
     public PlannedChange? HalfDone { get; init; }
+
+    /// <summary>The setup that asked for the changes, for <see cref="ApplyOptions.Setup"/> when the run is finished.</summary>
+    public string? Setup { get; init; }
 
     /// <summary>The numbers of the changes that are not done, for <see cref="ApplyOptions.Values"/> when the run is finished.</summary>
     public IReadOnlyDictionary<string, long> Values => NotDone.Where(c => c.Value is not null).DistinctBy(c => c.TweakId).ToDictionary(c => c.TweakId, c => c.Value!.Value, StringComparer.Ordinal);
@@ -78,12 +84,14 @@ public static class RunJournal
     /// cut off, and no window has asked about it yet.
     /// </summary>
     /// <param name="values">The numbers of an apply (<see cref="ApplyOptions.Values"/>).</param>
-    internal static Entry Begin(BackupStore store, RunKind kind, IEnumerable<TweakDefinition> tweaks, Func<string, bool> inCatalog, IReadOnlyDictionary<string, long>? values = null)
+    /// <param name="setup">The setup it belongs to (<see cref="ApplyOptions.Setup"/>).</param>
+    internal static Entry Begin(BackupStore store, RunKind kind, IEnumerable<TweakDefinition> tweaks, Func<string, bool> inCatalog, IReadOnlyDictionary<string, long>? values = null,
+        string? setup = null)
     {
         SetAside(store);
         var entry = new Entry(store, new RunState
         {
-            Owner = store.UserSid, Kind = kind,
+            Owner = store.UserSid, Kind = kind, Setup = setup,
             Changes = tweaks.Select(t => new PlannedChange(t.Id)
             {
                 Page = t.DocId == t.Id ? null : t.DocId, Subject = t.Subject,
@@ -127,7 +135,7 @@ public static class RunJournal
             // Finished without a backup of this run: it was in place already or could not be applied, and was said so then.
             if (!written && i == run.Done && backup is not null) half = change;
         }
-        if (open.Count > 0) return new InterruptedRun(run.Kind, run.Started, done, open) { HalfDone = half };
+        if (open.Count > 0) return new InterruptedRun(run.Kind, run.Started, done, open) { HalfDone = half, Setup = run.Setup };
         Dismiss(store);
         return null;
 

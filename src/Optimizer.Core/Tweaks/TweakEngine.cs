@@ -123,6 +123,9 @@ public sealed record ApplyOptions
     public IReadOnlyDictionary<string, long> Values { get; init; } = NoValues;
 
     public static readonly IReadOnlyDictionary<string, long> NoValues = new Dictionary<string, long>();
+
+    /// <summary>The setup that asks for the change (<see cref="TweakBackup.Setup"/>); null when the user does.</summary>
+    public string? Setup { get; init; }
 }
 
 /// <summary>
@@ -816,18 +819,13 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         if (stop is not null) return stop;
 
         // Safety net: one restore point per session before the first change (secondary to the JSON backup).
-        if (!_restorePointDone && !options.WithoutRestorePoint && t.Id != RestorePointFrequencyTweak)
-        {
-            options.RestorePointStarting?.Invoke();
-            var ok = await EnsureRestorePointAsync(facts, options);
-            if (!ok && !options.ContinueWithoutRestorePoint) return new ApplyResult(ApplyOutcome.NeedsRestorePointDecision, changes);
-            _restorePointDone = true;
-        }
+        if (t.Id != RestorePointFrequencyTweak && !await PrepareRestorePointAsync(facts, options)) return new ApplyResult(ApplyOutcome.NeedsRestorePointDecision, changes);
         // Only now: the restore point can take a minute, and the Default profile should not stay loaded meanwhile.
         using var hold = HoldHives(t);
 
         var opened = OpenBackup(t, changes, out var backup);
         if (opened is not null) return opened;
+        NoteSetup(backup, options);
 
         // Exports before boot-critical or power-plan changes.
         List<string> runExports;
@@ -903,6 +901,18 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     private static void NoteRun(TweakBackup backup, ApplyOptions options)
     {
         if (options.RunId is { } run && (backup.RunId is null || !options.Reapplies)) backup.RunId = run;
+    }
+
+    /// <summary>
+    /// Notes the setup that turns the change on, before the first write. A change the user made stays the user's when a setup
+    /// contains it too, and one of a setup becomes the user's when they apply it by hand (another number): the next switch
+    /// then leaves it alone.
+    /// </summary>
+    private static void NoteSetup(TweakBackup backup, ApplyOptions options)
+    {
+        if (options.Reapplies) return;
+        if (options.Setup is null) backup.Setup = null;
+        else if (backup.Entries.Count == 0 || backup.Setup is not null) backup.Setup = options.Setup;
     }
 
     /// <summary>
@@ -1145,6 +1155,20 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     {
         Log.Error("engine", $"{t.Id}: apply failed: {error}");
         return new ApplyResult(ApplyOutcome.Failed, changes, error) { Failures = failures ?? [new(error)] };
+    }
+
+    /// <summary>
+    /// The restore point before the session's first change, when it is still due. False when none came of it and
+    /// <paramref name="options"/> do not say to go on without one: then nothing may be changed. A switch of setups asks for it
+    /// before it undoes anything.
+    /// </summary>
+    internal async Task<bool> PrepareRestorePointAsync(Facts facts, ApplyOptions options)
+    {
+        if (_restorePointDone || options.WithoutRestorePoint) return true;
+        options.RestorePointStarting?.Invoke();
+        if (!await EnsureRestorePointAsync(facts, options) && !options.ContinueWithoutRestorePoint) return false;
+        _restorePointDone = true;
+        return true;
     }
 
     private async Task<bool> EnsureRestorePointAsync(Facts facts, ApplyOptions caller)

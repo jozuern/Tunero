@@ -1,0 +1,32 @@
+{
+  // Two setups to start from. The window offers them; one is made only when the user takes it. Only safe, fully
+  // reversible changes that work at once, and only what the catalog rates above 0 for that use (SetupTests): "play" for
+  // games, "everyday" for the office profile in profiles.json.
+  "setups": [
+    {
+      "id": "play",
+      "name": { "en": "Play", "de": "Spielen" },
+      "tweaks": [
+        "gpu.gameMode",
+        "gpu.windowedOptimizations",
+        "power.gamingPlan",
+        "input.mouseAccelOff",
+        "input.accessibilityShortcutsOff"
+      ]
+    },
+    {
+      "id": "everyday",
+      "name": { "en": "Everyday", "de": "Alltag" },
+      "tweaks": [
+        "explorer.fileExtensions",
+        "explorer.endTask",
+        "office.launchToThisPc",
+        "privacy.suggestionsOff",
+        "privacy.feedbackNotificationsOff",
+        "focus.finishSetupOff",
+        "focus.startAccountNotificationsOff",
+        "explorer.syncProviderNotificationsOff"
+      ]
+    }
+  ]
+}

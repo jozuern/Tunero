@@ -91,6 +91,12 @@ public sealed class TweakBackup
     /// </summary>
     public long? Value { get; set; }
 
+    /// <summary>
+    /// The name of the setup that turned the change on (<see cref="Setups.Setup"/>): switching to another setup undoes it.
+    /// Null for a change the user made on their own, also when a setup contains it, and in files of older versions.
+    /// </summary>
+    public string? Setup { get; set; }
+
     /// <summary>Set for tweaks that take effect after a restart; cleared once the boot time changes.</summary>
     public DateTimeOffset? PendingRestartSince { get; set; }
 
@@ -534,9 +540,25 @@ public sealed class BackupStore
 
     internal bool HasState(string name) => File.Exists(Path.Combine(Root, name));
 
-    internal void SaveState(string name, string json) => WriteDurably(Path.Combine(Root, name), json);
+    internal void SaveState(string name, string json)
+    {
+        var file = Path.Combine(Root, name);
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        WriteDurably(file, json);
+    }
 
-    internal void ClearState(string name) => File.Delete(Path.Combine(Root, name));
+    internal void ClearState(string name)
+    {
+        var file = Path.Combine(Root, name);
+        if (File.Exists(file)) File.Delete(file);
+    }
+
+    /// <summary>The state files in a folder below <see cref="Root"/>, as the names the methods above take.</summary>
+    internal IReadOnlyList<string> StateNames(string folder)
+    {
+        var path = Path.Combine(Root, folder);
+        return Directory.Exists(path) ? [.. Directory.EnumerateFiles(path, "*.json").Select(f => Path.Combine(folder, Path.GetFileName(f)))] : [];
+    }
 
     private bool Trusted(string file)
     {
