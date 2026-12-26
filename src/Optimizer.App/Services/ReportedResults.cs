@@ -32,7 +32,7 @@ internal sealed class ReportedResults : IDisposable
         : new ResultMessage(string.Join(" ", _messages.Select((m, i) => i < _messages.Count - 1 ? Sentence(m.Text) : m.Text)), _messages.Max(m => m.Severity));
 
     /// <summary>"Applied: Game Mode" has no full stop of its own: with another message after it, it gets one.</summary>
-    private static string Sentence(string text) => text.TrimEnd() is { Length: > 0 } t && !".!?:".Contains(t[^1]) ? t + "." : text;
+    internal static string Sentence(string text) => text.TrimEnd() is { Length: > 0 } t && !".!?:".Contains(t[^1]) ? t + "." : text;
 
     private void OnStatus(object? sender, ResultMessage message) => _messages.Add(message);
 

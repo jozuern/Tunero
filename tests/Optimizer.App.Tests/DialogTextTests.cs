@@ -359,6 +359,17 @@ public sealed class DialogTextTests
     public void RegistryPathsKeepTheFontOfPaths(string? key, bool words) =>
         Assert.Equal(words, ConfirmWindow.InWords(new ChangeLine("HKCU\\Key\\Value", "0", "1", new TargetText { Key = key, Args = ["x"] })));
 
+    /// <summary>
+    /// The values of an undo are those Tunero wrote and those it kept. Somebody may have changed one since, and Undo then
+    /// leaves it alone, so the first column does not say that it is so now.
+    /// </summary>
+    [Theory]
+    [InlineData(false, false, "Confirm_Now", "Confirm_New")]
+    [InlineData(true, false, "Confirm_SetByTunero", "Confirm_Restore")]
+    [InlineData(true, true, "Confirm_SetByTunero", "Confirm_Original")]
+    public void AnUndoSaysWhatTuneroSet(bool isUndo, bool viewOnly, string before, string after) =>
+        Assert.Equal((before, after), ConfirmWindow.ColumnKeys(new ConfirmRequest("Title", "", [], [], [], null, isUndo) { ViewOnly = viewOnly }));
+
     /// <summary>Every value already set: the blue bar alone says it, without red reasons it cannot be applied or warnings.</summary>
     [Fact]
     public void AConfirmationWithNothingToApplyShowsNoBlocksOrWarnings()

@@ -454,7 +454,8 @@ public sealed partial class MainViewModel
         // A newer message stays in the bar as it is, and a bar closed before or during the rescan is not opened again for the
         // old one. What the rescan found is said behind either.
         var newer = ResultOpen && ResultText != result;
-        var shown = string.Join(" ", new[] { ResultOpen ? ResultText : null, solved }.OfType<string>());
+        var open = ResultOpen ? ResultText : null;
+        var shown = solved is null ? open ?? "" : open is null ? solved : $"{ReportedResults.Sentence(open)} {solved}";
         var changed = _state.IsRefresh && (solved is not null || Verdict != verdict && CurrentPage == Page.Overview);
         // The offer of a new version keeps its button: a text shown now would take it away.
         // The result card above the lists names what is solved.
@@ -468,7 +469,7 @@ public sealed partial class MainViewModel
             else ShowResult(shown, style);
             ResultShowsChanges = showsChanges;
         }
-        if (changed) _system.Say(shown.Length > 0 ? Loc.Instance.Format("Scan_Now", shown, Verdict) : Verdict);
+        if (changed) _system.Say(shown.Length > 0 ? Loc.Instance.Format("Scan_Now", ReportedResults.Sentence(shown), Verdict) : Verdict);
     }
 
     // The Changes page reads every backup file and asks WMI whether System Restore is on: done in the background after a

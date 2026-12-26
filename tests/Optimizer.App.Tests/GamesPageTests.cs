@@ -382,6 +382,34 @@ public sealed class GamesPageTests : IDisposable
         Assert.Empty(_settings.AddedGames);
     });
 
+    /// <summary>
+    /// Its folder is renamed before a scan has seen it: the next scan does not find it, and it is off the list until the
+    /// folder has its name back. It is still in the settings, so nobody adds it twice.
+    /// </summary>
+    [Fact]
+    public void AnAddedGameWhoseFolderIsGoneIsNotListed() => SingleThread.Run(async () =>
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(_folder, "My Game")).FullName;
+        File.WriteAllText(Path.Combine(folder, "mygame.exe"), "not a program");
+        var page = await PageAsync([Rtx], Game("Beta"));
+        _fx.Dialogs.OpenFile = Path.Combine(folder, "mygame.exe");
+        page.AddGameCommand.Execute(null);
+        Assert.Equal(["Beta", "mygame"], page.Games.Select(g => g.Name));
+
+        Directory.Move(folder, folder + " away");
+        Scan();
+        Assert.Equal(["Beta"], page.Games.Select(g => g.Name));
+        Directory.Move(folder + " away", folder);
+        Scan();
+        Assert.Equal(["Beta", "mygame"], page.Games.Select(g => g.Name));
+
+        void Scan()
+        {
+            _fx.Host.Profile = _fx.Host.Profile! with { Software = AddedGames.Merge(_fx.Host.Profile.Software!, AddedGames.ResolveAll(_settings.AddedGames, Core.Catalog.CatalogData.Current.Games)) };
+            page.Rebuild();
+        }
+    });
+
     /// <summary>From a row to Performance: the game is picked, also one the scan does not know yet.</summary>
     [Fact]
     public void PerformanceOpensWithTheGamePicked() => SingleThread.Run(async () =>

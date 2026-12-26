@@ -103,7 +103,8 @@ public sealed class WindowFlowTests : IDisposable
         Assert.NotNull(Scan.RunArgs[1].Previous);
         Assert.Equal(Loc.Instance.Format("Dash_VerdictMany", 3, 2), Vm.VerdictShown);
         Assert.Equal("3", Vm.OverviewBadge);
-        Assert.EndsWith(Solved(TrimOff), Vm.ResultText);
+        // "Applied: ..." has no full stop of its own.
+        Assert.EndsWith(". " + Solved(TrimOff), Vm.ResultText);
         Assert.True(Vm.ResultShowsChanges);
         // One message, with the change's result first: "Scan finished" on its own cut that off.
         Assert.Equal([Loc.Instance.Format("Scan_Now", Vm.ResultText, Vm.Verdict)], _window.Said);
@@ -123,6 +124,19 @@ public sealed class WindowFlowTests : IDisposable
         Assert.Equal(2, Scan.Runs);
         Assert.Empty(_window.Said);
         Assert.True(Vm is { ResultOpen: true, ResultShowsChanges: true });
+    });
+
+    [Fact]
+    public void ANewVerdictIsASentenceOfItsOwn() => SingleThread.Run(async () =>
+    {
+        Scan.Findings = _ => [LowSpace];
+        await Vm.ScanAsync();
+        _window.Said.Clear();
+        await Vm.ToggleAsync(Row(GameMode), true);
+        await _window.Settled();
+        var applied = Loc.Instance.Format("Result_Applied", Runner.Title(TweakCatalog.Current.Get(GameMode)!));
+        Assert.Equal(applied, Vm.ResultText);
+        Assert.Equal([Loc.Instance.Format("Scan_Now", applied + ".", Vm.Verdict)], _window.Said);
     });
 
     [Fact]

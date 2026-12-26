@@ -65,7 +65,9 @@ public partial class ConfirmWindow : FluentWindow
             ChangeList.ItemsSource = rows = rows.Select(r => r with { ListOnly = true, InWords = true }).ToList();
             ColumnHeader.Visibility = Visibility.Collapsed;
         }
-        NewHeader.Text = Loc.Instance[request.IsUndo ? "Confirm_Restore" : "Confirm_New"];
+        var (before, after) = ColumnKeys(request);
+        NowHeader.Text = Loc.Instance[before];
+        NewHeader.Text = Loc.Instance[after];
         ApplyButton.Content = request.Primary ?? Loc.Instance[request.IsUndo ? "Confirm_Undo" : "Confirm_Apply"];
         NothingToDo.IsOpen = nothingToDo;
         _canApply = request.Blocks.Count == 0 && !nothingToDo;
@@ -90,8 +92,6 @@ public partial class ConfirmWindow : FluentWindow
         if (request.ViewOnly)
         {
             // What Tunero wrote and what it keeps to write back: the Changes page's way to read a change without Undo.
-            NowHeader.Text = Loc.Instance["Confirm_SetByTunero"];
-            NewHeader.Text = Loc.Instance["Confirm_Original"];
             ApplyButton.Visibility = Visibility.Collapsed;
             ApplyButton.IsDefault = false;
             CancelButton.Content = Loc.Instance["Common_Close"];
@@ -147,6 +147,15 @@ public partial class ConfirmWindow : FluentWindow
             : new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), false, InWords(c)))
         .OrderBy(r => r.Unchanged)
         .ToList();
+
+    /// <summary>
+    /// The names of the two value columns. An undo lists what Tunero wrote and what it kept, not what is there now: a value
+    /// somebody changed since is another one, and Undo leaves it alone.
+    /// </summary>
+    internal static (string Before, string After) ColumnKeys(ConfirmRequest request) =>
+        request.ViewOnly ? ("Confirm_SetByTunero", "Confirm_Original")
+        : request.IsUndo ? ("Confirm_SetByTunero", "Confirm_Restore")
+        : ("Confirm_Now", "Confirm_New");
 
     internal static bool InWords(ChangeLine c) => c.Label?.Key is { } key && !key.StartsWith("target.registry", StringComparison.Ordinal);
 

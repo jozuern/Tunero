@@ -177,6 +177,7 @@
 - **Startup** lists a program redirect (IFEO) once, not once for 32-bit and once for 64-bit programs.
 - **Storage** left out most files of Windows and Store apps, because it took them for files that are only in OneDrive; now they count.
 - **Byte values** in confirmations and details read as in the Registry Editor (`90 12 03 80`); some were converted as if they were a number.
+- **Undo confirmations** say "Set by Tunero" over the values Tunero wrote. They said "Now", also for a value that was changed since and that Undo leaves alone.
 
 ## 1.8.5
 

@@ -122,8 +122,9 @@ public sealed partial class GamesViewModel(IPageHost owner, AppServices services
     private void BuildGames()
     {
         var found = Owner.Profile?.Software?.Games ?? [];
-        // One the scan has by now, or that was removed again, is no longer new.
-        _new.RemoveAll(n => found.Any(g => g.Executables.Contains(n.Executable!, StringComparer.OrdinalIgnoreCase)) || !IsOnList(n));
+        // One the scan has by now, that was removed again or whose program is gone is no longer new: the last one is what no
+        // scan finds, and it stood here until the app closed.
+        _new.RemoveAll(n => found.Any(g => g.Executables.Contains(n.Executable!, StringComparer.OrdinalIgnoreCase)) || !IsOnList(n) || !File.Exists(n.Executable));
         var games = found.Where(g => !g.IsAdded || IsOnList(g)).Concat(_new).ToList();
         // A launcher's entry without a program is what an uninstall left, or nothing Tunero can say anything about.
         var gone = games.Where(g => g.Executable is null && !g.FilesElsewhere).Select(g => g.Name).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
