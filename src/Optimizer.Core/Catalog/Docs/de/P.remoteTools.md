@@ -33,7 +33,7 @@ Nichts zu tun.
 
 **Ein Anrufer hat dich dazu gebracht:**
 1. Trenne den PC vom Internet.
-2. Entferne das Programm: Seite **Apps entfernen**, „Installierte Programme“. Ein Programm, das nur heruntergeladen wurde, steht nicht in der Liste: Beende es und lösche die Datei.
+2. Entferne das Programm: Seite **Installierte Programme** unter **Apps**. Ein Programm, das nur heruntergeladen wurde, steht nicht in der Liste: Beende es und lösche die Datei.
 3. Starte eine vollständige Überprüfung mit Windows-Sicherheit [1].
 4. Ändere die Passwörter, die du während des Anrufs eingetippt hast oder die offen waren [1]. Nimm dafür ein anderes Gerät und fang mit E-Mail und Bank an.
 5. Ruf deine Bank an, wenn du etwas bezahlt hast oder sie auf dem Bildschirm offen war.

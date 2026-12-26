@@ -160,12 +160,12 @@ const en = {
       {
         id: 'faster',
         q: 'Will it make my games faster?',
-        a: 'When the scan finds a real problem, often noticeably: a monitor stuck at 60 Hz, memory without its XMP or EXPO profile, or a processor held at its base clock costs a lot of frame rate. Most tweaks are about privacy and Windows and are rated 0 for games. The frame rate benchmark on the Performance page measures the difference in your own games.',
+        a: 'When the scan finds a real problem, often noticeably: a monitor stuck at 60 Hz, memory without its XMP or EXPO profile, or a processor held at its base clock costs a lot of frame rate. Most tweaks are about privacy and Windows and are rated 0 for games. The frame rate benchmark on the Measure page measures the difference in your own games.',
       },
       {
         id: 'laptop',
         q: 'Is it useful without games, on a laptop for example?',
-        a: 'Yes. On a laptop without a graphics card of its own Tunero suggests the Office profile, or the one for older PCs when it has little memory. There are also profiles for longer battery life and for less noise and heat. Cleanup, Storage, Startup and Remove apps work the same in every profile.',
+        a: 'Yes. On a laptop without a graphics card of its own Tunero suggests the Office profile, or the one for older PCs when it has little memory. There are also profiles for longer battery life and for less noise and heat. Freeing up space, Startup and Apps work the same in every profile.',
       },
       {
         id: 'smartscreen',

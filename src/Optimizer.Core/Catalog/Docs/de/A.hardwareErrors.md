@@ -43,7 +43,7 @@ Wir lesen die Einträge des Hardwarefehler-Protokolls von Windows (WHEA-Logger) 
 ::: variant processor,memory,other
 ::: include recoveryKey 4 5
 1. Schalte jede Übertaktung und jedes Undervolting testweise ab, im BIOS auch das Speicherprofil (XMP oder EXPO). Kommen keine neuen Fehler, schalte die Einstellungen einzeln wieder ein.
-1. Prüfe, ob alle Lüfter laufen und wie heiß der Prozessor unter Last wird (Throttling-Test auf der Seite Leistung in Tunero) [2].
+1. Prüfe, ob alle Lüfter laufen und wie heiß der Prozessor unter Last wird (Throttling-Test auf der Seite Messen in Tunero) [2].
 1. Prüfe den RAM mit der Windows-Speicherdiagnose: Drücke Windows+R, gib `mdsched.exe` ein und lass den PC neu starten. Mit F1 während des Tests kommst du zum erweiterten Test [3]. Findet der Test nichts, beweist das nicht, dass der RAM in Ordnung ist.
 1. Installiere das neueste BIOS vom Hersteller des Mainboards oder PCs.
 1. Kommen auch mit den Standardwerten weiter Fehler, lass Prozessor und RAM beim Händler oder Hersteller prüfen.

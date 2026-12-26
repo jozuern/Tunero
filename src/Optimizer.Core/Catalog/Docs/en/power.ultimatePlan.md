@@ -4,7 +4,7 @@
 Creates and activates a copy of the hidden Ultimate Performance plan, a step beyond High performance. Any gaming benefit over High performance is disputed.
 
 ## How it works
-Windows contains a hidden plan for workstations, Ultimate Performance. Microsoft describes it as building on High performance and going a step further to remove micro-latencies caused by fine-grained power management [1]. The app duplicates it under the name "Tunero Ultimate" and activates the copy. The copy takes over your current times for screen, sleep and hibernation and what the power button, the sleep button and the lid do. If the plan already exists, it keeps the times it has. That is also so for a plan Tunero created before version 2.0: it came with the times of Ultimate Performance. You choose your own on the **Tools** page under **Power and sleep**.
+Windows contains a hidden plan for workstations, Ultimate Performance. Microsoft describes it as building on High performance and going a step further to remove micro-latencies caused by fine-grained power management [1]. The app duplicates it under the name "Tunero Ultimate" and activates the copy. The copy takes over your current times for screen, sleep and hibernation and what the power button, the sleep button and the lid do. If the plan already exists, it keeps the times it has. That is also so for a plan Tunero created before version 2.0: it came with the times of Ultimate Performance. You choose your own under **Windows tweaks**, **Power and sleep**.
 
 ## Why it can help
 It can shave off small wake-up delays of the processor and devices. Microsoft built it for demanding workstation workloads [1].

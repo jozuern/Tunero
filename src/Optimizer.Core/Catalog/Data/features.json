@@ -1,5 +1,5 @@
 {
-  "_comment": "Optional features offered on the Tools page. Features that do not exist on this edition are hidden. hypervisor = starts the Windows hypervisor when on.",
+  "_comment": "Optional features offered under Apps, Windows features. Features that do not exist on this edition are hidden. hypervisor = starts the Windows hypervisor when on.",
   "features": [
     {
       "name": "Microsoft-Hyper-V-All",

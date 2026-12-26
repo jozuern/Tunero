@@ -24,7 +24,7 @@
         </Grid.RowDefinitions>
 
         <!-- In a short window the header and the lines under the search box fold while the list is scrolled (HeadFold) -->
-        <v:PageHeader Grid.Row="0" Title="{l:Tr Startup_Title}" Intro="{l:Tr Startup_Hint}" IntroMore="{l:Tr Startup_HintMore}" v:HeadFold.Folds="True">
+        <v:PageHeader Grid.Row="0" Title="{l:Tr Startup_Title}" Intro="{Binding SectionHint}" IntroMore="{Binding SectionHintMore}" v:HeadFold.Folds="True">
             <StackPanel Orientation="Horizontal">
                 <!-- The tools for people who look closer, out of the way of the list: snapshot, export and VirusTotal. Their
                      results still show in the card below. -->
@@ -49,21 +49,6 @@
             </StackPanel>
         </v:PageHeader>
 
-        <!-- The selector bar of the other pages with tabs, headers only: every tab shows the card and the list below,
-             filtered to its entries. Each header counts what it shows under the search and filters. The line under it is
-             the one the other tabbed pages have (SelectorTabs), so moving between them the header does not jump. -->
-        <StackPanel Grid.Row="1" Margin="0,0,0,8">
-            <TabControl ItemsSource="{Binding Startup.Tabs}" SelectedIndex="{Binding Startup.SelectedTab}" SelectionChanged="OnTabSelected" ItemContainerStyle="{StaticResource SelectorTab}"
-                        Template="{StaticResource SelectorTabHeaders}" AutomationProperties.Name="{l:Tr Startup_Groups}">
-                <TabControl.ItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding Header}" />
-                    </DataTemplate>
-                </TabControl.ItemTemplate>
-            </TabControl>
-            <Border Height="1" Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
-        </StackPanel>
-
         <!-- One card above the list, laid out like the Tweaks page: what to look for (search, and on Advanced the kind), the
              filters, then below a line the counts and under them the actions. -->
         <ui:Card Grid.Row="2" Padding="{StaticResource CardPadding}" Margin="0,0,0,8">
@@ -85,8 +70,6 @@
                     <ui:ToggleSwitch Content="{l:Tr Startup_OnlyAttention}" IsChecked="{Binding Startup.OnlyAttention}" Margin="0,4,24,4" />
                     <ui:ToggleSwitch Content="{l:Tr Startup_OnlyNew}" IsChecked="{Binding Startup.OnlyNew}" Margin="0,4,24,4"
                                      Visibility="{Binding Startup.HasComparison, Converter={StaticResource BoolToVisibility}}" />
-                    <!-- The same switch as in Settings and on System info: where the paths are missing, the way to them is here -->
-                    <ui:ToggleSwitch Content="{l:Tr Hw_ShowDetails}" IsChecked="{Binding ShowTechnical}" Margin="0,4,24,4" />
                 </WrapPanel>
                 <Border Style="{StaticResource Divider}" />
                 <!-- The counts; under them what needs attention means, and the results of the tools in More (snapshot,
@@ -178,12 +161,12 @@
                           Visibility="{Binding Startup.NoMatch, Converter={StaticResource BoolToVisibility}}" />
             <ui:HyperlinkButton Content="{Binding Startup.HiddenMatches}" Command="{Binding Startup.ShowHiddenMatchesCommand}" Click="HiddenMatches_Click" Padding="0" Margin="0,0,0,8"
                                 Visibility="{Binding Startup.HiddenMatches, Converter={StaticResource NullToVisibility}}" />
-            <!-- Services and tasks also start with Windows, so they are listed here; their own page explains them -->
+            <!-- Services and tasks also start with Windows, so they are listed here; their own section explains them -->
             <DockPanel Margin="0,0,0,8" Visibility="{Binding Startup.ShowServicesHint, Converter={StaticResource BoolToVisibility}}">
                 <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Info16" FontSize="16" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,2,8,0" VerticalAlignment="Top" />
                 <WrapPanel>
                     <ui:TextBlock FontTypography="Body" Text="{Binding Startup.ServicesHintText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <ui:HyperlinkButton Content="{l:Tr Startup_ServicesLink}" Padding="0" VerticalAlignment="Center"
+                    <ui:HyperlinkButton Content="{Binding Startup.ServicesHintLink}" Padding="0" VerticalAlignment="Center"
                                         Command="{Binding OpenServicesTabCommand}" CommandParameter="{Binding Startup.ServicesHintTab}" />
                 </WrapPanel>
             </DockPanel>
@@ -273,18 +256,18 @@
                                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource StartupAbout}" Focusable="False" />
                                 <!-- Publisher and signature; the kind in plain words in the simple view, by its technical name in the other -->
                                 <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding SimpleMetaText}"
-                                              Visibility="{Binding DataContext.ShowTechnical, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBoolToVisibility}}" />
+                                              Visibility="{Binding DataContext.FullView, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBoolToVisibility}}" />
                                 <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding MetaText}"
-                                              Visibility="{Binding DataContext.ShowTechnical, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
+                                              Visibility="{Binding DataContext.FullView, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
                                 <!-- No line at all when the entry has no command (a task of Windows whose program is gone) -->
-                                <Border Visibility="{Binding DataContext.ShowTechnical, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}">
+                                <Border Visibility="{Binding DataContext.FullView, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}">
                                     <TextBlock Style="{StaticResource Mono}" Text="{Binding Command}" Margin="0,4,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                                ToolTip="{Binding Command}" Visibility="{Binding Command, Converter={StaticResource NullToVisibility}}" />
                                 </Border>
                                 <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource SystemFillColorCautionBrush}" Text="{Binding ScriptHostNote}" TextWrapping="Wrap"
                                               Margin="0,4,0,0" Visibility="{Binding ScriptHostNote, Converter={StaticResource NullToVisibility}}" />
                                 <!-- Where it is registered; no line for a task, whose path is already its title -->
-                                <Border Visibility="{Binding DataContext.ShowTechnical, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}">
+                                <Border Visibility="{Binding DataContext.FullView, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}">
                                     <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding LocationShown}" TextWrapping="Wrap" Margin="0,4,0,0"
                                                   Visibility="{Binding LocationShown, Converter={StaticResource NullToVisibility}}" />
                                 </Border>

@@ -12,23 +12,9 @@
                  WindowBackdropType="Mica"
                  WindowCornerPreference="Round">
     <ui:FluentWindow.Resources>
-        <!-- The last scan's line keeps its room while a scan shows in it -->
-        <v:BoolToVisibilityConverter x:Key="IdleToVisible" Invert="True" Off="Hidden" />
-        <!-- Group headings in the pane: small, semibold and in the secondary text color, so they read as labels of the
-             items below and not as items themselves (as in Windows Settings). The text starts on the items' icon column, as
-             WinUI's item headers do (measured: the template counts the left margin twice, so 7 puts it at 18 px). -->
-        <Style x:Key="NavGroupHeader" TargetType="v:NavHeader" BasedOn="{StaticResource {x:Type ui:NavigationViewItemHeader}}">
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
-            <Setter Property="Margin" Value="7,8,0,0" />
-            <!-- A label, not a Tab stop; a screen reader reads its text, not the control's type name -->
-            <Setter Property="Focusable" Value="False" />
-            <Setter Property="AutomationProperties.Name" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
-            <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
-        </Style>
-        <!-- Where the headings do not fit above the footer (and in the rail): a thin line keeps the groups apart -->
-        <Style x:Key="NavGroupLine" TargetType="ui:NavigationViewItemSeparator" BasedOn="{StaticResource {x:Type ui:NavigationViewItemSeparator}}">
+        <v:BoolToVisibilityConverter x:Key="BoolToHidden" Off="Hidden" />
+        <!-- In the full view a thin line keeps apart what belongs together (FitHeight: not in a low window) -->
+        <Style x:Key="NavLine" TargetType="ui:NavigationViewItemSeparator" BasedOn="{StaticResource {x:Type ui:NavigationViewItemSeparator}}">
             <Setter Property="Margin" Value="8,4" />
             <Setter Property="Focusable" Value="False" />
         </Style>
@@ -40,6 +26,16 @@
         </Grid.RowDefinitions>
 
         <ui:TitleBar x:Name="AppTitleBar" Grid.Row="0" Title="Tunero" ShowHelp="False">
+            <!-- As in Windows' own apps: back to the part that was open before (also Alt+Left and the mouse's back button), then the
+                 icon and the name, which the bar leaves out once it has a header -->
+            <ui:TitleBar.Header>
+                <StackPanel Orientation="Horizontal">
+                    <ui:Button x:Name="BackButton" Appearance="Transparent" BorderThickness="0" Icon="{ui:SymbolIcon ArrowLeft20}" Width="40" Height="36" Padding="0" Margin="4,6,0,6" VerticalAlignment="Center"
+                               Command="{Binding GoBackCommand}" ToolTip="{l:Tr Keys_Back}" AutomationProperties.Name="{l:Tr Keys_Back}" />
+                    <ui:ImageIcon x:Name="TitleIcon" Source="pack://application:,,,/Assets/icon-16.png" Width="16" Height="16" Margin="12,0,0,0" />
+                    <ui:TextBlock FontTypography="Caption" Text="Tunero" Margin="12,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </ui:TitleBar.Header>
             <!-- Search across the app (Ctrl+F) in the middle of the title bar, as in Windows 11 apps. The bar sets its height,
                  so the padding puts the text in the middle. -->
             <ui:TitleBar.CenterContent>
@@ -48,9 +44,6 @@
                             AutomationProperties.Name="{l:Tr Search_Placeholder}"
                             IsEnabled="{Binding SetupShown, Converter={StaticResource InverseBool}}" />
             </ui:TitleBar.CenterContent>
-            <ui:TitleBar.Icon>
-                <ui:ImageIcon x:Name="TitleIcon" Source="pack://application:,,,/Assets/icon-16.png" Width="16" Height="16" />
-            </ui:TitleBar.Icon>
         </ui:TitleBar>
 
         <!-- Everything below the title bar takes the text size of Settings (TextScale) -->
@@ -63,57 +56,36 @@
             <ui:NavigationView x:Name="Nav" Grid.Column="0" PaneDisplayMode="Left" OpenPaneLength="248"
                                IsEnabled="{Binding SetupShown, Converter={StaticResource InverseBool}}"
                                IsBackButtonVisible="Collapsed" IsPaneToggleVisible="True" FrameMargin="0">
-                <!-- The items come from PageRegistry (MainWindow.BuildNavigation): the groups with a line and a heading each. The
-                     headings show only in the open pane and where they fit above the footer, else a line (ShowGroupHeaders). -->
-                <!-- While a change, a cleanup or a long tool runs: what runs, how far it is and Stop where that is safe, above
-                     every page (nothing else can change the PC meanwhile). The header pushes the page down instead of covering
-                     its title; its width follows the page content (at most 1000 px, page padding 24 left and 40 right). Room
-                     below it: a card of the scrolled page, cut off right under the banner, read as part of it. -->
-                <ui:NavigationView.Header>
-                    <Grid Margin="24,16,40,8" Visibility="{Binding Runner.Work.IsShown, Converter={StaticResource BoolToVisibility}}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" MaxWidth="1000" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <ui:Card Padding="{StaticResource CardPadding}" DataContext="{Binding Runner.Work}">
-                            <DockPanel>
-                                <ui:Button DockPanel.Dock="Right" Content="{l:Tr Common_Stop}" Icon="{ui:SymbolIcon Stop20}" Command="{Binding StopCommand}" VerticalAlignment="Center" Margin="16,0,0,0"
-                                           Visibility="{Binding CanStop, Converter={StaticResource BoolToVisibility}}" />
-                                <StackPanel>
-                                    <StackPanel Orientation="Horizontal">
-                                        <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Title}" />
-                                        <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Count}" Margin="12,0,0,0"
-                                                      Visibility="{Binding Count, Converter={StaticResource NullToVisibility}}" />
-                                    </StackPanel>
-                                    <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"
-                                                  Visibility="{Binding Detail, Converter={StaticResource NullToVisibility}}" />
-                                    <ProgressBar Margin="0,12,0,0" Minimum="0" Maximum="100" Value="{Binding Value, Mode=OneWay}" IsIndeterminate="{Binding IsIndeterminate}"
-                                                 AutomationProperties.Name="{Binding Title}" />
-                                    <!-- SFC, DISM, Update all: a moving bar for minutes looks stuck without this -->
-                                    <ContentControl Style="{StaticResource DurationHint}" Margin="0,8,0,0" Content="{Binding DurationText}"
-                                                    Visibility="{Binding DurationText, Converter={StaticResource NullToVisibility}}" />
-                                </StackPanel>
-                            </DockPanel>
-                        </ui:Card>
-                    </Grid>
-                </ui:NavigationView.Header>
+                <!-- The items come from PlaceRegistry (MainWindow.BuildNavigation), the content is the PageFrame -->
                 <ui:NavigationView.PaneFooter>
-                    <!-- Collapsed rail: the text is hidden (it would be cut off), only the progress rings stay. In the open pane a
-                         running scan takes the line of the last scan, on one line: a footer that grew while the scan ran
-                         moved the footer pages up, and the group headings gave way to lines for good (ShowGroupHeaders). -->
-                    <StackPanel x:Name="PaneFooterPanel" Margin="16,8,16,12">
-                        <Grid>
-                            <StackPanel Orientation="Horizontal" Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}">
-                                <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16" Margin="0,0,8,0" />
-                                <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding ScanStatus}" ToolTip="{Binding ScanStatus}"
-                                              TextTrimming="CharacterEllipsis" MaxWidth="192" VerticalAlignment="Center" Visibility="{Binding IsPaneOpen, ElementName=Nav, Converter={StaticResource BoolToVisibility}}" />
-                            </StackPanel>
-                            <Border Visibility="{Binding IsScanning, Converter={StaticResource IdleToVisible}}">
-                                <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding LastScanText}" VerticalAlignment="Center"
-                                              Visibility="{Binding IsPaneOpen, ElementName=Nav, Converter={StaticResource BoolToVisibility}}" />
-                            </Border>
-                        </Grid>
-                        <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{Binding Version, StringFormat='Tunero {0}'}" Visibility="{Binding IsPaneOpen, ElementName=Nav, Converter={StaticResource BoolToVisibility}}" />
+                    <!-- A scan that runs is seen from every page; its line keeps its room, so nothing below the pages moves -->
+                    <StackPanel x:Name="PaneFooterPanel" Margin="12,4,12,12">
+                        <StackPanel Orientation="Horizontal" Height="20" Margin="4,0,0,4" Visibility="{Binding IsScanning, Converter={StaticResource BoolToHidden}}">
+                            <ui:ProgressRing IsIndeterminate="{Binding IsScanning}" Width="16" Height="16" Margin="0,0,8,0" />
+                            <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding ScanStatus}" ToolTip="{Binding ScanStatus}"
+                                          TextTrimming="CharacterEllipsis" MaxWidth="192" VerticalAlignment="Center" Visibility="{Binding IsPaneOpen, ElementName=Nav, Converter={StaticResource BoolToVisibility}}" />
+                        </StackPanel>
+                        <StackPanel Visibility="{Binding IsPaneOpen, ElementName=Nav, Converter={StaticResource BoolToVisibility}}">
+                            <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{l:Tr View_Title}" Margin="4,0,0,4" />
+                            <v:ViewSwitch x:Name="PaneSwitch" />
+                        </StackPanel>
+                        <!-- In the folded navigation: one button that changes to the other view, which its tooltip names -->
+                        <ui:Button x:Name="RailSwitch" Appearance="Transparent" Width="40" Height="36" Margin="-8,0,0,0" Padding="0" HorizontalAlignment="Left" Click="RailSwitch_Click"
+                                   AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}, TargetNullValue=''}"
+                                   Visibility="{Binding IsPaneOpen, ElementName=Nav, Converter={StaticResource InverseBoolToVisibility}}">
+                            <ui:Button.Style>
+                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                    <Setter Property="Icon" Value="{ui:SymbolIcon AppsList24}" />
+                                    <Setter Property="ToolTip" Value="{l:Tr View_ToFull}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding FullView}" Value="True">
+                                            <Setter Property="Icon" Value="{ui:SymbolIcon AppsListDetail24}" />
+                                            <Setter Property="ToolTip" Value="{l:Tr View_ToSimple}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:Button.Style>
+                        </ui:Button>
                     </StackPanel>
                 </ui:NavigationView.PaneFooter>
             </ui:NavigationView>
@@ -291,7 +263,7 @@
                     </StackPanel>
                     <!-- For people who look closer (Technical details on). The menu keeps the window's data context: a menu is not in
                          the window's tree, so its items reach the commands only through it. -->
-                    <StackPanel DockPanel.Dock="Top" Visibility="{Binding ShowTechnical, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel DockPanel.Dock="Top" Visibility="{Binding FullView, Converter={StaticResource BoolToVisibility}}">
                         <WrapPanel Margin="0,0,24,12" Visibility="{Binding SelectedItem.HasRegistryKey, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
                             <ui:DropDownButton Content="{l:Tr Tweak_Copy}" Icon="{ui:SymbolIcon Copy20}" Margin="0,0,8,4" AutomationProperties.Name="{l:Tr Tweak_CopyName}">
                                 <ui:DropDownButton.Flyout>

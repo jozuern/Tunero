@@ -34,16 +34,12 @@ public sealed class SearchIndexTests
     }
 
     /// <summary>
-    /// A page or a repair without an entry is not found by its name: the install media page and eight of the repairs were
-    /// missing, and "iso" led only to what Tunero leaves out. Every page has an entry of its own, titled as in the navigation.
+    /// A repair without an entry is not found by its name: eight of them were missing. The places and their sections have a test
+    /// of their own (<see cref="PlaceTests"/>).
     /// </summary>
     [Fact]
-    public void EveryPageAndEveryQuickFixHasAnEntry()
+    public void EveryQuickFixHasAnEntry()
     {
-        var english = Strings.GetResourceSet(CultureInfo.InvariantCulture, createIfNotExists: true, tryParents: false)!;
-        var pages = SearchIndex.PageEntries.Where(e => e.Kind == SearchKind.Page && !e.TitleKey.StartsWith("Tweaks_Section", StringComparison.Ordinal)).ToList();
-        Assert.Equal(PageRegistry.All.Select(p => (p.Id.ToString(), english.GetString(p.NameKey))).Order(), pages.Select(e => (e.Page, english.GetString(e.TitleKey))).Order());
-
         var tools = SearchIndex.PageEntries.Where(e => e.Page == "Tools").Select(e => e.TitleKey).ToHashSet(StringComparer.Ordinal);
         var missing = Optimizer.Core.Tools.QuickFixes.All.Select(f => $"Quick_{f.Id}").Except(tools).ToList();
         Assert.Empty(missing);
@@ -73,8 +69,8 @@ public sealed class SearchIndexTests
 
     /// <summary>What people type leads to the page or card that does it.</summary>
     [Theory]
-    [InlineData("iso", "Media_Title")]
-    [InlineData("install media", "Media_Title")]
+    [InlineData("iso", "Nav_InstallMedia")]
+    [InlineData("install media", "Nav_InstallMedia")]
     [InlineData("chkdsk", "Quick_DiskScan")]
     [InlineData("restart bluetooth", "Quick_BluetoothRestart")]
     [InlineData("uhrzeit", "Quick_TimeSync")]

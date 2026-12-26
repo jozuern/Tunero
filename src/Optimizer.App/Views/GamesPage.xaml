@@ -193,12 +193,12 @@
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0">
             <ui:TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Games_Title}" />
-            <ContentControl Style="{StaticResource IntroInfo}" Content="{l:Tr Games_Hint}" v:InfoTip.Text="{l:Tr Games_HintMore}" />
+            <ContentControl Style="{StaticResource IntroInfo}" Content="{Binding SectionHint}" v:InfoTip.Text="{Binding SectionHintMore}" />
             <!-- As on the Tweaks page: without administrator rights nothing here can be changed -->
             <v:NoteBar Title="" Message="{l:Tr Banner_AdminToApply}" Severity="Warning" IsClosable="False"
                        IsOpen="{Binding IsElevated, Converter={StaticResource InverseBool}}" Margin="0,0,0,8" />
         </StackPanel>
-        <TabControl Grid.Row="1" Style="{StaticResource SelectorTabs}" SelectedIndex="{Binding GamesTab}">
+        <v:SectionTabs Grid.Row="1" SelectedIndex="{Binding GamesTab}">
             <TabItem Header="{l:Tr Games_TabGames}">
                 <Grid Margin="0,8,0,0">
                     <Grid.RowDefinitions>
@@ -268,6 +268,6 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-        </TabControl>
+        </v:SectionTabs>
     </Grid>
 </UserControl>

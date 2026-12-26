@@ -27,7 +27,9 @@ public partial class App
     /// <summary>Developer aid (--screenshot and the switches that go with it): renders the window and dialogs to PNG files.</summary>
     private async Task SaveScreenshotsAsync(CliArgs args, MainViewModel vm, MainWindow window, AppServices services, string shot)
     {
+        // A place by its name in the code, or a page; "Apps", "Startup" and others are both, and the page counts: its tabs are the ones --page-tab means.
         if (PageRegistry.Named(args.Value("--page")) is { } page) vm.CurrentPage = page.Id;
+        else if (PlaceRegistry.Named(args.Value("--page")) is { } place) vm.OpenPlace(place.Id);
         // The install media page with --media-demo reads its sample catalog on opening: the picture shows it read.
         if (vm.CurrentPage == Page.InstallMedia) await vm.InstallMedia.EnsureLoadedAsync();
         // Developer aid (VM test): the page with this own ISO read, its editions and the apps of the chosen one (attached read-only).

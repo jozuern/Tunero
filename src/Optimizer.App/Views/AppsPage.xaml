@@ -24,11 +24,11 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <v:PageHeader Grid.Row="0" Title="{l:Tr Apps_Title}" Intro="{l:Tr Apps_Hint}">
+        <v:PageHeader Grid.Row="0" Title="{l:Tr Apps_Title}" Intro="{Binding SectionHint}" IntroMore="{Binding SectionHintMore}">
             <ui:Button Content="{l:Tr Apps_Reload}" Icon="{ui:SymbolIcon ArrowClockwise20}" Command="{Binding Apps.ReloadCommand}" ToolTip="F5" />
         </v:PageHeader>
 
-        <TabControl Grid.Row="1" Style="{StaticResource SelectorTabs}" SelectedIndex="{Binding AppsTab}">
+        <v:SectionTabs Grid.Row="1" SelectedIndex="{Binding AppsTab}">
             <TabItem Header="{l:Tr Apps_TabApps}">
                 <!-- One virtualizing list for the whole tab: the part above the apps is its first item and the links below its
                      last, so only the app cards in view are built (all 91 at once made the first open take half a second).
@@ -336,11 +336,6 @@
                         <DataTemplate DataType="{x:Type v:AppsListFoot}">
                             <StackPanel DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}">
                                 <TextBox Style="{StaticResource OutputBox}" AutomationProperties.Name="{l:Tr Apps_Title}" Text="{Binding Apps.Output, Mode=OneWay}" Visibility="{Binding Apps.Output, Converter={StaticResource NullToVisibility}}" />
-
-                                <!-- Uninstalling has its own page in another group of the navigation: the way there -->
-                                <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Net_Related}" />
-                                <ui:HyperlinkButton Content="{l:Tr Apps_DebloatLink}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Debloat}"
-                                                    Padding="0" HorizontalAlignment="Left" />
                             </StackPanel>
                         </DataTemplate>
                     </v:ItemList.Resources>
@@ -360,7 +355,6 @@
             <TabItem Header="{l:Tr Drv_Title}">
                 <ScrollViewer Style="{StaticResource EdgeTabScroll}">
                     <StackPanel Style="{StaticResource EdgeContent}">
-                        <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Drv_Hint}" Margin="0,0,0,8" TextWrapping="Wrap" />
                         <!-- The driver read failed on its own: said here only, the rest of the page and Remove apps work as usual -->
                         <v:NoteBar Title="" Message="{Binding Apps.DriversError}" Severity="Warning" IsClosable="False" Margin="0,0,0,8"
                                     IsOpen="{Binding Apps.DriversError, Converter={StaticResource NullToBool}}" />
@@ -418,6 +412,6 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-        </TabControl>
+        </v:SectionTabs>
     </Grid>
 </UserControl>

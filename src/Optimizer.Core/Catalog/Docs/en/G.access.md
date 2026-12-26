@@ -64,7 +64,7 @@ Support page: {{supportUrl}}
 :::
 :::
 ::: if pawnIo
-1. **PawnIO:** update it to 2.1.0 or newer on the Install & update page, or remove it under Settings > Apps > Installed apps, then restart. Start FACEIT's anti-cheat once before a match to see whether it accepts the driver [17]. The steps below are only for missing security features.
+1. **PawnIO:** update it to 2.1.0 or newer on the Updates and new apps page, or remove it under Settings > Apps > Installed apps, then restart. Start FACEIT's anti-cheat once before a match to see whether it accepts the driver [17]. The steps below are only for missing security features.
 :::
 ::: status Ok
 Nothing to do.

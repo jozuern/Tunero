@@ -5,21 +5,6 @@ using Wpf.Ui.Controls;
 
 namespace Optimizer.App.Views;
 
-/// <summary>Where a page stands in the navigation rail; the groups come in this order (<see cref="PageRegistry.GroupHeadings"/>).</summary>
-public enum PageGroup
-{
-    /// <summary>Above the groups, without a heading.</summary>
-    Top,
-    Gaming,
-    Windows,
-    CleanUp,
-    Maintain,
-    Advanced,
-
-    /// <summary>Below the list, always in view.</summary>
-    Footer,
-}
-
 /// <summary>The tabs of a page: how the window's code reads and sets the open one (the view model property its tab control is bound to).</summary>
 /// <param name="Count">How many tabs there are, counted from 0.</param>
 /// <param name="SearchTabs">
@@ -33,7 +18,7 @@ public sealed record PageTabs(int Count, Func<MainViewModel, int> Get, Action<Ma
         SearchTabs.Where(t => key.StartsWith(t.KeyPrefix, StringComparison.Ordinal)).Select(t => (int?)t.Tab).FirstOrDefault();
 }
 
-/// <summary>The count on a page's navigation item: the <see cref="MainViewModel"/> property with its text (null: no badge) and its color.</summary>
+/// <summary>The count on a place's navigation item: the <see cref="MainViewModel"/> property with its text (null: no badge) and its color.</summary>
 public sealed record PageBadge(string Property, InfoBadgeSeverity Severity);
 
 /// <summary>
@@ -43,15 +28,6 @@ public sealed record PageBadge(string Property, InfoBadgeSeverity Severity);
 /// </summary>
 public sealed record PageInfo(Page Id, Type View)
 {
-    public required PageGroup Group { get; init; }
-
-    public required SymbolRegular Icon { get; init; }
-
-    /// <summary>The string key of the page's name: in the navigation, in search results and in messages about the page.</summary>
-    public required string NameKey { get; init; }
-
-    public required PageBadge? Badge { get; init; }
-
     /// <summary>The view models with data of their own that the page shows; none for a page that shows only the scan or the settings.</summary>
     public required Func<MainViewModel, IReadOnlyList<PageViewModel>> ViewModels { get; init; }
 
@@ -88,7 +64,7 @@ public sealed record PageInfo(Page Id, Type View)
     public bool IsNamed(string name) => Aliases.Prepend(Id.ToString()).Contains(name, StringComparer.OrdinalIgnoreCase);
 }
 
-/// <summary>Every page in one list, in the order of the navigation: the window, the view model, the search and the developer switches go by it.</summary>
+/// <summary>Every page in one list: the view model, the search and the developer switches go by it. Where a page stands in the window says <see cref="PlaceRegistry"/>.</summary>
 public static class PageRegistry
 {
     private static readonly Func<MainViewModel, IReadOnlyList<PageViewModel>> NoData = _ => [];
@@ -96,18 +72,10 @@ public static class PageRegistry
     /// <summary>For a page that lists the results of the checks: any change can solve one.</summary>
     private const StaleParts Everything = StaleParts.Current | StaleParts.Programs | StaleParts.Outside;
 
-    /// <summary>
-    /// Grouped like Windows Settings: the games, what to change in Windows, what to remove, what to keep in shape, and last
-    /// the pages for people who know what they look for (Advanced), so the list runs from everyday to expert. In the footer the way back
-    /// from every change is always in view (never scrolled off the list), without a count: a number that never goes away
-    /// reads as something to fix and would push towards undoing changes made on purpose.
-    /// </summary>
     public static readonly IReadOnlyList<PageInfo> All =
     [
         new(Page.Overview, typeof(OverviewPage))
         {
-            Group = PageGroup.Top, Icon = SymbolRegular.Home24, NameKey = "Nav_Dashboard",
-            Badge = new(nameof(MainViewModel.OverviewBadge), InfoBadgeSeverity.Caution),
             ViewModels = NoData, Load = null, Reload = null, Preload = null, BuildAhead = null,
             FollowsScan = false, RereadsAfter = Everything, Tabs = null,
             // Manual checks was a page of its own up to 1.x; its results are the Overview's second list.
@@ -115,7 +83,6 @@ public static class PageRegistry
         },
         new(Page.Games, typeof(GamesPage))
         {
-            Group = PageGroup.Gaming, Icon = SymbolRegular.Games24, NameKey = "Nav_Games", Badge = null,
             ViewModels = vm => [vm.Games], Load = vm => vm.Games.EnsureLoadedAsync(), Reload = null,
             // Reads nothing itself: its rows come from the scan, built so the page is laid out with them ahead of its first
             // visit. Every rebuild of the window builds them again, so it does not follow the scan on its own.
@@ -129,19 +96,16 @@ public static class PageRegistry
         },
         new(Page.Performance, typeof(PerformancePage))
         {
-            Group = PageGroup.Gaming, Icon = SymbolRegular.TopSpeed24, NameKey = "Nav_Performance", Badge = null,
             ViewModels = vm => [vm.Performance], Load = vm => vm.Performance.EnsureLoadedAsync(), Reload = null, Preload = null, BuildAhead = 8,
             FollowsScan = true, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
         },
         new(Page.Tweaks, typeof(TweaksPage))
         {
-            Group = PageGroup.Windows, Icon = SymbolRegular.Wrench24, NameKey = "Nav_Tweaks", Badge = null,
             ViewModels = NoData, Load = null, Reload = null, Preload = null, BuildAhead = 1,
             FollowsScan = false, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
         },
         new(Page.Startup, typeof(StartupPage))
         {
-            Group = PageGroup.Windows, Icon = SymbolRegular.Rocket24, NameKey = "Nav_Startup", Badge = null,
             ViewModels = vm => [vm.Startup], Load = vm => vm.Startup.EnsureLoadedAsync(), Reload = vm => vm.Startup.ReloadCommand,
             Preload = vm => vm.Startup, BuildAhead = 2,
             FollowsScan = false, RereadsAfter = StaleParts.None,
@@ -150,7 +114,6 @@ public static class PageRegistry
         },
         new(Page.Debloat, typeof(DebloatPage))
         {
-            Group = PageGroup.CleanUp, Icon = SymbolRegular.Delete24, NameKey = "Nav_Debloat", Badge = null,
             // Remove apps also lists the installed programs, which the Programs view model reads.
             ViewModels = vm => [vm.Debloat, vm.Programs],
             Load = vm => Task.WhenAll(vm.Debloat.EnsureLoadedAsync(), vm.Programs.EnsureLoadedAsync()),
@@ -162,14 +125,12 @@ public static class PageRegistry
         },
         new(Page.Cleanup, typeof(CleanupPage))
         {
-            Group = PageGroup.CleanUp, Icon = SymbolRegular.Broom24, NameKey = "Nav_Cleanup", Badge = null,
             ViewModels = vm => [vm.Cleanup], Load = vm => vm.Cleanup.OpenAsync(), Reload = vm => vm.Cleanup.ReloadCommand,
             Preload = vm => vm.Cleanup, BuildAhead = 5,
             FollowsScan = false, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
         },
         new(Page.Storage, typeof(StoragePage))
         {
-            Group = PageGroup.CleanUp, Icon = SymbolRegular.Storage24, NameKey = "Nav_Storage", Badge = null,
             // Opening reads only the drive list; F5 reads it again (an analysis runs only on Analyze). Nothing to read ahead.
             ViewModels = vm => [vm.Storage], Load = vm => vm.Storage.EnsureLoadedAsync(), Reload = vm => vm.Storage.ReloadCommand,
             Preload = null, BuildAhead = 12,
@@ -180,7 +141,6 @@ public static class PageRegistry
         },
         new(Page.Apps, typeof(AppsPage))
         {
-            Group = PageGroup.Maintain, Icon = SymbolRegular.Apps24, NameKey = "Nav_Apps", Badge = null,
             ViewModels = vm => [vm.Apps],
             Load = vm =>
             {
@@ -193,7 +153,6 @@ public static class PageRegistry
         },
         new(Page.Health, typeof(HealthPage))
         {
-            Group = PageGroup.Maintain, Icon = SymbolRegular.HeartPulse24, NameKey = "Nav_Health", Badge = null,
             ViewModels = vm => [vm.Health], Load = vm => vm.Health.EnsureLoadedAsync(), Reload = null, Preload = null, BuildAhead = 11,
             FollowsScan = true, RereadsAfter = Everything,
             Tabs = new(HealthViewModel.TabCount, vm => vm.HealthTab, (vm, tab) => vm.HealthTab = tab,
@@ -205,7 +164,6 @@ public static class PageRegistry
         },
         new(Page.Tools, typeof(ToolsPage))
         {
-            Group = PageGroup.Maintain, Icon = SymbolRegular.Toolbox24, NameKey = "Nav_Tools", Badge = null,
             ViewModels = vm => [vm.Tools, vm.Network, vm.PowerSleep],
             Load = vm => Task.WhenAll(vm.Tools.EnsureLoadedAsync(), vm.Network.EnsureLoadedAsync(), vm.PowerSleep.EnsureLoadedAsync()),
             // The DNS servers in use are read after a scan, the lists of the other tabs on their own.
@@ -231,7 +189,6 @@ public static class PageRegistry
         },
         new(Page.Services, typeof(ServicesPage))
         {
-            Group = PageGroup.Advanced, Icon = SymbolRegular.AppsListDetail24, NameKey = "Nav_Services", Badge = null,
             ViewModels = vm => [vm.ServicesPage], Load = vm => vm.ServicesPage.EnsureLoadedAsync(), Reload = vm => vm.ServicesPage.ReloadCommand,
             Preload = vm => vm.ServicesPage, BuildAhead = 6,
             FollowsScan = false, RereadsAfter = StaleParts.None,
@@ -239,7 +196,6 @@ public static class PageRegistry
         },
         new(Page.InstallMedia, typeof(InstallMediaPage))
         {
-            Group = PageGroup.Advanced, Icon = SymbolRegular.UsbStick24, NameKey = "Nav_InstallMedia", Badge = null,
             ViewModels = vm => [vm.InstallMedia],
             // Opening builds the lists (regions, keyboards, apps); the catalog is read only on "Check for the newest version".
             Load = vm =>
@@ -252,7 +208,6 @@ public static class PageRegistry
         },
         new(Page.Changes, typeof(ChangesPage))
         {
-            Group = PageGroup.Footer, Icon = SymbolRegular.History24, NameKey = "Nav_Changes", Badge = null,
             ViewModels = NoData,
             Load = vm =>
             {
@@ -268,28 +223,14 @@ public static class PageRegistry
         },
         new(Page.Hardware, typeof(HardwarePage))
         {
-            Group = PageGroup.Footer, Icon = SymbolRegular.Desktop24, NameKey = "Nav_Hardware", Badge = null,
             ViewModels = NoData, Load = null, Reload = null, Preload = null, BuildAhead = 10,
             FollowsScan = false, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
         },
         new(Page.Settings, typeof(SettingsPage))
         {
-            Group = PageGroup.Footer, Icon = SymbolRegular.Settings24, NameKey = "Nav_Settings",
-            // A new version is available: the update is under Settings > Updates.
-            Badge = new(nameof(MainViewModel.SettingsBadge), InfoBadgeSeverity.Attention),
             ViewModels = NoData, Load = null, Reload = null, Preload = null, BuildAhead = 13,
             FollowsScan = false, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
         },
-    ];
-
-    /// <summary>The groups with a heading, and its string key.</summary>
-    public static readonly IReadOnlyList<(PageGroup Group, string HeadingKey)> GroupHeadings =
-    [
-        (PageGroup.Gaming, "Nav_GroupGaming"),
-        (PageGroup.Windows, "Nav_GroupWindows"),
-        (PageGroup.CleanUp, "Nav_GroupCleanUp"),
-        (PageGroup.Maintain, "Nav_GroupMaintain"),
-        (PageGroup.Advanced, "Nav_GroupAdvanced"),
     ];
 
     /// <summary>The pages with a place in the order of building ahead, in that order.</summary>

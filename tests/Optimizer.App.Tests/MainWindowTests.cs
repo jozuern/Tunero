@@ -15,17 +15,17 @@ public sealed class MainWindowTests(RealWindow real)
     public void TheLastSwitchIsWrittenWhenTheWindowIsLeft(bool closes)
     {
         using var fixture = new WindowFixture();
-        fixture.Settings.TechnicalDetails = false;
+        fixture.Settings.FullView = false;
         fixture.Settings.Save();
         real.Run(fixture, async _ =>
         {
-            using (new FileStream(AppSettings.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read)) fixture.Vm.ShowTechnical = true;
+            using (new FileStream(AppSettings.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read)) fixture.Vm.FullView = true;
             await Settle();
-            Assert.False(AppSettings.Load().TechnicalDetails);
+            Assert.False(AppSettings.Load().FullView);
             if (closes) return;
             fixture.Vm.WindowLeft();
-            Assert.True(AppSettings.Load().TechnicalDetails);
+            Assert.True(AppSettings.Load().FullView);
         });
-        Assert.True(AppSettings.Load().TechnicalDetails);
+        Assert.True(AppSettings.Load().FullView);
     }
 }

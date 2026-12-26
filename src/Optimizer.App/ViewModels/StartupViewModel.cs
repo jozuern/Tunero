@@ -894,6 +894,7 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
         UpdateSummary();
         OnPropertyChanged(nameof(ServicesHintTab));
         OnPropertyChanged(nameof(ServicesHintText));
+        OnPropertyChanged(nameof(ServicesHintLink));
         OnPropertyChanged(nameof(ShowServicesHint));
         OnPropertyChanged(nameof(IsAdvancedTab));
         OnPropertyChanged(nameof(IsSignInTab));
@@ -1006,8 +1007,11 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
         _ => -1,
     };
 
-    /// <summary>What the other page adds for the open tab: start types and explanations, or every task.</summary>
+    /// <summary>What the other section adds for the open one: start types and explanations, or every task.</summary>
     public string ServicesHintText => Loc.Instance[ServicesHintTab == 1 ? "Startup_TasksHint" : "Startup_ServicesHint"];
+
+    /// <summary>The button beside it: the name of the section it opens.</summary>
+    public string ServicesHintLink => Loc.Instance[ServicesHintTab == 1 ? "Startup_TasksLink" : "Startup_ServicesLink"];
 
     /// <summary>Looks up the hashes of shown entries that are not signed by Microsoft (opt-in, own API key).</summary>
     [RelayCommand]

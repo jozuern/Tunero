@@ -35,7 +35,7 @@ public sealed class KeyboardTests(RealWindow real)
         fixture.Vm.CurrentPage = page;
         if (page == Page.Tweaks) fixture.Vm.OpenAllTweakGroupsCommand.Execute(null);
         await Settle();
-        Assert.Same(Headings.First(View(window, page)), Focus);
+        Assert.Same(window.PageStart, Focus);
     }
 
     private static FrameworkElement View(MainWindow window, Page page) => (FrameworkElement)window.GetService(PageRegistry.Of(page).View)!;
@@ -516,21 +516,22 @@ public sealed class KeyboardTests(RealWindow real)
 
     // ---- the banner over the page ----
 
-    /// <summary>The banner stands before the page: down from it comes the page's title, up there is nothing.</summary>
+    /// <summary>The banner stands between the place's name and the page: down from it comes the page's first heading, up the name.</summary>
     [Fact]
-    public void FromTheBannerTheNextSectionIsThePagesTitle() => Open(async (window, fixture) =>
+    public void FromTheBannerTheKeysGoToThePageAndToItsPlace() => Open(async (window, fixture) =>
     {
         await GoTo(window, fixture, Page.Tweaks);
         using var stop = new CancellationTokenSource();
         using (fixture.Vm.Runner.Work.Begin("A long task", stop))
         {
             await Until(() => fixture.Vm.Runner.Work.IsShown, "the banner");
-            var button = Shown<Wpf.Ui.Controls.Button>((DependencyObject)window.Nav.Header!).Single();
+            var button = Shown<Wpf.Ui.Controls.Button>(window.Area.WorkBanner).Single();
             button.Focus();
-            await Press(Key.Up, ModifierKeys.Control);
-            Assert.Same(button, Focus);
             await Press(Key.Down, ModifierKeys.Control);
             Assert.Same(Headings.First(View(window, Page.Tweaks)), Focus);
+            button.Focus();
+            await Press(Key.Up, ModifierKeys.Control);
+            Assert.Same(window.Area.PlaceTitle, Focus);
         }
     });
 
@@ -556,9 +557,9 @@ public sealed class KeyboardTests(RealWindow real)
     [Fact]
     public void TheArrowKeysGoThroughARowOfTabs() => Open(async (window, fixture) =>
     {
-        await GoTo(window, fixture, Page.Tools);
-        var tabs = Shown<TabItem>(View(window, Page.Tools)).Where(t => t.IsVisible && t.IsEnabled).ToList();
-        Assert.True(tabs.Count > 2);
+        await GoTo(window, fixture, Page.Changes);
+        var tabs = Shown<TabItem>(View(window, Page.Changes)).Where(t => t.IsVisible && t.IsEnabled).ToList();
+        Assert.True(tabs.Count > 1);
         tabs[0].Focus();
         Assert.Equal(tabs.Skip(1).Append(tabs[0]).Select(Name), await Reached(Key.Right, tabs.Count));
         Assert.Equal([Name(tabs[^1])], await Reached(Key.Left, 1));

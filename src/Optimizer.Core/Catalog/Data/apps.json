@@ -797,8 +797,8 @@
       "category": "runtimes",
       "scope": "machine",
       "detect": "^PawnIO",
-      "en": "Signed kernel driver for reading hardware sensors. Needed for the optional sensor readings on the Performance page. FACEIT blocked versions before 2.1.0: test it before a match.",
-      "de": "Signierter Kerneltreiber zum Lesen von Hardwaresensoren. Für die optionalen Sensorwerte auf der Seite Leistung nötig. FACEIT hat Versionen vor 2.1.0 blockiert: Teste es vor einem Match."
+      "en": "Signed kernel driver for reading hardware sensors. Needed for the optional sensor readings on the Measure page. FACEIT blocked versions before 2.1.0: test it before a match.",
+      "de": "Signierter Kerneltreiber zum Lesen von Hardwaresensoren. Für die optionalen Sensorwerte auf der Seite Messen nötig. FACEIT hat Versionen vor 2.1.0 blockiert: Teste es vor einem Match."
     },
     {
       "id": "Microsoft.VCRedist.2008.x64",

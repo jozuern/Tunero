@@ -37,7 +37,7 @@ public sealed class FilesOf185Tests : IDisposable
         var s = Settings;
         Assert.Equal(("de", "Dark", 125, true, true), (s.Language, s.Theme, s.TextSize, s.ExpertMode, s.CheckForUpdates));
         Assert.Equal(("1.8.5", true, true, "bm90IGEgcmVhbCBrZXk="), (s.UpdateNoticeShownFor, s.StartMenuAsked, s.SetupDeclined, s.VirusTotalKey));
-        Assert.Equal(("26200.7000", false, true, "laptopGaming"), (s.LastSeenWindowsVersion, s.TechnicalDetails, s.IntroSeen, s.Profile));
+        Assert.Equal(("26200.7000", true, true, "laptopGaming"), (s.LastSeenWindowsVersion, s.FullView, s.IntroSeen, s.Profile));
         Assert.Equal((true, true, true), (s.ExportApps, s.ExportServices, s.ExportStartup));
         Assert.Equal(["gpu.gameMode"], s.IgnoredTweaks);
         Assert.Equal(2, s.IgnoredFindings.Count);

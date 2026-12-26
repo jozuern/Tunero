@@ -1,5 +1,5 @@
 ::: if biosRestart
-1. Öffne das BIOS: **Ins BIOS neu starten** auf der Seite **Tools** bringt dich dorthin.
+1. Öffne das BIOS: **Ins BIOS neu starten** auf der Seite **Problem lösen** bringt dich dorthin.
 ::: if biosKey
    Du kommst auch hinein, wenn du beim Start **{{biosKey}}** drückst.
 :::

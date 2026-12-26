@@ -17,7 +17,11 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     private readonly MainViewModel _vm;
     private readonly Dictionary<Type, FrameworkElement> _pages = [];
 
-    private bool _syncing;
+    /// <summary>What stands right of the navigation: the open place, its sections and the page.</summary>
+    internal PageFrame Area { get; } = new();
+
+    /// <summary>Chosen in the navigation or in the row of sections: the focus stays there.</summary>
+    private bool _choosing;
 
     /// <summary>Closing waits for a stopped install media build to clean up.</summary>
     private bool _closingAfterBuild;
@@ -29,21 +33,23 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         InitializeComponent();
         _vm = vm;
         DataContext = vm;
+        Area.DataContext = vm;
+        Area.SectionChosen += (_, section) => Choose(() => vm.OpenSection(section));
         BuildNavigation();
-        Nav.SetServiceProvider(this);
         // Left open over midnight, "Last scan today" would be wrong when the user comes back.
         Activated += (_, _) => vm.ShowLastScan();
-        Nav.Navigated += (_, e) =>
+        vm.SectionOpened += (_, _) =>
         {
-            if (_syncing || e.Page is null) return;
-            if (PageRegistry.ForView(e.Page.GetType()) is not { } page) return;
-            _syncing = true;
-            vm.CurrentPage = page.Id;
-            _syncing = false;
+            ShowOpenPage();
+            if (!_choosing) LandAsync().Forget("focus");
         };
         // The screen is the one the window opens on, which need not be the primary one.
         SourceInitialized += (_, _) => ScreenWorkArea.Fit(this, ScreenWorkArea.Of(this));
-        Loaded += (_, _) => Nav.Navigate(PageRegistry.Of(vm.CurrentPage).View);
+        Loaded += (_, _) =>
+        {
+            Nav.ReplaceContent(Area, vm);
+            ShowOpenPage();
+        };
         // Coming back from Windows Settings, where many problems are solved, the results are read again. A dialog of this
         // window is no other place: an answer to it is no return.
         Deactivated += (_, _) =>
@@ -56,7 +62,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         Loaded += (_, _) => SetTitleBarIcon(System.Windows.Media.VisualTreeHelper.GetDpi(this).DpiScaleX);
         Loaded += (_, _) => IconButtonNames.Apply(this);
         Loaded += (_, _) => Dispatcher.BeginInvoke(NavTabStops, System.Windows.Threading.DispatcherPriority.Loaded);
-        Loaded += (_, _) => Dispatcher.BeginInvoke(() => _showOpenPage = NavScroll.Follow(Nav, OpenPageItem), System.Windows.Threading.DispatcherPriority.Loaded);
+        Loaded += (_, _) => Dispatcher.BeginInvoke(() => _showOpenPage = NavScroll.Follow(Nav, OpenPlaceItem), System.Windows.Threading.DispatcherPriority.Loaded);
         // A rebuild (after every change and scan) creates new rows: the keyboard focus goes back to the same row.
         // The switch of a change is off until then, so its place counts and not what is around it.
         vm.Rebuilding += (_, _) => _rebuildFocus = RowFocus.Capture(Nav, Place);
@@ -112,24 +118,17 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             e.Cancel = true;
             vm.ShowResult(Loc.Instance["Close_WhileBusy"], InfoBarSeverity.Warning);
         };
-        // The headings and lines are all shown in the first layout, so their room is known before the first decision.
-        Loaded += (_, _) =>
+        // The mouse's back button, before the navigation control takes it for itself.
+        PreviewMouseDown += (_, e) =>
         {
-            _paneLaidOut = true;
-            ShowGroupHeaders();
-        };
-        Nav.PaneOpened += (_, _) => ShowGroupHeaders();
-        Nav.PaneClosed += (_, _) => ShowGroupHeaders();
-        // The room also changes without a new window size: the footer under the pages grows while a scan runs in the rail
-        // (its ring). Decided only on window sizes, the headings stayed lines after the start-up scan had ended.
-        PaneFooterPanel.SizeChanged += (_, e) =>
-        {
-            if (e.HeightChanged) ShowGroupHeaders();
+            if (e.ChangedButton != MouseButton.XButton1 || !vm.GoBackCommand.CanExecute(null) || vm.SetupShown) return;
+            vm.GoBackCommand.Execute(null);
+            e.Handled = true;
         };
         PreviewKeyDown += (_, e) =>
         {
             // The setup screen covers the pages: no search and no scan under it (Install would then wait for the scan).
-            if (vm.SetupShown && e.Key is System.Windows.Input.Key.F5 or System.Windows.Input.Key.F) return;
+            if (vm.SetupShown && e.Key != Key.Tab) return;
             // Ctrl+F searches the whole app; F5 reads the page or the PC again.
             if (e.Key == System.Windows.Input.Key.F && System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Control)
             {
@@ -143,6 +142,12 @@ public partial class MainWindow : FluentWindow, IServiceProvider
                 e.Handled = true;
             }
             else if (e.Key == Key.Tab) e.Handled = TabFromPlace(Keyboard.Modifiers);
+            // Alt+Left comes as a system key.
+            else if (e is { Key: Key.System, SystemKey: Key.Left } && Keyboard.Modifiers == ModifierKeys.Alt || e.Key == Key.BrowserBack)
+            {
+                GoBack();
+                e.Handled = true;
+            }
             // F6 goes round the parts of the window, as in Windows apps with panes; Ctrl+Down goes from section to section.
             else if (MoveByKey(e.Key, Keyboard.Modifiers)) e.Handled = true;
         };
@@ -155,35 +160,73 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         };
     }
 
-    // The line and the heading above each group of the navigation; one of the two shows (ShowGroupHeaders).
-    private readonly List<FrameworkElement> _groupLines = [], _groupHeadings = [];
+    /// <summary>The lines between the items, which show in the full view.</summary>
+    private readonly List<FrameworkElement> _lines = [];
 
     /// <summary>
-    /// The navigation from <see cref="PageRegistry"/>: the pages in its order, a line and a heading before the first page of
-    /// each group, the footer's below. Navigation goes by page type.
+    /// The navigation from <see cref="PlaceRegistry"/>, in its order. An item has no page type of its own: several places can
+    /// share a page (Tools), so a click opens the place through the view model, and the open one is marked here
+    /// (<see cref="ShowOpenPage"/>).
     /// </summary>
     private void BuildNavigation()
     {
-        foreach (var page in PageRegistry.All)
+        foreach (var place in PlaceRegistry.All)
         {
-            if (page.Group == PageGroup.Footer)
+            if (place.LineBefore)
             {
-                Nav.FooterMenuItems.Add(NavItem.For(page));
-                continue;
-            }
-            if (PageRegistry.GroupHeadings.FirstOrDefault(g => g.Group == page.Group) is { HeadingKey: { } key } && !_groupHeadings.Any(h => page.Group.Equals(h.Tag)))
-            {
-                var line = new NavigationViewItemSeparator { Style = (Style)FindResource("NavGroupLine") };
-                var heading = new NavHeader { Style = (Style)FindResource("NavGroupHeader"), Tag = page.Group };
-                heading.SetBinding(NavigationViewItemHeader.TextProperty, TrExtension.BindingTo(key));
-                _groupLines.Add(line);
-                _groupHeadings.Add(heading);
+                var line = new NavigationViewItemSeparator { Style = (Style)FindResource("NavLine") };
+                _lines.Add(line);
                 Nav.MenuItems.Add(line);
-                Nav.MenuItems.Add(heading);
             }
-            Nav.MenuItems.Add(NavItem.For(page));
+            var item = NavItem.For(place);
+            item.Click += (_, _) => OpenFromNavigation(place);
+            (place.Footer ? Nav.FooterMenuItems : Nav.MenuItems).Add(item);
+        }
+        ShowPlaces();
+    }
+
+    private void OpenFromNavigation(PlaceInfo place)
+    {
+        // A click on the open place leads back to its top.
+        if (_vm.CurrentPlace == place) Area.ScrollToTop();
+        else Choose(() => _vm.OpenPlace(place.Id));
+    }
+
+    private void Choose(Action open)
+    {
+        _choosing = true;
+        try
+        {
+            open();
+        }
+        finally
+        {
+            _choosing = false;
         }
     }
+
+    /// <summary>The places of the view that is on; the room this leaves is measured again.</summary>
+    private void ShowPlaces()
+    {
+        foreach (var item in PlaceItems) item.Visibility = _vm.Shows(item.Place) ? Visibility.Visible : Visibility.Collapsed;
+        FitHeight();
+    }
+
+    /// <summary>The page of the open section, and its place marked in the navigation.</summary>
+    private void ShowOpenPage()
+    {
+        Area.Show((FrameworkElement)GetService(PageRegistry.Of(_vm.CurrentPage).View)!);
+        foreach (var item in PlaceItems)
+        {
+            var open = item.Place == _vm.CurrentPlace;
+            if (open == item.IsActive) continue;
+            if (open) item.Activate(Nav);
+            else item.Deactivate(Nav);
+        }
+        _showOpenPage?.Invoke();
+    }
+
+    private void RailSwitch_Click(object sender, RoutedEventArgs e) => _vm.FullView = !_vm.FullView;
 
     /// <summary>
     /// The result bar's close button comes from WPF-UI's template with an icon only. The bar is collapsed when the window
@@ -334,7 +377,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
 
     /// <summary>
     /// The navigation pane is one Tab stop, as in Windows Settings (its footer another): Tab moves on to the page, the arrow
-    /// keys move between all pages of the rail. Sixteen Tab stops before every page were the first thing a keyboard user met.
+    /// keys move between all places. Sixteen Tab stops before every page were the first thing a keyboard user met.
     /// </summary>
     private void NavTabStops()
     {
@@ -344,7 +387,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             {
                 KeyboardNavigation.SetTabNavigation(items, KeyboardNavigationMode.Once);
                 KeyboardNavigation.SetDirectionalNavigation(items, KeyboardNavigationMode.Contained);
-                items.KeyDown += (_, e) => ArrowKeys.Move(PageItems, e, System.Windows.Input.Key.Up, System.Windows.Input.Key.Down);
+                items.KeyDown += (_, e) => ArrowKeys.Move(PlaceItems, e, System.Windows.Input.Key.Up, System.Windows.Input.Key.Down);
             }
     }
 
@@ -436,14 +479,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             FitPanes();
             MoveFocusWithDetails();
         }
-        if (e.PropertyName == nameof(MainViewModel.CurrentPage) && !_syncing && PageRegistry.Of(_vm.CurrentPage).View is var type)
-        {
-            _syncing = true;
-            Nav.Navigate(type);
-            _syncing = false;
-            LandAsync().Forget("focus");
-        }
-        if (e.PropertyName == nameof(MainViewModel.CurrentPage)) _showOpenPage?.Invoke();
+        if (e.PropertyName == nameof(MainViewModel.ShownPlaces)) ShowPlaces();
     }
 
     /// <summary>Window width below which the open pane and the details pane together leave the page too narrow.</summary>
@@ -475,41 +511,37 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             _paneCollapsedForDetails = false;
             if (LayoutHeight >= RailHeight) Nav.IsPaneOpen = true;
             else _paneCollapsedForHeight = true;
-            ShowGroupHeaders();
         }
     }
 
     /// <summary>
-    /// Below this height the open pane cannot show the group headings and every page at the normal item height: the pages
-    /// take the compact height, which leaves the headings their room. A fixed limit, so a window does not switch between
-    /// the two heights while a scan changes the footer.
+    /// Below this height the places take the compact item height and the lines between them go: the full view then fits a
+    /// 1366 x 768 screen above the taskbar.
     /// </summary>
-    private const double HeadingsHeight = 980;
+    private const double CompactHeight = 760;
+
+    /// <summary>32 rather than the 36 of Windows Settings: with ten places and two in the footer this is what a low window has room for.</summary>
+    private const double CompactItemHeight = 32;
 
     /// <summary>
-    /// Below this height even the open pane with compact items would cut off pages: it folds to the rail, as in WinUI.
-    /// The limit was 830 while the open pane kept the normal item height: a 1920 x 1080 laptop at 125 % (816 px above
-    /// the taskbar) then started with sixteen icons and no page name.
+    /// Below this height the pane folds to the rail, as in WinUI. Above it the names stay, also with large text on a small
+    /// screen, where they are needed most; what does not fit scrolls (<see cref="NavScroll"/>).
     /// </summary>
-    private const double RailHeight = 700;
+    private const double RailHeight = 480;
 
     private bool _paneCollapsedForHeight;
 
-    /// <summary>
-    /// The pane does not scroll: on a short window its last pages would slide under the footer. First the pages take the
-    /// compact height, so the page names and the group headings stay; then the headings give way to lines
-    /// (<see cref="ShowGroupHeaders"/>); last the pane folds to the rail. All of it comes back when the window is tall
-    /// enough again.
-    /// </summary>
+    private bool _compactNav;
+
     private void FitHeight()
     {
         if (ActualHeight <= 0) return;
-        // Before the pane opens or folds: the room it is measured with is the one of the item height it will have.
         var compact = LayoutHeight < CompactHeight;
+        foreach (var line in _lines) line.Visibility = _vm.FullView && !compact ? Visibility.Visible : Visibility.Collapsed;
         if (compact != _compactNav)
         {
             _compactNav = compact;
-            foreach (var item in PageItems)
+            foreach (var item in PlaceItems)
             {
                 item.Height = compact ? CompactItemHeight : double.NaN;
                 // The part that draws the highlight is at least 40 px high in WPF-UI's template: in a lower item its bottom
@@ -532,77 +564,6 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             // Details in a narrow window still need the room: FitPanes opens the pane when they close.
             if (!_paneCollapsedForDetails) Nav.IsPaneOpen = true;
         }
-        ShowGroupHeaders();
-    }
-
-    /// <summary>
-    /// Window height below which the pages get the compact item height, in the open pane and in the rail: wherever the
-    /// normal height would cost the group headings or cut off pages.
-    /// </summary>
-    private const double CompactHeight = HeadingsHeight;
-
-    /// <summary>
-    /// 32 rather than the 36 of Windows Settings: with sixteen pages, 34 left the last one 37 px above the footer of the
-    /// rail at 720 px, and a maximized window at 1920 x 1080 and 150 % (672 px) moves the footer up 48 px more.
-    /// </summary>
-    private const double CompactItemHeight = 32;
-
-    private bool _compactNav;
-
-    /// <summary>
-    /// Room the headings (in the open pane) and the lines take, read from the layout while they are shown:
-    /// all are in the first layout, before <see cref="ShowGroupHeaders"/> first decides.
-    /// </summary>
-    private double _headingsRoom, _linesRoom;
-
-    /// <summary>Set once the window is loaded: the pane has been laid out with every heading and line.</summary>
-    private bool _paneLaidOut;
-
-    /// <summary>Space kept between the last page and the footer, so the two never touch.</summary>
-    private const double FooterGap = 8;
-
-    /// <summary>
-    /// The groups stay visible whenever there is room: the headings in the open pane when they fit above the footer,
-    /// otherwise a thin line between the groups (also in the rail), and neither when even the lines would push the last
-    /// page under the footer. The room is measured, not guessed from the window height: a fixed 940 px limit hid the
-    /// headings in a 1440 x 912 window that had nearly enough room for them. The scan status in the pane footer takes the
-    /// line of the last scan, so a scan does not change the room in the open pane.
-    /// </summary>
-    private void ShowGroupHeaders()
-    {
-        var (headings, lines) = (_groupHeadings, _groupLines);
-        if (Nav.IsPaneOpen) Learn(headings, ref _headingsRoom);
-        Learn(lines, ref _linesRoom);
-        if (!_paneLaidOut) return;
-        var free = FreePaneHeight(headings, lines);
-        var showHeadings = Nav.IsPaneOpen && (free is { } f && _headingsRoom > 0 ? f >= _headingsRoom : LayoutHeight >= HeadingsHeight);
-        var showLines = !showHeadings && free is { } g && _linesRoom > 0 && g >= _linesRoom;
-        foreach (var h in headings) h.Visibility = showHeadings ? Visibility.Visible : Visibility.Collapsed;
-        foreach (var l in lines) l.Visibility = showLines ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    private static double Room(IReadOnlyList<FrameworkElement> elements) =>
-        elements.Where(e => e.IsVisible).Sum(e => e.ActualHeight + e.Margin.Top + e.Margin.Bottom);
-
-    private static void Learn(IReadOnlyList<FrameworkElement> elements, ref double room)
-    {
-        if (elements.All(e => e.IsVisible && e.ActualHeight > 0)) room = Room(elements);
-    }
-
-    /// <summary>
-    /// The height between the last page and the first footer item as it would be without headings and lines, less the
-    /// gap; null before the pane is laid out.
-    /// </summary>
-    private double? FreePaneHeight(IReadOnlyList<FrameworkElement> headings, IReadOnlyList<FrameworkElement> lines)
-    {
-        if (Nav.MenuItems.OfType<NavigationViewItem>().LastOrDefault() is not { IsVisible: true } last
-            || Nav.FooterMenuItems.OfType<NavigationViewItem>().FirstOrDefault() is not { IsVisible: true } footer)
-            return null;
-        Nav.UpdateLayout();
-        if (last.ActualHeight <= 0 || footer.ActualHeight <= 0) return null;
-        var bottom = last.TranslatePoint(new Point(0, last.ActualHeight), Nav).Y;
-        var top = footer.TranslatePoint(new Point(0, 0), Nav).Y;
-        return top - bottom + Room(headings) + Room(lines) - FooterGap;
     }
 
     private const double DetailsMin = 340;

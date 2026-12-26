@@ -298,7 +298,8 @@ public partial class App
         var view = (FrameworkElement)window.GetService(page.View)!;
         foreach (var part in Descendants<Expander>(view).Where(e => e is { IsVisible: true, IsEnabled: true }).ToList()) part.IsExpanded = true;
         await Settled();
-        Hear(view, page.Id.ToString());
+        // With the place's name and its sections, which stand over the page.
+        Hear(window.Area, page.Id.ToString());
         await ScrollToTheEndAsync(view);
         await ShowMenuAsync(view);
     }
@@ -428,7 +429,7 @@ public partial class App
             vm.CurrentPage = page.Id;
             await PagesReadAsync(page.ViewModels(vm));
             for (var wait = 0; wait < 20 && window.LandedOn is null; wait++) await Task.Delay(50);
-            var headings = Headings.Of((FrameworkElement)window.GetService(page.View)!);
+            var headings = Headings.Of(window.Area);
             object? Focus() => System.Windows.Input.FocusManager.GetFocusedElement(window);
             if (headings.Count == 0 || !ReferenceEquals(Focus(), headings[0]))
             {
@@ -484,7 +485,7 @@ public partial class App
                 {
                     vm.CurrentPage = page.Id;
                     await Settled();
-                    if (window.OpenPageItem() is not { } item || !NavScroll.Shows(pane, item)) _smoke!.Error($"{page.Id}: its item in the navigation is out of view, pane open: {withNames}");
+                    if (window.OpenPlaceItem() is not { } item || !NavScroll.Shows(pane, item)) _smoke!.Error($"{page.Id}: its item in the navigation is out of view, pane open: {withNames}");
                 }
             }
             window.Nav.IsPaneOpen = open;

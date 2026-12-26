@@ -13,7 +13,7 @@ If the device used shared line-based interrupts, MSI avoids other devices' inter
 If MSISupported is already 1 for this device, the item shows as on and nothing changes. Benefits reported by users are not consistently measurable.
 
 ## Trade-offs & risks
-If the driver's installer set MSISupported to 0, the vendor chose line-based interrupts on purpose, and forcing MSI can make the driver fail to start (Device Manager error) or, in rare cases, crash Windows. Without its driver a graphics card shows only a basic picture, and a network adapter has no connection. A driver update can also write its own value again. That is why this is an Expert, boot-critical change; the app creates a restore point first.
+If the driver's installer set MSISupported to 0, the vendor chose line-based interrupts on purpose, and forcing MSI can make the driver fail to start (Device Manager error) or, in rare cases, crash Windows. Without its driver a graphics card shows only a basic picture, and a network adapter has no connection. A driver update can also write its own value again. That is why this is a risky, boot-critical change; the app creates a restore point first.
 
 ## When not to use it
 If the device already uses MSI, or for storage controllers (not offered here).

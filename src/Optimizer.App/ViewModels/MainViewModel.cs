@@ -46,7 +46,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         };
         _state.Updated += OnScanUpdated;
         _state.Probed += part => ScanStatus = ReadingText(part);
-        _expertMode = settings.ExpertMode;
+        _allowRisky = settings.ExpertMode;
         _checkForUpdates = settings.CheckForUpdates;
         Runner = new ChangeRunner(services, dialogs, () => _state.Facts, () => ExpertMode) { ScanInProgress = () => ScanInProgress };
         Install = system.Install;
@@ -119,6 +119,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             IsCheckOpen = id => IgnoredResults.Without(_state.Findings, _state.IgnoredKeys()).Any(f => f.Id == id && CheckResults.Of(f, CatalogData.Current.Guide) is CheckResult.Problem or CheckResult.Note),
         };
         Pages = Views.PageRegistry.All.SelectMany(p => p.ViewModels(this)).Distinct().ToList();
+        WatchTabs();
         _virusTotalConfigured = !string.IsNullOrEmpty(settings.VirusTotalKey);
         Loc.Instance.LanguageChanged += OnLanguageChanged;
     }
@@ -178,6 +179,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         OnPropertyChanged(nameof(ReapplyHint));
         OnPropertyChanged(nameof(PassOnSteps));
         OnPropertyChanged(nameof(StartMenuHint));
+        ShowSections();
         // The setup screen is built once, with the window: its computed text follows the language here.
         OnPropertyChanged(nameof(SetupProgramFilesHint));
         // Rebuild relabels the rows of Games and the DNS choice; every other page relabels its own rows.
@@ -275,7 +277,11 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     [ObservableProperty] private bool _onlyRecommended;
     /// <summary>Tweaks page: words in the title or summary (or the tweak id). Not saved.</summary>
     [ObservableProperty] private string _tweakSearch = "";
-    [ObservableProperty] private bool _expertMode;
+    /// <summary>The user allows risky changes (the setting "Expert mode" up to 1.x). It counts in the full view only: <see cref="ExpertMode"/>.</summary>
+    [ObservableProperty] private bool _allowRisky;
+
+    /// <summary>Whether risky changes are offered now. The simple view never offers one; one that is on shows there too and can be undone.</summary>
+    public bool ExpertMode => AllowRisky && FullView;
     [ObservableProperty] private bool _checkForUpdates;
     [ObservableProperty] private string _restorePointText = "";
     [ObservableProperty] private bool _canEnableRestorePoints;
@@ -456,28 +462,32 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Performance.PageShown(value == Page.Performance);
         (Views.PageRegistry.Of(value).Load?.Invoke(this) ?? Task.CompletedTask).Forget($"loading page {value}");
         RefreshStaleResults();
+        Moved();
     }
 
     /// <summary>Developer switch --expert on: Expert mode for this session only (not saved, no confirmation).</summary>
     public void EnableExpertForSession()
     {
 #pragma warning disable MVVMTK0034
-        _expertMode = true;
+        _allowRisky = true;
 #pragma warning restore MVVMTK0034
+        _fullViewForSession = true;
+        OnPropertyChanged(nameof(AllowRisky));
         OnPropertyChanged(nameof(ExpertMode));
     }
 
-    partial void OnExpertModeChanged(bool value)
+    partial void OnAllowRiskyChanged(bool value)
     {
+        OnPropertyChanged(nameof(ExpertMode));
         if (value && !_settings.ExpertMode)
         {
             // Asked after the switch's binding has finished (a modal dialog inside a setter re-enters it, and a screen
             // reader's toggle call waits for the dialog); a "no" turns the switch back off.
             System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
             {
-                if (!ExpertMode || _settings.ExpertMode) return;
+                if (!AllowRisky || _settings.ExpertMode) return;
                 if (_dialogs.ConfirmExpertMode()) SaveExpertMode(true);
-                else ExpertMode = false;
+                else AllowRisky = false;
             });
             return;
         }
@@ -491,13 +501,15 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Rebuild();
     }
 
-    /// <summary>Developer aid (--perf): switches Expert mode for this session as the switch does, without the question and without saving.</summary>
+    /// <summary>Developer aid (--perf): allows risky changes for this session as the switch does, in the full view, without the question and without saving.</summary>
     public void SetExpertModeForSession(bool value)
     {
 #pragma warning disable MVVMTK0034
-        _expertMode = value;
+        _allowRisky = value;
 #pragma warning restore MVVMTK0034
-        OnPropertyChanged(nameof(ExpertMode));
+        if (value) _fullViewForSession = true;
+        OnPropertyChanged(nameof(AllowRisky));
+        ViewChanged();
         Rebuild();
     }
 
@@ -545,23 +557,6 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     /// </summary>
     private bool CanScan() => !ChangeGate.Instance.Busy && !ChangeGate.Instance.Updating;
 
-    /// <summary>
-    /// The simple or the technical view of the lists: off hides paths, registry locations and package names (the details
-    /// pane, confirmations and copied reports keep them).
-    /// </summary>
-    public bool ShowTechnical
-    {
-        get => _technicalForSession ?? _settings.TechnicalDetails;
-        set
-        {
-            if (value == ShowTechnical) return;
-            _technicalForSession = null;
-            _settings.TechnicalDetails = value;
-            _settings.Save();
-            OnPropertyChanged();
-        }
-    }
-
     /// <summary>The details pane as wide as the window allows (the button beside Close); it stays so for the next start.</summary>
     public bool DetailsWide
     {
@@ -572,15 +567,6 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             _settings.DetailsWide = value;
             _settings.Save();
         }
-    }
-
-    /// <summary>The view chosen by a developer switch (--technical) for this run; the saved setting stays as it is.</summary>
-    private bool? _technicalForSession;
-
-    internal void ShowTechnicalForSession(bool on)
-    {
-        _technicalForSession = on;
-        OnPropertyChanged(nameof(ShowTechnical));
     }
 
     partial void OnCheckForUpdatesChanged(bool value)

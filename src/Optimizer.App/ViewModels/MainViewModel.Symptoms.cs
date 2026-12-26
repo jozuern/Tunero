@@ -116,7 +116,8 @@ public sealed partial class MainViewModel
                     new RelayCommand(() => OpenCard(card.TitleKey)));
             case SymptomStepKind.Page:
                 var page = Views.PageRegistry.Named(step.Id)!;
-                return new SymptomStepRow(page.Icon, Loc.Instance[page.NameKey], Text(SearchIndex.PageEntries.FirstOrDefault(e => e.Page == step.Id && e.HintKey is not null).HintKey),
+                var at = Views.PlaceRegistry.At(page.Id);
+                return new SymptomStepRow(at.Place.Icon, Views.PlaceRegistry.NameOf(at), Text(SearchIndex.PageEntries.FirstOrDefault(e => e.Page == step.Id && e.HintKey is not null).HintKey),
                     new RelayCommand(() => OpenPage(page.Id)));
             case SymptomStepKind.TweakGroup:
                 return new SymptomStepRow(SymbolRegular.Options24, Loc.Instance.Format("Symptom_MoreTweaks", GroupTitle(step.Id)), null, new RelayCommand(() => RevealTweakGroup(step.Id)));

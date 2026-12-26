@@ -288,7 +288,7 @@ public abstract partial class PageViewModel : ObservableObject
             if (fullLoad) _loadFailed = true;
             // Only on a page that shows this list: a load that runs ahead in the background says nothing elsewhere.
             if (ShownOn.Contains(Owner.CurrentPage))
-                Owner.ShowResult(Loc.Instance.Format("Page_LoadFailed", Loc.Instance[Views.PageRegistry.Of(Owner.CurrentPage).NameKey], ex.Message), Wpf.Ui.Controls.InfoBarSeverity.Error);
+                Owner.ShowResult(Loc.Instance.Format("Page_LoadFailed", Owner.OpenName, ex.Message), Wpf.Ui.Controls.InfoBarSeverity.Error);
         }
         finally
         {

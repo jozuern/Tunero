@@ -147,12 +147,10 @@
                                    VerticalAlignment="Center" />
                     </WrapPanel>
                     </DockPanel>
-                    <!-- What it read and when, and on the same line where it fits the way to Cleanup, which frees space too -->
+                    <!-- What it read and when -->
                     <WrapPanel Margin="0,4,0,0">
                         <ui:TextBlock FontTypography="Body" Text="{Binding Storage.ResultText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,4,16,0" />
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Storage.AnalyzedText}" VerticalAlignment="Center" Margin="0,4,16,0" />
-                        <ui:HyperlinkButton Content="{l:Tr Storage_CleanupLink}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Cleanup}"
-                                            Padding="0" Margin="0,4,0,0" VerticalAlignment="Center" />
                     </WrapPanel>
                 </StackPanel>
             </ui:Card>
@@ -230,8 +228,6 @@
                         </DataTemplate>
                     </v:ItemList.ItemTemplate>
                 </v:ItemList>
-                <ui:HyperlinkButton Content="{l:Tr Storage_CleanupLink}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Cleanup}"
-                                    Padding="0" Margin="0,8,0,0" HorizontalAlignment="Left" />
             </StackPanel>
         </ScrollViewer>
         <TabControl Grid.Row="1" Style="{StaticResource SelectorTabs}" SelectedIndex="{Binding Storage.Tab}"

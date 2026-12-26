@@ -32,8 +32,9 @@ public partial class XamlRulesTests
     }
 
     /// <summary>
-    /// Tab headers stand in one row that never wraps (SelectorTabs and SelectorTabHeaders in App.xaml): WPF's TabPanel, also
-    /// inside WPF-UI's TabControl template, broke a long row into two, stretched the tabs and moved the selected row down.
+    /// Tab headers stand in one row that never wraps (SelectorTabs and SelectorTabHeaders in App.xaml), or over the page as the
+    /// sections of its place (SectionTabs): WPF's TabPanel, also inside WPF-UI's TabControl template, broke a long row into
+    /// two, stretched the tabs and moved the selected row down.
     /// </summary>
     [Fact]
     public void TabRowsNeverWrap()
@@ -44,7 +45,7 @@ public partial class XamlRulesTests
             foreach (var panel in doc.Descendants(Presentation + "TabPanel"))
                 offenders.Add($"{relative}:{((IXmlLineInfo)panel).LineNumber}: a TabPanel (wraps; use the SelectorTabs style)");
             foreach (var tabs in doc.Descendants(Presentation + "TabControl"))
-                if ((string?)tabs.Attribute("Style") != "{StaticResource SelectorTabs}" && (string?)tabs.Attribute("Template") != "{StaticResource SelectorTabHeaders}")
+                if ((string?)tabs.Attribute("Style") is not "{StaticResource SelectorTabs}" && (string?)tabs.Attribute("Template") != "{StaticResource SelectorTabHeaders}")
                     offenders.Add($"{relative}:{((IXmlLineInfo)tabs).LineNumber}: a TabControl without the SelectorTabs style");
         }
         Assert.Empty(offenders);
@@ -74,8 +75,8 @@ public partial class XamlRulesTests
     }
 
     /// <summary>
-    /// The navigation rail uses NavItem and NavHeader (Views/NavItem.cs): WPF-UI's own item gives screen readers no way to
-    /// open a page, and its heading is not read at all. Both need the switch that removes the ItemsControl's item wrapper.
+    /// The navigation uses NavItem (Views/NavItem.cs): WPF-UI's own item gives screen readers no way to open a page. It needs
+    /// the switch that removes the ItemsControl's item wrapper.
     /// </summary>
     [Fact]
     public void TheNavigationRailIsReachableForScreenReaders()
@@ -83,11 +84,10 @@ public partial class XamlRulesTests
         var window = File.ReadAllText(Path.Combine(RepoPaths.App, "Views", "MainWindow.xaml"));
         Assert.DoesNotContain("<ui:NavigationViewItem ", window);
         Assert.DoesNotContain("<ui:NavigationViewItemHeader ", window);
-        // The window builds both in code, from the page registry.
+        // The window builds the items in code, from the place registry.
         var code = File.ReadAllText(Path.Combine(RepoPaths.App, "Views", "MainWindow.xaml.cs"));
         Assert.DoesNotContain("new NavigationViewItem", code.Replace("new NavigationViewItemSeparator", ""));
-        Assert.Contains("NavItem.For(page)", code);
-        Assert.Contains("new NavHeader", code);
+        Assert.Contains("NavItem.For(place)", code);
         var project = File.ReadAllText(Path.Combine(RepoPaths.App, "Optimizer.App.csproj"));
         Assert.Contains("\"Switch.System.Windows.Controls.ItemsControlDoesNotSupportAutomation\" Value=\"true\"", project);
     }

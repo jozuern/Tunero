@@ -13,7 +13,7 @@ When Windows no longer starts properly, you can reach Safe Mode with F8 instead 
 Documented by Microsoft [1]. It changes only the boot menu; no effect on frame rate or latency.
 
 ## Trade-offs & risks
-On PCs that start very fast the moment to press F8 is short. Boot configuration changes are Expert changes: the app exports the boot store first, and Undo sets the menu back to Standard.
+On PCs that start very fast the moment to press F8 is short. Boot configuration changes count as risky: the app exports the boot store first, and Undo sets the menu back to Standard.
 
 ## When not to use it
 If you do not need Safe Mode, or your PC starts too fast to press F8.

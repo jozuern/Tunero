@@ -23,7 +23,7 @@
     </Grid.RowDefinitions>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Style="{StaticResource PageRoot}">
-            <ui:TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Media_Title}" />
+            <ui:TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Nav_InstallMedia}" />
             <ContentControl Style="{StaticResource IntroInfo}" Content="{l:Tr Media_Intro}" v:InfoTip.Text="{l:Tr Media_IntroMore}" />
 
             <!-- 1. Source -->

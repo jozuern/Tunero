@@ -5,7 +5,6 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Nav_Dashboard" xml:space="preserve"><value>Overview</value></data>
-  <data name="Nav_Hardware" xml:space="preserve"><value>System info</value></data>
   <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Scan_Running" xml:space="preserve"><value>Scanning your PC</value></data>
   <data name="Scan_Probe" xml:space="preserve"><value>Reading: {0}</value></data>
@@ -30,7 +29,7 @@
   <data name="Advisor_Title" xml:space="preserve"><value>You change this yourself</value></data>
   <data name="Advisor_Hint" xml:space="preserve"><value>Tunero finds these problems; you solve them in Windows, in the BIOS or on the hardware. Each one comes with its steps.</value></data>
   <data name="Hw_Title" xml:space="preserve"><value>System info</value></data>
-  <data name="Hw_Hint" xml:space="preserve"><value>This PC's hardware and Windows, as of the last scan. Technical details adds IDs and raw values.</value></data>
+  <data name="Hw_Hint" xml:space="preserve"><value>This PC's hardware and Windows, as of the last scan.</value></data>
   <data name="Hw_Os" xml:space="preserve"><value>Windows</value></data>
   <data name="Hw_BuildNumber" xml:space="preserve"><value>build {0}</value></data>
   <data name="Hw_Cpu" xml:space="preserve"><value>Processor</value></data>
@@ -51,7 +50,6 @@
   <data name="Hw_StillReading" xml:space="preserve"><value>The values appear here as soon as they are read.</value></data>
   <data name="Hw_Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="Hw_Copied" xml:space="preserve"><value>System info copied. It contains your Windows user name and device IDs: check it before you post it.</value></data>
-  <data name="Hw_ShowDetails" xml:space="preserve"><value>Technical details</value></data>
   <data name="Parts_Title" xml:space="preserve"><value>Do the parts run as they should?</value></data>
   <data name="Parts_Hint" xml:space="preserve"><value>From the checks on the Overview: how each part runs in this PC, and what is possible here. A part that no check looks at is not listed.</value></data>
   <data name="Parts_Part" xml:space="preserve"><value>Part</value></data>
@@ -187,7 +185,7 @@
   <data name="Since_WindowsKept" xml:space="preserve"><value>The update reset none of your changes. In place: {0}.</value></data>
   <data name="Since_Dismiss" xml:space="preserve"><value>Hide this list</value></data>
   <data name="Scan_Idle" xml:space="preserve"><value>Ready</value></data>
-  <data name="Nav_Tweaks" xml:space="preserve"><value>Tweaks</value></data>
+  <data name="Nav_Tweaks" xml:space="preserve"><value>Windows tweaks</value></data>
   <data name="Nav_Changes" xml:space="preserve"><value>Changes</value></data>
   <data name="Tweaks_Title" xml:space="preserve"><value>Tweaks</value></data>
   <data name="Tweaks_Hint" xml:space="preserve"><value>Windows settings Tunero can change for you.</value></data>
@@ -317,12 +315,12 @@
   <data name="Restart_Title" xml:space="preserve"><value>Restart Windows now?</value></data>
   <data name="Restart_Text" xml:space="preserve"><value>Save your work first: Windows closes every program.</value></data>
   <data name="Restart_Now" xml:space="preserve"><value>Restart now</value></data>
-  <data name="Settings_Expert" xml:space="preserve"><value>Expert mode</value></data>
+  <data name="Settings_Expert" xml:space="preserve"><value>Allow risky changes</value></data>
   <data name="Settings_SectionTweaks" xml:space="preserve"><value>Tweaks</value></data>
   <data name="Settings_SectionInstall" xml:space="preserve"><value>Installation</value></data>
   <data name="Settings_ExpertHint" xml:space="preserve"><value>Shows changes that weaken security for more performance or edit the boot configuration. They are never recommended automatically. Leave it off unless you know you need one of them.</value></data>
   <data name="Settings_Reapply" xml:space="preserve"><value>Apply my changes again when Windows resets them</value></data>
-  <data name="Reapply_Hint" xml:space="preserve"><value>Two minutes after you sign in, Tunero applies again what an update reset. A scheduled task starts it with system rights, without asking; nothing keeps running. Previews, Expert changes and changes that can affect anti-cheats are left for you; the Overview names them.</value></data>
+  <data name="Reapply_Hint" xml:space="preserve"><value>Two minutes after you sign in, Tunero applies again what an update reset. A scheduled task starts it with system rights, without asking; nothing keeps running. Previews, risky changes and changes that can affect anti-cheats are left for you; the Overview names them.</value></data>
   <data name="Reapply_NotHere" xml:space="preserve"><value>Available in the installed Tunero running as administrator.</value></data>
   <data name="Reapply_OtherAccount" xml:space="preserve"><value>Available when the signed-in account itself runs Tunero as administrator: the task runs for that account.</value></data>
   <data name="Reapply_UserFolder" xml:space="preserve"><value>Available when Tunero is installed in Program Files (Install in Program Files, above) or installed with winget or Chocolatey for all users: the task starts it with system rights without asking.</value></data>
@@ -385,8 +383,8 @@
   <data name="Past_ExportHeaders" xml:space="preserve"><value>Time|What|Result|Started by|Windows|Tunero</value></data>
   <data name="Past_ResultDone" xml:space="preserve"><value>Done</value></data>
   <data name="Past_ResultFailed" xml:space="preserve"><value>Failed</value></data>
-  <data name="Expert_ConfirmTitle" xml:space="preserve"><value>Turn on Expert mode?</value></data>
-  <data name="Expert_ConfirmText" xml:space="preserve"><value>Expert mode shows changes that can weaken Windows security or change how Windows starts. Each one is backed up and explained.</value></data>
+  <data name="Expert_ConfirmTitle" xml:space="preserve"><value>Allow risky changes?</value></data>
+  <data name="Expert_ConfirmText" xml:space="preserve"><value>Tunero then also offers changes that can weaken Windows security or change how Windows starts. Each one is backed up and explained.</value></data>
   <data name="Expert_ConfirmWarningTitle" xml:space="preserve"><value>Some anti-cheats refuse to run without these protections</value></data>
   <data name="Expert_ConfirmWarning" xml:space="preserve"><value>For example memory integrity or Spectre protection. Read each change before you apply it.</value></data>
   <data name="Expert_ConfirmButton" xml:space="preserve"><value>Turn on</value></data>
@@ -426,29 +424,8 @@
   <data name="Nav_Games" xml:space="preserve">
     <value>Games</value>
   </data>
-  <data name="Nav_Performance" xml:space="preserve">
-    <value>Performance</value>
-  </data>
-  <data name="Nav_Debloat" xml:space="preserve">
-    <value>Remove apps</value>
-  </data>
-  <data name="Nav_Cleanup" xml:space="preserve">
-    <value>Cleanup</value>
-  </data>
   <data name="Nav_Startup" xml:space="preserve">
     <value>Startup</value>
-  </data>
-  <data name="Nav_Services" xml:space="preserve">
-    <value>Services &amp; tasks</value>
-  </data>
-  <data name="Nav_Apps" xml:space="preserve">
-    <value>Install &amp; update</value>
-  </data>
-  <data name="Nav_Tools" xml:space="preserve">
-    <value>Tools</value>
-  </data>
-  <data name="Nav_Health" xml:space="preserve">
-    <value>Health</value>
   </data>
   <data name="Common_Refresh" xml:space="preserve">
     <value>Refresh</value>
@@ -506,7 +483,7 @@
     <value>Games</value>
   </data>
   <data name="Games_Hint" xml:space="preserve">
-    <value>Whether your games are set up well on this PC, and the settings of the graphics driver.</value>
+    <value>Whether your games are set up well on this PC.</value>
   </data>
   <data name="Games_TabGames" xml:space="preserve">
     <value>Games</value>
@@ -569,9 +546,9 @@
   <data name="Games_LastText" xml:space="preserve"><value>{0:0} FPS on average, 1 % low {1:0} FPS, {2}</value></data>
   <data name="Games_LastNone" xml:space="preserve"><value>Not measured yet</value></data>
   <data name="Games_Measure" xml:space="preserve"><value>Measure</value></data>
-  <data name="Games_MeasureName" xml:space="preserve"><value>Measure {0} on the Performance page</value></data>
+  <data name="Games_MeasureName" xml:space="preserve"><value>Measure {0} on the Measure page</value></data>
   <data name="Games_FindLimit" xml:space="preserve"><value>Find out what limits it</value></data>
-  <data name="Games_FindLimitName" xml:space="preserve"><value>Find out on the Performance page what limits {0}</value></data>
+  <data name="Games_FindLimitName" xml:space="preserve"><value>Find out on the Measure page what limits {0}</value></data>
   <data name="Games_NoProgram" xml:space="preserve"><value>Tunero does not know which program draws this game, so it cannot set anything for it.</value></data>
   <data name="Games_Profile" xml:space="preserve"><value>NVIDIA driver profile</value></data>
   <data name="Games_ProfileHint" xml:space="preserve"><value>No tearing turns V-Sync on. Lowest delay turns V-Sync and the frame limit off. In games with NVIDIA Reflex, the delay stays low with both while G-SYNC is on. Which one you like better is a matter of taste, neither makes the game faster.</value></data>
@@ -742,13 +719,13 @@
   <data name="Net_CheckOpenProxy" xml:space="preserve"><value>Open proxy settings</value></data>
   <data name="Net_CheckOpenSignIn" xml:space="preserve"><value>Open sign-in page</value></data>
   <data name="Net_Devices" xml:space="preserve">
-    <value>Device interrupts (Expert)</value>
+    <value>Device interrupts (risky)</value>
   </data>
   <data name="Net_DevicesHint" xml:space="preserve">
     <value>MSI mode and interrupt affinity per device. Disputed, boot-critical, and only worth trying with a before and after benchmark.</value>
   </data>
   <data name="Debloat_Title" xml:space="preserve">
-    <value>Remove apps</value>
+    <value>Apps</value>
   </data>
   <data name="Debloat_Hint" xml:space="preserve">
     <value>Preinstalled apps you can remove, from a reviewed list, never parts of Windows. Apps nobody reviewed show only when you turn them on. Apps that installed games need stay locked.</value>
@@ -807,7 +784,7 @@ These apps are removed for all users and new accounts. Their own data on this PC
     <value>not signed in</value>
   </data>
   <data name="Debloat_OneDriveConfirm" xml:space="preserve">
-    <value>OneDrive is uninstalled for your account. Files in your OneDrive folder stay on this PC; sync stops. You can install it again on the Install &amp; update page: search winget for OneDrive (Microsoft.OneDrive).</value>
+    <value>OneDrive is uninstalled for your account. Files in your OneDrive folder stay on this PC; sync stops. You can install it again on the Updates and new apps page: search winget for OneDrive (Microsoft.OneDrive).</value>
   </data>
   <data name="Debloat_OneDriveStarted" xml:space="preserve">
     <value>OneDrive uninstall started.</value>
@@ -889,7 +866,7 @@ These apps are removed for all users and new accounts. Their own data on this PC
   </data>
   <data name="Cleanup_Elsewhere" xml:space="preserve"><value>Where else the space is</value></data>
   <data name="Cleanup_PlacePrograms" xml:space="preserve"><value>Installed programs</value></data>
-  <data name="Cleanup_PlaceProgramsText" xml:space="preserve"><value>Remove apps lists them by size. What you do not use any more can go.</value></data>
+  <data name="Cleanup_PlaceProgramsText" xml:space="preserve"><value>Installed programs lists them by size. What you do not use any more can go.</value></data>
   <data name="Cleanup_PlaceProgramsLargest" xml:space="preserve"><value>The largest, by the size they give themselves: {0}.</value></data>
   <data name="Cleanup_PlaceProgramsOpen" xml:space="preserve"><value>Show programs</value></data>
   <data name="Cleanup_PlaceDownloads" xml:space="preserve"><value>Old files in Downloads</value></data>
@@ -940,8 +917,8 @@ These apps are removed for all users and new accounts. Their own data on this PC
   <data name="Startup_ReadOnly" xml:space="preserve">
     <value>Listed only</value>
   </data>
-  <data name="Startup_NeedsExpert" xml:space="preserve"><value>Needs Expert mode</value></data>
-  <data name="Startup_NeedsExpertTip" xml:space="preserve"><value>An Expert change: turn on Expert mode in Settings to switch this entry.</value></data>
+  <data name="Startup_NeedsExpert" xml:space="preserve"><value>Needs "Allow risky changes"</value></data>
+  <data name="Startup_NeedsExpertTip" xml:space="preserve"><value>A risky change: turn on "Allow risky changes" in Settings to switch this entry.</value></data>
   <data name="Startup_ReadOnlyTip" xml:space="preserve"><value>Tunero does not switch this entry. More options can open its file location or copy the entry's location.</value></data>
   <data name="Startup_OwnTaskName" xml:space="preserve"><value>Tunero: Apply my changes again</value></data>
   <data name="Startup_OwnTaskLink" xml:space="preserve"><value>In Settings</value></data>
@@ -975,9 +952,9 @@ These apps are removed for all users and new accounts. Their own data on this PC
     <value>A key is saved.</value>
   </data>
   <data name="Svc_Title" xml:space="preserve">
-    <value>Services &amp; tasks</value>
+    <value>Services</value>
   </data>
-  <data name="Svc_Hint" xml:space="preserve"><value>Background programs without a window: services run all the time or when needed, tasks at set times or on events. Most people never need to change anything here.</value></data>
+  <data name="Svc_Hint" xml:space="preserve"><value>Programs that run in the background without a window. Most people never need to change anything here.</value></data>
   <data name="Svc_TabServices" xml:space="preserve">
     <value>Services</value>
   </data>
@@ -1022,13 +999,12 @@ These apps are removed for all users and new accounts. Their own data on this PC
     <value>On a schedule or event</value>
   </data>
   <data name="Apps_Title" xml:space="preserve">
-    <value>Install &amp; update</value>
+    <value>Updates and new apps</value>
   </data>
   <data name="Apps_Reload" xml:space="preserve"><value>Refresh</value></data>
   <data name="Apps_Hint" xml:space="preserve">
-    <value>Install common apps and tools, update the ones you have, and see how old your drivers are and where to get newer ones.</value>
+    <value>Install common apps and tools, and update the ones you have.</value>
   </data>
-  <data name="Apps_DebloatLink" xml:space="preserve"><value>Uninstall apps in Remove apps</value></data>
   <data name="Apps_NoWinget" xml:space="preserve">
     <value>winget (App Installer) was not found. Install "App Installer" from the Microsoft Store.</value>
   </data>
@@ -1099,10 +1075,10 @@ These apps are removed for all users and new accounts. Their own data on this PC
     <value>Chipset and system</value>
   </data>
   <data name="Tools_Title" xml:space="preserve">
-    <value>Tools</value>
+    <value>Fix a problem</value>
   </data>
   <data name="Tools_Hint" xml:space="preserve">
-    <value>Fixes for when something stops working, network and DNS, Windows features, program start priorities, and power and sleep.</value>
+    <value>Fixes for when something stops working. A PC that works fine needs none of them.</value>
   </data>
   <data name="Tools_TabNetwork" xml:space="preserve">
     <value>Network</value>
@@ -1151,9 +1127,8 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Nav_Storage" xml:space="preserve"><value>Storage</value></data>
   <data name="Storage_PageTitle" xml:space="preserve"><value>Storage</value></data>
   <data name="Storage_PageHint" xml:space="preserve"><value>What takes up space on a drive: folders, file types, the largest and duplicate files, and what grew.</value></data>
-  <data name="Storage_CleanupLink" xml:space="preserve"><value>Delete temporary files or empty the Recycle Bin in Cleanup</value></data>
   <data name="Storage_DuplicateGroup" xml:space="preserve"><value>{0} identical copies of {1} each: {2} can be freed. Keep at least one.</value></data>
-  <data name="Storage_RecycledAll" xml:space="preserve"><value>Moved to the Recycle Bin: {0} ({1}). The space is freed when you empty the Recycle Bin, for example in Cleanup.</value></data>
+  <data name="Storage_RecycledAll" xml:space="preserve"><value>Moved to the Recycle Bin: {0} ({1}). The space is freed when you empty the Recycle Bin, for example under Clean up.</value></data>
   <data name="Storage_Analyze" xml:space="preserve"><value>Analyze</value></data>
   <data name="Storage_AnalyzeAgain" xml:space="preserve"><value>Analyze again</value></data>
   <data name="Storage_AnalyzeAll" xml:space="preserve"><value>Analyze all drives</value></data>
@@ -1350,14 +1325,11 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Health_Hint" xml:space="preserve">
     <value>Is this PC stable, protected and in good condition?</value>
   </data>
-  <data name="Perf_Title" xml:space="preserve">
-    <value>Performance</value>
-  </data>
   <data name="Perf_Hint" xml:space="preserve">
     <value>How hot and how fast is this PC, what is slow right now, what limits a game, and did a change help?</value>
   </data>
   <data name="Health_HardwareLink" xml:space="preserve"><value>Hardware details in System info</value></data>
-  <data name="Health_PerformanceLink" xml:space="preserve"><value>Live readings and tests for games in Performance</value></data>
+  <data name="Health_PerformanceLink" xml:space="preserve"><value>Live readings and tests for games under Measure</value></data>
   <data name="Health_Answer" xml:space="preserve"><value>Stability: {0}. Protection and data: {1}. {3}: {2}.</value></data>
   <data name="Health_ProblemsNone" xml:space="preserve"><value>no problems</value></data>
   <data name="Health_ProblemsNoneYet" xml:space="preserve"><value>no problems so far</value></data>
@@ -1377,7 +1349,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Health_Scanning" xml:space="preserve"><value>This page fills as soon as the scan is done.</value></data>
   <data name="Health_NoResult" xml:space="preserve"><value>The scan failed, so there is nothing to show here. Press F5 to scan again.</value></data>
   <data name="Health_Stability" xml:space="preserve"><value>Stability</value></data>
-  <data name="Health_Protection" xml:space="preserve"><value>Protection and data</value></data>
+  <data name="Health_Protection" xml:space="preserve"><value>Protection</value></data>
   <data name="Health_Condition" xml:space="preserve"><value>Drives and battery</value></data>
   <data name="Health_ProtectionHint" xml:space="preserve"><value>What Windows reports about its protection, its updates and your way back after a failure. Tunero does not check whether your own files are backed up. These results do not count for the score on the Overview.</value></data>
   <data name="Health_Days" xml:space="preserve"><value>The last 30 days</value></data>
@@ -1456,7 +1428,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Health_PowerSettings" xml:space="preserve"><value>Power and battery in Settings</value></data>
   <data name="Health_SettingsFailed" xml:space="preserve"><value>Windows Settings could not be opened. The page is System, Power and battery.</value></data>
   <data name="Health_BatteryProfileLink" xml:space="preserve"><value>Pick the Battery profile on the Overview</value></data>
-  <data name="Perf_HealthLink" xml:space="preserve"><value>Drives in Health</value></data>
+  <data name="Perf_HealthLink" xml:space="preserve"><value>Condition of the drives under This PC</value></data>
   <data name="Throttle_Title" xml:space="preserve">
     <value>Throttle check</value>
   </data>
@@ -1759,7 +1731,7 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
     <value>PawnIO driver installed: processor and mainboard sensors are available.</value>
   </data>
   <data name="Sensors_PawnIoOff" xml:space="preserve">
-    <value>Processor and mainboard sensors need the signed PawnIO driver, which is not installed. Install it with the button here or on the Install &amp; update page.</value>
+    <value>Processor and mainboard sensors need the signed PawnIO driver, which is not installed. Install it with the button here or on the Updates and new apps page.</value>
   </data>
   <data name="Sensors_InstallPawnIo" xml:space="preserve">
     <value>Install PawnIO</value>
@@ -1927,7 +1899,7 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
     <value>This is Tunero itself.</value>
   </data>
   <data name="Activity_EndServiceHost" xml:space="preserve">
-    <value>This process runs Windows services, and ending it can restart the PC, so Tunero does not end it. Service start types are on the Services &amp; tasks page.</value>
+    <value>This process runs Windows services, and ending it can restart the PC, so Tunero does not end it. Service start types are on the Services page.</value>
   </data>
   <data name="Activity_EndProtected" xml:space="preserve">
     <value>Windows does not let Tunero end this process.</value>
@@ -2324,10 +2296,10 @@ No: version {0} tries again.</value></data>
   <data name="Startup_DeleteHint" xml:space="preserve"><value>Removes this entry (the registry value or key, the file in the Startup folder or the task), as Autoruns does. It is backed up first: Undo on the Changes page puts it back.</value></data>
   <data name="Startup_FileMissing" xml:space="preserve"><value>The file of this entry does not exist.</value></data>
   <data name="Programs_Title" xml:space="preserve"><value>Installed programs</value></data>
-  <data name="Programs_Hint" xml:space="preserve"><value>Programs installed on this PC, from the Windows uninstall list. Uninstall runs the program's own uninstaller; afterwards Tunero shows what it left behind. Leave what you do not know: entries with Driver, Runtime or Redistributable in the name belong to devices or to other programs.</value></data>
+  <data name="Programs_Hint" xml:space="preserve"><value>Programs installed on this PC. Uninstall runs the program's own uninstaller; afterwards Tunero shows what it left behind.</value></data>
   <data name="Programs_Search" xml:space="preserve"><value>Search programs</value></data>
   <data name="Programs_SizeUnknown" xml:space="preserve"><value>Size unknown</value></data>
-  <data name="Hw_StorageLink" xml:space="preserve"><value>See what takes up space in Storage</value></data>
+  <data name="Hw_StorageLink" xml:space="preserve"><value>See what takes up space</value></data>
   <data name="Programs_Count" xml:space="preserve"><value>{0} programs.</value></data>
   <data name="Programs_CountOne" xml:space="preserve"><value>1 program.</value></data>
   <data name="Programs_Sort" xml:space="preserve"><value>Sort programs</value></data>
@@ -2370,9 +2342,9 @@ No: version {0} tries again.</value></data>
   <data name="Drv_CleanTitle" xml:space="preserve"><value>Clean graphics driver removal</value></data>
   <data name="Drv_CleanHint" xml:space="preserve"><value>When you switch graphics card brand or a driver keeps failing, Display Driver Uninstaller (DDU) removes the old driver completely before you install the new one. Its author recommends Safe Mode and a backup or restore point first. Tunero does not remove drivers itself.</value></data>
   <data name="Drv_CleanOpen" xml:space="preserve"><value>Open DDU page</value></data>
-  <data name="Drv_CleanSafeModeLink" xml:space="preserve"><value>Restart to Advanced startup in Tools</value></data>
-  <data name="Prio_Title" xml:space="preserve"><value>Program start priorities</value></data>
-  <data name="Prio_Hint" xml:space="preserve"><value>Windows starts the chosen program with this CPU priority every time; Tunero does not need to run for that. Useful for a game that competes with busy background programs, or to keep a backup or download tool out of the way.</value></data>
+  <data name="Drv_CleanSafeModeLink" xml:space="preserve"><value>Restart to Advanced startup under Fix a problem</value></data>
+  <data name="Prio_Title" xml:space="preserve"><value>Start priorities</value></data>
+  <data name="Prio_Hint" xml:space="preserve"><value>Windows starts the chosen program with this CPU priority every time. Tunero does not need to run for that.</value></data>
   <data name="Prio_Program" xml:space="preserve"><value>Program file</value></data>
   <data name="Prio_Warning" xml:space="preserve"><value>Some anti-cheat systems check these settings. If a game no longer starts after you add a rule for it, remove the rule here. Microsoft does not document the settings; a test on Windows 11 showed that Windows applies them.</value></data>
   <data name="Prio_ExePlaceholder" xml:space="preserve"><value>For example game.exe</value></data>
@@ -2413,11 +2385,6 @@ Other versions: {1}</value></data>
   <data name="Nav_Toggle" xml:space="preserve"><value>Show or hide navigation</value></data>
   <data name="Window_Minimize" xml:space="preserve"><value>Minimize</value></data>
   <data name="Window_Maximize" xml:space="preserve"><value>Maximize</value></data>
-  <data name="Nav_GroupGaming" xml:space="preserve"><value>Gaming</value></data>
-  <data name="Nav_GroupWindows" xml:space="preserve"><value>Windows</value></data>
-  <data name="Nav_GroupCleanUp" xml:space="preserve"><value>Clean up</value></data>
-  <data name="Nav_GroupMaintain" xml:space="preserve"><value>Maintain</value></data>
-  <data name="Nav_GroupAdvanced" xml:space="preserve"><value>Advanced</value></data>
   <data name="Tweaks_GroupRecommended" xml:space="preserve"><value>Recommended for this PC</value></data>
   <data name="Tweaks_GroupAgainstOn" xml:space="preserve"><value>Applied, but works against this profile</value></data>
   <data name="Tweaks_GroupGames" xml:space="preserve"><value>Can help in games</value></data>
@@ -2439,7 +2406,7 @@ Other versions: {1}</value></data>
   <data name="Tweaks_SectionDesktop" xml:space="preserve"><value>Desktop and Explorer</value></data>
   <data name="Tweaks_SectionBrowser" xml:space="preserve"><value>Browsers</value></data>
   <data name="Badge_TipModerate" xml:space="preserve"><value>Can have side effects on some PCs. The details list them.</value></data>
-  <data name="Badge_TipExpert" xml:space="preserve"><value>Trades security or stability for performance. Shown only in Expert mode and never recommended automatically.</value></data>
+  <data name="Badge_TipExpert" xml:space="preserve"><value>Trades security or stability for performance. Offered only with "Allow risky changes" on and never recommended automatically.</value></data>
   <data name="Badge_TipBoot" xml:space="preserve"><value>Changes the boot configuration. A restore point is created first unless you choose to continue without one.</value></data>
   <data name="Badge_TipAntiCheat" xml:space="preserve"><value>The anti-cheat of some games checks this setting and can refuse to start the game.</value></data>
   <data name="Badge_TipReinstall" xml:space="preserve"><value>Undo needs a reinstall, for example from the Microsoft Store.</value></data>
@@ -2473,7 +2440,7 @@ Other versions: {1}</value></data>
   <data name="Apps_Loading" xml:space="preserve"><value>Checking installed apps and drivers</value></data>
   <data name="Startup_SignInKinds" xml:space="preserve"><value>Apps at sign-in</value></data>
   <data name="Cleanup_Nothing" xml:space="preserve"><value>Empty</value></data>
-  <data name="Settings_Hint" xml:space="preserve"><value>Language, theme, Expert mode, optional online features and diagnostics.</value></data>
+  <data name="Settings_Hint" xml:space="preserve"><value>Language, theme, how much to show, optional online features and diagnostics.</value></data>
   <data name="Changes_Transfer" xml:space="preserve"><value>Move to another PC</value></data>
   <data name="Changes_TransferText" xml:space="preserve"><value>Save your tweaks, and your list of installed apps if you like, to a file for another PC or for after reinstalling Windows.</value></data>
   <data name="Changes_TransferMore" xml:space="preserve"><value>The export also saves your program start priorities. Device settings stay with this PC; removed apps, service start types and startup entries go along only when you choose them here.</value></data>
@@ -2502,7 +2469,7 @@ Other versions: {1}</value></data>
   <data name="Changes_ExportStartup" xml:space="preserve"><value>Startup entries turned off</value></data>
   <data name="Changes_ExportExisting" xml:space="preserve"><value>Settings that were already set</value></data>
   <data name="Changes_ExportInstalled" xml:space="preserve"><value>Installed apps</value></data>
-  <data name="Changes_ExportAlsoHint" xml:space="preserve"><value>On import, Tunero asks before it removes apps, because removing cannot be undone. It changes a service's start type only where Services &amp; tasks allows it on that PC, and turns off only startup entries that exist there.</value></data>
+  <data name="Changes_ExportAlsoHint" xml:space="preserve"><value>On import, Tunero asks before it removes apps, because removing cannot be undone. It changes a service's start type only where Tunero allows it on that PC, and turns off only startup entries that exist there.</value></data>
   <data name="Changes_ExportExistingHint" xml:space="preserve"><value>Already set: tweaks this PC has although Tunero did not set them. What equals the Windows default stays out. Installed apps: those winget can install, saved by their id only. The import lists them and installs only what you tick.</value></data>
   <data name="Finish_Title" xml:space="preserve"><value>Finish setting up this PC</value></data>
   <data name="Finish_Text" xml:space="preserve"><value>This is what is left on this PC, in the order that saves you work.</value></data>
@@ -2515,7 +2482,7 @@ Other versions: {1}</value></data>
   <data name="Finish_NoProblems" xml:space="preserve"><value>The scan found no problems</value></data>
   <data name="Finish_Recommended" xml:space="preserve"><value>Look at what else is recommended for this PC: {0}</value></data>
   <data name="Finish_NoRecommended" xml:space="preserve"><value>Nothing more is recommended for this PC</value></data>
-  <data name="Finish_OpenApps" xml:space="preserve"><value>Open Install &amp; update</value></data>
+  <data name="Finish_OpenApps" xml:space="preserve"><value>Open Updates and new apps</value></data>
   <data name="Finish_OpenOverview" xml:space="preserve"><value>Open the Overview</value></data>
   <data name="Finish_Close" xml:space="preserve"><value>Close this list</value></data>
   <data name="Transfer_AppsTitle" xml:space="preserve"><value>Remove the apps from the file?</value></data>
@@ -2558,8 +2525,8 @@ Other versions: {1}</value></data>
   <data name="Import_Existing" xml:space="preserve"><value>Settings that were already set on the other PC</value></data>
   <data name="Import_ExistingHint" xml:space="preserve"><value>Not set by Tunero there, and different from the Windows default where that is known.</value></data>
   <data name="Import_Own" xml:space="preserve"><value>Changes with their own confirmation</value></data>
-  <data name="Import_OwnHint" xml:space="preserve"><value>Previews, Expert changes and changes that can affect anti-cheat. Each one you tick is asked for on its own.</value></data>
-  <data name="Import_ExpertOff" xml:space="preserve"><value>Needs Expert mode (Settings)</value></data>
+  <data name="Import_OwnHint" xml:space="preserve"><value>Previews, risky changes and changes that can affect anti-cheat. Each one you tick is asked for on its own.</value></data>
+  <data name="Import_ExpertOff" xml:space="preserve"><value>Needs "Allow risky changes" (Settings)</value></data>
   <data name="Import_Install" xml:space="preserve"><value>Apps to install</value></data>
   <data name="Import_InstallHint" xml:space="preserve"><value>From Tunero's reviewed list, downloaded with winget after a question.</value></data>
   <data name="Import_Unreviewed" xml:space="preserve"><value>More apps from winget, not reviewed</value></data>
@@ -2656,7 +2623,6 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Rec_MeasureFirst" xml:space="preserve"><value>Want to know whether it helps? Measure your game first, then apply.</value></data>
   <data name="Rec_NoneSelected" xml:space="preserve"><value>Nothing is ticked. Tick the changes you want to apply.</value></data>
   <data name="Debloat_PageHint" xml:space="preserve"><value>Apps that came with Windows, and desktop programs you installed.</value></data>
-  <data name="Debloat_AppsLink" xml:space="preserve"><value>Install apps in Install &amp; update</value></data>
   <data name="Debloat_TabStore" xml:space="preserve"><value>Preinstalled apps</value></data>
   <data name="Apps_TabApps" xml:space="preserve"><value>Apps</value></data>
   <data name="Apps_TabAppsHint" xml:space="preserve"><value>Reviewed apps, installed from their official sources with winget, which comes with Windows 11.</value></data>
@@ -2707,7 +2673,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Quick_DefenderUpdateDone" xml:space="preserve"><value>Done: Microsoft Defender has the newest definitions.</value></data>
   <data name="Quick_InstallRunning" xml:space="preserve"><value>Windows is installing something else right now, often an update. Try again in a few minutes.</value></data>
   <data name="Quick_WingetSourceReset" xml:space="preserve"><value>Reset winget sources</value></data>
-  <data name="Quick_WingetSourceResetHint" xml:space="preserve"><value>When Install &amp; update cannot reach the winget catalog: restores winget's default sources (winget source reset). Sources you added yourself are removed.</value></data>
+  <data name="Quick_WingetSourceResetHint" xml:space="preserve"><value>When Updates and new apps cannot reach the winget catalog: restores winget's default sources (winget source reset). Sources you added yourself are removed.</value></data>
   <data name="Quick_WingetSourceResetAction" xml:space="preserve"><value>Reset</value></data>
   <data name="Quick_WingetSourceResetConfirm" xml:space="preserve"><value>Removes every source except winget's defaults (msstore, winget, winget-font) and sets those up again. Sources you or your company added have to be added again. winget asks to accept the source agreements again the next time.</value></data>
   <data name="Quick_WingetSourceResetDone" xml:space="preserve"><value>winget sources reset. The report is in the card.</value></data>
@@ -2728,7 +2694,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Tweaks_GroupApplyTitle" xml:space="preserve"><value>Apply: {0}</value></data>
   <data name="Tweaks_GroupApplyIntro" xml:space="preserve"><value>The tweaks of this group that are not applied yet and safe to apply together. Each one can be undone on the Changes page.</value></data>
   <data name="Tweaks_ExpertHidden" xml:space="preserve"><value>Risky changes hidden: {0}.</value></data>
-  <data name="Tweaks_ExpertLink" xml:space="preserve"><value>Expert mode in Settings</value></data>
+  <data name="Tweaks_ExpertLink" xml:space="preserve"><value>Allow risky changes in Settings</value></data>
   <data name="Vt_AddKey" xml:space="preserve"><value>Check with VirusTotal: add a key in Settings</value></data>
   <data name="Startup_Enabled" xml:space="preserve"><value>On</value></data>
   <data name="Startup_Disabled" xml:space="preserve"><value>Off</value></data>
@@ -2758,8 +2724,6 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="News_Title" xml:space="preserve"><value>New in {0}</value></data>
   <data name="News_Dismiss" xml:space="preserve"><value>Close what's new</value></data>
   <data name="News_Update" xml:space="preserve"><value>What's new in {0}</value></data>
-  <data name="Settings_Technical" xml:space="preserve"><value>Technical details</value></data>
-  <data name="Settings_TechnicalHint" xml:space="preserve"><value>Paths, registry locations and package names on the Startup, Cleanup, Services &amp; tasks and Remove apps pages, and IDs and raw values on System info. Off gives a simpler view; the details pane and every confirmation still show them.</value></data>
   <data name="TweakView_Label" xml:space="preserve"><value>Show</value></data>
   <data name="TweakView_Profile" xml:space="preserve"><value>Relevant to this profile</value></data>
   <data name="TweakView_ProfileGaming" xml:space="preserve"><value>All for a gaming PC</value></data>
@@ -2867,7 +2831,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Startup_KindFilter" xml:space="preserve"><value>Kind of location</value></data>
   <data name="Svc_StartTypeName" xml:space="preserve"><value>Start type of {0}</value></data>
   <data name="Net_DnsRouter" xml:space="preserve"><value>Your router ({0})</value></data>
-  <data name="Net_ExpertLink" xml:space="preserve"><value>Device interrupts show in Expert mode (Settings)</value></data>
+  <data name="Net_ExpertLink" xml:space="preserve"><value>Device interrupts show with "Allow risky changes" on (Settings)</value></data>
   <data name="Bench_Step1" xml:space="preserve"><value>Start the game, then pick it in the list below.</value></data>
   <data name="Bench_Step2" xml:space="preserve"><value>Capture A (before) three times at the same place in the game. Done: {0} of 3.</value></data>
   <data name="Bench_Step3" xml:space="preserve"><value>Make the change you want to test, then go back to the same place.</value></data>
@@ -3011,9 +2975,9 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Net_Related" xml:space="preserve"><value>Related settings</value></data>
   <data name="Net_GameSearch" xml:space="preserve"><value>Search games</value></data>
   <data name="Net_NoGameMatch" xml:space="preserve"><value>No game matches the search.</value></data>
-  <data name="Startup_ServicesHint" xml:space="preserve"><value>Only the services that start with Windows are listed here. All of them are on the Services &amp; tasks page.</value></data>
-  <data name="Startup_TasksHint" xml:space="preserve"><value>All scheduled tasks, not only these, are on the Services &amp; tasks page.</value></data>
-  <data name="Startup_ServicesLink" xml:space="preserve"><value>Open Services &amp; tasks</value></data>
+  <data name="Startup_ServicesHint" xml:space="preserve"><value>Only the services that start with Windows are listed here. All of them are under Services.</value></data>
+  <data name="Startup_TasksHint" xml:space="preserve"><value>Only the tasks that run at start or sign-in are listed here. All of them are under Tasks.</value></data>
+  <data name="Startup_ServicesLink" xml:space="preserve"><value>Show all services</value></data>
   <data name="Startup_Groups" xml:space="preserve"><value>Startup groups</value></data>
   <data name="Startup_TabTasks" xml:space="preserve"><value>Other scheduled tasks</value></data>
   <data name="Startup_TabServices" xml:space="preserve"><value>Services</value></data>
@@ -3270,8 +3234,7 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Setup_StepStartMenu" xml:space="preserve"><value>the Start menu entry</value></data>
   <data name="Uninstall_CloseFirst" xml:space="preserve"><value>Tunero is open. Uninstall it there: Settings &gt; Uninstall.</value></data>
   <data name="Reapply_UserFolderManual" xml:space="preserve"><value>Available when Tunero is in a folder only administrators can change (Program Files, or winget or Chocolatey for all users): the task starts it with system rights without asking.</value></data>
-  <data name="Nav_InstallMedia" xml:space="preserve"><value>Windows install media</value></data>
-  <data name="Media_Title" xml:space="preserve"><value>Windows install media</value></data>
+  <data name="Nav_InstallMedia" xml:space="preserve"><value>Reinstall Windows</value></data>
   <data name="Media_Intro" xml:space="preserve"><value>Build a Windows 11 ISO for a USB stick, to reinstall Windows or set up another PC.</value></data>
   <data name="Media_SourceTitle" xml:space="preserve"><value>Source</value></data>
   <data name="Media_UseDownload" xml:space="preserve"><value>Download the newest Windows 11 from Microsoft</value></data>
@@ -3314,7 +3277,7 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Media_ChangesTitle" xml:space="preserve"><value>Changes</value></data>
   <data name="Media_RemoveAppsTitle" xml:space="preserve"><value>Remove preinstalled apps</value></data>
   <data name="Media_RemoveAppsText" xml:space="preserve"><value>Ticked apps are left out of the image. Windows or the Store can bring some back later.</value></data>
-  <data name="Media_RemoveAppsDetail" xml:space="preserve"><value>No account on the new PC gets the apps you tick. Once the new PC is online, Windows or the Microsoft Store can install some of them again; the Remove apps page in Tunero removes them again.</value></data>
+  <data name="Media_RemoveAppsDetail" xml:space="preserve"><value>No account on the new PC gets the apps you tick. Once the new PC is online, Windows or the Microsoft Store can install some of them again; the Apps page in Tunero removes them again.</value></data>
   <data name="Media_AppsChosen" xml:space="preserve"><value>{0} of {1} chosen</value></data>
   <data name="Media_AppsGroupAll" xml:space="preserve"><value>Select all: {0}</value></data>
   <data name="Media_AppsFromDownload" xml:space="preserve"><value>Every app a Microsoft image can hold: Tunero does not know yet which of them this download holds. It reads the image while it builds and skips the apps it does not have, so an app you leave unticked here may still not be on the new PC. Apps that are parts of Windows (such as the Store) are never listed and always stay.</value></data>
@@ -3570,7 +3533,7 @@ In the navigation the arrow keys move between pages.</value></data>
     <value>Install apps</value>
   </data>
   <data name="Media_InstallText" xml:space="preserve">
-    <value>At the first sign-in, after the profile, Tunero installs the apps you tick with winget, from the same list as Install &amp; update. Apps that install for one account (such as Discord or Spotify) go to the account that signs in first. The new PC needs the internet then; apps it cannot install are named in the result and can be installed on Install &amp; update later.</value>
+    <value>At the first sign-in, after the profile, Tunero installs the apps you tick with winget, from the same list as under Updates and new apps. Apps that install for one account (such as Discord or Spotify) go to the account that signs in first. The new PC needs the internet then; apps it cannot install are named in the result and can be installed under Updates and new apps later.</value>
   </data>
   <data name="Media_InstallNeedsProfile" xml:space="preserve">
     <value>Needs Tunero on the ISO: turn on the profile above.</value>
@@ -3582,7 +3545,7 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Media_InstalledTicked" xml:space="preserve"><value>Ticked because this PC has them: {0}. Apps that are not on this list are not on the ISO.</value></data>
   <data name="Media_InstalledNone" xml:space="preserve"><value>None of the apps on this list was found on this PC.</value></data>
   <data name="Media_OwnTitle" xml:space="preserve"><value>Take your own changes along</value></data>
-  <data name="Media_OwnText" xml:space="preserve"><value>At the first sign-in, Tunero applies the changes you tick together with the profile. Only their names go onto the ISO, and each one can be undone on the new PC. Previews, Expert changes and changes that can affect anti-cheat stay out: nobody could confirm them there.</value></data>
+  <data name="Media_OwnText" xml:space="preserve"><value>At the first sign-in, Tunero applies the changes you tick together with the profile. Only their names go onto the ISO, and each one can be undone on the new PC. Previews, risky changes and changes that can affect anti-cheat stay out: nobody could confirm them there.</value></data>
   <data name="Media_OwnTakeHere" xml:space="preserve"><value>Take from this PC</value></data>
   <data name="Media_OwnTakeFile" xml:space="preserve"><value>Take from a changes file</value></data>
   <data name="Media_OwnList" xml:space="preserve"><value>Changes</value></data>
@@ -3626,7 +3589,7 @@ In the navigation the arrow keys move between pages.</value></data>
     <value>Apps installed: {0}.</value>
   </data>
   <data name="Media_FirstSignInAppsMissing" xml:space="preserve">
-    <value>Not installed: {0}. Install them on Install &amp; update once the PC is online.</value>
+    <value>Not installed: {0}. Install them under Updates and new apps once the PC is online.</value>
   </data>
   <data name="Media_AppsFromDownloadMeasured" xml:space="preserve">
     <value>Apps this edition of the download holds: {0}. Apps it does not have are not listed. Apps that are parts of Windows (such as the Store) are never listed and always stay.</value>
@@ -3657,7 +3620,7 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Media_Review_IsoStays" xml:space="preserve"><value>Files your ISO adds to Windows</value></data>
   <data name="Media_Review_IsoScripts" xml:space="preserve"><value>Scripts of your ISO stay: {0}. Windows can run them with the highest rights on every PC you install from this ISO.</value></data>
   <data name="Media_Review_IsoScriptsUnread" xml:space="preserve"><value>Scripts your ISO adds to Windows stay. Windows can run them with the highest rights on every PC you install from this ISO.</value></data>
-  <data name="Media_Review_AppsGroup" xml:space="preserve"><value>Remove apps: {0}</value></data>
+  <data name="Media_Review_AppsGroup" xml:space="preserve"><value>Apps to remove: {0}</value></data>
   <data name="Media_Review_AppsOther" xml:space="preserve"><value>Other apps</value></data>
   <data name="Media_Review_Footer" xml:space="preserve"><value>Nothing is built until you choose Build ISO.</value></data>
   <data name="Debloat_ReinstallName" xml:space="preserve"><value>Reinstall {0}</value></data>
@@ -3752,9 +3715,6 @@ In the navigation the arrow keys move between pages.</value></data>
     <value>Turn off apps you do not need right after sign-in: they stay installed and still open when you start them yourself. The switch works like the one in Task Manager, and the Changes page undoes it.</value>
   </data>
   <data name="Svc_HintMore" xml:space="preserve"><value>Every change shows its exact effect first and can be undone. If the PC starts slowly, look at the Startup page first.</value></data>
-  <data name="Tools_HintMore" xml:space="preserve">
-    <value>A PC that works fine needs none of the fixes: pick the card that matches your problem.</value>
-  </data>
   <data name="Media_IntroMore" xml:space="preserve">
     <value>With fewer preinstalled apps, no account questions and Tunero's profile on the first sign-in. You do not need it to use this PC.</value>
   </data>
@@ -3765,7 +3725,7 @@ In the navigation the arrow keys move between pages.</value></data>
     <value>Live readings show temperatures, load and clocks. "Slow right now?" names what is overloaded at this moment, without a game. "What limits my game?" records while you play and says what held the game back. The benchmark shows whether a change helped a game, the throttle check whether the PC slows itself down under load.</value>
   </data>
   <data name="Changes_HintMore" xml:space="preserve">
-    <value>Removed apps are listed on Remove apps; cleaned files cannot be brought back.</value>
+    <value>Removed apps are listed under Apps; cleaned files cannot be brought back.</value>
   </data>
   <data name="Info_More" xml:space="preserve">
     <value>More information</value>
@@ -3808,4 +3768,60 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Debloat_CannotUndoMore" xml:space="preserve">
     <value>Apps that are still in the Microsoft Store can be installed again from the Removed apps section at the end of the list. Tunero offers apps from a reviewed list, never parts of Windows; apps nobody reviewed show only when you turn them on below.</value>
   </data>
+  <data name="Place_Fix" xml:space="preserve"><value>Fix a problem</value></data>
+  <data name="Place_Space" xml:space="preserve"><value>Free up space</value></data>
+  <data name="Place_Apps" xml:space="preserve"><value>Apps</value></data>
+  <data name="Place_Measure" xml:space="preserve"><value>Measure</value></data>
+  <data name="Place_ThisPc" xml:space="preserve"><value>This PC</value></data>
+  <data name="Section_Repairs" xml:space="preserve"><value>Repairs</value></data>
+  <data name="Section_Network" xml:space="preserve"><value>Network</value></data>
+  <data name="Section_Cleanup" xml:space="preserve"><value>Clean up</value></data>
+  <data name="Section_Storage" xml:space="preserve"><value>What takes up space</value></data>
+  <data name="Section_WindowsApps" xml:space="preserve"><value>Apps from Windows</value></data>
+  <data name="Section_GetApps" xml:space="preserve"><value>Updates and new apps</value></data>
+  <data name="Section_StartPrograms" xml:space="preserve"><value>Programs</value></data>
+  <data name="Section_StartTasks" xml:space="preserve"><value>Tasks at sign-in</value></data>
+  <data name="Section_StartServices" xml:space="preserve"><value>Services at start</value></data>
+  <data name="Section_StartDrivers" xml:space="preserve"><value>Drivers</value></data>
+  <data name="Section_StartMore" xml:space="preserve"><value>More places</value></data>
+  <data name="Section_Services" xml:space="preserve"><value>Services</value></data>
+  <data name="Section_Tasks" xml:space="preserve"><value>Tasks</value></data>
+  <data name="Section_Tweaks" xml:space="preserve"><value>Tweaks</value></data>
+  <data name="Section_GraphicsDriver" xml:space="preserve"><value>Graphics driver</value></data>
+  <data name="Section_Condition" xml:space="preserve"><value>Drives and battery</value></data>
+  <data name="Section_Hardware" xml:space="preserve"><value>Hardware</value></data>
+  <data name="View_Title" xml:space="preserve"><value>How much to show</value></data>
+  <data name="View_Simple" xml:space="preserve"><value>Simple</value></data>
+  <data name="View_Full" xml:space="preserve"><value>Full</value></data>
+  <data name="View_SimpleHint" xml:space="preserve"><value>What most people need, in plain words</value></data>
+  <data name="View_FullHint" xml:space="preserve"><value>Every option, with exact values, paths and names</value></data>
+  <data name="View_ToFull" xml:space="preserve"><value>Switch to the full view</value></data>
+  <data name="View_ToSimple" xml:space="preserve"><value>Switch to the simple view</value></data>
+  <data name="View_Beyond" xml:space="preserve"><value>This belongs to the full view.</value></data>
+  <data name="View_AlwaysFull" xml:space="preserve"><value>Always show everything</value></data>
+  <data name="View_MoreHere" xml:space="preserve"><value>Also in the full view: {0}</value></data>
+  <data name="View_ShowFull" xml:space="preserve"><value>Show everything</value></data>
+  <data name="Settings_View" xml:space="preserve"><value>How much to show</value></data>
+  <data name="Settings_ViewHint" xml:space="preserve"><value>Simple shows what most people need. Full shows every option, with paths, exact values and package names. The switch is also at the bottom of the navigation.</value></data>
+  <data name="Search_RiskyNeedsFull" xml:space="preserve"><value>Risky changes can be allowed in the full view only. The switch for the view is at the bottom of the navigation.</value></data>
+  <data name="Keys_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Section_RepairsHint" xml:space="preserve"><value>Fixes for when something stops working. A PC that works fine needs none of them.</value></data>
+  <data name="Section_NetworkHint" xml:space="preserve"><value>Find out where the connection breaks, choose DNS servers and tidy up network drives.</value></data>
+  <data name="Programs_HintMore" xml:space="preserve"><value>The list is the one Windows keeps. Leave what you do not know: entries with Driver, Runtime or Redistributable in the name belong to devices or to other programs.</value></data>
+  <data name="Section_StartProgramsHint" xml:space="preserve"><value>Programs that start when you sign in. The fewer there are, the sooner the PC is ready.</value></data>
+  <data name="Section_StartTasksHint" xml:space="preserve"><value>Tasks that Windows runs at the start or when you sign in.</value></data>
+  <data name="Section_StartServicesHint" xml:space="preserve"><value>Background services that start together with Windows.</value></data>
+  <data name="Section_StartDriversHint" xml:space="preserve"><value>Drivers of other makers that load with Windows. Most belong to a device or to a security program.</value></data>
+  <data name="Section_StartMoreHint" xml:space="preserve"><value>Other places where programs hook into Windows, Explorer and the sign-in. Most people never need this.</value></data>
+  <data name="Section_TasksHint" xml:space="preserve"><value>What programs and Windows run by themselves, at set times or on events.</value></data>
+  <data name="Prio_HintMore" xml:space="preserve"><value>Useful for a game that competes with busy background programs, or to keep a backup or download tool out of the way.</value></data>
+  <data name="Section_GraphicsDriverHint" xml:space="preserve"><value>Settings of the graphics driver for all games.</value></data>
+  <data name="Startup_TasksLink" xml:space="preserve"><value>Show all tasks</value></data>
+  <data name="Table_SortedUp" xml:space="preserve"><value>sorted ascending</value></data>
+  <data name="Table_SortedDown" xml:space="preserve"><value>sorted descending</value></data>
+  <data name="Impact_None" xml:space="preserve"><value>None</value></data>
+  <data name="Impact_Small" xml:space="preserve"><value>Small</value></data>
+  <data name="Impact_Noticeable" xml:space="preserve"><value>Noticeable</value></data>
+  <data name="Impact_Large" xml:space="preserve"><value>Large</value></data>
+  <data name="Impact_Disputed" xml:space="preserve"><value>Disputed</value></data>
 </root>

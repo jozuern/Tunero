@@ -211,9 +211,15 @@
                 <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
             </Style>
 
+            <!-- Not under a place's name (PageFrame): the page would say it a second time -->
             <Style x:Key="PageTitle" TargetType="ui:TextBlock">
                 <Setter Property="FontTypography" Value="Title" />
                 <Setter Property="AutomationProperties.HeadingLevel" Value="Level1" />
+                <Style.Triggers>
+                    <Trigger Property="v:PlaceChrome.InPlace" Value="True">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                    </Trigger>
+                </Style.Triggers>
             </Style>
 
             <Style x:Key="PageIntro" TargetType="ui:TextBlock">
@@ -299,6 +305,25 @@
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
+                <!-- Under a place's name the title is gone, and the command takes its row's end beside the intro -->
+                <Style.Triggers>
+                    <Trigger Property="v:PlaceChrome.InPlace" Value="True">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="v:PageHeader">
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ContentControl Style="{StaticResource IntroInfo}" Content="{TemplateBinding Intro}" v:InfoTip.Text="{TemplateBinding IntroMore}" Margin="0,0,16,0" VerticalAlignment="Center" />
+                                        <ContentPresenter Grid.Column="1" VerticalAlignment="Center" />
+                                    </Grid>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Trigger>
+                </Style.Triggers>
             </Style>
 
             <Style x:Key="Caption" TargetType="ui:TextBlock">
@@ -594,6 +619,47 @@
                                     <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
                                 </Border>
                             </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- The tabs of a page that are sections of a place: their names stand over the page (PageFrame), here is only the
+                 content of the open one -->
+            <Style TargetType="v:SectionTabs">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="v:SectionTabs">
+                            <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- One of two or three choices that stand side by side, one of them on (ViewSwitch) -->
+            <Style x:Key="Segment" TargetType="RadioButton">
+                <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Bg" Background="Transparent" CornerRadius="4" Padding="10,5,10,6">
+                                <ContentPresenter x:Name="Text" HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.5" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>

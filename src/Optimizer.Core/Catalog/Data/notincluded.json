@@ -217,8 +217,8 @@
       "doc": "Realtime priority for games",
       "title": { "en": "Realtime priority for games", "de": "Echtzeit-Priorität für Spiele" },
       "reason": {
-        "en": "Microsoft warns that a realtime process can block Windows itself, so disk caches stop flushing or the mouse stops responding. Program start priorities on the Tools page offer High at most.",
-        "de": "Microsoft warnt, dass ein Echtzeit-Prozess Windows selbst blockieren kann, sodass Datenträgerpuffer nicht mehr geschrieben werden oder die Maus nicht mehr reagiert. Die Startprioritäten auf der Seite Tools bieten höchstens Hoch."
+        "en": "Microsoft warns that a realtime process can block Windows itself, so disk caches stop flushing or the mouse stops responding. The start priorities under Startup offer High at most.",
+        "de": "Microsoft warnt, dass ein Echtzeit-Prozess Windows selbst blockieren kann, sodass Datenträgerpuffer nicht mehr geschrieben werden oder die Maus nicht mehr reagiert. Die Startprioritäten unter Autostart bieten höchstens Hoch."
       },
       "keywords": ["realtime", "real-time priority", "echtzeit", "priority", "cpu priority"]
     },
@@ -227,8 +227,8 @@
       "doc": "Turning off Windows Search indexing for game performance",
       "title": { "en": "Windows Search indexing off", "de": "Windows-Suchindizierung aus" },
       "reason": {
-        "en": "The indexer already slows itself down when the PC is busy. No measurement shows a gain in games, and search gets slower. The Services & tasks page still lets you set Windows Search to Manual.",
-        "de": "Die Indizierung bremst sich schon von selbst, wenn der PC beschäftigt ist. Keine Messung zeigt einen Gewinn in Spielen, und die Suche wird langsamer. Auf der Seite Dienste & Aufgaben kannst du Windows Search trotzdem auf Manuell stellen."
+        "en": "The indexer already slows itself down when the PC is busy. No measurement shows a gain in games, and search gets slower. The Services page still lets you set Windows Search to Manual.",
+        "de": "Die Indizierung bremst sich schon von selbst, wenn der PC beschäftigt ist. Keine Messung zeigt einen Gewinn in Spielen, und die Suche wird langsamer. Auf der Seite Dienste kannst du Windows Search trotzdem auf Manuell stellen."
       },
       "keywords": ["indexing", "search indexer", "wsearch", "windows search", "indizierung"]
     },
@@ -327,8 +327,8 @@
       "doc": "Live process rules",
       "title": { "en": "Live process rules (ProBalance, power plan per game)", "de": "Prozessregeln zur Laufzeit (ProBalance, Energieplan pro Spiel)" },
       "reason": {
-        "en": "They need a program that watches everything in the background, and Tunero leaves nothing running. Use the start priorities on the Tools page, which Windows applies itself.",
-        "de": "Sie brauchen ein Programm, das im Hintergrund alles überwacht, und Tunero lässt nichts laufen. Nutze die Startprioritäten auf der Seite Tools, die Windows selbst anwendet."
+        "en": "They need a program that watches everything in the background, and Tunero leaves nothing running. Use the start priorities under Startup, which Windows applies itself.",
+        "de": "Sie brauchen ein Programm, das im Hintergrund alles überwacht, und Tunero lässt nichts laufen. Nutze die Startprioritäten unter Autostart, die Windows selbst anwendet."
       },
       "keywords": ["process lasso", "probalance", "power plan per game", "energieplan pro spiel", "smarttrim", "process rules"]
     },
@@ -507,8 +507,8 @@
       "doc": "TurnOffWindowsCopilot",
       "title": { "en": "TurnOffWindowsCopilot (old Copilot policy)", "de": "TurnOffWindowsCopilot (alte Copilot-Richtlinie)" },
       "reason": {
-        "en": "Microsoft has marked this policy as deprecated and says it is not meant for the new Copilot app. To get rid of the app, remove Copilot on the Remove apps page.",
-        "de": "Microsoft hat diese Richtlinie als veraltet markiert und schreibt, dass sie nicht für die neue Copilot-App gedacht ist. Wenn du die App loswerden willst, entferne Copilot auf der Seite Apps entfernen."
+        "en": "Microsoft has marked this policy as deprecated and says it is not meant for the new Copilot app. To get rid of the app, remove Copilot on the Apps from Windows page.",
+        "de": "Microsoft hat diese Richtlinie als veraltet markiert und schreibt, dass sie nicht für die neue Copilot-App gedacht ist. Wenn du die App loswerden willst, entferne Copilot auf der Seite Apps von Windows."
       },
       "keywords": ["turnoffwindowscopilot", "windowscopilot", "copilot policy", "copilot richtlinie"]
     },
@@ -567,8 +567,8 @@
       "doc": "\"Ultimate debloat\" service lists",
       "title": { "en": "\"Ultimate debloat\" service lists", "de": "Dienste-Listen aus „Ultimate Debloat“-Skripten" },
       "reason": {
-        "en": "Long lists that turn off dozens of services at once can break the Store, updates and other parts of Windows. Microsoft recommends leaving services alone when nobody has checked the effect. The Services & tasks page explains each service one by one.",
-        "de": "Lange Listen, die Dutzende Dienste auf einmal abschalten, können den Store, Updates und andere Teile von Windows stören. Microsoft rät, Dienste in Ruhe zu lassen, deren Abschalten niemand geprüft hat. Die Seite Dienste & Aufgaben erklärt jeden einzeln."
+        "en": "Long lists that turn off dozens of services at once can break the Store, updates and other parts of Windows. Microsoft recommends leaving services alone when nobody has checked the effect. The Services page explains each service one by one.",
+        "de": "Lange Listen, die Dutzende Dienste auf einmal abschalten, können den Store, Updates und andere Teile von Windows stören. Microsoft rät, Dienste in Ruhe zu lassen, deren Abschalten niemand geprüft hat. Die Seite Dienste erklärt jeden einzeln."
       },
       "keywords": ["ultimate debloat", "debloat script", "disable services", "service list", "black viper", "services off", "dienste deaktivieren", "dienste liste", "debloat skript"]
     },
@@ -710,7 +710,7 @@
         "en": "In a test the drive of a PC installed from such an ISO was encrypted anyway, although Microsoft's value was in the system. Microsoft allows turning device encryption off this way only for PC makers with their own encryption.",
         "de": "Im Test war das Laufwerk eines mit einer solchen ISO installierten PCs trotzdem verschlüsselt, obwohl Microsofts Wert im System stand. Microsoft erlaubt das Abschalten auf diese Weise nur PC-Herstellern mit eigener Verschlüsselung."
       },
-      "keywords": ["preventdeviceencryption", "encryption off", "verschlüsselung aus", "install media", "installationsmedium", "iso"]
+      "keywords": ["preventdeviceencryption", "encryption off", "verschlüsselung aus"]
     }
   ]
 }

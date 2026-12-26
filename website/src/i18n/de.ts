@@ -134,12 +134,12 @@ const de: Strings = {
       {
         id: 'schneller',
         q: 'Laufen meine Spiele damit schneller?',
-        a: 'Wenn der Scan ein echtes Problem findet, oft deutlich: Ein Monitor auf 60 Hz, RAM ohne XMP- oder EXPO-Profil oder eine CPU, die am Basistakt hängt, kostet viele FPS. Die meisten Tweaks betreffen Datenschutz und Windows und sind für Spiele mit 0 bewertet. Mit dem FPS-Benchmark auf der Seite Leistung misst du den Unterschied in deinen eigenen Spielen.',
+        a: 'Wenn der Scan ein echtes Problem findet, oft deutlich: Ein Monitor auf 60 Hz, RAM ohne XMP- oder EXPO-Profil oder eine CPU, die am Basistakt hängt, kostet viele FPS. Die meisten Tweaks betreffen Datenschutz und Windows und sind für Spiele mit 0 bewertet. Mit dem FPS-Benchmark auf der Seite Messen misst du den Unterschied in deinen eigenen Spielen.',
       },
       {
         id: 'laptop',
         q: 'Lohnt sich Tunero auch ohne Spiele, etwa auf einem Laptop?',
-        a: 'Ja. Auf einem Laptop ohne eigene Grafikkarte schlägt Tunero das Profil Büro vor, bei wenig RAM das für ältere PCs. Dazu gibt es Profile für längere Akkulaufzeit und für weniger Lärm und Wärme. Bereinigen, Speicher, Autostart und Apps entfernen sind in jedem Profil gleich.',
+        a: 'Ja. Auf einem Laptop ohne eigene Grafikkarte schlägt Tunero das Profil Büro vor, bei wenig RAM das für ältere PCs. Dazu gibt es Profile für längere Akkulaufzeit und für weniger Lärm und Wärme. Platz schaffen, Autostart und Apps sind in jedem Profil gleich.',
       },
       {
         id: 'smartscreen',

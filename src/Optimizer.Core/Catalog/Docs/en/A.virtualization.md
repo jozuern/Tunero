@@ -36,7 +36,7 @@ We read from Windows (WMI) whether the processor supports virtualization (`Win32
 ::: include recoveryKey 9 10
 1. Restart into the BIOS: **Settings > System > Recovery**, next to **Advanced startup** select **Restart now**, then **Troubleshoot > Advanced options > UEFI Firmware Settings** (on some versions "UEFI Settings") **> Restart** [4].
 ::: if biosRestart
-   **Restart into the BIOS** on the **Tools** page in Tunero goes there directly.
+   **Restart into the BIOS** on the **Fix a problem** page in Tunero goes there directly.
 :::
 ::: if biosKey
    On this PC, pressing **{{biosKey}}** during the start opens it too.

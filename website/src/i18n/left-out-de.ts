@@ -94,7 +94,7 @@ export const leftOutGerman: Record<string, { of: string; text: string }> = {
   },
   searchIndexingOff: {
     of: '882ee7d48bfc',
-    text: 'Die Indizierung bremst sich selbst, wenn der PC beschäftigt ist, außer eine Richtlinie schaltet das ab [1]. Keine Messung zeigt einen Gewinn in Spielen, und die Suche im Startmenü und im Explorer wird langsamer. Auf der Seite Dienste & Aufgaben kannst du Windows Search trotzdem auf Manuell stellen, mit einer Warnung.',
+    text: 'Die Indizierung bremst sich selbst, wenn der PC beschäftigt ist, außer eine Richtlinie schaltet das ab [1]. Keine Messung zeigt einen Gewinn in Spielen, und die Suche im Startmenü und im Explorer wird langsamer. Auf der Seite Dienste kannst du Windows Search trotzdem auf Manuell stellen, mit einer Warnung.',
   },
   resetBase: {
     of: '34a7f5099e61',
@@ -206,7 +206,7 @@ export const leftOutGerman: Record<string, { of: string; text: string }> = {
   },
   turnOffWindowsCopilot: {
     of: '4b56409e6e51',
-    text: 'Microsoft führt die Richtlinie als veraltet und schreibt, dass sie nicht für das neue Copilot gedacht ist [1]. Die Seite Apps entfernen entfernt die Copilot-App.',
+    text: 'Microsoft führt die Richtlinie als veraltet und schreibt, dass sie nicht für das neue Copilot gedacht ist [1]. Auf der Seite Apps von Windows entfernst du die Copilot-App.',
   },
   viveTool: {
     of: 'b732c521081f',
@@ -230,7 +230,7 @@ export const leftOutGerman: Record<string, { of: string; text: string }> = {
   },
   serviceLists: {
     of: 'cd78583d8af7',
-    text: 'In der Anleitung für Windows Server empfiehlt Microsoft, Dienste auf dem Standard zu lassen, wenn die Folgen des Abschaltens nicht vollständig geprüft sind [1]. Nach einem solchen Durchlauf schlugen Downloads im Store fehl, und Updates wurden zurückgenommen, weil Dienste abgeschaltet waren [2]. Die Seite Dienste & Aufgaben erklärt die Dienste einzeln.',
+    text: 'In der Anleitung für Windows Server empfiehlt Microsoft, Dienste auf dem Standard zu lassen, wenn die Folgen des Abschaltens nicht vollständig geprüft sind [1]. Nach einem solchen Durchlauf schlugen Downloads im Store fehl, und Updates wurden zurückgenommen, weil Dienste abgeschaltet waren [2]. Die Seite Dienste erklärt die Dienste einzeln.',
   },
   errorReportingSpeed: {
     of: '88b3a6d5907c',

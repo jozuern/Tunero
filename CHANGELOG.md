@@ -7,15 +7,17 @@
 - **The Overview in one sentence:** what can be improved, what Tunero does for you, and your own steps with time and cost.
 - **Is something bothering you?** Pick stutter, noise or a slow PC and see what has to do with it.
 - **Games:** each installed game with its drive, graphics card and anti-cheat.
-- **Performance:** what limits your game and what slows Windows right now.
-- **Health:** crashes, protection, drives and battery.
+- **Measure:** what limits your game and what slows Windows right now.
+- **This PC:** crashes, protection, drives and battery.
 - **Changes:** find the change behind a problem, and undo whole groups.
 - **An internet check,** moving to another PC, and a report without names.
 - **24 more tweaks.**
 
 ### Changed
 
-- **Navigation** in five groups; the search finds the old names.
+- **Two views:** Simple shows what most people need, Full every option. The switch is at the bottom of the navigation; an update from 1.x starts in Full.
+- **Navigation** by what you want to do, such as "Fix a problem" and "Free up space". The search finds the old names, and Alt+Left goes back.
+- **"Expert mode"** is now "Allow risky changes", in the full view.
 - **Changes that are no longer in place:** you decide for each one, and Tunero no longer blames Windows.
 - **Ratings** follow new sources, down as well as up.
 - **The check for a new version at start** is on for new installations. Settings turns it off.

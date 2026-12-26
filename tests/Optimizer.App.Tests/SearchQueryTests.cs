@@ -22,6 +22,26 @@ public sealed class SearchQueryTests : IDisposable
     /// setting, "not:" and the id of a tweak left out, "win:" and the id of a Windows setting.
     /// </summary>
     private const string Queries = """
+        en | simple view | Settings_View
+        en | show everything | Settings_View
+        en | full view | Settings_View
+        en | expert mode | Settings_Expert
+        en | performance | Place_Measure
+        en | remove apps | Section_WindowsApps
+        en | fix a problem | Place_Fix
+        en | free up space | Place_Space
+        en | this pc | Place_ThisPc
+        en | windows tweaks | Nav_Tweaks
+        en | scheduled tasks | Section_Tasks
+        de | einfache ansicht | Settings_View
+        de | alles anzeigen | Settings_View
+        de | expertenmodus | Settings_Expert
+        de | leistung | Place_Measure
+        de | platz schaffen | Place_Space
+        de | problem lösen | Place_Fix
+        de | dieser pc | Place_ThisPc
+        de | windows anpassen | Nav_Tweaks
+        de | geplante aufgaben | Section_Tasks
         en | pc slow | slowPc
         en | my computer is so slow | slowPc
         en | make pc faster | slowPc
@@ -50,20 +70,19 @@ public sealed class SearchQueryTests : IDisposable
         en | stop tracking | Tweaks_SectionPrivacy
         en | is windows spying on me | Tweaks_SectionPrivacy
         en | disable telemetry | privacy.telemetryOff
-        en | system info | Nav_Hardware
-        en | what graphics card do i have | Nav_Hardware
-        en | how much memory do i have | Nav_Hardware
+        en | system info | Section_Hardware
+        en | what graphics card do i have | Section_Hardware
+        en | how much memory do i have | Section_Hardware
         en | ram speed | A.xmp
         en | bitlocker | Health_Protection
-        en | free up space | driveFull
         en | disk full | driveFull
         en | c drive is full | driveFull
-        en | what takes up space | Storage_PageTitle
-        en | biggest files | Storage_PageTitle
-        en | delete temp files | Cleanup_Title
-        en | clear recycle bin | Cleanup_Title
+        en | what takes up space | Section_Storage
+        en | biggest files | Section_Storage
+        en | delete temp files | Section_Cleanup
+        en | clear recycle bin | Section_Cleanup
         en | duplicate files | Storage_TabDuplicates
-        en | windows.old | Cleanup_Title
+        en | windows.old | Section_Cleanup
         en | battery life | batteryEmptiesFast
         en | battery drains fast | batteryEmptiesFast
         en | fan noise | loudOrHot
@@ -71,12 +90,12 @@ public sealed class SearchQueryTests : IDisposable
         en | fans are too loud | loudOrHot
         en | cpu temperature | Sensors_Live
         en | pc overheating | loudOrHot
-        en | iso | Media_Title
-        en | reinstall windows | Media_Title
-        en | create windows usb | Media_Title
-        en | usb stick | Media_Title
-        en | my games | Games_Title
-        en | fortnite | Games_Title
+        en | iso | Nav_InstallMedia
+        en | reinstall windows | Nav_InstallMedia
+        en | create windows usb | Nav_InstallMedia
+        en | usb stick | Nav_InstallMedia
+        en | my games | Nav_Games
+        en | fortnite | Nav_Games
         en | undo | Changes_UndoAll
         en | undo everything | Changes_UndoAll
         en | is it safe | Changes_RestorePoints
@@ -86,13 +105,13 @@ public sealed class SearchQueryTests : IDisposable
         en | slow startup | slowStart
         en | boot time | slowStart
         en | computer takes forever to start | slowStart
-        en | startup programs | Startup_Title
-        en | startup program | Startup_Title
-        en | remove bloatware | Debloat_Title
+        en | startup programs | Nav_Startup
+        en | startup program | Nav_Startup
+        en | remove bloatware | Section_WindowsApps
         en | uninstall programs | Programs_Title
         en | uninstall onedrive | Debloat_OneDriveTitle
         en | disable onedrive | background.oneDriveSyncOff
-        en | disable copilot | Debloat_Title
+        en | disable copilot | Section_WindowsApps
         en | remove edge | Debloat_EdgeTitle
         en | popups | tooManyPrompts
         en | stop notifications | focus.toastsOff
@@ -122,12 +141,12 @@ public sealed class SearchQueryTests : IDisposable
         en | network settings | Tweaks_SectionNetwork
         en | sell my pc | PassOn_Title
         en | overview | Nav_Dashboard
-        en | performance | Nav_Performance
-        en | tweaks | Nav_Tweaks
-        en | services | Nav_Services
+        en | performance | Place_Measure
+        en | tweaks | Section_Tweaks
+        en | services | Section_Services
         en | settings | Nav_Settings
-        en | tools | Nav_Tools
-        en | health | Nav_Health
+        en | tools | Place_Fix
+        en | health | Place_ThisPc
         en | changes | Nav_Changes
         en | manual checks | Advisor_Title
         en | taskbar position | win:taskbarPosition
@@ -194,20 +213,20 @@ public sealed class SearchQueryTests : IDisposable
         de | windows spioniert | Tweaks_SectionPrivacy
         de | telemetrie abschalten | privacy.telemetryOff
         de | werbung ausschalten | privacy.suggestionsOff
-        de | systeminfo | Nav_Hardware
-        de | welche grafikkarte habe ich | Nav_Hardware
-        de | wie viel arbeitsspeicher habe ich | Nav_Hardware
+        de | systeminfo | Section_Hardware
+        de | welche grafikkarte habe ich | Section_Hardware
+        de | wie viel arbeitsspeicher habe ich | Section_Hardware
         de | bitlocker | Health_Protection
-        de | speicherplatz freigeben | Cleanup_Title
+        de | speicherplatz freigeben | Section_Cleanup
         de | festplatte voll | driveFull
         de | laufwerk c ist voll | driveFull
-        de | was belegt platz | Storage_PageTitle
-        de | größte dateien | Storage_PageTitle
-        de | temporäre dateien löschen | Cleanup_Title
-        de | müll löschen | Cleanup_Title
-        de | papierkorb leeren | Cleanup_Title
+        de | was belegt platz | Section_Storage
+        de | größte dateien | Section_Storage
+        de | temporäre dateien löschen | Section_Cleanup
+        de | müll löschen | Section_Cleanup
+        de | papierkorb leeren | Section_Cleanup
         de | doppelte dateien | Storage_TabDuplicates
-        de | windows.old | Cleanup_Title
+        de | windows.old | Section_Cleanup
         de | akkulaufzeit | batteryEmptiesFast
         de | akku hält nicht lange | batteryEmptiesFast
         de | akku zu schnell leer | batteryEmptiesFast
@@ -216,10 +235,10 @@ public sealed class SearchQueryTests : IDisposable
         de | lüfter dreht ständig hoch | loudOrHot
         de | cpu temperatur | Sensors_Live
         de | pc wird heiß | loudOrHot
-        de | installationsmedium | Media_Title
-        de | windows neu installieren | Media_Title
-        de | bootfähiger usb stick | Media_Title
-        de | meine spiele | Games_Title
+        de | installationsmedium | Nav_InstallMedia
+        de | windows neu installieren | Nav_InstallMedia
+        de | bootfähiger usb stick | Nav_InstallMedia
+        de | meine spiele | Nav_Games
         de | rückgängig | Changes_UndoAll
         de | alles zurücksetzen | Changes_UndoAll
         de | was wurde geändert | Nav_Changes
@@ -227,15 +246,15 @@ public sealed class SearchQueryTests : IDisposable
         de | ist das sicher | Changes_RestorePoints
         de | wiederherstellungspunkt | Changes_RestorePoints
         de | wiederherstellungspunkte | Changes_RestorePoints
-        de | autostart | Startup_Title
+        de | autostart | Nav_Startup
         de | pc startet langsam | slowStart
         de | windows braucht lange zum hochfahren | slowStart
         de | pc fährt langsam hoch | slowStart
-        de | vorinstallierte apps entfernen | Debloat_Title
+        de | vorinstallierte apps entfernen | Section_WindowsApps
         de | programme deinstallieren | Programs_Title
         de | onedrive deaktivieren | background.oneDriveSyncOff
         de | onedrive entfernen | Debloat_OneDriveTitle
-        de | copilot deaktivieren | Debloat_Title
+        de | copilot deaktivieren | Section_WindowsApps
         de | edge deinstallieren | Debloat_EdgeTitle
         de | popups | tooManyPrompts
         de | benachrichtigungen ausschalten | focus.toastsOff
@@ -265,10 +284,10 @@ public sealed class SearchQueryTests : IDisposable
         de | pc verkaufen | PassOn_Title
         de | werkseinstellungen | PassOn_Title
         de | übersicht | Nav_Dashboard
-        de | leistung | Nav_Performance
-        de | dienste | Nav_Services
+        de | leistung | Place_Measure
+        de | dienste | Section_Services
         de | einstellungen | Nav_Settings
-        de | zustand | Nav_Health
+        de | zustand | Place_ThisPc
         de | änderungen | Nav_Changes
         de | manuelle prüfungen | Advisor_Title
         de | taskleiste oben | win:taskbarPosition
@@ -288,13 +307,13 @@ public sealed class SearchQueryTests : IDisposable
         de | defender | not:securityOff
         de | bildschirm flackert | gpu.mpoOff
         de | spiele stürzen ab | crashes
-        de | teams startet automatisch | Startup_Title
+        de | teams startet automatisch | Nav_Startup
         de | wie warm ist meine cpu | Sensors_Live
         de | hintergrundaufzeichnung | gpu.gameDvrOff
         de | kann ich alles rückgängig machen | Changes_UndoAll
         de | alter laptop | Profile_lowEnd
         de | trieber aktualisieren | Drv_Title
-        de | autostrat | Startup_Title
+        de | autostrat | Nav_Startup
         de | dublikate | Storage_TabDuplicates
         de | grafikkartentreiber | Drv_Title
         de | treiberupdate | Drv_Title

@@ -216,7 +216,7 @@ public sealed class SymptomCardTests : IDisposable
             foreach (var step in steps)
             {
                 var (page, title) = step.Kind == SymptomStepKind.Page
-                    ? (PageRegistry.Named(step.Id)!, Loc.Instance[PageRegistry.Named(step.Id)!.NameKey])
+                    ? (PageRegistry.Named(step.Id)!, PlaceRegistry.NameOf(PlaceRegistry.At(PageRegistry.Named(step.Id)!.Id)))
                     : (PageRegistry.Named(SearchIndex.PageEntries.Single(e => e.TitleKey == step.Id).Page)!, Loc.Instance[step.Id]);
                 Vm.CurrentPage = Page.Overview;
                 wanted.Clear();

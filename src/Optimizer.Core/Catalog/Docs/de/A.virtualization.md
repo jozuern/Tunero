@@ -36,7 +36,7 @@ Wir lesen aus Windows (WMI) aus, ob der Prozessor Virtualisierung unterstützt (
 ::: include recoveryKey 9 10
 1. Starte ins BIOS neu: **Einstellungen > System > Wiederherstellung**, neben **Erweiterter Start** auf **Jetzt neu starten**, dann **Problembehandlung > Erweiterte Optionen > UEFI-Firmwareeinstellungen** (je nach Version „UEFI-Einstellungen“) **> Neu starten** [4].
 ::: if biosRestart
-   **Ins BIOS neu starten** auf der Seite **Tools** in Tunero bringt dich direkt dorthin.
+   **Ins BIOS neu starten** auf der Seite **Problem lösen** in Tunero bringt dich direkt dorthin.
 :::
 ::: if biosKey
    Bei diesem PC kommst du auch hinein, wenn du beim Start **{{biosKey}}** drückst.

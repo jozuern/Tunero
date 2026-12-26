@@ -44,9 +44,9 @@
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0">
             <ui:TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Tools_Title}" />
-            <ContentControl Style="{StaticResource IntroInfo}" Content="{l:Tr Tools_Hint}" v:InfoTip.Text="{l:Tr Tools_HintMore}" />
+            <ContentControl Style="{StaticResource IntroInfo}" Content="{Binding SectionHint}" v:InfoTip.Text="{Binding SectionHintMore}" />
         </StackPanel>
-        <TabControl Grid.Row="1" Style="{StaticResource SelectorTabs}" SelectedIndex="{Binding ToolsTab}">
+        <v:SectionTabs Grid.Row="1" SelectedIndex="{Binding ToolsTab}">
             <TabItem Header="{l:Tr Quick_TabFixes}">
                 <ScrollViewer Style="{StaticResource EdgeTabScroll}">
                     <StackPanel Style="{StaticResource EdgeContent}">
@@ -297,9 +297,8 @@
                 <ScrollViewer Style="{StaticResource EdgeTabScroll}">
                     <StackPanel Style="{StaticResource EdgeContent}">
                         <!-- Optional features -->
-                        <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Feat_Hint}" />
                         <!-- DISM installs or removes the feature; a capability is downloaded from Windows Update first -->
-                        <ContentControl Style="{StaticResource DurationHint}" Content="{l:Tr Hint_TakesMinutesServicing}" Margin="0,8,0,8" />
+                        <ContentControl Style="{StaticResource DurationHint}" Content="{l:Tr Hint_TakesMinutesServicing}" Margin="0,0,0,8" />
                         <ui:ProgressRing IsIndeterminate="True" Width="24" Height="24" HorizontalAlignment="Left" Margin="0,0,0,8" Visibility="{Binding Tools.IsLoading, Converter={StaticResource BoolToVisibility}}" />
                         <v:NoteBar Title="" Message="{Binding Tools.FeaturesNote}" Severity="Informational" IsClosable="False" Margin="0,0,0,8"
                                     IsOpen="{Binding Tools.FeaturesNote, Converter={StaticResource NullToBool}}" />
@@ -334,7 +333,6 @@
                 <ScrollViewer Style="{StaticResource EdgeTabScroll}">
                     <StackPanel Style="{StaticResource EdgeContent}">
                         <!-- Start priorities (Image File Execution Options) -->
-                        <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Prio_Hint}" Margin="0,0,0,8" TextWrapping="Wrap" />
                         <!-- The risk in its own bar, not as the last clause of the caption: the values are undocumented and anti-cheat checks them -->
                         <v:NoteBar Title="" Message="{l:Tr Prio_Warning}" Severity="Warning" IsClosable="False" IsOpen="True" Margin="0,0,0,8" />
                         <!-- One field per line in a fixed order, so the layout is the same in every language -->
@@ -397,8 +395,7 @@
             <TabItem Header="{l:Tr PowerSleep_Title}">
                 <ScrollViewer Style="{StaticResource EdgeTabScroll}">
                     <StackPanel Style="{StaticResource EdgeContent}">
-                        <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr PowerSleep_Hint}" />
-                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding PowerSleep.PlanText}" Margin="0,4,0,0" Visibility="{Binding PowerSleep.PlanText, Converter={StaticResource NullToVisibility}}" />
+                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding PowerSleep.PlanText}" Visibility="{Binding PowerSleep.PlanText, Converter={StaticResource NullToVisibility}}" />
                         <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr PowerSleep_None}" Visibility="{Binding PowerSleep.NothingFound, Converter={StaticResource BoolToVisibility}}" />
                         <v:ItemList x:Name="PowerList" ItemsSource="{Binding PowerSleep.Rows}" Margin="0,8,0,0">
                             <v:ItemList.ItemTemplate>
@@ -446,6 +443,6 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-        </TabControl>
+        </v:SectionTabs>
     </Grid>
 </UserControl>

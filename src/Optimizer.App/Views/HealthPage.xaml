@@ -57,7 +57,7 @@
                           Visibility="{Binding Health.HasResult, Converter={StaticResource BoolToVisibility}}" />
             <ui:TextBlock Style="{StaticResource EmptyState}" Text="{Binding Health.Note}" Visibility="{Binding Health.Note, Converter={StaticResource NullToVisibility}}" />
         </StackPanel>
-        <TabControl Grid.Row="1" Style="{StaticResource SelectorTabs}" SelectedIndex="{Binding HealthTab}" Visibility="{Binding Health.HasResult, Converter={StaticResource BoolToVisibility}}">
+        <v:SectionTabs Grid.Row="1" SelectedIndex="{Binding HealthTab}" Visibility="{Binding Health.HasResult, Converter={StaticResource BoolToVisibility}}">
             <TabItem Header="{l:Tr Health_Stability}">
                 <ScrollViewer Style="{StaticResource EdgeTabScroll}">
                     <StackPanel Style="{StaticResource EdgeContent}">
@@ -148,6 +148,6 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-        </TabControl>
+        </v:SectionTabs>
     </Grid>
 </UserControl>

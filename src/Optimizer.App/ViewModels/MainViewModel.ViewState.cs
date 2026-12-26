@@ -52,6 +52,8 @@ public sealed partial class MainViewModel
 
         RestoreSelection(selectedKey, keepExpert: true);
         OnPropertyChanged(nameof(AboutText));
+        // Games is a place of the simple view where the scan found one or the goal says so.
+        OnPropertyChanged(nameof(ShownPlaces));
         NotifySetupTexts();
         Rebuilt?.Invoke(this, EventArgs.Empty);
     }

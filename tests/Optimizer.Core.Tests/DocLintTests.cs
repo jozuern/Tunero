@@ -306,8 +306,12 @@ public partial class DocLintTests(ITestOutputHelper output)
         Assert.Empty(problems);
     }
 
-    /// <summary>The pages of 1.x that went into others in 2.0.</summary>
-    private static readonly string[] FormerPages = ["Manual checks", "Manuelle Prüfungen", "Graphics & DNS", "Grafik & DNS"];
+    /// <summary>The pages of 1.x that 2.0 has under another name; "Apps" would hide the last ones from the page patterns.</summary>
+    private static readonly string[] FormerPages =
+    [
+        "Manual checks", "Manuelle Prüfungen", "Graphics & DNS", "Grafik & DNS", "Services & tasks", "Dienste & Aufgaben", "Install & update page", "Installieren & aktualisieren",
+        "Seite Apps entfernen", "Seite **Apps entfernen**", "Seite „Apps entfernen“",
+    ];
 
     /// <summary>What the patterns also match in the texts of <see cref="EveryTextNamesCurrentAppPages"/>: pages of the web, and "page" further on in a sentence.</summary>
     private static readonly HashSet<string> NotOurPages = new(StringComparer.Ordinal)
@@ -326,7 +330,7 @@ public partial class DocLintTests(ITestOutputHelper output)
     [InlineData("de", "Um OneDrive ganz zu entfernen, nutze die Seite Debloat.", "Debloat")]
     [InlineData("de", "Öffne in dieser App die Seite **Netzwerk**.", "Netzwerk")]
     [InlineData("de", "Öffne in dieser App die Seite „Debloat“.", "Debloat")]
-    [InlineData("de", "Entferne sie auf der Seite Apps entfernen.", "Apps entfernen")]
+    [InlineData("de", "Entferne sie auf der Seite Apps von Windows.", "Apps von Windows")]
     [InlineData("de", "Der Benchmark auf der Seite Zustand misst die Wirkung.", "Zustand")]
     [InlineData("de", "Windows zeigt seine Seite mit Datenschutzeinstellungen.", "")]
     public void PageNamePatternsFindTheNamedPage(string lang, string text, string expected)
@@ -352,10 +356,10 @@ public partial class DocLintTests(ITestOutputHelper output)
         ["en/G.access: BIOS boot or security"] = "pages of the BIOS setup",
     };
 
-    /// <summary>The navigation rail's page titles of one language: the Nav_ strings minus the toggle and the group headers.</summary>
+    /// <summary>The names the navigation has in one language: its places and their sections (PlaceRegistry).</summary>
     private static HashSet<string> NavigationTitles(string file) =>
         XDocument.Load(Path.Combine(RepoPaths.App, "Resources", file)).Descendants("data")
-            .Where(d => NavTitleKey().IsMatch((string)d.Attribute("name")!))
+            .Where(d => PlaceKeys.Value.Contains((string)d.Attribute("name")!))
             .Select(d => ((string?)d.Element("value") ?? "").Trim())
             .ToHashSet(StringComparer.Ordinal);
 
@@ -374,14 +378,17 @@ public partial class DocLintTests(ITestOutputHelper output)
         {
             if (m.Groups["bold"].Success) { yield return m.Groups["bold"].Value; continue; }
             var rest = m.Groups["rest"].Value;
-            var title = titles.FirstOrDefault(t => rest.StartsWith(t, StringComparison.Ordinal)
+            var title = titles.OrderByDescending(t => t.Length).FirstOrDefault(t => rest.StartsWith(t, StringComparison.Ordinal)
                                                    && (rest.Length == t.Length || !(char.IsLetterOrDigit(rest[t.Length]) || rest[t.Length] == '-')));
             yield return title ?? GermanWord().Match(rest).Value;
         }
     }
 
-    [GeneratedRegex(@"^Nav_(?!Toggle$|Group)\w+$")]
-    private static partial Regex NavTitleKey();
+    private static readonly Lazy<HashSet<string>> PlaceKeys = new(() =>
+        [.. PlaceKey().Matches(File.ReadAllText(Path.Combine(RepoPaths.App, "Views", "PlaceRegistry.cs"))).Select(m => m.Groups["key"].Value)]);
+
+    [GeneratedRegex("""new\((?:Place\.\w+, )?"(?<key>\w+)",""")]
+    private static partial Regex PlaceKey();
 
     [GeneratedRegex(@"\b[Tt]he (?:\*\*(?<name>[^*\n]+)\*\*|(?<name>\p{Lu}[\p{L}\d]*(?: (?:&|[\p{L}\d]+)){0,3})) page\b")]
     private static partial Regex EnglishPageName();

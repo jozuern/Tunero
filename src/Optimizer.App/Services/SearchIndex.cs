@@ -90,29 +90,43 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
 
     /// <summary>
     /// Pages, tools and settings, named with the app's own texts. Keywords hold words people search for that the title does
-    /// not contain, in both languages. The page is a <see cref="ViewModels.Page"/> name. A test checks every key and page
+    /// not contain, in both languages. The page is a <see cref="ViewModels.Page"/> name; an entry of kind Page has the name of a
+    /// place or section (<see cref="Views.PlaceRegistry"/>) or a group of tweaks as its key. A test checks every key and page
     /// (a renamed key would otherwise drop its entry from the search without a sign).
     /// </summary>
     internal static readonly (SearchKind Kind, string Page, string TitleKey, string? HintKey, string[] Keywords)[] PageEntries =
         [
-            // Its own entry, so the hit opens the tab with Find duplicates and not the folder view.
-            // The pages, by the names in the navigation. Words that a symptom answers ("pc slow", "disk full") stay with the symptom.
+            // The places and their sections, by the names in the navigation. Words that a symptom answers ("pc slow", "disk full") stay with the symptom.
             (SearchKind.Page, "Overview", "Nav_Dashboard", "Search_OverviewHint", ["optimize", "scan", "scan again", "home", "readiness", "score", "recommended", "what is wrong with my pc", "optimieren", "scannen", "neu scannen", "startseite", "eignung", "empfohlen", "was stimmt nicht mit meinem pc"]),
-            (SearchKind.Page, "Games", "Games_Title", "Games_Hint", ["installed games", "my games", "steam", "epic games", "launcher", "installierte spiele", "meine spiele", "games", "game list", "steam games", "game settings", "spiele", "spieleliste", "spieleinstellungen"]),
-            (SearchKind.Page, "Performance", "Nav_Performance", "Perf_Hint", ["performance", "graphics settings", "leistung", "mehr leistung", "grafikeinstellungen"]),
+            (SearchKind.Page, "Games", "Nav_Games", "Games_Hint", ["installed games", "my games", "steam", "epic games", "launcher", "installierte spiele", "meine spiele", "games", "game list", "steam games", "game settings", "spiele", "spieleliste", "spieleinstellungen"]),
+            (SearchKind.Page, "Performance", "Place_Measure", "Perf_Hint", ["measure", "messen", "performance", "graphics settings", "leistung", "mehr leistung", "grafikeinstellungen"]),
             (SearchKind.Page, "Tweaks", "Nav_Tweaks", "Tweaks_Hint", ["tweaks", "all tweaks", "registry tweaks", "alle tweaks"]),
-            (SearchKind.Page, "Startup", "Startup_Title", "Startup_Hint", ["autostart", "autoruns", "startup programs", "run key", "boot faster", "hochfahren", "schneller starten", "programs start by themselves", "schneller hochfahren", "programme starten von selbst", "starts automatically", "startet automatisch"]),
-            (SearchKind.Page, "Debloat", "Debloat_Title", "Debloat_Hint", ["bloatware", "preinstalled apps", "remove apps", "ads", "apps entfernen", "apps löschen", "vorinstalliert", "werbung", "debloat", "remove bloatware", "remove preinstalled apps", "copilot", "remove copilot", "disable copilot", "vorinstallierte apps entfernen", "bloatware entfernen", "copilot entfernen", "copilot deaktivieren"]),
-            (SearchKind.Page, "Cleanup", "Cleanup_Title", "Cleanup_Hint", ["temp", "temp files", "junk", "disk cleanup", "clean up", "windows.old", "previous windows", "recycle bin", "temporär", "temporäre dateien", "datenträger bereinigen", "vorheriges windows", "aufräumen", "speicherplatz", "papierkorb", "müll", "löschen", "delete temp files", "junk files", "clean pc", "more space", "empty recycle bin", "browser cache", "clear cache", "shader cache", "ccleaner", "temporäre dateien löschen", "datenträgerbereinigung", "pc aufräumen", "platz machen", "speicherplatz freigeben", "papierkorb leeren", "cache leeren", "datenmüll", "old windows version", "alte windows-version"]),
-            (SearchKind.Page, "Storage", "Storage_PageTitle", "Storage_PageHint", ["disk space", "large files", "treemap", "windirstat", "wiztree", "hard drive", "what uses space", "folder size", "downloads", "videos", "photos", "speicherplatz", "große dateien", "was belegt platz", "ordnergröße", "platz", "fotos", "largest files", "biggest files", "what takes up space", "größte dateien", "was braucht platz"]),
-            (SearchKind.Page, "Apps", "Nav_Apps", "Apps_Hint", ["install apps", "install programs", "download programs", "ninite", "winget", "apps installieren", "programme installieren", "programme herunterladen"]),
-            (SearchKind.Page, "Health", "Nav_Health", "Health_Hint", ["pc health", "health check", "temperatures", "check hardware", "pc zustand", "temperaturen", "hardware prüfen"]),
-            (SearchKind.Page, "Tools", "Nav_Tools", "Tools_Hint", ["repair", "repair pc", "fixes", "troubleshoot", "reparieren", "pc reparieren", "reparatur", "problembehandlung", "werkzeuge"]),
-            (SearchKind.Page, "Services", "Nav_Services", "Svc_Hint", ["services", "disable services", "scheduled tasks", "task scheduler", "services.msc", "background processes", "dienste", "dienste deaktivieren", "geplante aufgaben", "aufgabenplanung", "hintergrundprozesse"]),
-            (SearchKind.Page, "InstallMedia", "Media_Title", "Media_Intro", ["iso", "usb stick", "bootable usb", "install media", "installation media", "reinstall windows", "clean install", "media creation tool", "usb-stick", "installationsmedium", "windows neu installieren", "neuinstallation", "windows iso", "create windows usb", "windows stick", "bootable usb stick", "boot stick", "fresh install", "format pc", "rufus", "tiny11", "unattend", "autounattend", "local account", "without microsoft account", "unsupported pc", "bootstick", "bootfähiger usb stick", "windows neu aufsetzen", "pc neu aufsetzen", "formatieren", "lokales konto", "ohne microsoft konto", "nicht unterstützter pc"]),
+            (SearchKind.Page, "Startup", "Nav_Startup", "Startup_Hint", ["autostart", "autoruns", "startup programs", "run key", "boot faster", "hochfahren", "schneller starten", "programs start by themselves", "schneller hochfahren", "programme starten von selbst", "starts automatically", "startet automatisch"]),
+            (SearchKind.Page, "Debloat", "Section_WindowsApps", "Debloat_Hint", ["bloatware", "preinstalled apps", "remove apps", "ads", "apps entfernen", "apps löschen", "vorinstalliert", "werbung", "debloat", "remove bloatware", "remove preinstalled apps", "copilot", "remove copilot", "disable copilot", "vorinstallierte apps entfernen", "bloatware entfernen", "copilot entfernen", "copilot deaktivieren"]),
+            (SearchKind.Page, "Cleanup", "Section_Cleanup", "Cleanup_Hint", ["temp", "temp files", "junk", "disk cleanup", "clean up", "windows.old", "previous windows", "recycle bin", "temporär", "temporäre dateien", "datenträger bereinigen", "vorheriges windows", "aufräumen", "speicherplatz", "papierkorb", "müll", "löschen", "delete temp files", "junk files", "clean pc", "more space", "empty recycle bin", "browser cache", "clear cache", "shader cache", "ccleaner", "temporäre dateien löschen", "datenträgerbereinigung", "pc aufräumen", "platz machen", "speicherplatz freigeben", "papierkorb leeren", "cache leeren", "datenmüll", "old windows version", "alte windows-version"]),
+            (SearchKind.Page, "Storage", "Section_Storage", "Storage_PageHint", ["disk space", "large files", "treemap", "windirstat", "wiztree", "hard drive", "what uses space", "folder size", "downloads", "videos", "photos", "speicherplatz", "große dateien", "was belegt platz", "ordnergröße", "platz", "fotos", "largest files", "biggest files", "what takes up space", "größte dateien", "was braucht platz"]),
+            (SearchKind.Page, "Apps", "Section_GetApps", "Apps_Hint", ["install apps", "install programs", "download programs", "ninite", "winget", "apps installieren", "programme installieren", "programme herunterladen"]),
+            (SearchKind.Page, "Health", "Place_ThisPc", "Health_Hint", ["health", "zustand", "pc health", "health check", "temperatures", "check hardware", "pc zustand", "temperaturen", "hardware prüfen"]),
+            (SearchKind.Page, "Tools", "Place_Fix", "Tools_Hint", ["tools", "repair", "repair pc", "fixes", "troubleshoot", "reparieren", "pc reparieren", "reparatur", "problembehandlung", "werkzeuge"]),
+            (SearchKind.Page, "Services", "Section_Services", "Svc_Hint", ["services", "disable services", "services.msc", "background processes", "dienste", "dienste deaktivieren", "hintergrundprozesse"]),
+            (SearchKind.Page, "Services", "Section_Tasks", "Section_TasksHint", ["scheduled tasks", "task scheduler", "geplante aufgaben", "aufgabenplanung"]),
+            (SearchKind.Page, "InstallMedia", "Nav_InstallMedia", "Media_Intro", ["iso", "usb stick", "bootable usb", "install media", "windows install media", "install medium", "installation media", "reinstall windows", "clean install", "media creation tool", "usb-stick", "installationsmedium", "windows neu installieren", "neuinstallation", "windows iso", "create windows usb", "windows stick", "bootable usb stick", "boot stick", "fresh install", "format pc", "rufus", "tiny11", "unattend", "autounattend", "local account", "without microsoft account", "unsupported pc", "bootstick", "bootfähiger usb stick", "windows neu aufsetzen", "pc neu aufsetzen", "formatieren", "lokales konto", "ohne microsoft konto", "nicht unterstützter pc"]),
             (SearchKind.Page, "Changes", "Nav_Changes", "Changes_Hint", ["changes", "history", "what changed", "änderungen", "verlauf", "was wurde geändert"]),
-            (SearchKind.Page, "Hardware", "Nav_Hardware", "Hw_Hint", ["system info", "system information", "specs", "pc specs", "hardware", "my hardware", "which graphics card", "what graphics card do i have", "which processor", "what cpu do i have", "how much ram", "ram", "mainboard", "motherboard", "windows version", "msinfo32", "cpu-z", "systeminfo", "systeminformationen", "pc daten", "welche grafikkarte", "welcher prozessor", "wie viel ram", "was ist eingebaut", "arbeitsspeicher", "hauptplatine", "how much memory do i have", "wie viel arbeitsspeicher habe ich"]),
+            (SearchKind.Page, "Hardware", "Section_Hardware", "Hw_Hint", ["system info", "system information", "specs", "pc specs", "hardware", "my hardware", "which graphics card", "what graphics card do i have", "which processor", "what cpu do i have", "how much ram", "ram", "mainboard", "motherboard", "windows version", "msinfo32", "cpu-z", "systeminfo", "systeminformationen", "pc daten", "welche grafikkarte", "welcher prozessor", "wie viel ram", "was ist eingebaut", "arbeitsspeicher", "hauptplatine", "how much memory do i have", "wie viel arbeitsspeicher habe ich"]),
             (SearchKind.Page, "Settings", "Nav_Settings", "Settings_Hint", ["settings", "options", "tunero settings", "einstellungen", "optionen"]),
+            (SearchKind.Page, "Cleanup", "Place_Space", "Cleanup_Hint", ["free up space", "platz schaffen"]),
+            (SearchKind.Page, "Debloat", "Place_Apps", "Debloat_PageHint", ["programs", "software", "programme"]),
+            (SearchKind.Page, "Tools", "Section_Repairs", "Section_RepairsHint", ["repairs", "fixes and repair"]),
+            (SearchKind.Page, "Tools", "Section_Network", "Section_NetworkHint", ["network", "internet", "netzwerk"]),
+            (SearchKind.Page, "Tweaks", "Section_Tweaks", "Tweaks_Hint", ["windows settings", "windows-einstellungen"]),
+            (SearchKind.Page, "Startup", "Section_StartPrograms", "Section_StartProgramsHint", []),
+            (SearchKind.Page, "Startup", "Section_StartTasks", "Section_StartTasksHint", []),
+            (SearchKind.Page, "Startup", "Section_StartServices", "Section_StartServicesHint", []),
+            (SearchKind.Page, "Startup", "Section_StartDrivers", "Section_StartDriversHint", []),
+            (SearchKind.Page, "Startup", "Section_StartMore", "Section_StartMoreHint", ["browser helper objects", "winlogon", "appinit"]),
+            (SearchKind.Page, "Games", "Section_GraphicsDriver", "Section_GraphicsDriverHint", []),
+            (SearchKind.Page, "Health", "Health_Stability", "Health_Hint", []),
+            (SearchKind.Page, "Health", "Section_Condition", "Health_Hint", []),
             // The groups of the Tweaks page.
             (SearchKind.Page, "Tweaks", "Tweaks_SectionPerformance", "Search_TweakGroupHint", ["power settings", "energieoptionen"]),
             (SearchKind.Page, "Tweaks", "Tweaks_SectionNetwork", "Search_TweakGroupHint", ["network", "network settings", "netzwerk", "netzwerkeinstellungen"]),
@@ -187,11 +201,11 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             (SearchKind.Setting, "Settings", "Settings_Language", null, ["deutsch", "english", "sprache", "change language", "sprache ändern"]),
             (SearchKind.Setting, "Settings", "Settings_Theme", null, ["dark mode", "light mode", "dunkel", "hell", "design"]),
             (SearchKind.Setting, "Settings", "Settings_TextSize", "Settings_TextSizeHint", ["text size", "font size", "bigger text", "scaling", "textgröße", "schriftgröße", "schrift größer", "skalierung", "text too small", "zoom", "schrift zu klein", "schrift", "lesbar"]),
-            (SearchKind.Setting, "Settings", "Settings_Technical", "Settings_TechnicalHint", ["registry paths", "package names", "simple view", "registrierungspfade", "paketnamen", "einfache ansicht"]),
+            (SearchKind.Setting, "Settings", "Settings_View", "Settings_ViewHint", ["registry paths", "package names", "simple view", "full view", "advanced view", "show everything", "technical details", "registrierungspfade", "paketnamen", "einfache ansicht", "vollständige ansicht", "alles anzeigen", "technische details"]),
             (SearchKind.Setting, "Settings", "Settings_Reapply", null, ["reapply", "apply again", "after windows update", "scheduled task", "erneut anwenden", "nach windows-update", "geplante aufgabe", "windows resets settings", "nach windows update", "windows setzt einstellungen zurück"]),
             // Settings_Install has no entry: its card shows only on a copy that can still be installed.
             (SearchKind.Setting, "Settings", "StartMenu_Setting", "StartMenu_Hint", ["start menu", "shortcut", "verknüpfung", "startmenü"]),
-            (SearchKind.Setting, "Settings", "Settings_Expert", "Settings_ExpertHint", ["advanced", "expert", "boot", "experte"]),
+            (SearchKind.Setting, "Settings", "Settings_Expert", "Settings_ExpertHint", ["advanced", "expert", "expert mode", "risky", "boot", "experte", "expertenmodus", "riskant"]),
             (SearchKind.Setting, "Settings", "History_Setting", "History_Hint", ["delete history", "scan history", "clear history", "last scan", "what changed", "verlauf löschen", "scanverlauf", "letzter scan", "was hat sich geändert"]),
             (SearchKind.Setting, "Settings", "Update_AtStart", "Update_Hint", ["update tunero", "update pcoptimizer", "new version", "neue version"]),
             (SearchKind.Setting, "Settings", "Settings_Report", "Settings_ReportHint", ["bug", "issue", "fehler melden", "log"]),
@@ -200,6 +214,20 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             (SearchKind.Setting, "Settings", "Settings_Keyboard", null, ["shortcuts", "keyboard shortcuts", "hotkeys", "screen reader", "narrator", "accessibility", "tastenkürzel", "tastenkombination", "bildschirmleser", "sprachausgabe", "barrierefreiheit"]),
             (SearchKind.Setting, "Settings", "About_Support", null, ["donate", "ko-fi", "support", "spenden", "unterstützen"]),
         ];
+
+    /// <summary>The place and the section where a result of the search is; null when it is on no page.</summary>
+    internal static (Views.PlaceInfo Place, Views.PlaceSection Section)? PlaceOf(string page, string? key, SearchKind kind = SearchKind.Page)
+    {
+        if (Views.PageRegistry.Named(page) is not { } at) return null;
+        if (Views.PlaceRegistry.Section(key) is { } named && named.Page == at.Id) return Views.PlaceRegistry.At(named.Page, named.Tab);
+        return Views.PlaceRegistry.At(at.Id, kind switch
+        {
+            SearchKind.Service or SearchKind.DebloatApp or SearchKind.AppInstall or SearchKind.Game => 0,
+            SearchKind.ScheduledTask or SearchKind.InstalledProgram => 1,
+            SearchKind.StartupEntry => null,
+            _ => key is null ? null : at.Tabs?.TabOf(key),
+        });
+    }
 
     /// <summary>"Games stutter": opens the Overview with what has to do with it.</summary>
     private static IEnumerable<SearchItem> SymptomItems(CatalogData catalog, string language) =>
@@ -220,7 +248,7 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             // The title key names the card, so the page can open the tab it is on.
             var item = new SearchItem(kind, page, titleKey, title, hint == hintKey ? "" : hint, keywords);
             // A well-known game leads to the Games page also when it is not installed, or not found yet; the game itself comes first.
-            yield return titleKey == "Games_Title" ? item with { Keywords = [.. keywords, .. catalog.Games.Games.SelectMany(g => new[] { g.Id, g.Name })], Phrases = keywords } : item;
+            yield return titleKey == "Nav_Games" ? item with { Keywords = [.. keywords, .. catalog.Games.Games.SelectMany(g => new[] { g.Id, g.Name })], Phrases = keywords } : item;
         }
     }
 }

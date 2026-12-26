@@ -97,7 +97,7 @@
                                     <!-- Exactly where it deletes: every folder, one per line ("and 2 more" with the rest in a
                                          tooltip could not be read without a mouse) -->
                                     <!-- The folders in the technical view only -->
-                                    <Border Visibility="{Binding DataContext.ShowTechnical, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}">
+                                    <Border Visibility="{Binding DataContext.FullView, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}">
                                         <TextBlock Style="{StaticResource Mono}" Text="{Binding FoldersText}" Margin="0,8,0,0" />
                                     </Border>
                                 </StackPanel>
@@ -134,7 +134,7 @@
                         <!-- What cannot be taken back, in body size as in the list above -->
                         <ui:TextBlock FontTypography="Body" Text="{l:Tr Cleanup_ComponentLasting}" TextWrapping="Wrap" Margin="0,4,0,0" />
                         <ui:TextBlock Style="{StaticResource Mono}" Text="DISM StartComponentCleanup" Margin="0,4,0,0"
-                                      Visibility="{Binding ShowTechnical, Converter={StaticResource BoolToVisibility}}" />
+                                      Visibility="{Binding FullView, Converter={StaticResource BoolToVisibility}}" />
                         <!-- Microsoft gives its own StartComponentCleanup task an hour before it stops
                              (learn.microsoft.com/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder) -->
                         <ContentControl Style="{StaticResource DurationHint}" Content="{l:Tr Hint_TakesMinutesServicing}" Margin="0,8,0,0" />

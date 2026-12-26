@@ -22,7 +22,7 @@ public sealed record SearchResultItem(SearchResult Result, string Where, string?
         SearchKind.Setting => Wpf.Ui.Controls.SymbolRegular.Settings20,
         SearchKind.NotIncluded => Wpf.Ui.Controls.SymbolRegular.Info20,
         SearchKind.Symptom => Wpf.Ui.Controls.SymbolRegular.QuestionCircle20,
-        SearchKind.Page when Views.PageRegistry.Named(Result.Page) is { } page => page.Icon,
+        SearchKind.Page when SearchIndex.PlaceOf(Result.Page, Result.ItemId) is { } at => at.Place.Icon,
         SearchKind.Game => Wpf.Ui.Controls.SymbolRegular.Games20,
         SearchKind.WindowsSetting => Wpf.Ui.Controls.SymbolRegular.Open20,
         _ => Wpf.Ui.Controls.SymbolRegular.Search20,
@@ -126,13 +126,13 @@ public sealed partial class MainViewModel
             : null;
     }
 
-    /// <summary>"Tweaks", "Services and tasks" or "Not included in Tunero": the page in its navigation name; "Page" for the page itself.</summary>
+    /// <summary>"Windows tweaks", "Startup, Services" or "Not included in Tunero": where it is, by the names of the navigation; "Page" for the place itself.</summary>
     private static string WhereText(SearchResult r) => r.Kind switch
     {
         SearchKind.NotIncluded => Loc.Instance["Search_NotIncluded"],
         SearchKind.WindowsSetting => Loc.Instance["Search_WindowsSettings"],
-        SearchKind.Page when TweakGroupOf(r) is null => Loc.Instance["Search_Page"],
-        _ => Loc.Instance[Views.PageRegistry.Named(r.Page)?.NameKey ?? r.Page],
+        SearchKind.Page when TweakGroupOf(r) is null && Views.PlaceRegistry.All.Any(p => p.NameKey == r.ItemId) => Loc.Instance["Search_Page"],
+        _ => SearchIndex.PlaceOf(r.Page, r.ItemId, r.Kind) is { } at ? r.Kind == SearchKind.Page ? at.Place.Name : Views.PlaceRegistry.NameOf(at) : r.Page,
     };
 
     /// <summary>The group of the Tweaks page a result stands for: its title key holds the group's name.</summary>
@@ -145,8 +145,9 @@ public sealed partial class MainViewModel
     /// Why the card of a result is not on its page: its part is missing in this PC. Null when it is there, and before the
     /// first scan. The NVIDIA settings of all games have such a line on their own page.
     /// </summary>
-    private string? MissingHere(SearchResult r) => r.Kind != SearchKind.Tool ? null : r.ItemId switch
+    private string? MissingHere(SearchResult r) => r.Kind is not (SearchKind.Tool or SearchKind.Setting) ? null : r.ItemId switch
     {
+        "Settings_Expert" when !FullView => Loc.Instance["Search_RiskyNeedsFull"],
         "Health_Battery" when Profile is { IsLaptop: false } => Loc.Instance["Search_NoBatteryHere"],
         "Quick_BiosRestart" when Tools.Bios.IsUefi == false => $"{Loc.Instance["Search_NoBiosRestartHere"]} {Tools.Bios.OpenKey}".Trim(),
         "Games_Profile" when GamesViewModel.NvidiaCards(Profile?.Gpus).NoNvidia => Loc.Instance["Net_NoNvidiaText"],
@@ -193,6 +194,10 @@ public sealed partial class MainViewModel
                 return;
             case SearchKind.Page when TweakGroupOf(r) is { } group:
                 RevealTweakGroup(group);
+                return;
+            case SearchKind.Page when Views.PlaceRegistry.Section(r.ItemId) is { } section:
+                OpenSection(section);
+                PlaceWanted?.Invoke(this, null);
                 return;
             case SearchKind.Setting when r.ItemId?.StartsWith(SearchIndex.ProfileKey, StringComparison.Ordinal) == true:
                 // The picker takes the focus; choosing stays with the user.

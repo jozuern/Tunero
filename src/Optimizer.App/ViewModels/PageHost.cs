@@ -39,6 +39,10 @@ public interface IPageHost : IShell
 
     IAsyncRelayCommand ScanCommand { get; }
     Page CurrentPage { get; }
+
+    /// <summary>The name of what is open, as the navigation has it ("Startup, Services").</summary>
+    string OpenName { get; }
+
     InspectorItem? SelectedItem { get; set; }
     string? VirusTotalKey { get; }
     string? PickSaveFile(string defaultName, string filterName, string extension);

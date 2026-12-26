@@ -64,7 +64,7 @@ Supportseite: {{supportUrl}}
 :::
 :::
 ::: if pawnIo
-1. **PawnIO:** Aktualisiere es auf der Seite Installieren & aktualisieren auf 2.1.0 oder neuer oder entferne es unter Einstellungen > Apps > Installierte Apps und starte neu. Starte den Anti-Cheat von FACEIT vor einem Match einmal, dann siehst du, ob er den Treiber annimmt [17]. Die Schritte darunter gelten nur für fehlende Sicherheitsfunktionen.
+1. **PawnIO:** Aktualisiere es auf der Seite Updates und neue Apps auf 2.1.0 oder neuer oder entferne es unter Einstellungen > Apps > Installierte Apps und starte neu. Starte den Anti-Cheat von FACEIT vor einem Match einmal, dann siehst du, ob er den Treiber annimmt [17]. Die Schritte darunter gelten nur für fehlende Sicherheitsfunktionen.
 :::
 ::: status Ok
 Nichts zu tun.

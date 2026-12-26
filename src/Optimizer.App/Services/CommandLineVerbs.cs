@@ -89,8 +89,8 @@ internal static class CommandLineVerbs
         "--play-demo", "--pm-demo", "--preview-drift", "--preview-uninstall", "--region", "--report", "--report-shot", "--results", "--results-demo",
         "--scan-hangs", "--screenshot", "--scroll", "--search", "--select", "--select-program", "--sensors", "--setup-shot", "--shot-scale",
         "--shot-scanning", "--smoke", "--splash-shot", "--steps", "--storage-compare", "--storage-out", "--storage-reader", "--storage-scan",
-        "--storage-select", "--storage-since", "--storage-tab", "--storage-type", "--switch-theme", "--symptom", "--tab-order", "--technical",
-        "--text-size", "--theme", "--tweak-filters", "--tweak-view", "--update-shot", "--width", "--work-area", "--work-demo",
+        "--storage-select", "--storage-since", "--storage-tab", "--storage-type", "--switch-theme", "--symptom", "--tab-order",
+        "--text-size", "--theme", "--tweak-filters", "--tweak-view", "--update-shot", "--view", "--width", "--work-area", "--work-demo",
     ];
 
     /// <summary>

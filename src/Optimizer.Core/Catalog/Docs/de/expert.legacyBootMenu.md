@@ -13,7 +13,7 @@ Wenn Windows nicht mehr richtig startet, kommst du mit F8 in den abgesicherten M
 Microsoft dokumentiert die Einstellung [1]. Sie ändert nur das Startmenü und hat keinen Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
-Bei PCs, die sehr schnell starten, bleibt wenig Zeit für F8. Änderungen an der Startkonfiguration sind Expertenänderungen: Die App sichert vorher die Startkonfigurationsdaten (BCD), und Rückgängig stellt das Menü wieder auf Standard.
+Bei PCs, die sehr schnell starten, bleibt wenig Zeit für F8. Änderungen an der Startkonfiguration gelten als riskant: Die App sichert vorher die Startkonfigurationsdaten (BCD), und Rückgängig stellt das Menü wieder auf Standard.
 
 ## Wann du es nicht nutzen solltest
 Wenn du den abgesicherten Modus nicht brauchst oder dein PC so schnell startet, dass du F8 nicht rechtzeitig erwischst.

@@ -46,11 +46,11 @@ public sealed class AppSettings
     public Dictionary<string, DateTimeOffset> ReapplySeen { get; set; } = [];
 
     /// <summary>
-    /// Paths, registry locations and package names in the lists (Startup, Cleanup, Services, Remove apps). Off for a new
-    /// settings file (<see cref="ForNewFile"/>): a newcomer starts with the simpler view. The initializer stays true so that a
-    /// file saved before this setting existed keeps the view it had (the key missing there means the old default, on).
+    /// The full view (<see cref="ViewModels.MainViewModel.FullView"/>). Off for a new settings file (<see cref="ForNewFile"/>): a
+    /// newcomer starts with the simple view. The initializer stays true: a file saved by an older version has no such key, and
+    /// whoever used that version keeps every page they know.
     /// </summary>
-    public bool TechnicalDetails { get; set; } = true;
+    public bool FullView { get; set; } = true;
 
     /// <summary>The details pane as wide as the window allows, instead of its usual width.</summary>
     public bool DetailsWide { get; set; }
@@ -146,10 +146,10 @@ public sealed class AppSettings
     }
 
     /// <summary>
-    /// The settings of a first start: as the initializers say, but with the check for a new version at start, with the simpler
-    /// view of the lists and without the notes on moved pages and on what is new.
+    /// The settings of a first start: as the initializers say, but with the check for a new version at start, with the simple
+    /// view and without the notes on moved pages and on what is new.
     /// </summary>
-    internal static AppSettings ForNewFile() => new() { CheckForUpdates = true, TechnicalDetails = false, MovedPagesSeen = true, NewsSeenFor = Optimizer.Core.Platform.AppInfo.Minor };
+    internal static AppSettings ForNewFile() => new() { CheckForUpdates = true, FullView = false, MovedPagesSeen = true, NewsSeenFor = Optimizer.Core.Platform.AppInfo.Minor };
 
     /// <summary>The file the last save could not write, or null: the window saves once more before the choice is lost (<see cref="SaveUnsaved"/>).</summary>
     private string? _unsaved;

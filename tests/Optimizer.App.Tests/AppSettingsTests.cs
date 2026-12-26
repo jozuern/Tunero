@@ -21,11 +21,11 @@ public sealed class AppSettingsTests : IDisposable
     }
 
     [Fact]
-    public void AFirstStartShowsTheSimplerView() => Assert.False(AppSettings.Load(Settings(null)).TechnicalDetails);
+    public void AFirstStartShowsTheSimplerView() => Assert.False(AppSettings.Load(Settings(null)).FullView);
 
     /// <summary>The switch used to be on by default: a file without the key comes from a time it was on.</summary>
     [Fact]
-    public void AFileWithoutTheKeyKeepsTheTechnicalView() => Assert.True(AppSettings.Load(Settings("""{ "Theme": "Dark" }""")).TechnicalDetails);
+    public void AFileWithoutTheKeyKeepsTheTechnicalView() => Assert.True(AppSettings.Load(Settings("""{ "Theme": "Dark" }""")).FullView);
 
     /// <summary>The note on the pages that moved in 2.0 is for whoever knew the old ones: a file saved by 1.x, not a first start.</summary>
     [Fact]
@@ -114,7 +114,7 @@ public sealed class AppSettingsTests : IDisposable
     public void ASavedChoiceStays(bool on)
     {
         var value = on ? "true" : "false";
-        var saved = AppSettings.Load(Settings($$"""{ "TechnicalDetails": {{value}}, "CheckForUpdates": {{value}} }"""));
-        Assert.Equal((on, on), (saved.TechnicalDetails, saved.CheckForUpdates));
+        var saved = AppSettings.Load(Settings($$"""{ "FullView": {{value}}, "CheckForUpdates": {{value}} }"""));
+        Assert.Equal((on, on), (saved.FullView, saved.CheckForUpdates));
     }
 }

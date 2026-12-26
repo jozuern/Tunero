@@ -1,0 +1,13 @@
+<UserControl x:Class="Optimizer.App.Views.ViewSwitch"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:Optimizer.App.Services"
+             Focusable="False">
+    <!-- Two segments, one of them on: the names say what each shows, the tooltips what that means -->
+    <Border Background="{DynamicResource ControlAltFillColorSecondaryBrush}" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="6" Padding="3">
+        <UniformGrid Rows="1" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle" AutomationProperties.Name="{l:Tr View_Title}">
+            <RadioButton x:Name="SimpleSegment" Style="{StaticResource Segment}" Content="{l:Tr View_Simple}" IsChecked="{Binding SimpleView}" ToolTip="{l:Tr View_SimpleHint}" AutomationProperties.HelpText="{l:Tr View_SimpleHint}" />
+            <RadioButton x:Name="FullSegment" Style="{StaticResource Segment}" Content="{l:Tr View_Full}" IsChecked="{Binding FullView}" ToolTip="{l:Tr View_FullHint}" AutomationProperties.HelpText="{l:Tr View_FullHint}" />
+        </UniformGrid>
+    </Border>
+</UserControl>

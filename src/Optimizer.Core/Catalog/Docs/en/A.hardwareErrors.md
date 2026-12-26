@@ -43,7 +43,7 @@ We read the events of Windows' hardware error log (WHEA-Logger) of the last 30 d
 ::: variant processor,memory,other
 ::: include recoveryKey 4 5
 1. Turn off all overclocking and undervolting as a test, and the memory profile (XMP or EXPO) in the BIOS too. If no new errors follow, turn the settings back on one at a time.
-1. Check that all fans spin and how hot the processor gets under load (throttling check on the Performance page in Tunero) [2].
+1. Check that all fans spin and how hot the processor gets under load (throttling check on the Measure page in Tunero) [2].
 1. Test the memory with Windows Memory Diagnostic: press Windows+R, type `mdsched.exe` and let the PC restart. Press F1 during the test for the extended one [3]. A test without errors does not prove that the memory is fine.
 1. Install the newest BIOS from the maker of the mainboard or PC.
 1. If errors keep coming with everything at its default, have the processor and memory checked by the seller or maker.

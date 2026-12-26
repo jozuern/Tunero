@@ -1,5 +1,6 @@
 using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
+using Optimizer.App.Views;
 using Wpf.Ui.Controls;
 
 namespace Optimizer.App.Tests;
@@ -193,7 +194,7 @@ public sealed class PageLoadTests
         await page.EnsureLoadedAsync();
 
         var (text, severity) = Assert.Single(host.Results);
-        Assert.Equal(Loc.Instance.Format("Page_LoadFailed", Loc.Instance["Nav_Storage"], "list unreadable"), text);
+        Assert.Equal(Loc.Instance.Format("Page_LoadFailed", PlaceRegistry.NameOf(PlaceRegistry.At(Page.Storage)), "list unreadable"), text);
         Assert.Equal(InfoBarSeverity.Error, severity);
         Assert.False(page.IsLoading);
 

@@ -37,16 +37,18 @@ public sealed class SearchResultsTests : IDisposable
     private async Task OpenAsync(string query, SearchKind kind) => Vm.OpenSearchResultCommand.Execute(await FindAsync(query, kind));
 
     [Theory]
-    [InlineData("en", "services", Page.Services)]
-    [InlineData("en", "system info", Page.Hardware)]
-    [InlineData("de", "leistung", Page.Performance)]
-    [InlineData("de", "bereinigen", Page.Cleanup)]
-    public void APageOpensByItsName(string language, string query, Page page) => SingleThread.Run(async () =>
+    [InlineData("en", "services", Page.Services, "Startup")]
+    [InlineData("en", "system info", Page.Hardware, "This PC")]
+    [InlineData("en", "startup", Page.Startup, "Page")]
+    [InlineData("de", "messen", Page.Performance, "Seite")]
+    [InlineData("de", "bereinigen", Page.Cleanup, "Platz schaffen")]
+    public void APageOpensByItsName(string language, string query, Page page, string place) => SingleThread.Run(async () =>
     {
         Loc.Instance.SetLanguage(language);
         var hit = await FindAsync(query, SearchKind.Page);
         Assert.Same(Vm.SearchResults[0], hit);
-        Assert.Equal((Loc.Instance["Search_Page"], Views.PageRegistry.Of(page).Icon), (hit.Where, hit.Icon));
+        // A place is a page; a part of one names its place.
+        Assert.Equal((place, Views.PlaceRegistry.At(page).Place.Icon), (hit.Where, hit.Icon));
         Vm.OpenSearchResultCommand.Execute(hit);
         Assert.Equal(page, Vm.CurrentPage);
     });

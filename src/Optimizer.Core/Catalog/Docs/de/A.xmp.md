@@ -99,7 +99,7 @@ Nur wenn auf dem Modul eine höhere Zahl steht als die Geschwindigkeit, mit der 
 ::: include recoveryKey 7 8
 1. Starte ins BIOS neu: **Einstellungen > System > Wiederherstellung > Erweiterter Start > Jetzt neu starten**, dann **Problembehandlung > Erweiterte Optionen > UEFI-Firmwareeinstellungen** (je nach Version „UEFI-Einstellungen“) [6].
 ::: if biosRestart
-   **Ins BIOS neu starten** auf der Seite **Tools** in Tunero bringt dich direkt dorthin.
+   **Ins BIOS neu starten** auf der Seite **Problem lösen** in Tunero bringt dich direkt dorthin.
 :::
 ::: if biosKey
    Bei diesem PC kommst du auch hinein, wenn du beim Start **{{biosKey}}** drückst.

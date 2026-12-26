@@ -1,5 +1,5 @@
 ::: if biosRestart
-1. Open the BIOS: **Restart into the BIOS** on the **Tools** page takes you there.
+1. Open the BIOS: **Restart into the BIOS** on the **Fix a problem** page takes you there.
 ::: if biosKey
    Pressing **{{biosKey}}** during the start opens it too.
 :::

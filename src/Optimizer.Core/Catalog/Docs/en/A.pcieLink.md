@@ -48,7 +48,7 @@ A card built with 8 lanes feels an older generation most, because it has no lane
 ## How we detected it
 We read the current (negotiated) and maximum PCIe link width of the graphics card and the maximum of the slot (port) above it from Windows. The link width is the number of lanes the link uses [1]. Some cards (AMD Radeon RX 5000 and newer) contain a PCIe switch; we skip it to reach the link between card and slot. We judge lanes and generation together. The generation drops at idle to save power, so the scan takes the highest one that both card and slot support. Fewer lanes that still carry as much as PCIe 4.0 x16 count as fine, down to half of that as a note, and a quarter or less (PCIe 3.0 x8, PCIe 4.0 x4) as a problem. Many boards do not report the slot's maximum. Then the link counts as fine only if it ran that fast during the scan or the throttle check, and otherwise you get a note instead of a problem.
 
-The generation under load comes from the throttle check on the Performance page in Tunero, which asks the NVIDIA driver once per second [3]. We take the highest value while the card was more than half busy and in one of its fast performance states (P0 to P2), and only from a check of the last 30 days.
+The generation under load comes from the throttle check on the Measure page in Tunero, which asks the NVIDIA driver once per second [3]. We take the highest value while the card was more than half busy and in one of its fast performance states (P0 to P2), and only from a check of the last 30 days.
 
 ## How to fix
 ::: variant slotLimited
@@ -67,7 +67,7 @@ The generation under load comes from the throttle check on the Performance page 
 1. In the BIOS, look for the PCIe speed of the graphics card slot (**PCIe Speed**, **PEG Link Speed** or **PCIEX16 Link Speed**) and set it to **Auto**.
 1. If you use a riser cable (vertical mount), try without it or with one made for the PCIe generation of the card.
 1. Shut down, unplug, and reseat the card firmly. Clean dust out of the slot first.
-1. Run the throttle check on the Performance page in Tunero again while a game runs.
+1. Run the throttle check on the Measure page in Tunero again while a game runs.
 
 ::: include noStart 6 7
 :::

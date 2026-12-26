@@ -1,5 +1,6 @@
 using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
+using Optimizer.App.Views;
 
 namespace Optimizer.App.Tests;
 
@@ -53,7 +54,7 @@ public sealed class PageLoadErrorTests
 
         var (text, severity) = Assert.Single(host.Results);
         Assert.Equal(Wpf.Ui.Controls.InfoBarSeverity.Error, severity);
-        Assert.Equal(Loc.Instance.Format("Page_LoadFailed", Loc.Instance["Nav_Services"], "Call cancelled"), text);
+        Assert.Equal(Loc.Instance.Format("Page_LoadFailed", PlaceRegistry.NameOf(PlaceRegistry.At(Page.Services)), "Call cancelled"), text);
     }
 
     /// <summary>
@@ -69,6 +70,6 @@ public sealed class PageLoadErrorTests
         await page.EnsureLoadedAsync();
 
         var (text, _) = Assert.Single(host.Results);
-        Assert.Equal(Loc.Instance.Format("Page_LoadFailed", Loc.Instance["Nav_Debloat"], "Call cancelled"), text);
+        Assert.Equal(Loc.Instance.Format("Page_LoadFailed", PlaceRegistry.NameOf(PlaceRegistry.At(Page.Debloat)), "Call cancelled"), text);
     }
 }

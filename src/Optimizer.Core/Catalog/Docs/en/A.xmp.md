@@ -99,7 +99,7 @@ Only if the number on the module is higher than the speed the memory runs at:
 ::: include recoveryKey 7 8
 1. Restart into the BIOS: **Settings > System > Recovery > Advanced startup > Restart now**, then **Troubleshoot > Advanced options > UEFI Firmware Settings** (on some versions "UEFI Settings") [6].
 ::: if biosRestart
-   **Restart into the BIOS** on the **Tools** page in Tunero goes there directly.
+   **Restart into the BIOS** on the **Fix a problem** page in Tunero goes there directly.
 :::
 ::: if biosKey
    On this PC, pressing **{{biosKey}}** during the start opens it too.

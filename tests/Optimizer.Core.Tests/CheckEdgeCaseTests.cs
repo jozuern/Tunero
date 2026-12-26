@@ -450,16 +450,16 @@ public class CheckEdgeCaseTests
         Assert.Equal(@"F12.gamesOnHdd#D:\SteamLibrary|D:\SteamLibrary@Problem", IgnoredResults.Key(after));
     }
 
-    /// <summary>The first step names the page the button opens: Cleanup for the system drive, Storage for the others.</summary>
+    /// <summary>The first step names the page the button opens: Clean up for the system drive, What takes up space for the others.</summary>
     [Theory]
-    [InlineData("system", "Cleanup", "Bereinigen")]
-    [InlineData("games", "Storage", "Speicher")]
-    [InlineData("recordings", "Storage", "Speicher")]
-    [InlineData("other", "Storage", "Speicher")]
-    public void TheFirstStepOfAFullDriveNamesThePageItsButtonOpens(string variant, string english, string german)
+    [InlineData("system", "Cleanup", "Clean up", "Bereinigen")]
+    [InlineData("games", "Storage", "What takes up space", "Was Platz braucht")]
+    [InlineData("recordings", "Storage", "What takes up space", "Was Platz braucht")]
+    [InlineData("other", "Storage", "What takes up space", "Was Platz braucht")]
+    public void TheFirstStepOfAFullDriveNamesThePageItsButtonOpens(string variant, string opens, string english, string german)
     {
         var f = new Finding { Id = LowDiskSpaceCheck.Id, Kind = FindingKind.Finding, Status = variant == "other" ? FindingStatus.Info : FindingStatus.Problem, Variant = variant, Params = new Dictionary<string, string> { ["volume"] = "D:" } };
-        Assert.Equal(english, C.Guide.For(f)!.Next!.Page);
+        Assert.Equal(opens, C.Guide.For(f)!.Next!.Page);
         foreach (var (lang, page) in new[] { ("en", english), ("de", german) })
         {
             var line = DocStore.RenderFinding(DocStore.Get(f.Id, lang)!, f, Labels.Current).Split('\n').First(l => l.StartsWith("1. ", StringComparison.Ordinal));

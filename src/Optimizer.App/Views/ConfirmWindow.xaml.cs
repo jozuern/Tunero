@@ -86,9 +86,9 @@ public partial class ConfirmWindow : FluentWindow
         // with a click or Tab to Apply, after the notes were in view. The focus starts on the button Enter would press, so a
         // screen reader reads the dialog from there and Tab order stays the reading order.
         ApplyButton.IsDefault = warnings.Count == 0 && blocks.Count == 0;
-        // Technical details off (the default for new users): the registry table is one click away, not the first thing
+        // The simple view (the default for new users): the registry table is one click away, not the first thing
         // read when deciding whether a change is safe. An undo and a change with nothing to apply keep it open.
-        if (!request.IsUndo && !nothingToDo && !TechnicalDetailsShown()) ShowChanges(false, request.Changes.Count);
+        if (!request.IsUndo && !nothingToDo && !ShowsValues()) ShowChanges(false, request.Changes.Count);
         if (request.ViewOnly)
         {
             // What Tunero wrote and what it keeps to write back: the Changes page's way to read a change without Undo.
@@ -120,7 +120,7 @@ public partial class ConfirmWindow : FluentWindow
         ChoiceList.ItemsSource = choices.Rows.Select(r => new ChoiceRow(r, RowsOf(r.Values))).ToList();
         ChangesHeader.Visibility = ChangesSeparator.Visibility = ColumnHeader.Visibility = Visibility.Collapsed;
         ShowChangesButton.Content = Loc.Instance.Format("Confirm_ShowChanges", choices.Rows.Sum(r => r.Values.Count));
-        ShowChoiceValues(TechnicalDetailsShown());
+        ShowChoiceValues(ShowsValues());
         ApplyButton.IsDefault = false;
         ApplyButton.SetBinding(ContentProperty, new System.Windows.Data.Binding(nameof(choices.Primary)) { Source = choices, Mode = System.Windows.Data.BindingMode.OneWay });
         Loaded += (_, _) => FocusFirstChoice();
@@ -200,8 +200,9 @@ public partial class ConfirmWindow : FluentWindow
 
     private void Apply_Click(object sender, RoutedEventArgs e) => DialogResult = true;
 
-    private static bool TechnicalDetailsShown() =>
-        (Application.Current?.MainWindow?.DataContext as ViewModels.MainViewModel)?.ShowTechnical ?? true;
+    /// <summary>The exact values are open in the full view and one click away in the simple one.</summary>
+    private static bool ShowsValues() =>
+        (Application.Current?.MainWindow?.DataContext as ViewModels.MainViewModel)?.FullView ?? true;
 
     private void ShowChanges(bool shown, int count)
     {

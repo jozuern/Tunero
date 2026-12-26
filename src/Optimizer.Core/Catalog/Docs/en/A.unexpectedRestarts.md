@@ -94,12 +94,12 @@ The codes point to different parts. Memory that is not stable can show up as man
 1. Back up your photos and documents first, to an external drive or the cloud.
 1. Does it happen when the laptop is hot? Keep its air vents free, do not use it on a blanket or cushion, and have the dust removed from its fan.
 1. Does it happen only on battery? Then the battery may be worn: look at **Health**, Drives and battery. If it happens only with the charger plugged in, try another charger that fits the laptop.
-1. If it keeps happening, take the laptop to a repair shop and show them the list on the **Health** page.
+1. If it keeps happening, take the laptop to a repair shop and show them the list on the **This PC** page.
 :::
 ::: ifnot laptop
 1. Check that the power supply has enough wattage for the installed parts [1].
 ::: include recoveryKey 3 4
-1. Turn off overclocking and memory profiles (XMP or EXPO) for a test, and check temperatures under load (throttle check on the Performance page in Tunero) [1].
+1. Turn off overclocking and memory profiles (XMP or EXPO) for a test, and check temperatures under load (throttle check on the Measure page in Tunero) [1].
 :::
 :::
 ::: variant once

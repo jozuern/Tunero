@@ -81,7 +81,7 @@ public sealed record SinceCard(string Title, IReadOnlyList<VisitRow> Rows);
 /// <summary>A line of "What's new"; <paramref name="Page"/>: the page it is about, which the line opens.</summary>
 public sealed record NewsRow(string Text, Page? Page)
 {
-    public string? OpenLabel => Page is { } page ? $"{Loc.Instance["Fix_OpenPage"]}: {Loc.Instance[Views.PageRegistry.Of(page).NameKey]}" : null;
+    public string? OpenLabel => Page is { } page ? $"{Loc.Instance["Fix_OpenPage"]}: {Views.PlaceRegistry.NameOf(Views.PlaceRegistry.At(page))}" : null;
     public override string ToString() => Text;
 }
 

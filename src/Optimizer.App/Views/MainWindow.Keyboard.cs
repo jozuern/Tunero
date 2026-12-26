@@ -65,8 +65,24 @@ public partial class MainWindow
             (Key.F6, ModifierKeys.Shift) => GoToPart(-1),
             (Key.Down, ModifierKeys.Control) when !UsesArrows(Focused) => GoToSection(1),
             (Key.Up, ModifierKeys.Control) when !UsesArrows(Focused) => GoToSection(-1),
+            (>= Key.D1 and <= Key.D9, ModifierKeys.Control) => GoToPlace(key - Key.D1),
+            (>= Key.NumPad1 and <= Key.NumPad9, ModifierKeys.Control) => GoToPlace(key - Key.NumPad1),
             _ => false,
         };
+    }
+
+    /// <summary>Ctrl+1 to Ctrl+9: the places in the order of the navigation, as it shows now.</summary>
+    internal bool GoToPlace(int index)
+    {
+        if (_vm.ShownPlaces.ElementAtOrDefault(index) is not { } place) return false;
+        if (place == _vm.CurrentPlace) FocusTitle();
+        else _vm.OpenPlace(place.Id);
+        return true;
+    }
+
+    private void GoBack()
+    {
+        if (_vm.GoBackCommand.CanExecute(null)) _vm.GoBackCommand.Execute(null);
     }
 
     /// <summary>The next (1) or previous (-1) part of the window that shows now.</summary>
@@ -86,8 +102,8 @@ public partial class MainWindow
             if (ReferenceEquals(e, SearchBox) || ReferenceEquals(e, SearchList)) return WindowPart.Search;
             if (ReferenceEquals(e, ResultPane)) return WindowPart.Result;
             if (ReferenceEquals(e, DetailsPane)) return WindowPart.Details;
-            // The progress banner over the page belongs to it
-            if (ReferenceEquals(e, ShownPage) || ReferenceEquals(e, Nav.Header)) return WindowPart.Page;
+            // The place's name, its sections and the notices over the page belong to it
+            if (ReferenceEquals(e, ShownPage) || ReferenceEquals(e, Area)) return WindowPart.Page;
             if (ReferenceEquals(e, Nav)) return WindowPart.Navigation;
         }
         return null;
@@ -104,7 +120,8 @@ public partial class MainWindow
                 SearchBox.SelectAll();
                 return TakesFocus(SearchBox);
             case WindowPart.Navigation:
-                return OpenPageItem() is { IsVisible: true } item && TakesFocus(item);
+                // Opened from the search in the simple view, a part of the full view has no item there.
+                return (OpenPlaceItem() is { IsVisible: true } item ? item : PlaceItems.FirstOrDefault(i => i.IsVisible)) is { } to && TakesFocus(to);
             case WindowPart.Page:
                 return ReturnToPage() || FocusTitle();
             case WindowPart.Details when _vm.SelectedItem is not null && DetailsPane.IsVisible:
@@ -117,20 +134,18 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>The item of the open page in the navigation.</summary>
-    internal NavigationViewItem? OpenPageItem()
-    {
-        var view = PageRegistry.Of(_vm.CurrentPage).View;
-        return PageItems.FirstOrDefault(i => i.TargetPageType == view);
-    }
+    /// <summary>The item of the open place in the navigation.</summary>
+    internal NavItem? OpenPlaceItem() => PlaceItems.FirstOrDefault(i => i.Place == _vm.CurrentPlace);
 
-    /// <summary>The items of all pages in the navigation, from top to bottom.</summary>
-    private IEnumerable<NavigationViewItem> PageItems => Nav.MenuItems.OfType<NavigationViewItem>().Concat(Nav.FooterMenuItems.OfType<NavigationViewItem>());
+    /// <summary>The items of all places, from top to bottom; those the simple view leaves out are not visible.</summary>
+    internal IEnumerable<NavItem> PlaceItems => Nav.MenuItems.OfType<NavItem>().Concat(Nav.FooterMenuItems.OfType<NavItem>());
 
     private static bool TakesFocus(UIElement element) => element.Focus() || ReferenceEquals(FocusManager.GetFocusedElement(FocusManager.GetFocusScope(element)), element);
 
-    /// <summary>The title of the page, the place where a page starts.</summary>
-    private bool FocusTitle() => Headings.First(ShownPage) is { } title && Headings.Focus(title);
+    /// <summary>Where a page starts: the name of its place when that stands over it, else its own title.</summary>
+    internal TextBlock? PageStart => _vm.ShowsSections ? Area.PlaceTitle : Headings.First(ShownPage);
+
+    private bool FocusTitle() => PageStart is { } title && Headings.Focus(title, help: _vm.ShowsSections ? _vm.CurrentSection.Name : null);
 
     /// <summary>Text boxes, lists and drop-downs have their own use for Ctrl with an arrow key.</summary>
     private static bool UsesArrows(DependencyObject? focused) => focused is TextBoxBase and not ReadingBox or System.Windows.Controls.PasswordBox or ComboBox or Selector or ListBoxItem or System.Windows.Controls.MenuItem or Slider or System.Windows.Controls.TreeViewItem;
@@ -149,10 +164,10 @@ public partial class MainWindow
         }
         var view = ShownPage;
         var from = PartOf(place) == WindowPart.Page ? place : null;
-        // The banner stands over the page: down from it comes the title, up there is nothing.
+        // The place's name and the notices stand over the page: down from them comes its first heading, up there is only the name.
         if (from is not null && !RowFocus.IsWithin(from, view))
         {
-            if (step > 0 && FocusTitle()) return true;
+            if (step > 0 ? Headings.First(view) is { } first && Headings.Focus(first) : !ReferenceEquals(from, PageStart) && FocusTitle()) return true;
             Announcer.Say(Loc.Instance["Keys_NoMoreSections"]);
             return true;
         }
@@ -164,6 +179,7 @@ public partial class MainWindow
             if (Headings.Next(view, from, step) is { } heading) return Headings.Focus(heading);
         }
         while (lists.Any(l => Scroll(l.Viewer, step)));
+        if (step < 0 && _vm.ShowsSections && FocusTitle()) return true;
         foreach (var (viewer, was) in lists) viewer.ScrollToVerticalOffset(was);
         Announcer.Say(Loc.Instance["Keys_NoMoreSections"]);
         return true;
@@ -252,6 +268,8 @@ public partial class MainWindow
         var left = above.OfType<UIElement>().FirstOrDefault(e => e.IsVisible && PartOf(e) is not null);
         if (left is not null && PartOf(left) == WindowPart.Details) FocusDetails();
         else if (left is null || PartOf(left) != WindowPart.Page) EnterPart(WindowPart.Page);
+        // It was on a page that has made room for another one: what is left stands around the pages.
+        else if (!RowFocus.IsWithin(left, ShownPage)) FocusTitle();
         else if (Headings.Next(ShownPage, left, -1) is { } heading) Headings.Focus(heading);
         else FocusTitle();
 
@@ -290,7 +308,7 @@ public partial class MainWindow
     private async Task LandAsync(SearchResult? wanted = null)
     {
         var turn = ++_landing;
-        var page = _vm.CurrentPage;
+        var section = _vm.CurrentSection;
         var pressed = Focused;
         LandedOn = null;
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
@@ -321,27 +339,25 @@ public partial class MainWindow
             view.RemoveHandler(ScrollViewer.ScrollChangedEvent, note);
         }
 
-        bool IsOver() => turn != _landing || _vm.CurrentPage != page || _vm.SetupShown;
-        bool IsTitle(DependencyObject? element) => element is not null && ReferenceEquals(element, Headings.First(ShownPage));
+        bool IsOver() => turn != _landing || _vm.CurrentSection != section || _vm.SetupShown;
+        bool IsTitle(DependencyObject? element) => element is not null && ReferenceEquals(element, PageStart);
     }
 
     /// <summary>The focus goes to the place on the open page that stands for this result. False: it is not there (yet).</summary>
     private bool LandOn(SearchResult wanted)
     {
+        // The name of a section stands over the page: its tab, or the title where no other section shows.
+        if (PlaceRegistry.Section(wanted.ItemId) == _vm.CurrentSection)
+        {
+            LandedOn = wanted.Title;
+            return _vm.ShowsSections && Area.OpenTab is { } tab && TakesFocus(tab) || FocusTitle();
+        }
         if (PlaceOnPage(wanted) is not { } found) return false;
         LandedOn = wanted.Title;
         // A button, a tab or a folding card with this name takes the focus itself, any other name on the page as a heading does.
-        if (found is TextBlock text && ControlAround(text) is null) Headings.Focus(text, help: Where(_vm.CurrentPage));
+        if (found is TextBlock text && ControlAround(text) is null) Headings.Focus(text, help: _vm.OpenName);
         else if (TakesFocus(ControlAround(found) ?? found)) found.BringIntoView();
         return true;
-    }
-
-    /// <summary>"Tools, Network": read after the name of what the search found, so the ear knows where it is.</summary>
-    private string Where(Page page)
-    {
-        var name = Loc.Instance[PageRegistry.Of(page).NameKey];
-        var tab = Headings.Under(ShownPage).OfType<TabItem>().FirstOrDefault(t => t.IsSelected)?.Header as string;
-        return tab is null || tab == name ? name : $"{name}, {tab}";
     }
 
     /// <summary>The visible text or control of the page that stands for this result. One in a folded card opens it.</summary>
