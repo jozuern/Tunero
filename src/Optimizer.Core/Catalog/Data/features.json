@@ -52,8 +52,8 @@
       "titleDe": ".NET Framework 3.5",
       "hypervisor": false,
       "recommend": null,
-      "en": "Runtime for older programs and games. Turn it on when a program asks for it; it is downloaded through Windows Update. From Windows 11 26H1 on, Microsoft offers it only as a separate installer, not as a Windows feature.",
-      "de": "Laufzeitumgebung für ältere Programme und Spiele. Schalte sie ein, wenn ein Programm danach fragt; sie wird über Windows Update geladen. Ab Windows 11 26H1 bietet Microsoft sie nur noch als eigenes Installationsprogramm an, nicht mehr als Windows-Feature."
+      "en": "Runtime for older programs and games. Turn it on when a program asks for it; it is downloaded through Windows Update. On Windows 11 26H1, Microsoft offers it only as a separate installer, not as a Windows feature.",
+      "de": "Laufzeitumgebung für ältere Programme und Spiele. Schalte sie ein, wenn ein Programm danach fragt; sie wird über Windows Update geladen. Unter Windows 11 26H1 bietet Microsoft sie nur noch als eigenes Installationsprogramm an, nicht mehr als Windows-Feature."
     },
     {
       "name": "DirectPlay",

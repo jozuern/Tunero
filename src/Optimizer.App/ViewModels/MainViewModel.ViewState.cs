@@ -234,7 +234,10 @@ public sealed partial class MainViewModel
     /// own in the views of the whole page. Not where another tweak does it on this edition (the Home twin of a policy).
     /// </summary>
     private bool InWindowsGroup(ProfiledTweak p) =>
-        p.Status.SettingsUri is not null && (TweakViewMode is TweakView.Profile or TweakView.Applicable)
+        TweakViewMode is TweakView.Profile or TweakView.Applicable && OnlyInWindowsSettings(p);
+
+    private bool OnlyInWindowsSettings(ProfiledTweak p) =>
+        p.Status.SettingsUri is not null
         && !_state.Profiled.Any(o => o.Status.State != TweakState.NotApplicable && (p.Tweak.ConflictsWith.Contains(o.Tweak.Id) || o.Tweak.ConflictsWith.Contains(p.Tweak.Id)));
 
     /// <summary>An Expert change is hidden until Expert mode is on, unless this app made it (it can always be undone).</summary>
@@ -407,6 +410,7 @@ public sealed partial class MainViewModel
         ShowTweakRows();
         UpdatePicks();
         OnPropertyChanged(nameof(TweaksNoMatch));
+        FindHiddenMatches(q, inView.Where(Rated).Select(p => p.Tweak.Id).ToHashSet(StringComparer.Ordinal), Matches);
         TweakViewNote = _onlyDifferent ? Loc.Instance.Format("TweakView_DifferentNote",
                 VisibleTweaks().Count(p => p.Status.DiffersFromDefault is null && !p.Tweak.Id.StartsWith("network.dns.", StringComparison.Ordinal)))
             : _onlyOutside ? Loc.Instance["TweakView_OutsideNote"] : null;

@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Optimizer.App.Services;
 using Optimizer.Core;
 using Optimizer.Core.Actions;
@@ -184,6 +185,15 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
 
     public bool TasksNoMatch => _taskList.Count > 0 && Tasks.Count == 0;
 
+    /// <summary>What the search finds among Windows' own services and tasks while those are hidden ("Show matches outside the filters (2)"); null when nothing.</summary>
+    [ObservableProperty] private string? _hiddenServiceMatches;
+
+    [ObservableProperty] private string? _hiddenTaskMatches;
+
+    [RelayCommand] private void ShowHiddenServiceMatches() => ShowWindowsServices = true;
+
+    [RelayCommand] private void ShowHiddenTaskMatches() => ShowMicrosoftTasks = true;
+
     partial void OnTaskSearchChanged(string value) => FillTasks();
 
     partial void OnSearchChanged(string value) => Filter();
@@ -305,13 +315,18 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
         var userPaths = services.UserPaths;
         var checks = _taskChecks;
         var sameTitles = StartupRow.SameTitles(_taskList.Select(t => t.Path.TrimStart('\\')));
+        var hidden = 0;
         Tasks.Clear();
         foreach (var t in _taskList.Where(t => q.Length == 0 || t.Path.Contains(q, StringComparison.OrdinalIgnoreCase) || t.Command?.Contains(q, StringComparison.OrdinalIgnoreCase) == true
                                                || t.OtherActions?.Any(a => a.Command.Contains(q, StringComparison.OrdinalIgnoreCase)) == true)
                      .OrderBy(t => t.Path, StringComparer.OrdinalIgnoreCase))
         {
             var check = checks?.GetValueOrDefault(t.Path);
-            if (!showMs && check is null && t.Path.StartsWith(@"\Microsoft\", StringComparison.OrdinalIgnoreCase)) continue;
+            if (!showMs && check is null && t.Path.StartsWith(@"\Microsoft\", StringComparison.OrdinalIgnoreCase))
+            {
+                hidden++;
+                continue;
+            }
             // Full command with arguments: rundll32 resolves to its DLL, and script hosts are judged by what they run. Once
             // checked, the action that needs a look (CheckTask), which is the first one when none does.
             var command = check is null ? StartupScanner.TaskCommand(t.Command, t.Arguments) : check.Command;
@@ -330,20 +345,25 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
             if (check is not null)
             {
                 row.SetSignature(check.Signature, check.RunsScriptHost, lang, program: check.Program);
-                if (!showMs && row.IsPlainMicrosoft) continue;
+                if (!showMs && row.IsPlainMicrosoft)
+                {
+                    hidden++;
+                    continue;
+                }
             }
             Tasks.Add(row);
         }
+        HiddenTaskMatches = q.Length > 0 && hidden > 0 ? Loc.Instance.Format("List_HiddenMatches", hidden) : null;
         OnPropertyChanged(nameof(TasksNoMatch));
     }
 
     private void Filter()
     {
         var q = Search.Trim();
+        var matches = _all.Where(r => q.Length == 0 || r.DisplayName.Contains(q, StringComparison.CurrentCultureIgnoreCase) || r.Name.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
         Rows.Clear();
-        foreach (var r in _all.Where(r => (ShowWindowsServices || r.Row.Edit != ServiceEdit.ReadOnly)
-                                          && (q.Length == 0 || r.DisplayName.Contains(q, StringComparison.CurrentCultureIgnoreCase) || r.Name.Contains(q, StringComparison.OrdinalIgnoreCase))))
-            Rows.Add(r);
+        foreach (var r in matches.Where(r => ShowWindowsServices || r.Row.Edit != ServiceEdit.ReadOnly)) Rows.Add(r);
+        HiddenServiceMatches = q.Length > 0 && matches.Count > Rows.Count ? Loc.Instance.Format("List_HiddenMatches", matches.Count - Rows.Count) : null;
         OnPropertyChanged(nameof(RowsNoMatch));
     }
 

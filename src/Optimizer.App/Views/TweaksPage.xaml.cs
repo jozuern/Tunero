@@ -27,6 +27,9 @@ public partial class TweaksPage : UserControl
         if (TweakList.Items.OfType<TweakGroupRow>().FirstOrDefault(g => g.Key == key) is { } group) RowFocus.ShowAtTop(TweakList, group);
     }, DispatcherPriority.ContextIdle);
 
+    /// <summary>The link goes with the click: the focus moves to the search it belongs to.</summary>
+    private void HiddenMatches_Click(object sender, RoutedEventArgs e) => SearchBox.Focus();
+
     private void FilterRow_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         var narrow = FilterRow.ActualWidth < OneLineWidth;

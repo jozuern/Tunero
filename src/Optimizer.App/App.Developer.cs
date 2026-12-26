@@ -73,6 +73,8 @@ public partial class App
             vm.TweakFiltersOpen = true;
             foreach (var f in vm.TweakStateFilters.Concat(vm.TweakTagFilters).Where(f => tweakFilters.Split(',').Contains(f.Key))) f.IsOn = true;
         }
+        // Developer aid: the search box of the lists on Tweaks, Startup and Services & tasks.
+        if (args.Value("--list-search") is { } words) (vm.TweakSearch, vm.Startup.Search, vm.ServicesPage.Search, vm.ServicesPage.TaskSearch) = (words, words, words, words);
         if (args.Value("--category") is { } cat) vm.OpenTweakGroup(cat);
         if (int.TryParse(args.Value("--impact"), CultureInfo.InvariantCulture, out var impact)) vm.TweakImpactMin = impact;
         // Developer aid: Select mode with these tweaks picked (comma-separated ids, or "all" as Select all shown); nothing runs.

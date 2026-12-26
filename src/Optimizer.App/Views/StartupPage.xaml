@@ -73,7 +73,7 @@
                         <ColumnDefinition Width="*" MinWidth="160" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <ui:TextBox PlaceholderText="{l:Tr Startup_Search}" AutomationProperties.Name="{l:Tr Startup_Search}" Icon="{ui:SymbolIcon Search20}" Text="{Binding Startup.Search, UpdateSourceTrigger=PropertyChanged, Delay=200}"
+                    <ui:TextBox x:Name="SearchBox" PlaceholderText="{l:Tr Startup_Search}" AutomationProperties.Name="{l:Tr Startup_Search}" Icon="{ui:SymbolIcon Search20}" Text="{Binding Startup.Search, UpdateSourceTrigger=PropertyChanged, Delay=200}"
                                 ClearButtonEnabled="True" />
                     <ComboBox Grid.Column="1" ItemsSource="{Binding Startup.AdvancedKinds}" SelectedItem="{Binding Startup.SelectedAdvancedKind}" DisplayMemberPath="Text" MinWidth="220"
                               Margin="16,0,0,0" AutomationProperties.Name="{l:Tr Startup_KindFilter}"
@@ -176,6 +176,8 @@
             </StackPanel>
             <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr List_NoMatch}" Margin="0,0,0,8"
                           Visibility="{Binding Startup.NoMatch, Converter={StaticResource BoolToVisibility}}" />
+            <ui:HyperlinkButton Content="{Binding Startup.HiddenMatches}" Command="{Binding Startup.ShowHiddenMatchesCommand}" Click="HiddenMatches_Click" Padding="0" Margin="0,0,0,8"
+                                Visibility="{Binding Startup.HiddenMatches, Converter={StaticResource NullToVisibility}}" />
             <!-- Services and tasks also start with Windows, so they are listed here; their own page explains them -->
             <DockPanel Margin="0,0,0,8" Visibility="{Binding Startup.ShowServicesHint, Converter={StaticResource BoolToVisibility}}">
                 <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Info16" FontSize="16" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,2,8,0" VerticalAlignment="Top" />

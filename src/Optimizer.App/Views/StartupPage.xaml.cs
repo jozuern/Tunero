@@ -12,6 +12,9 @@ public partial class StartupPage : UserControl
         RowFocus.Keep(EntryList);
     }
 
+    /// <summary>The link goes with the click: the focus moves to the search it belongs to.</summary>
+    private void HiddenMatches_Click(object sender, RoutedEventArgs e) => SearchBox.Focus();
+
     /// <summary>A tab opened by a link or the search comes into view too, when the row of tabs is wider than the page.</summary>
     private void OnTabSelected(object sender, SelectionChangedEventArgs e) =>
         ((sender as TabControl)?.ItemContainerGenerator.ContainerFromItem((sender as TabControl)?.SelectedItem) as TabItem)?.BringIntoView();

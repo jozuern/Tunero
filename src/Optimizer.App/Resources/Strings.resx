@@ -2298,10 +2298,10 @@ No: version {0} tries again.</value></data>
   <data name="Quick_PerfCountersDone" xml:space="preserve"><value>Performance counters rebuilt.</value></data>
   <data name="Quick_DiskScan" xml:space="preserve"><value>Check the system drive</value></data>
   <data name="Quick_DiskScanHint" xml:space="preserve"><value>Scans the system drive for file system errors while Windows keeps running (chkdsk /scan).</value></data>
-  <data name="Quick_DiskScanDone" xml:space="preserve"><value>Drive check finished. chkdsk reports:</value></data>
+  <data name="Quick_DiskScanDone" xml:space="preserve"><value>Drive check finished. Its report is in the card.</value></data>
   <data name="Quick_RecoveryEnable" xml:space="preserve"><value>Turn on the recovery environment</value></data>
   <data name="Quick_RecoveryEnableHint" xml:space="preserve"><value>Turns on the Windows Recovery Environment (reagentc /enable), which Windows needs for startup repair and resetting the PC.</value></data>
-  <data name="Quick_RecoveryEnableDone" xml:space="preserve"><value>Done. reagentc reports:</value></data>
+  <data name="Quick_RecoveryEnableDone" xml:space="preserve"><value>The recovery environment is on. The report is in the card.</value></data>
   <data name="Startup_SaveSnapshot" xml:space="preserve"><value>Save snapshot</value></data>
   <data name="Startup_CompareSnapshot" xml:space="preserve"><value>Compare with snapshot</value></data>
   <data name="Startup_Export" xml:space="preserve"><value>Export list</value></data>
@@ -2335,6 +2335,7 @@ No: version {0} tries again.</value></data>
   <data name="Programs_SortSize" xml:space="preserve"><value>Largest first</value></data>
   <data name="Programs_SortDate" xml:space="preserve"><value>Newest first</value></data>
   <data name="List_NoMatch" xml:space="preserve"><value>Nothing matches the search or the filters.</value></data>
+  <data name="List_HiddenMatches" xml:space="preserve"><value>Show matches outside the filters ({0})</value></data>
   <data name="Task_Search" xml:space="preserve"><value>Search tasks</value></data>
   <data name="Programs_CountFiltered" xml:space="preserve"><value>Showing {0} of {1}.</value></data>
   <data name="Programs_Uninstall" xml:space="preserve"><value>Uninstall</value></data>
@@ -2709,7 +2710,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Quick_WingetSourceResetHint" xml:space="preserve"><value>When Install &amp; update cannot reach the winget catalog: restores winget's default sources (winget source reset). Sources you added yourself are removed.</value></data>
   <data name="Quick_WingetSourceResetAction" xml:space="preserve"><value>Reset</value></data>
   <data name="Quick_WingetSourceResetConfirm" xml:space="preserve"><value>Removes every source except winget's defaults (msstore, winget, winget-font) and sets those up again. Sources you or your company added have to be added again. winget asks to accept the source agreements again the next time.</value></data>
-  <data name="Quick_WingetSourceResetDone" xml:space="preserve"><value>winget sources reset. winget reports:</value></data>
+  <data name="Quick_WingetSourceResetDone" xml:space="preserve"><value>winget sources reset. The report is in the card.</value></data>
   <data name="Quick_AdvancedStartup" xml:space="preserve"><value>Restart to Advanced startup</value></data>
   <data name="Quick_AdvancedStartupHint" xml:space="preserve"><value>For Safe Mode, for example to remove a graphics driver completely with DDU: restarts into the blue Advanced startup menu. There choose Troubleshoot &gt; Advanced options &gt; Startup Settings &gt; Restart, then 4 for Safe Mode. Nothing in the boot settings changes, so the start after that is normal again.</value></data>
   <data name="Quick_AdvancedStartupAction" xml:space="preserve"><value>Restart now</value></data>

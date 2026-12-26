@@ -2298,10 +2298,10 @@ Nein: Version {0} versucht es noch einmal.</value></data>
   <data name="Quick_PerfCountersDone" xml:space="preserve"><value>Leistungsindikatoren neu aufgebaut.</value></data>
   <data name="Quick_DiskScan" xml:space="preserve"><value>Systemlaufwerk prüfen</value></data>
   <data name="Quick_DiskScanHint" xml:space="preserve"><value>Prüft das Systemlaufwerk auf Dateisystemfehler, während Windows weiterläuft (chkdsk /scan).</value></data>
-  <data name="Quick_DiskScanDone" xml:space="preserve"><value>Laufwerksprüfung fertig. chkdsk meldet:</value></data>
+  <data name="Quick_DiskScanDone" xml:space="preserve"><value>Laufwerksprüfung fertig. Der Bericht steht in der Karte.</value></data>
   <data name="Quick_RecoveryEnable" xml:space="preserve"><value>Wiederherstellungsumgebung einschalten</value></data>
   <data name="Quick_RecoveryEnableHint" xml:space="preserve"><value>Schaltet die Windows-Wiederherstellungsumgebung ein (reagentc /enable), die Windows für die Starthilfe und das Zurücksetzen des PCs braucht.</value></data>
-  <data name="Quick_RecoveryEnableDone" xml:space="preserve"><value>Fertig. reagentc meldet:</value></data>
+  <data name="Quick_RecoveryEnableDone" xml:space="preserve"><value>Die Wiederherstellungsumgebung ist eingeschaltet. Der Bericht steht in der Karte.</value></data>
   <data name="Startup_SaveSnapshot" xml:space="preserve"><value>Snapshot speichern</value></data>
   <data name="Startup_CompareSnapshot" xml:space="preserve"><value>Mit Snapshot vergleichen</value></data>
   <data name="Startup_Export" xml:space="preserve"><value>Liste exportieren</value></data>
@@ -2335,6 +2335,7 @@ Nein: Version {0} versucht es noch einmal.</value></data>
   <data name="Programs_SortSize" xml:space="preserve"><value>Größte zuerst</value></data>
   <data name="Programs_SortDate" xml:space="preserve"><value>Neueste zuerst</value></data>
   <data name="List_NoMatch" xml:space="preserve"><value>Nichts passt zur Suche oder zu den Filtern.</value></data>
+  <data name="List_HiddenMatches" xml:space="preserve"><value>Treffer außerhalb der Filter zeigen ({0})</value></data>
   <data name="Task_Search" xml:space="preserve"><value>Aufgaben suchen</value></data>
   <data name="Programs_CountFiltered" xml:space="preserve"><value>{0} von {1} angezeigt.</value></data>
   <data name="Programs_Uninstall" xml:space="preserve"><value>Deinstallieren</value></data>
@@ -2709,7 +2710,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Quick_WingetSourceResetHint" xml:space="preserve"><value>Wenn die Seite „Installieren &amp; aktualisieren“ den winget-Katalog nicht erreicht: stellt die Standardquellen von winget wieder her (winget source reset). Selbst hinzugefügte Quellen werden entfernt.</value></data>
   <data name="Quick_WingetSourceResetAction" xml:space="preserve"><value>Zurücksetzen</value></data>
   <data name="Quick_WingetSourceResetConfirm" xml:space="preserve"><value>Entfernt alle Quellen außer den Standardquellen von winget (msstore, winget, winget-font) und richtet diese neu ein. Quellen, die du oder deine Firma hinzugefügt haben, musst du neu hinzufügen. Beim nächsten Mal fragt winget erneut, ob du den Quellenvereinbarungen zustimmst.</value></data>
-  <data name="Quick_WingetSourceResetDone" xml:space="preserve"><value>winget-Quellen zurückgesetzt. winget meldet:</value></data>
+  <data name="Quick_WingetSourceResetDone" xml:space="preserve"><value>winget-Quellen zurückgesetzt. Der Bericht steht in der Karte.</value></data>
   <data name="Quick_AdvancedStartup" xml:space="preserve"><value>In die erweiterten Startoptionen neu starten</value></data>
   <data name="Quick_AdvancedStartupHint" xml:space="preserve"><value>Für den abgesicherten Modus, zum Beispiel um einen Grafiktreiber mit DDU komplett zu entfernen: Der PC startet ins blaue Menü der erweiterten Startoptionen neu. Wähle dort Problembehandlung &gt; Erweiterte Optionen &gt; Starteinstellungen &gt; Neu starten und dann 4 für den abgesicherten Modus. An der Startkonfiguration ändert sich nichts, der nächste Start ist wieder ganz normal.</value></data>
   <data name="Quick_AdvancedStartupAction" xml:space="preserve"><value>Jetzt neu starten</value></data>

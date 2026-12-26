@@ -852,8 +852,10 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
 
     /// <summary>The search, Show Windows entries, Only new and Only attention; the tab and the Advanced kind are not part of it.</summary>
     private bool Passes(StartupRow r, string q) =>
-        (ShowMicrosoft || !r.IsPlainMicrosoft) && (!OnlyNew || r.IsNew) && (!OnlyAttention || r.NeedsAttention)
-        && (q.Length == 0 || r.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase) || r.DisplayName.Contains(q, StringComparison.CurrentCultureIgnoreCase)
+        (ShowMicrosoft || !r.IsPlainMicrosoft) && (!OnlyNew || r.IsNew) && (!OnlyAttention || r.NeedsAttention) && Found(r, q);
+
+    private static bool Found(StartupRow r, string q) =>
+        (q.Length == 0 || r.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase) || r.DisplayName.Contains(q, StringComparison.CurrentCultureIgnoreCase)
             || r.Command?.Contains(q, StringComparison.OrdinalIgnoreCase) == true || r.Location.Contains(q, StringComparison.OrdinalIgnoreCase)
             || r.MetaText.Contains(q, StringComparison.CurrentCultureIgnoreCase) || r.PublisherText.Contains(q, StringComparison.CurrentCultureIgnoreCase)
             || r.AboutText?.Contains(q, StringComparison.CurrentCultureIgnoreCase) == true
@@ -871,12 +873,16 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
         var q = Search.Trim();
         var shownPerTab = new int[Tabs.Count];
         var shown = new List<StartupRow>();
+        var hidden = 0;
         foreach (var r in _all)
         {
             var passes = Passes(r, q);
             if (passes) shownPerTab[(int)r.Tab]++;
-            if (passes && InOpenTab(r, tab, kind)) shown.Add(r);
+            if (!InOpenTab(r, tab, kind)) continue;
+            if (passes) shown.Add(r);
+            else if (q.Length > 0 && Found(r, q)) hidden++;
         }
+        HiddenMatches = hidden > 0 ? Loc.Instance.Format("List_HiddenMatches", hidden) : null;
         Rows.Clear();
         // What starts comes first, the entries that are off after it: people come to turn something off, and three
         // warnings on entries that were off already filled the first screen. Then what can go first, by the advice.
@@ -979,6 +985,12 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
     };
 
     public bool ShowServicesHint => ServicesHintTab >= 0;
+
+    /// <summary>What the search finds on the open tab while a filter hides it ("Show matches outside the filters (2)"); null when nothing.</summary>
+    [ObservableProperty] private string? _hiddenMatches;
+
+    [RelayCommand]
+    private void ShowHiddenMatches() => (ShowMicrosoft, OnlyAttention, OnlyNew) = (true, false, false);
 
     /// <summary>The open tab has entries, but the search and filters leave none: the page says so.</summary>
     public bool NoMatch => _tabTotal > 0 && Rows.Count == 0;

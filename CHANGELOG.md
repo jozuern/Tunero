@@ -121,6 +121,7 @@
 - **One look for boxes and buttons** on every page, and the rows on Changes keep room for their text in a small window.
 - **Error reports for GitHub** leave out every folder and file name, not only the profile folder.
 - **Two ratings** follow NVIDIA's own tests: a monitor plugged into the motherboard rates 4 instead of 5, a laptop screen behind the integrated graphics 3 instead of 2.
+- **Search in a list** (Tweaks, Startup, Services & tasks): when a filter hides matches, a link names how many and shows them.
 
 ### Fixed
 

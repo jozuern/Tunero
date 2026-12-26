@@ -28,7 +28,7 @@
                     <ui:Card Padding="{StaticResource CardPadding}" Margin="0,0,0,8">
                         <StackPanel>
                             <!-- As on the Startup page: the search across the card, the filter under it -->
-                            <ui:TextBox PlaceholderText="{l:Tr Svc_Search}" AutomationProperties.Name="{l:Tr Svc_Search}" Text="{Binding ServicesPage.Search, UpdateSourceTrigger=PropertyChanged, Delay=200}"
+                            <ui:TextBox x:Name="ServiceSearch" PlaceholderText="{l:Tr Svc_Search}" AutomationProperties.Name="{l:Tr Svc_Search}" Text="{Binding ServicesPage.Search, UpdateSourceTrigger=PropertyChanged, Delay=200}"
                                         Icon="{ui:SymbolIcon Search20}" ClearButtonEnabled="True" />
                             <WrapPanel Margin="0,8,0,0">
                                 <ui:ToggleSwitch Content="{l:Tr Svc_ShowWindows}" IsChecked="{Binding ServicesPage.ShowWindowsServices}" Margin="0,4,24,4" />
@@ -38,6 +38,8 @@
                             <ContentControl Style="{StaticResource CaptionInfo}" Content="{l:Tr Svc_RulesShort}" v:InfoTip.Text="{l:Tr Svc_Rules}" Margin="0,8,0,0" />
                             <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr List_NoMatch}" Margin="0,8,0,0"
                                           Visibility="{Binding ServicesPage.RowsNoMatch, Converter={StaticResource BoolToVisibility}}" />
+                            <ui:HyperlinkButton Content="{Binding ServicesPage.HiddenServiceMatches}" Command="{Binding ServicesPage.ShowHiddenServiceMatchesCommand}" Click="HiddenMatches_Click" Padding="0" Margin="0,8,0,0"
+                                                Visibility="{Binding ServicesPage.HiddenServiceMatches, Converter={StaticResource NullToVisibility}}" />
                             <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding ServicesPage.IsLoading, Converter={StaticResource BoolToVisibility}}">
                                 <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16" Margin="0,0,8,0" />
                                 <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Svc_Loading}" VerticalAlignment="Center" />
@@ -84,7 +86,7 @@
                     </Grid.RowDefinitions>
                     <ui:Card Padding="{StaticResource CardPadding}" Margin="0,0,0,8">
                         <StackPanel>
-                            <ui:TextBox PlaceholderText="{l:Tr Task_Search}" AutomationProperties.Name="{l:Tr Task_Search}" Text="{Binding ServicesPage.TaskSearch, UpdateSourceTrigger=PropertyChanged, Delay=200}"
+                            <ui:TextBox x:Name="TaskSearch" PlaceholderText="{l:Tr Task_Search}" AutomationProperties.Name="{l:Tr Task_Search}" Text="{Binding ServicesPage.TaskSearch, UpdateSourceTrigger=PropertyChanged, Delay=200}"
                                         Icon="{ui:SymbolIcon Search20}" ClearButtonEnabled="True" />
                             <WrapPanel Margin="0,8,0,0">
                                 <ui:ToggleSwitch Content="{l:Tr Task_ShowMicrosoft}" IsChecked="{Binding ServicesPage.ShowMicrosoftTasks}" Margin="0,4,24,4" />
@@ -97,6 +99,8 @@
                             </StackPanel>
                             <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr List_NoMatch}" Margin="0,8,0,0"
                                           Visibility="{Binding ServicesPage.TasksNoMatch, Converter={StaticResource BoolToVisibility}}" />
+                            <ui:HyperlinkButton Content="{Binding ServicesPage.HiddenTaskMatches}" Command="{Binding ServicesPage.ShowHiddenTaskMatchesCommand}" Click="HiddenMatches_Click" Padding="0" Margin="0,8,0,0"
+                                                Visibility="{Binding ServicesPage.HiddenTaskMatches, Converter={StaticResource NullToVisibility}}" />
                         </StackPanel>
                     </ui:Card>
                     <v:ItemList x:Name="TaskList" Grid.Row="1" ItemsSource="{Binding ServicesPage.Tasks}" Style="{StaticResource VirtualCardList}">

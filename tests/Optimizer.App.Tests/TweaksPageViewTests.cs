@@ -68,6 +68,41 @@ public sealed class TweaksPageViewTests : IDisposable
         Assert.Empty(Vm.TweakRows.OfType<TweakHeadingRow>());
     });
 
+    /// <summary>
+    /// The page opens with the view of the profile: a search that finds nothing in it says how many tweaks it would find
+    /// outside the view, the impact filter and the check boxes, and one click lists them.
+    /// </summary>
+    [Fact]
+    public void ASearchNamesTheMatchesTheViewHides() => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        var title = Row(Extensions).Title;
+        Vm.TweakViewMode = TweakView.Changed;
+        Vm.TweakImpactMin = 5;
+        Filter("signOut").IsOn = true;
+        Assert.True(Vm.TweaksNoMatch);
+        // Without a search the filters are what was asked for.
+        Assert.Null(Vm.HiddenTweakMatches);
+
+        Vm.TweakSearch = title;
+        Assert.True(Vm.TweaksNoMatch);
+        Assert.Equal(Loc.Instance.Format("List_HiddenMatches", 1), Vm.HiddenTweakMatches);
+        Assert.Contains(Vm.HiddenTweakMatches!, _window.Said[^1], StringComparison.Ordinal);
+
+        Vm.ShowHiddenTweakMatchesCommand.Execute(null);
+        Assert.Equal([Extensions], Listed);
+        Assert.Equal((TweakView.Applicable, 0, false, title), (Vm.TweakViewMode, Vm.TweakImpactMin, Vm.HasTweakFilters, Vm.TweakSearch));
+        Assert.Null(Vm.HiddenTweakMatches);
+
+        // The view stays when only another filter hides the match.
+        Vm.TweakImpactMin = 5;
+        Assert.Equal(Loc.Instance.Format("List_HiddenMatches", 1), Vm.HiddenTweakMatches);
+        Vm.ShowHiddenTweakMatchesCommand.Execute(null);
+        Assert.Equal([Extensions], Listed);
+        Vm.TweakSearch = "no such tweak";
+        Assert.Null(Vm.HiddenTweakMatches);
+    });
+
     /// <summary>What Windows keeps from working here is listed closed at the end, counted nowhere, and opens Windows Settings from the row and the details.</summary>
     [Fact]
     public void WhatTuneroCannotChangeLeadsToWindowsSettings() => SingleThread.Run(async () =>

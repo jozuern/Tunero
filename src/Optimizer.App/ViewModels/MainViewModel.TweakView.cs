@@ -1,4 +1,5 @@
 using Optimizer.App.Services;
+using Optimizer.Core.Profiles;
 
 namespace Optimizer.App.ViewModels;
 
@@ -84,6 +85,46 @@ public sealed partial class MainViewModel
 
     /// <summary>What the two views of settings that are not Tunero's leave out, said under the counts; null in the other views.</summary>
     [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty] private string? _tweakViewNote;
+
+    /// <summary>"Show matches outside the filters (2)": what the search finds that the view or a filter hides; null without a search or such a match.</summary>
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty] private string? _hiddenTweakMatches;
+
+    /// <summary>The narrowest view that lists the hidden matches.</summary>
+    private TweakView _hiddenMatchesView;
+
+    /// <summary>
+    /// The page opens with the tweaks of the profile, so a search in it can find nothing although the tweak exists. What does
+    /// not apply to this PC counts only when nothing else matches; an Expert change has its own line (Tweaks_ExpertHidden).
+    /// </summary>
+    private void FindHiddenMatches(string query, HashSet<string> shown, Func<ProfiledTweak, bool> matches)
+    {
+        var hidden = query.Length == 0 ? [] : _state.Profiled.Where(p => !shown.Contains(p.Tweak.Id) && !HiddenAsExpert(p, ExpertMode)
+            && !p.Tweak.Id.StartsWith("network.dns.", StringComparison.Ordinal) && matches(p)).ToList();
+        var here = hidden.Count(p => IsOfThisPc(p) || OnlyInWindowsSettings(p));
+        _hiddenMatchesView = here > 0 && !_tweaksShowAll ? TweakView.Applicable : TweakView.Everything;
+        var count = here > 0 ? here : hidden.Count;
+        HiddenTweakMatches = count > 0 ? Loc.Instance.Format("List_HiddenMatches", count) : null;
+    }
+
+    /// <summary>The same search in every tweak: the check boxes and the impact filter go, and the view widens as far as it needs to.</summary>
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private void ShowHiddenTweakMatches()
+    {
+        if (HiddenTweakMatches is null) return;
+        var view = _hiddenMatchesView;
+        _changingFilters = true;
+        foreach (var f in TweakFilters) f.IsOn = false;
+        _changingFilters = false;
+        _tweakImpactMin = 0;
+        OnPropertyChanged(nameof(TweakImpactMin));
+        if (view != TweakViewMode)
+        {
+            TweakViewMode = view;
+            return;
+        }
+        RefillTweaks();
+        AnnounceTweakCount();
+    }
 
     /// <summary>The choices in the current language (built again after a language switch; the combo box binds the value).</summary>
     public IReadOnlyList<TweakViewOption> TweakViewOptions =>

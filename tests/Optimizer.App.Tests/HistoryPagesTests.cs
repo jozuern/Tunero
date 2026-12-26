@@ -17,6 +17,8 @@ namespace Optimizer.App.Tests;
 [Collection(nameof(ChangeGateCollection))]
 public sealed class HistoryPagesTests : IDisposable
 {
+    private static readonly System.Resources.ResourceManager Strings = new("Optimizer.App.Resources.Strings", typeof(Loc).Assembly);
+
     private readonly AppFixture _fx = new();
 
     public void Dispose() => _fx.Dispose();
@@ -74,6 +76,20 @@ public sealed class HistoryPagesTests : IDisposable
         await tools.RunQuickFixCommand.ExecuteAsync(tools.QuickFixRows.Single(r => r.Fix.Id == "DefenderUpdate"));
         Assert.Contains(Loc.Instance["Quick_InstallRunning"], _fx.Host.Results[^1].Text);
         Assert.DoesNotContain("completed with errors", _fx.Host.Results[^1].Text);
+    }
+
+    /// <summary>The report of chkdsk, reagentc or winget stands in the card: the result bar says where, and announces no text that is not there.</summary>
+    [Theory, InlineData("DiskScan"), InlineData("RecoveryEnable"), InlineData("WingetSourceReset")]
+    public async Task AFixWithAReportSaysWhereItIs(string id)
+    {
+        var tools = new ToolsViewModel(_fx.Host, _fx.Services, _fx.Runner, _fx.Dialogs) { ReadFeatures = () => new Dictionary<string, string>() };
+        await tools.EnsureLoadedAsync();
+        _fx.Pc.Processes.Handler = (_, _) => (0, "REAGENTC.EXE: Operation Successful.");
+        var row = tools.QuickFixRows.Single(r => r.Fix.Id == id);
+        await tools.RunQuickFixCommand.ExecuteAsync(row);
+        if (id != "WingetSourceReset") Assert.Contains("Operation Successful", row.Output, StringComparison.Ordinal);
+        foreach (var lang in new[] { "en", "de" })
+            Assert.EndsWith(".", Strings.GetString($"Quick_{id}Done", System.Globalization.CultureInfo.GetCultureInfo(lang))!, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -1,6 +1,7 @@
 using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
 using Optimizer.Core.Actions;
+using Optimizer.Core.Services;
 using Optimizer.Core.Startup;
 
 namespace Optimizer.App.Tests;
@@ -52,6 +53,40 @@ public sealed class ServicesTaskListTests : IDisposable
         // The search finds a task by its other programs too.
         page.TaskSearch = "x.exe";
         Assert.Equal(["Updater"], page.Tasks.Select(t => t.Name));
+    }
+
+    /// <summary>Windows' own services and tasks are hidden at first: a search that would find one says so, and one click shows it.</summary>
+    [Fact]
+    public async Task ASearchNamesTheMatchesAmongWindowsOwn()
+    {
+        _fx.Pc.Tasks.Listed.Add(new ScheduledTaskInfo(@"\Microsoft\Windows\Defrag\ScheduledDefrag", true, "Microsoft", Taskkill, null, false, false, null));
+        _fx.Pc.Tasks.Listed.Add(new ScheduledTaskInfo(@"\Defrag of a vendor", true, "Vendor", Planted, null, false, false, null));
+        var page = new ServicesViewModel(_fx.Host, _fx.Services, _fx.Runner)
+        {
+            ReadServices = () =>
+            [
+                new ServiceRow("RpcSs", "Remote Procedure Call (RPC)", null, ServiceStart.Automatic, true, null, @"C:\Windows\System32\rpcss.dll", null) { Signature = Microsoft },
+                new ServiceRow("VendorUpdater", "Vendor Updater", null, ServiceStart.Automatic, true, null, Planted, null) { Signature = Unsigned },
+            ],
+            VerifySignature = Verify,
+        };
+        await page.EnsureLoadedAsync();
+        Assert.Equal((null, null), (page.HiddenServiceMatches, page.HiddenTaskMatches));
+
+        page.Search = "remote procedure";
+        Assert.True(page.RowsNoMatch);
+        Assert.Equal(Loc.Instance.Format("List_HiddenMatches", 1), page.HiddenServiceMatches);
+        page.ShowHiddenServiceMatchesCommand.Execute(null);
+        Assert.Equal(["RpcSs"], page.Rows.Select(r => r.Name));
+        Assert.Null(page.HiddenServiceMatches);
+
+        // Also beside a match that shows.
+        page.TaskSearch = "defrag";
+        Assert.Equal(["Defrag of a vendor"], page.Tasks.Select(t => t.Name));
+        Assert.Equal(Loc.Instance.Format("List_HiddenMatches", 1), page.HiddenTaskMatches);
+        page.ShowHiddenTaskMatchesCommand.Execute(null);
+        Assert.Equal(2, page.Tasks.Count);
+        Assert.Null(page.HiddenTaskMatches);
     }
 
     /// <summary>The first action that needs a look decides; when none does, the first one (its file and its command).</summary>

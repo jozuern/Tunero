@@ -209,6 +209,25 @@ public sealed class StartupViewModelTests : IDisposable
         Assert.False(vm.NoMatch);
     }
 
+    /// <summary>A search that the filters leave without a match names what they hide on the open tab, and one click shows it.</summary>
+    [Fact]
+    public void ASearchNamesTheMatchesTheFiltersHide()
+    {
+        var vm = Page();
+        vm.OnlyAttention = true;
+        Assert.Null(vm.HiddenMatches);
+        vm.Search = "onedrive";
+        Assert.True(vm.NoMatch);
+        Assert.Equal(Loc.Instance.Format("List_HiddenMatches", 1), vm.HiddenMatches);
+        vm.ShowHiddenMatchesCommand.Execute(null);
+        Assert.Equal(["OneDrive"], vm.Rows.Select(r => r.Name));
+        Assert.Equal((null, "onedrive", (int)StartupTab.SignIn), (vm.HiddenMatches, vm.Search, vm.SelectedTab));
+        // A match on another tab is counted in its header.
+        vm.ShowMicrosoft = false;
+        vm.Search = "windows service";
+        Assert.Null(vm.HiddenMatches);
+    }
+
     [Fact]
     public void ASearchResultOpensTheTabOfItsEntry()
     {

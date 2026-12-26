@@ -147,6 +147,9 @@
                 </StackPanel>
             </ui:Card>
             <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr List_NoMatch}" Visibility="{Binding TweaksNoMatch, Converter={StaticResource BoolToVisibility}}" />
+            <!-- What the search finds outside the view and the filters: the page opens with the profile's tweaks only -->
+            <ui:HyperlinkButton Content="{Binding HiddenTweakMatches}" Command="{Binding ShowHiddenTweakMatchesCommand}" Click="HiddenMatches_Click" Padding="0" Margin="0,8,0,8"
+                                Visibility="{Binding HiddenTweakMatches, Converter={StaticResource NullToVisibility}}" />
         </StackPanel>
         <!-- One list for the group headings and the tweaks of the open groups, so only the cards in view are built. The
              tweaks are indented under their heading. -->

@@ -400,7 +400,8 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     }
 
     /// <summary>After a search or filter on the Tweaks page: the new count, which only the eye saw change.</summary>
-    private void AnnounceTweakCount() => _system.Say(TweaksNoMatch ? Loc.Instance["List_NoMatch"] : TweaksSummary);
+    private void AnnounceTweakCount() =>
+        _system.Say($"{(TweaksNoMatch ? Loc.Instance["List_NoMatch"] : TweaksSummary)} {HiddenTweakMatches}".TrimEnd());
 
     partial void OnOnlyProfileChanged(bool value)
     {
