@@ -107,6 +107,7 @@ public partial class App : Application
         ScrollBarNames.Register();
         ExpanderToggle.Register();
         ComboBoxWheel.Register();
+        FirstFrame.Register();
         StartAsync(e);
     }
 
