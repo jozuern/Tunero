@@ -137,13 +137,24 @@
                 <Setter Property="Width" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PageWidth}}" />
                 <Setter Property="HorizontalAlignment" Value="Left" />
             </Style>
+            <!-- The root of a page with a table: its columns use every pixel, and the table scrolls by itself -->
+            <Style x:Key="PageRootWide" TargetType="FrameworkElement">
+                <Setter Property="Margin" Value="{StaticResource PagePadding}" />
+            </Style>
             <Thickness x:Key="CardRowMargin">0,0,0,4</Thickness>
             <Thickness x:Key="CardPadding">16,12,16,12</Thickness>
             <!-- The rating mark's column in a row: one width on every row, so the marks of a list stand under each other -->
             <Style x:Key="RowRating" TargetType="v:RatingMark">
-                <Setter Property="Width" Value="60" />
+                <Setter Property="Width" Value="116" />
                 <Setter Property="Margin" Value="12,0,12,0" />
                 <Setter Property="HorizontalAlignment" Value="Left" />
+                <Style.Triggers>
+                    <!-- Beside the details pane in a small window the bars alone: the row's text keeps its room -->
+                    <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthBelow}, ConverterParameter=760}" Value="True">
+                        <Setter Property="ShowsWord" Value="False" />
+                        <Setter Property="Width" Value="40" />
+                    </DataTrigger>
+                </Style.Triggers>
             </Style>
 
             <!-- Storage treemap: one color per file group, from the Okabe-Ito palette plus a gray for Other. Any two groups can
@@ -204,7 +215,7 @@
 
             <!-- Section heading inside a page -->
             <Style x:Key="SectionHeader" TargetType="ui:TextBlock">
-                <Setter Property="FontTypography" Value="BodyStrong" />
+                <Setter Property="FontTypography" Value="Subtitle" />
                 <Setter Property="Margin" Value="0,24,0,8" />
                 <!-- Narrator jumps between headings (H in its scan mode); NVDA has no such key in a program's window, so the
                      app has its own for everybody: Ctrl+Down and Ctrl+Up (Views/Headings.cs) -->
@@ -508,6 +519,361 @@
                                 <Rectangle Stroke="{DynamicResource FocusStrokeColorOuterBrush}" StrokeThickness="2" RadiusX="4" RadiusY="4" />
                                 <Rectangle Margin="2" Stroke="{DynamicResource FocusStrokeColorInnerBrush}" StrokeThickness="1" RadiusX="3" RadiusY="3" />
                             </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!--
+                The surfaces a page is built from (Views/Surfaces.cs): at most one HeroCard for what the page is about, tiles for
+                numbers (StatTile) and for ways to go on (ChoiceTile), and rows of one kind together in one card with lines
+                between them (RowGroup) instead of a card for each. Their texts come through a ContentPresenter: UI Automation
+                leaves out a TextBlock that sits straight in a control's template.
+            -->
+            <Style x:Key="Surface" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+            </Style>
+            <DataTemplate x:Key="HeroTitle">
+                <ui:TextBlock FontTypography="Title" Text="{Binding}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            </DataTemplate>
+            <DataTemplate x:Key="HeroText">
+                <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding}" TextWrapping="Wrap" />
+            </DataTemplate>
+            <Style TargetType="v:HeroCard">
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="Padding" Value="24" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="v:HeroCard">
+                            <Border Style="{StaticResource Surface}" Padding="{TemplateBinding Padding}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid x:Name="Plate" Width="64" Height="64" Margin="0,0,24,0" VerticalAlignment="Top">
+                                        <!-- The ground is the picture's own color, faint -->
+                                        <Border x:Name="Ground" CornerRadius="16" Background="{DynamicResource TextFillColorSecondaryBrush}" Opacity="0.14" />
+                                        <ui:SymbolIcon x:Name="Picture" Symbol="{TemplateBinding Symbol}" FontSize="32" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    </Grid>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <ContentPresenter Content="{TemplateBinding Title}" ContentTemplate="{StaticResource HeroTitle}" />
+                                        <ContentPresenter x:Name="Line" Content="{TemplateBinding Text}" ContentTemplate="{StaticResource HeroText}" Margin="0,4,0,0" />
+                                        <ContentPresenter x:Name="More" Margin="0,16,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="Text" Value="{x:Null}">
+                                    <Setter TargetName="Line" Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                                <Trigger Property="Text" Value="">
+                                    <Setter TargetName="Line" Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                                <Trigger Property="HasContent" Value="False">
+                                    <Setter TargetName="More" Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                                <Trigger Property="Symbol" Value="Empty">
+                                    <Setter TargetName="Plate" Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                                <Trigger Property="Tone" Value="Accent">
+                                    <Setter TargetName="Ground" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                    <Setter TargetName="Picture" Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                </Trigger>
+                                <Trigger Property="Tone" Value="Success">
+                                    <Setter TargetName="Ground" Property="Background" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                    <Setter TargetName="Picture" Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                </Trigger>
+                                <Trigger Property="Tone" Value="Caution">
+                                    <Setter TargetName="Ground" Property="Background" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                                    <Setter TargetName="Picture" Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- What every tile does under the pointer, when pressed and with the focus -->
+            <Style x:Key="Tile" TargetType="Button">
+                <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="16" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource ControlFillColorTertiaryBrush}" />
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Opacity" Value="0.5" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style TargetType="v:StatTile" BasedOn="{StaticResource Tile}">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="v:StatTile">
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <ui:SymbolIcon x:Name="Picture" DockPanel.Dock="Left" Symbol="{TemplateBinding Symbol}" FontSize="16" Margin="0,0,8,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <ui:TextBlock Style="{StaticResource Caption}" Text="{TemplateBinding Label}" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <ui:TextBlock FontTypography="Title" Text="{TemplateBinding Value}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
+                                    <!-- Two borders instead of a ProgressBar, as in LabelValueRow -->
+                                    <Border x:Name="Bar" Height="4" CornerRadius="2" Margin="0,4,0,4" Background="{DynamicResource ControlStrongFillColorDisabledBrush}">
+                                        <Border x:Name="Amount" CornerRadius="2" Background="{DynamicResource AccentFillColorDefaultBrush}" RenderTransformOrigin="0,0.5">
+                                            <Border.RenderTransform>
+                                                <ScaleTransform ScaleX="{Binding Fill, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=0, TargetNullValue=0}" />
+                                            </Border.RenderTransform>
+                                        </Border>
+                                    </Border>
+                                    <ui:TextBlock x:Name="NoteText" Style="{StaticResource Caption}" Text="{TemplateBinding Note}" />
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="Symbol" Value="Empty">
+                                    <Setter TargetName="Picture" Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                                <Trigger Property="Fill" Value="{x:Null}">
+                                    <Setter TargetName="Bar" Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                                <Trigger Property="IsLow" Value="True">
+                                    <Setter TargetName="Amount" Property="Background" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                                </Trigger>
+                                <Trigger Property="Note" Value="{x:Null}">
+                                    <Setter TargetName="NoteText" Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="v:ChoiceTile" BasedOn="{StaticResource Tile}">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="v:ChoiceTile">
+                            <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ui:SymbolIcon x:Name="Picture" Symbol="{TemplateBinding Symbol}" FontSize="24" Margin="0,0,16,0" VerticalAlignment="Top" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <ui:TextBlock FontTypography="BodyStrong" Text="{TemplateBinding Title}" TextWrapping="Wrap" />
+                                        <ui:TextBlock x:Name="Line" Style="{StaticResource Caption}" Text="{TemplateBinding Text}" Margin="0,4,0,0" />
+                                        <ui:TextBlock x:Name="FactText" FontTypography="Caption" Text="{TemplateBinding Fact}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="Symbol" Value="Empty">
+                                    <Setter TargetName="Picture" Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                                <Trigger Property="Text" Value="{x:Null}">
+                                    <Setter TargetName="Line" Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                                <Trigger Property="Fact" Value="{x:Null}">
+                                    <Setter TargetName="FactText" Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                                <Trigger Property="IsChosen" Value="True">
+                                    <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- The line between two rows of a card: not over the first -->
+            <Style x:Key="RowLine" TargetType="Border">
+                <Setter Property="Height" Value="1" />
+                <Setter Property="Background" Value="{DynamicResource DividerStrokeColorDefaultBrush}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <!-- A row of such a card that opens its details: no card of its own, the card around it is the frame -->
+            <Style x:Key="GroupedRow" TargetType="ui:CardControl" BasedOn="{StaticResource {x:Type ui:CardControl}}">
+                <Setter Property="Focusable" Value="True" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="MinHeight" Value="48" />
+                <!-- Together CardPadding: marks and chevrons stand under those of the cards around -->
+                <Setter Property="Margin" Value="4" />
+                <Setter Property="Padding" Value="12,8" />
+                <Style.Triggers>
+                    <DataTrigger Value="True">
+                        <DataTrigger.Binding>
+                            <MultiBinding Converter="{StaticResource SameItem}">
+                                <Binding />
+                                <Binding Path="DataContext.SelectedItem" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                            </MultiBinding>
+                        </DataTrigger.Binding>
+                        <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <!--
+                The dense list of the full view (Views/TableList.cs): one surface, the heads of the columns on top and rows of 36 px
+                under them, only the ones in view built. The columns' widths are resources of the list (TableColumn), so the heads
+                and every row take them from one place, and a column goes where the page is too narrow for it.
+            -->
+            <Style x:Key="TableScroll" TargetType="ScrollViewer">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ScrollViewer">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <!-- One Tab stop for the heads, too: the arrow keys go from one to the next -->
+                                <Border x:Name="Heads" Grid.ColumnSpan="2" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+                                    <Border Padding="12,0" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained">
+                                        <ContentPresenter Content="{Binding Head, RelativeSource={RelativeSource AncestorType=v:TableList}}" />
+                                    </Border>
+                                </Border>
+                                <!-- A Tab stop between the heads and the rows that hands the focus on to the row that is current (TableList) -->
+                                <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Grid.Row="1" CanContentScroll="{TemplateBinding CanContentScroll}" Focusable="True" FocusVisualStyle="{x:Null}" />
+                                <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Row="1" Grid.Column="1" Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
+                                           Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="v:TableList">
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="IsTabStop" Value="False" />
+                <Setter Property="KeyboardNavigation.TabNavigation" Value="Continue" />
+                <Setter Property="TextSearch.TextPath" Value="RowName" />
+                <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+                <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+                <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+                <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+                <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="v:TableList">
+                            <Border Style="{StaticResource Surface}">
+                                <ScrollViewer Style="{StaticResource TableScroll}" Focusable="False"
+                                              CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <ItemsPresenter />
+                                </ScrollViewer>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="v:TableRow">
+                <Setter Property="AutomationProperties.Name" Value="{Binding RowName}" />
+                <Setter Property="AutomationProperties.HelpText" Value="{Binding RowHelp, TargetNullValue=''}" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource InsideFocusVisual}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="MinHeight" Value="36" />
+                <Setter Property="Padding" Value="12,0" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <!-- Tab goes past every row but the current one -->
+                <Setter Property="IsTabStop" Value="False" />
+                <Setter Property="KeyboardNavigation.TabNavigation" Value="None" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="v:TableRow">
+                            <Border x:Name="Ground" Background="Transparent" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" SnapsToDevicePixels="True">
+                                <Grid>
+                                    <Border x:Name="Tint" Background="{DynamicResource AccentFillColorDefaultBrush}" Opacity="0.14" Visibility="Collapsed" />
+                                    <Border x:Name="Mark" Width="3" CornerRadius="1.5" Margin="0,8" HorizontalAlignment="Left" Background="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Collapsed" />
+                                    <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Ground" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                </Trigger>
+                                <DataTrigger Binding="{Binding IsPicked, FallbackValue=False}" Value="True">
+                                    <Setter TargetName="Tint" Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                                <Trigger Property="IsOpen" Value="True">
+                                    <Setter TargetName="Ground" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                    <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="IsSelected" Value="True">
+                        <Setter Property="IsTabStop" Value="True" />
+                        <Setter Property="KeyboardNavigation.TabNavigation" Value="Continue" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+            <!-- The box of a row; one that cannot be ticked is off and says why -->
+            <Style TargetType="v:PickBox" BasedOn="{StaticResource RowCheckBox}">
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+            </Style>
+            <DataTemplate x:Key="TablePick">
+                <v:PickBox IsChecked="{Binding IsPicked, Mode=OneWay}" IsEnabled="{Binding CanPick}" ToolTip="{Binding PickNote}" AutomationProperties.Name="{Binding PickLabel}" />
+            </DataTemplate>
+            <!-- A column's name in the head: one that sorts (SortHead), and one that does not (TableHead) -->
+            <Style x:Key="TableHead" TargetType="ui:TextBlock" BasedOn="{StaticResource Caption}">
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="TextWrapping" Value="NoWrap" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+            <Style TargetType="v:SortHead">
+                <Setter Property="FocusVisualStyle" Value="{StaticResource InsideFocusVisual}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="v:SortHead">
+                            <!-- Out by its own padding: the word stands over the column's texts -->
+                            <Border x:Name="Ground" Background="Transparent" CornerRadius="4" Margin="-8,2,0,2" Padding="8,0" HorizontalAlignment="Left">
+                                <DockPanel VerticalAlignment="Center">
+                                    <ui:SymbolIcon x:Name="Order" DockPanel.Dock="Right" Symbol="ChevronUp12" FontSize="12" Margin="4,0,0,0" Visibility="Collapsed" Foreground="{TemplateBinding Foreground}" />
+                                    <TextBlock Text="{TemplateBinding Text}" TextTrimming="CharacterEllipsis" Foreground="{TemplateBinding Foreground}" />
+                                </DockPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Ground" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                </Trigger>
+                                <Trigger Property="Arrow" Value="Up">
+                                    <Setter TargetName="Order" Property="Visibility" Value="Visible" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                                </Trigger>
+                                <Trigger Property="Arrow" Value="Down">
+                                    <Setter TargetName="Order" Property="Symbol" Value="ChevronDown12" />
+                                    <Setter TargetName="Order" Property="Visibility" Value="Visible" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>

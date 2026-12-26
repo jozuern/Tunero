@@ -147,12 +147,13 @@ public sealed class SameItemConverter : IMultiValueConverter
 }
 
 /// <summary>
-/// The width of a page's content: the page minus its padding and the room of a scroll bar, at most 1000 px (as in
-/// Windows Settings). Every page then ends at the same place, also one whose content alone would be narrower.
+/// The width of a page's content: the page minus its padding and the room of a scroll bar, at most 1160 px, so that a line
+/// can be read. Every page then ends at the same place, also one whose content alone would be narrower. A page with a
+/// table takes the whole width instead (PageRootWide).
 /// </summary>
 public sealed class PageWidthConverter : IValueConverter
 {
-    public const double Max = 1000, Padding = 48 + 16;
+    public const double Max = 1160, Padding = 48 + 16;
 
     /// <summary>The widest the content gets; the Storage page allows more (its treemap shows more the wider it is).</summary>
     public double Limit { get; set; } = Max;
@@ -165,7 +166,7 @@ public sealed class PageWidthConverter : IValueConverter
 
 /// <summary>
 /// The margin that takes a page's scrolling list out to the page's right and bottom edge: past the page padding and the
-/// room beside content of at most 1000 px. Its scroll bar then sits where a page that scrolls as a whole has it, at the
+/// room beside content of at most 1160 px. Its scroll bar then sits where a page that scrolls as a whole has it, at the
 /// window edge, and the wheel works over that room too; the list used to end 16 px after its cards, with the scroll bar
 /// mid-window. The bottom padding goes inside the scrolled content (EdgeContent, <see cref="ItemList.EndSpaceProperty"/>):
 /// outside it the last card in view was cut through its text above an empty strip.

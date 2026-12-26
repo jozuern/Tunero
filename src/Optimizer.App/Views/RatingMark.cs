@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -5,10 +6,10 @@ using System.Windows.Media;
 namespace Optimizer.App.Views;
 
 /// <summary>
-/// The rating of a tweak or check: its impact 0 to 5 as a light numeral and five bars, the same scale the website's rating
-/// board uses. Filled bars are the rating; a disputed rating (the evidence does not hold up) draws them pale, so a list
-/// can be read down this one column. Outlines read as a zero next to the numeral: "1" and one hollow bar looked like 10. Nothing is drawn for 0: most privacy and Explorer rows have no effect on the
-/// profile's goal and stay quiet. The light weight is kept for what the scan says (this mark and the Overview's verdict).
+/// The rating of a tweak or check: its impact 0 to 5 as five bars and a word (<see cref="Services.ImpactNames"/>), the same
+/// scale the website's rating board uses. A number alone did not say how far it goes. Filled bars are the rating; a disputed
+/// rating (the evidence does not hold up) draws them pale and says so, and a list can be read down this one column. Nothing
+/// is drawn for 0: most privacy and Explorer rows have no effect on the profile's goal and stay quiet.
 /// </summary>
 public sealed class RatingMark : StackPanel
 {
@@ -28,14 +29,14 @@ public sealed class RatingMark : StackPanel
         set => SetValue(KeepsPlaceProperty, value);
     }
 
-    public static readonly DependencyProperty ShowsNumeralProperty =
-        DependencyProperty.Register(nameof(ShowsNumeral), typeof(bool), typeof(RatingMark), new PropertyMetadata(true, (d, _) => ((RatingMark)d).Update()));
+    public static readonly DependencyProperty ShowsWordProperty =
+        DependencyProperty.Register(nameof(ShowsWord), typeof(bool), typeof(RatingMark), new PropertyMetadata(true, (d, _) => ((RatingMark)d).Update()));
 
-    /// <summary>The numeral before the bars: off where the words next to the mark already name the number (details pane).</summary>
-    public bool ShowsNumeral
+    /// <summary>The word after the bars: off where a text next to the mark already says it (details pane) and on a narrow page.</summary>
+    public bool ShowsWord
     {
-        get => (bool)GetValue(ShowsNumeralProperty);
-        set => SetValue(ShowsNumeralProperty, value);
+        get => (bool)GetValue(ShowsWordProperty);
+        set => SetValue(ShowsWordProperty, value);
     }
 
     /// <summary>Impact 0 to 5; null or 0 draws nothing.</summary>
@@ -51,16 +52,11 @@ public sealed class RatingMark : StackPanel
         set => SetValue(DisputedProperty, value);
     }
 
-    private readonly TextBlock _numeral = new()
+    private readonly TextBlock _word = new()
     {
-        FontFamily = new FontFamily("Segoe UI Variable Display, Segoe UI"),
-        FontWeight = FontWeights.Light,
-        // One size in the rows and the details pane, so the mark reads the same everywhere.
-        FontSize = 20,
+        FontSize = 12,
         VerticalAlignment = VerticalAlignment.Center,
-        Margin = new Thickness(0, 0, 8, 0),
-        MinWidth = 12,
-        TextAlignment = TextAlignment.Right,
+        Margin = new Thickness(8, 0, 0, 1),
     };
 
     private readonly Border[] _bars = new Border[5];
@@ -70,8 +66,7 @@ public sealed class RatingMark : StackPanel
         Orientation = Orientation.Horizontal;
         VerticalAlignment = VerticalAlignment.Center;
         // Screen readers get the words from the row (AutomationProperties.Name, "Impact 2 of 5"); the parts are drawing.
-        _numeral.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
-        Children.Add(_numeral);
+        _word.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
         for (var i = 0; i < _bars.Length; i++)
         {
             _bars[i] = new Border
@@ -84,16 +79,20 @@ public sealed class RatingMark : StackPanel
             };
             Children.Add(_bars[i]);
         }
+        Children.Add(_word);
+        // The word follows a switch of the language.
+        PropertyChangedEventManager.AddHandler(Services.Loc.Instance, OnLanguageChanged, "");
         Update();
     }
+
+    private void OnLanguageChanged(object? sender, PropertyChangedEventArgs e) => Update();
 
     private void Update()
     {
         var value = Math.Clamp(Value ?? 0, 0, 5);
         Visibility = value > 0 ? Visibility.Visible : KeepsPlace ? Visibility.Hidden : Visibility.Collapsed;
-        _numeral.Text = value.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        _numeral.Visibility = ShowsNumeral ? Visibility.Visible : Visibility.Collapsed;
-        _numeral.SetResourceReference(TextBlock.ForegroundProperty, Disputed ? "TextFillColorSecondaryBrush" : "TextFillColorPrimaryBrush");
+        _word.Visibility = ShowsWord ? Visibility.Visible : Visibility.Collapsed;
+        if (value > 0) _word.Text = Services.ImpactNames.Of(value, Disputed);
         for (var i = 0; i < _bars.Length; i++)
         {
             var bar = _bars[i];

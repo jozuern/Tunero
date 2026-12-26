@@ -196,9 +196,12 @@ Catalog data in `src/Optimizer.Core/Catalog/`: `Tweaks/*.json` (tweaks), `Data/p
 
 ## App design
 
-The app is WPF with WPF-UI and nothing else (no WinForms, WebView2 or WinUI inside it), in the Windows 11 Fluent vocabulary: theme brushes and the Windows accent, Segoe UI Variable, spacing in steps of 4, light and dark. One element carries the app's own look, the **rating mark** (`Views/RatingMark.cs`): a tweak's or check's impact 0 to 5 as a light numeral and five bars, outlined when the evidence is disputed, nothing for 0. It is the same scale as the rating board on tunero.dev.
+The app is WPF with WPF-UI and nothing else (no WinForms, WebView2 or WinUI inside it), in the Windows 11 Fluent vocabulary: theme brushes and the Windows accent, Segoe UI Variable, spacing in steps of 4, light and dark. One element carries the app's own look, the **rating mark** (`Views/RatingMark.cs`): a tweak's or check's impact 0 to 5 as five bars and a word (`ImpactNames`: small, noticeable, large), pale when the evidence is disputed, nothing for 0. It is the same scale as the rating board on tunero.dev.
 
-- The light weight belongs to what the scan says: the rating marks and the Overview's verdict sentence. Headings and text keep the regular Fluent weights.
+- A page is built from a few surfaces (`Views/Surfaces.cs`, their styles in `App.xaml`): at most one `HeroCard` for what the page is about, `StatTile` for a number that opens where it comes from, `ChoiceTile` for a few ways to go on, and rows of one kind together in one card with lines between them (`GroupedRow`, `RowLine`) instead of a card for each.
+- Type: page title and hero 28 px semibold, section 20 px semibold, row title 14 px, its line and facts 14 or 12 px in the secondary color. No light weight. The caution color is only for a problem of this PC.
+- Pages to read are at most 1160 px wide (`PageRoot`). A page with a table takes the whole width (`PageRootWide`).
+- Long lists in the full view are a table (`Views/TableList.cs`): 36 px rows, heads that sort (`SortHead` with a `TableSort`), columns that give way on a narrow page (`TableColumn.From`). Space ticks a row, Shift ticks a range, Ctrl+A all, Enter or a click opens it. A row implements `ITableRow`, `IPickRow` or `IGroupRow`. `TableListTests` presses the keys in a real window.
 - A row's impact is its mark, in one column beside the switch or button; the row's grey line names what it affects, and the details pane puts the mark next to "Impact 2 of 5".
 - Lists keep their columns: switches, marks and buttons have fixed places on every row, so a list can be read down a column.
 - A button with text is a filled one. `Appearance="Transparent"` is for buttons that have only an icon, and with `BorderThickness="0"` for the command bar over a list: outlined beside a filled button it looks turned off.

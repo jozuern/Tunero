@@ -86,6 +86,28 @@ public sealed class RealWindow : IDisposable
         }).Task.Unwrap().WaitAsync(TimeSpan.FromSeconds(60)).GetAwaiter().GetResult();
     }
 
+    /// <summary>The same for one control in a window of its own, with the app's styles.</summary>
+    internal void Run(Func<FrameworkElement> content, Func<Task> test)
+    {
+        var (dispatcher, app) = _started.Task.GetAwaiter().GetResult();
+        dispatcher.InvokeAsync(async () =>
+        {
+            var window = new Window { Content = content(), Width = 900, Height = 600 };
+            app.MainWindow = window;
+            try
+            {
+                window.Show();
+                await Settle();
+                await test();
+            }
+            finally
+            {
+                window.Close();
+                app.MainWindow = null;
+            }
+        }).Task.Unwrap().WaitAsync(TimeSpan.FromSeconds(60)).GetAwaiter().GetResult();
+    }
+
     /// <summary>Waits until the window has nothing left to do.</summary>
     internal static async Task Settle() => await Dispatcher.CurrentDispatcher.InvokeAsync(() => { }, DispatcherPriority.SystemIdle);
 

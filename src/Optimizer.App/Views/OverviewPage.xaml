@@ -12,40 +12,6 @@
             <Setter Property="Background" Value="{DynamicResource SystemFillColorCautionBackgroundBrush}" />
         </Style>
 
-        <!-- A row inside a card that holds several: no frame of its own. The one the details show has a background instead of the
-             accent border. -->
-        <Style x:Key="GroupedRow" TargetType="ui:CardControl" BasedOn="{StaticResource {x:Type ui:CardControl}}">
-            <Setter Property="Focusable" Value="True" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="MinHeight" Value="48" />
-            <!-- Together CardPadding: marks and chevrons stand under those of the cards around -->
-            <Setter Property="Margin" Value="4" />
-            <Setter Property="Padding" Value="12,8" />
-            <Style.Triggers>
-                <DataTrigger Value="True">
-                    <DataTrigger.Binding>
-                        <MultiBinding Converter="{StaticResource SameItem}">
-                            <Binding />
-                            <Binding Path="DataContext.SelectedItem" RelativeSource="{RelativeSource AncestorType=UserControl}" />
-                        </MultiBinding>
-                    </DataTrigger.Binding>
-                    <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-
-        <!-- The line between two rows of a card: not over the first -->
-        <Style x:Key="RowLine" TargetType="Border">
-            <Setter Property="Height" Value="1" />
-            <Setter Property="Background" Value="{DynamicResource DividerStrokeColorDefaultBrush}" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-
         <!-- A result that is no problem: one line of text under its title, the rest in the details -->
         <DataTemplate x:Key="NoteRow">
             <StackPanel>

@@ -389,7 +389,8 @@ public partial class XamlRulesTests
     /// one without a templated parent or one a ContentPresenter made), so screen readers skipped the title and the intro of
     /// every page with a PageHeader, and the clock line "takes several minutes" (DurationHint). Every template of the app
     /// shows its texts through a ContentPresenter and a DataTemplate. The navigation badge is the one exception: its item
-    /// names the count instead (NavItem's peer reads the badge's value as its item status).
+    /// names the count instead (NavItem's peer reads the badge's value as its item status). So are the buttons that say all
+    /// their texts in their own name and help text (SurfacesTests, TableListTests): twice would be too much.
     /// </summary>
     [Fact]
     public void OwnControlsShowTheirTextsToScreenReaders()
@@ -398,7 +399,7 @@ public partial class XamlRulesTests
         var templates = 0;
         foreach (var (relative, doc) in AppXaml())
             foreach (var template in doc.Descendants(Presentation + "ControlTemplate")
-                         .Where(t => (string?)t.Attribute("TargetType") != "{x:Type ui:InfoBadge}"))
+                         .Where(t => (string?)t.Attribute("TargetType") is not ("{x:Type ui:InfoBadge}" or "v:StatTile" or "v:ChoiceTile" or "v:SortHead")))
             {
                 templates++;
                 foreach (var text in template.Descendants().Where(e => e.Name.LocalName == "TextBlock"

@@ -3866,4 +3866,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Cli_Help_Account" xml:space="preserve"><value>Nur für die Aufgabe hinter --reapply: das Konto, für das sie arbeitet.</value></data>
   <data name="Cli_Help_Log" xml:space="preserve"><value>Schreibt das Ergebnis zusätzlich in eine neue Datei.</value></data>
   <data name="Cli_Help_Json" xml:space="preserve"><value>Gibt das Ergebnis als JSON aus: in der Datei von --log, ohne sie im Terminal.</value></data>
+  <data name="Tile_Chosen" xml:space="preserve"><value>Gerade geöffnet</value></data>
+  <data name="Table_Picked" xml:space="preserve"><value>Ausgewählt</value></data>
+  <data name="Table_NotPicked" xml:space="preserve"><value>Nicht ausgewählt</value></data>
 </root>

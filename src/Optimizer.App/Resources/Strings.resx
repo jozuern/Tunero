@@ -3866,4 +3866,7 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Cli_Help_Account" xml:space="preserve"><value>Only for the task behind --reapply: the account it works for.</value></data>
   <data name="Cli_Help_Log" xml:space="preserve"><value>Also writes the result to a new file.</value></data>
   <data name="Cli_Help_Json" xml:space="preserve"><value>Gives the result as JSON: in the file of --log, or without one in the terminal.</value></data>
+  <data name="Tile_Chosen" xml:space="preserve"><value>Open now</value></data>
+  <data name="Table_Picked" xml:space="preserve"><value>Selected</value></data>
+  <data name="Table_NotPicked" xml:space="preserve"><value>Not selected</value></data>
 </root>
