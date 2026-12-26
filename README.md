@@ -8,7 +8,7 @@ Tunero finds what really costs your games frame rate, fixes what it can and tell
 
 **Website: [tunero.dev](https://tunero.dev)**, in English and German: a demo PC to try the scan and the fixes on, how every tweak rates for games, and a page for [every tweak](https://tunero.dev/tweaks/) and [every check](https://tunero.dev/checks/) with its sources.
 
-<p align="center"><img src="docs/screenshots/flow.gif" width="800" alt="The scan, the confirmation of the recommended changes with the exact values, the progress while a restore point is created, the result, the Changes page, and Undo all"></p>
+<p align="center"><img src="docs/screenshots/flow.gif" width="800" alt="The scan, the confirmation of the recommended changes, the progress while a restore point is created, the result, the Changes page, and Undo all with the exact values"></p>
 
 ## Download
 

@@ -37,7 +37,7 @@ const de: Strings = {
     demo: 'Demo-PC öffnen',
     sections: { label: 'Auf dieser Seite', download: 'Download', trust: 'Vertrauen', ratings: 'Wertungen', faq: 'Fragen' },
     shot: {
-      alt: 'Die Übersicht von Tunero nach einem Scan: ein Problem gefunden, Eignung für Gaming 93 von 100, die Prüfungen, die einen Blick brauchen, das Profil Gaming und die Anforderungen der Anti-Cheats.',
+      alt: 'Die Übersicht von Tunero nach einem Scan: fünf Dinge lassen sich verbessern, Eignung für Gaming 88 von 100, und die drei Änderungen, die Tunero jetzt erledigen kann, zum Abhaken.',
       caption: 'Die Übersicht nach einem Scan auf unserem Test-PC, einer VM (daher die Hyper-V-Grafik).',
       full: 'In voller Größe öffnen',
     },
