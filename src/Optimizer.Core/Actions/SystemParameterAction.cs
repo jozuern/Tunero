@@ -41,5 +41,7 @@ public sealed class SystemParameterAction : TweakAction
         parameters.Set(Parameter, value);
     }
 
+    internal override TweakAction WithNumber(long value) => new SystemParameterAction { Parameter = Parameter, Value = checked((uint)value) };
+
     protected override string Show(ActionContext c, StoredValue value) => value.Existed ? $"{value.Data} ms" : value.Display;
 }

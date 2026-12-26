@@ -43,7 +43,10 @@ public sealed partial class TweakEngine
             }
             // Until the restart such a value still reads as before the change, although the change is made.
             var waiting = a.TakesEffectAfterRestart && waits;
-            if (SafeRead(a) is not { } now || entry.Applied is not { } applied || !waiting && !a.IsStillApplied(ctx, applied)) continue;
+            if (SafeRead(a) is not { } now || entry.Applied is not { } applied) continue;
+            // Another number inside the range is still this change (see Revert): it goes off and comes back as it is now.
+            if (current.GetValueOrDefault(entry.TargetKey) is { } asked && t.Value?.TargetOf(asked) is not null && SafeState(asked) == ActionState.Applied) applied = now;
+            if (!waiting && !a.IsStillApplied(ctx, applied)) continue;
             entries.Add(new PausedEntry
             {
                 TargetKey = entry.TargetKey, Original = entry.Original, Applied = applied, Before = now,

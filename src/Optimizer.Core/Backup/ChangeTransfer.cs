@@ -42,8 +42,10 @@ public sealed record TransferStartup(StartupKind Kind, string Name);
 /// were turned off (by kind and name, only entries the target has). Two more are opt-in since 2.0: settings that were on
 /// without a change of Tunero (<see cref="Existing"/>, catalog ids like <see cref="Tweaks"/>) and installed programs
 /// (<see cref="Installed"/>, ids of the winget repository and nothing else: no name, no download address, no command).
-/// The settings of the power plan (<see cref="Power"/>) are the one section with values: numbers this PC's Windows has to
-/// accept for the setting. Older versions skip the sections they do not know, so the format stays 1.
+/// The settings of the power plan (<see cref="Power"/>) bring numbers, which this PC's Windows has to accept for the setting.
+/// A change whose number the user chose brings the number (<see cref="Values"/>), which the import checks against the
+/// range of this version's catalog like any other number.
+/// Older versions skip the sections they do not know, so the format stays 1.
 /// </summary>
 public sealed record TransferFile(
     string Kind,
@@ -67,6 +69,22 @@ public sealed record TransferFile(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<string>? Existing { get; init; }
 
+    /// <summary>
+    /// The number of every change that has one, by its id (<see cref="TweakDefinition.Value"/>). A change with another number
+    /// than the recommended one stands only here and not in <see cref="Tweaks"/>: a version that does not know this section
+    /// would set the recommended number for it, and so it leaves the change out instead.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, long>? Values { get; init; }
+
+    /// <summary>The same for <see cref="Existing"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, long>? ExistingValues { get; init; }
+
+    /// <summary>The changes of <see cref="Tweaks"/> and those that stand only in <see cref="Values"/>.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<string> AllTweaks => Values is null ? Tweaks : [.. Tweaks.Union(Values.Keys, StringComparer.Ordinal)];
+
     /// <summary>Ids of installed programs in the winget repository. <see cref="Apps"/> are the removed ones.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<string>? Installed { get; init; }
@@ -81,7 +99,8 @@ public sealed record TransferFile(
 
     /// <summary>What the file holds, without the profile: a file with nothing else has nothing to move.</summary>
     [JsonIgnore]
-    public int Count => Tweaks.Count + Priorities.Count + (Apps?.Count ?? 0) + (Services?.Count ?? 0) + (Startup?.Count ?? 0) + (Existing?.Count ?? 0) + (Installed?.Count ?? 0) + (Power?.Count ?? 0);
+    public int Count => AllTweaks.Count + Priorities.Count + (Apps?.Count ?? 0) + (Services?.Count ?? 0) + (Startup?.Count ?? 0)
+        + (Existing ?? []).Union(ExistingValues?.Keys ?? [], StringComparer.Ordinal).Count() + (Installed?.Count ?? 0) + (Power?.Count ?? 0);
 }
 
 /// <summary>The opt-in sections chosen for an export (null: not chosen).</summary>
@@ -90,6 +109,9 @@ public sealed record ExportSections(IReadOnlyList<string>? Apps = null, IReadOnl
     public IReadOnlyList<string>? Existing { get; init; }
     public IReadOnlyList<string>? Installed { get; init; }
     public IReadOnlyList<TransferPower>? Power { get; init; }
+
+    /// <summary>The numbers in place on this PC, by tweak id (<see cref="ChangeTransfer.ValuesOf"/>).</summary>
+    public IReadOnlyDictionary<string, long>? Values { get; init; }
 }
 
 /// <summary>What the target PC has, read only when the file brings a section: its services, startup entries and the reviewed apps it could remove.</summary>
@@ -108,6 +130,9 @@ public sealed record TransferTargets(IReadOnlyList<ServiceRow>? Services, IReadO
 
     /// <summary>The profile chosen on this PC.</summary>
     public string? CurrentProfile { get; init; }
+
+    /// <summary>The numbers in place on this PC, by tweak id: a change that is on with another number than the file's is taken too.</summary>
+    public IReadOnlyDictionary<string, long>? Values { get; init; }
 }
 
 /// <summary>Why an import leaves an entry of the file out.</summary>
@@ -126,6 +151,8 @@ public enum SkipReason
     Unknown,
     /// <summary>winget is missing, so nothing can be installed.</summary>
     NoWinget,
+    /// <summary>The file names a number that this version does not set for the change.</summary>
+    ValueNotAllowed,
 }
 
 /// <summary>What an entry of the file is about.</summary>
@@ -144,6 +171,7 @@ public sealed record SkippedEntry(TransferPart Part, string Name, SkipReason Rea
 public sealed record ImportApp(AppEntry App, bool Reviewed);
 
 /// <summary>What an import would do on this PC.</summary>
+/// <param name="Together">Each with the number of the file, where it has one (<see cref="TweakDefinition.WithValue"/>).</param>
 public sealed record ImportPlan(
     IReadOnlyList<TweakDefinition> Together,
     IReadOnlyList<TweakDefinition> OneByOne,
@@ -224,6 +252,10 @@ public static partial class ChangeTransfer
         return (found.Select(x => x.Id).Order(StringComparer.Ordinal).ToList(), found.Count(x => x.Match == DefaultMatch.Unknown));
     }
 
+    /// <summary>The numbers in place, for an export and for the comparison with a file: of every tweak that is on and has one.</summary>
+    public static IReadOnlyDictionary<string, long> ValuesOf(IEnumerable<TweakStatus> states) =>
+        states.Where(s => s.CurrentValue is { } now && s.Tweak.Value?.Accepts(now) == true).ToDictionary(s => s.Tweak.Id, s => s.CurrentValue!.Value, StringComparer.Ordinal);
+
     /// <summary>
     /// A name from a file as it may be shown: without characters that are not seen or turn the text around, and not longer
     /// than a line.
@@ -264,16 +296,29 @@ public static partial class ChangeTransfer
         var rules = priorities.Where(r => r.Cpu is not null && ProgramPriority.IsValidExe(r.Exe))
             .Select(r => new TransferPriority(r.Exe, r.Cpu!.Value, r.LowIo) { LowMemory = r.LowMemory }).ToList();
         tweaks.Sort(StringComparer.Ordinal);
-        return (new TransferFile(FileKind, CurrentFormat, appVersion, windowsBuild, DateTimeOffset.Now, tweaks, rules)
+        var existing = sections?.Existing?.Except(tweaks, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        var (plain, values) = Split(tweaks);
+        var (plainExisting, existingValues) = existing is null ? (null, null) : Split(existing);
+        return (new TransferFile(FileKind, CurrentFormat, appVersion, windowsBuild, DateTimeOffset.Now, plain, rules)
         {
+            Values = values,
+            ExistingValues = existingValues,
             Apps = sections?.Apps?.Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToList(),
             Services = sections?.Services?.DistinctBy(s => s.Name.ToLowerInvariant()).OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ToList(),
             Startup = sections?.Startup?.Distinct().OrderBy(s => s.Kind).ThenBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ToList(),
-            Existing = sections?.Existing?.Except(tweaks, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList(),
+            Existing = plainExisting,
             Installed = sections?.Installed?.Where(Winget.IsSafeId).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToList(),
             Power = sections?.Power?.DistinctBy(p => (p.Group, p.Setting, p.Battery)).OrderBy(p => p.Group).ThenBy(p => p.Setting).ThenBy(p => p.Battery).ToList(),
             Profile = profile,
         }, pcSpecific);
+
+        (List<string> Plain, IReadOnlyDictionary<string, long>? Values) Split(List<string> ids)
+        {
+            var numbers = new SortedDictionary<string, long>(StringComparer.Ordinal);
+            foreach (var id in ids)
+                if (sections?.Values?.TryGetValue(id, out var number) == true && catalog.Get(id)?.Value?.Accepts(number) == true) numbers[id] = number;
+            return (ids.Where(id => !numbers.TryGetValue(id, out var number) || catalog.Get(id)!.RecommendedValue == number).ToList(), numbers.Count > 0 ? numbers : null);
+        }
     }
 
     /// <summary>The removed apps section: the app list's names of the removed packages (only reviewed apps).</summary>
@@ -332,6 +377,7 @@ public static partial class ChangeTransfer
         if (file.Tweaks is null || file.Priorities is null || file.Count > MaxEntries) return null;
         if (file.Tweaks.Any(id => id is null || !IdRegex().IsMatch(id))) return null;
         if (file.Existing?.Any(id => id is null || !IdRegex().IsMatch(id)) == true) return null;
+        if ((file.Values?.Keys ?? []).Concat(file.ExistingValues?.Keys ?? []).Any(id => !IdRegex().IsMatch(id))) return null;
         if (file.Apps?.Any(a => a is null || !IdRegex().IsMatch(a)) == true) return null;
         if (file.Installed?.Any(a => a is null || !Winget.IsSafeId(a)) == true) return null;
         if (file.Profile is { } profile && !IdRegex().IsMatch(profile)) return null;
@@ -358,18 +404,25 @@ public static partial class ChangeTransfer
         void Skip(TransferPart part, string name, SkipReason reason, TweakDefinition? tweak = null) =>
             skipped.Add(new SkippedEntry(part, Shown(name), reason) { Tweak = tweak, WhyNot = reason == SkipReason.NotForThisPc && tweak is not null ? TweakEngine.WhyNotApplicable(tweak, facts) : null });
         void Take(TweakDefinition t) => (t.IsBatchSafe ? together : oneByOne).Add(t);
-        void Add(TweakDefinition t, TransferPart part)
+        void Add(TweakDefinition t, TransferPart part, long? number = null)
         {
-            if (applied.Contains(t.Id)) Skip(part, t.Subject ?? t.Id, SkipReason.AlreadySet, t);
+            if (number is { } asked && t.Value?.Accepts(asked) != true)
+            {
+                Skip(part, t.Subject ?? t.Id, SkipReason.ValueNotAllowed, t);
+                return;
+            }
+            if (applied.Contains(t.Id) && (number is null || targets?.Values?.TryGetValue(t.Id, out var now) == true && now == number)) Skip(part, t.Subject ?? t.Id, SkipReason.AlreadySet, t);
             else if (!TweakEngine.AppliesTo(t, facts)) Skip(part, t.Subject ?? t.Id, SkipReason.NotForThisPc, t);
             else if (leftToPolicy?.Invoke(t) == true) Skip(part, t.Subject ?? t.Id, SkipReason.SetByPolicy, t);
-            else Take(t);
+            // The change carries its number. Without one in the file the recommended number was meant: older versions had no other.
+            else Take((number ?? t.RecommendedValue) is { } writes ? t.WithValue(writes) : t);
         }
-        var tweaks = file.Tweaks.ToHashSet(StringComparer.Ordinal);
-        var existing = (file.Existing ?? []).Where(id => !tweaks.Contains(id)).ToHashSet(StringComparer.Ordinal);
-        foreach (var id in file.Tweaks.Concat(existing).Distinct(StringComparer.Ordinal))
+        var tweaks = file.AllTweaks.ToHashSet(StringComparer.Ordinal);
+        var existing = (file.Existing ?? []).Concat(file.ExistingValues?.Keys ?? []).Where(id => !tweaks.Contains(id)).ToHashSet(StringComparer.Ordinal);
+        foreach (var id in file.AllTweaks.Concat(existing).Distinct(StringComparer.Ordinal))
         {
-            if (Resolve(catalog, id) is { } t) Add(t, TransferPart.Change);
+            if (Resolve(catalog, id) is { } t)
+                Add(t, TransferPart.Change, file.Values?.TryGetValue(id, out var own) == true ? own : file.ExistingValues?.TryGetValue(id, out var outside) == true ? outside : null);
             else Skip(TransferPart.Change, id, SkipReason.Unknown);
         }
         foreach (var p in file.Priorities.DistinctBy(p => p.Exe.ToLowerInvariant()))
@@ -438,7 +491,7 @@ public static partial class ChangeTransfer
             else profile = known;
         }
         return new ImportPlan(together, oneByOne, skipped.Count(s => s.Reason == SkipReason.AlreadySet),
-            skipped.Count(s => s.Reason is SkipReason.NotForThisPc or SkipReason.NotOnThisPc or SkipReason.NotAllowed or SkipReason.NoWinget),
+            skipped.Count(s => s.Reason is SkipReason.NotForThisPc or SkipReason.NotOnThisPc or SkipReason.NotAllowed or SkipReason.NoWinget or SkipReason.ValueNotAllowed),
             skipped.Count(s => s.Reason == SkipReason.Unknown))
         {
             Apps = apps,

@@ -85,6 +85,12 @@ public sealed class TweakBackup
     /// </summary>
     public string? RunId { get; set; }
 
+    /// <summary>
+    /// The number the change was last applied with (<see cref="Tweaks.TweakDefinition.Value"/>), so it comes back with the same
+    /// one when Windows reset it. Null for a change without a number, and in files of versions that had none to choose.
+    /// </summary>
+    public long? Value { get; set; }
+
     /// <summary>Set for tweaks that take effect after a restart; cleared once the boot time changes.</summary>
     public DateTimeOffset? PendingRestartSince { get; set; }
 

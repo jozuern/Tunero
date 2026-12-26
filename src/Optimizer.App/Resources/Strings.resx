@@ -3826,4 +3826,7 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
     <value>The Windows of this PC does not have this power plan setting.</value>
   </data>
   <data name="Svc_LockTipExpert" xml:space="preserve"><value>One of Windows' own services. Turn on "Allow risky changes" in Settings to change its start type.</value></data>
+  <data name="Import_Why_ValueNotAllowed" xml:space="preserve">
+    <value>The file names a number that this version does not set for this change.</value>
+  </data>
 </root>

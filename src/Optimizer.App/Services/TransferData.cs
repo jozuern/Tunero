@@ -48,6 +48,7 @@ public static class TransferData
             Existing = parts.Existing ? outside : null,
             Installed = programs?.Ids.ToList(),
             Power = parts.Power ? ChangeTransfer.PowerSection(applied) : null,
+            Values = ChangeTransfer.ValuesOf(states),
         }, outside.Count, unsure, programs is { FromWinget: false });
     }
 
@@ -90,7 +91,8 @@ public static class TransferData
     /// <param name="usage">The usage profile chosen on this PC.</param>
     public static async Task<TransferTargets?> TargetsAsync(AppServices services, TransferFile file, HardwareProfile? profile, string? winget, string? usage)
     {
-        if (file.Apps is null && file.Services is null && file.Startup is null && file.Installed is null && file.Power is null && file.Profile is null) return null;
+        var numbers = (file.Values?.Keys ?? []).Concat(file.ExistingValues?.Keys ?? []).ToList();
+        if (file.Apps is null && file.Services is null && file.Startup is null && file.Installed is null && file.Power is null && file.Profile is null && numbers.Count == 0) return null;
         // The services also for a startup entry of a service: the import keeps to the Services page's rules for it.
         var rows = file.Services is { Count: > 0 } || file.Startup?.Any(s => s.Kind == StartupKind.Service) == true
             ? Read("services", () => ServiceManager.List(services.Context.Services, CatalogData.Current.Services)) : null;
@@ -108,6 +110,7 @@ public static class TransferData
                 ? PowerSettings.Read(services.Context.Power, reader, services.Catalog, Loc.Instance.Language) : null,
             Profiles = CatalogData.Current.Profiles,
             CurrentProfile = usage,
+            Values = numbers.Count > 0 ? services.Engine.ValuesOf(numbers.Select(services.Catalog.Get).OfType<TweakDefinition>()) : null,
         };
     }
 

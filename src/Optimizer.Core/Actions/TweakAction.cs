@@ -235,6 +235,9 @@ public abstract class TweakAction
     /// </summary>
     public virtual StoredValue? WidenOriginal(TweakAction stored, StoredValue original, StoredValue current) => null;
 
+    /// <summary>The same action writing another number, for a tweak whose number the user chooses (<see cref="Tweaks.TweakValue"/>).</summary>
+    internal virtual TweakAction WithNumber(long value) => throw new NotSupportedException($"{TargetKey} takes no number");
+
     public virtual ActionState State(ActionContext c)
     {
         var current = Read(c);

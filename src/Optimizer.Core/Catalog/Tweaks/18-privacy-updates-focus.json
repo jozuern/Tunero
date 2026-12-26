@@ -526,6 +526,14 @@
           }
         }
       },
+      "value": {
+        "min": 1,
+        "max": 365,
+        "unit": "days",
+        "windows": 0,
+        "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update",
+        "targets": [ { "name": "DeferFeatureUpdatesPeriodInDays" } ]
+      },
       "actions": [
         {
           "type": "registry",
@@ -617,6 +625,13 @@
           }
         }
       },
+      "value": {
+        "min": 0,
+        "max": 23,
+        "unit": "activeHours",
+        "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update",
+        "targets": [ { "name": "ActiveHoursStart", "wrap": 24 }, { "name": "ActiveHoursEnd", "add": 18, "wrap": 24 } ]
+      },
       "actions": [
         {
           "type": "registry",
@@ -676,6 +691,13 @@
             ]
           }
         }
+      },
+      "value": {
+        "min": 2,
+        "max": 30,
+        "unit": "days",
+        "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update",
+        "targets": [ { "name": "ConfigureDeadlineForQualityUpdates" } ]
       },
       "actions": [
         {
@@ -760,6 +782,13 @@
         }
       },
       "conflictsWith": [ "updates.activeHoursEvening", "updates.restartWhenYouChoose" ],
+      "value": {
+        "min": 2,
+        "max": 10,
+        "unit": "hours",
+        "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update",
+        "targets": [ { "name": "MaintenanceWindowDurationHours" } ]
+      },
       "actions": [
         {
           "type": "registry",
@@ -838,6 +867,14 @@
             ]
           }
         }
+      },
+      "value": {
+        "min": 1,
+        "max": 30,
+        "unit": "days",
+        "windows": 0,
+        "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update",
+        "targets": [ { "name": "DeferQualityUpdatesPeriodInDays" } ]
       },
       "actions": [
         {

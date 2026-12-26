@@ -136,7 +136,7 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 |---|---|---|---|---|
 | `security.vbsOff` | Virtualization-based security and memory integrity off | expert, boot-critical, anti-cheat sensitive, preview | restart | registry |
 | `leftover.usePlatformClock` | Remove forced platform clock (useplatformclock) | expert, boot-critical, preview | restart | bcd |
-| `updates.maintenanceWindow` | Updates only at night, from 2 to 8 AM | expert, preview |  | registry |
+| `updates.maintenanceWindow` | Updates only at night | expert, preview |  | registry |
 | `security.deviceEncryptionPrevented` | No automatic device encryption | expert, preview |  | registry |
 | `expert.legacyBootMenu` | Classic F8 boot menu | expert, boot-critical, preview | restart | bcd |
 
@@ -330,11 +330,11 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `privacy.drmOnlineOff` | Windows Media DRM: no internet access | safe |  | registry |
 | `privacy.oneDriveFolderBackupOff` | OneDrive: no backup of Desktop, Documents and Pictures | safe |  | registry |
 | `background.oneDriveSyncOff` | OneDrive file sync off | moderate |  | registry |
-| `updates.featureUpdatesDeferred` | Feature updates one year later | safe |  | registry |
+| `updates.featureUpdatesDeferred` | Feature updates later | safe |  | registry |
 | `updates.storeAutoUpdateOff` | Microsoft Store: no automatic app updates | moderate |  | registry |
-| `updates.activeHoursEvening` | No update restarts from 8 AM to 2 AM | safe |  | registry |
-| `updates.restartWhenYouChoose` | Update restarts when you choose, for up to a week | moderate |  | registry |
-| `updates.qualityUpdatesWeekLater` | Monthly updates one week later | moderate |  | registry |
+| `updates.activeHoursEvening` | No update restarts for 18 hours a day | safe |  | registry |
+| `updates.restartWhenYouChoose` | Update restarts when you choose | moderate |  | registry |
+| `updates.qualityUpdatesWeekLater` | Monthly updates later | moderate |  | registry |
 | `storage.appArchivingOff` | No automatic archiving of unused apps | safe |  | registry |
 | `focus.updateNotificationsReduced` | Fewer Windows Update notifications | safe |  | registry |
 | `focus.toastsOff` | No pop-up notifications from apps | safe |  | registry |

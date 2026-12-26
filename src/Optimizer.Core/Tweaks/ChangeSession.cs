@@ -165,7 +165,7 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
 
         Task<ApplyResult> Run(ApplyOptions o) => Task.Run(async () =>
         {
-            using var journal = Journal(RunKind.Apply, [t]);
+            using var journal = Journal(RunKind.Apply, [t], o.Values);
             return (await Recorded(async inRun => [(t, await engine.ApplyAsync(t, facts, inRun))], o))[0].Result;
         });
     });
@@ -173,8 +173,8 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     // ---------------- a run that is cut off ----------------
 
     /// <summary>The note of a run (<see cref="RunJournal"/>): gone when the run ends, there at the next start when it did not.</summary>
-    private RunJournal.Entry Journal(RunKind kind, IEnumerable<TweakDefinition> tweaks) =>
-        RunJournal.Begin(engine.Store, kind, tweaks, id => TweakCatalog.Current.Get(id) is not null);
+    private RunJournal.Entry Journal(RunKind kind, IEnumerable<TweakDefinition> tweaks, IReadOnlyDictionary<string, long>? values = null) =>
+        RunJournal.Begin(engine.Store, kind, tweaks, id => TweakCatalog.Current.Get(id) is not null, values);
 
     private static StepNote Journaled(RunJournal.Entry journal, IProgress<BatchStep>? progress) => new(journal, progress);
 
@@ -235,7 +235,7 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
         Task<IReadOnlyList<BatchItemResult>> Run(ApplyOptions o) => Task.Run(async () =>
         {
             IReadOnlyList<BatchItemResult> results = [];
-            using var journal = Journal(RunKind.Apply, tweaks);
+            using var journal = Journal(RunKind.Apply, tweaks, o.Values);
             await Recorded(async inRun =>
             {
                 results = await engine.ApplyBatchAsync(tweaks, facts, inRun, Journaled(journal, progress), stop);

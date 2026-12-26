@@ -107,6 +107,12 @@ public abstract record TweakRecord : ActionRecord
 
     /// <summary>What a shared page is about here: the service, the startup entry, the game.</summary>
     public string? Subject { get; init; }
+
+    /// <summary>
+    /// The number an applied change wrote (<see cref="Tweaks.TweakDefinition.Value"/>). Null for a change without one, for an
+    /// undo, and in records of versions that had none to choose.
+    /// </summary>
+    public long? Value { get; init; }
 }
 
 /// <summary>A change was applied.</summary>

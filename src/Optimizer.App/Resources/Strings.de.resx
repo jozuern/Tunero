@@ -3826,4 +3826,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
     <value>Das Windows dieses PCs hat diese Einstellung des Energiesparplans nicht.</value>
   </data>
   <data name="Svc_LockTipExpert" xml:space="preserve"><value>Einer der eigenen Dienste von Windows. Mit „Riskante Änderungen erlauben“ in den Einstellungen kannst du seinen Starttyp ändern.</value></data>
+  <data name="Import_Why_ValueNotAllowed" xml:space="preserve">
+    <value>Die Datei nennt eine Zahl, die diese Version für die Änderung nicht setzt.</value>
+  </data>
 </root>

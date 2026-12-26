@@ -120,6 +120,11 @@ public sealed class RegistryAction : TweakAction
             ? Tweaks.DefaultMatch.Different : Tweaks.DefaultMatch.Unknown;
     }
 
+    internal override TweakAction WithNumber(long value) => new RegistryAction(this)
+    {
+        Value = Kind is "dword" or "qword" ? JsonSerializer.SerializeToElement(value) : JsonSerializer.SerializeToElement(value.ToString(CultureInfo.InvariantCulture)),
+    };
+
     /// <summary>The same value in another hive (the Default profile for accounts created later); no live refresh there.</summary>
     public RegistryAction ForHive(Hive hive) => new(this) { Hive = hive, Notify = null };
 

@@ -76,6 +76,18 @@ public sealed record TweakStatus(
     /// (<see cref="TweakEngine.IsLeftToPolicy"/>): Tunero does not write over it, also not with Windows' default.
     /// </summary>
     public bool HeldByPolicy { get; init; }
+
+    /// <summary>
+    /// The number on this PC now, also while the tweak is off (<see cref="TweakDefinition.Value"/>). Null for a tweak without
+    /// one, and where Windows has no number set.
+    /// </summary>
+    public long? CurrentValue { get; init; }
+
+    /// <summary>
+    /// The number an apply writes that does not say one: the one in place, else the one chosen before, else the recommended
+    /// one. Null for a tweak without a number.
+    /// </summary>
+    public long? NextValue { get; init; }
 }
 
 public sealed record ApplyOptions
@@ -103,6 +115,14 @@ public sealed record ApplyOptions
 
     /// <summary>The change is applied again after a reset: its backup keeps the run it was made in.</summary>
     public bool Reapplies { get; init; }
+
+    /// <summary>
+    /// The numbers the user chose, by tweak id (<see cref="TweakDefinition.Value"/>). A tweak that is not named keeps the
+    /// number it has (<see cref="TweakStatus.NextValue"/>). One outside the range is refused, never changed to the nearest.
+    /// </summary>
+    public IReadOnlyDictionary<string, long> Values { get; init; } = NoValues;
+
+    public static readonly IReadOnlyDictionary<string, long> NoValues = new Dictionary<string, long>();
 }
 
 /// <summary>
@@ -144,6 +164,9 @@ public sealed record ApplyResult(ApplyOutcome Outcome, IReadOnlyList<ChangeLine>
 
     /// <summary><see cref="Error"/> in the window's language, where the reason is one Tunero knows.</summary>
     public string? ErrorIn(string lang) => !LeftChanged && Failures is [{ Text: { } text }] ? Docs.Labels.Current.Render(lang, text) : Error;
+
+    /// <summary>The number that was written, for a tweak that has one.</summary>
+    public long? Value { get; init; }
 }
 
 public sealed record BatchItemResult(TweakDefinition Tweak, ApplyResult Result);
@@ -347,8 +370,11 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         var recommended = state is TweakState.NotApplied or TweakState.Partial or TweakState.RevertedByWindows
                           && t.RecommendWhen?.Evaluate(facts) == true && blocks.Count == 0;
         var backup = BackupOf(t.Id, view);
+        var number = t.Value is null || state == TweakState.NotApplicable ? null : NumberNow(t);
         return new TweakStatus(t, state, impact, effects, reason, recommended, blocks, backup is not null)
         {
+            CurrentValue = number,
+            NextValue = NextNumber(t, number, backup),
             LeftAsIs = state == TweakState.RevertedByWindows && backup?.LeftAt is not null,
             WhyNot = state == TweakState.NotApplicable ? WhyNotApplicable(t, facts) : null,
             IgnoredByEdge = t.IgnoredInMicrosoftProfile && facts.Get("edge.microsoftProfile") is true,
@@ -417,7 +443,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     {
         if (!AppliesTo(t, facts)) return TweakState.NotApplicable;
         using var hold = HoldHives(t);
-        var actions = Expand(t);
+        var actions = Expand(t, view);
         if (view is not null) view.Expanded[t.Id] = actions;
         var states = actions.Select(a => SafeState(a)).ToList();
         var supported = states.Where(s => s != ActionState.Unsupported).ToList();
@@ -637,6 +663,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         if (!AppliesTo(t, facts)) blocks.Add(new Block("block.notApplicable"));
         else if (IsLeftToPolicy(t, facts, view)) blocks.Add(new Block(PolicyBlock));
         blocks.AddRange(LastingBlocks(t, facts));
+        if (options.Values.TryGetValue(t.Id, out var wanted) && t.Value?.Accepts(wanted) != true) blocks.Add(ValueRefused(t, wanted));
         // A guard whose facts could not be read (a probe failed) fails closed: the danger it guards against may be there.
         if (t.BlockedWhen.Any(c => !c.CanEvaluate(facts)) && blocks.Count == 0) blocks.Add(new Block("block.cannotCheck"));
         if (t.AntiCheatSensitive && facts.Get("anticheat.strict") is true && !options.AcknowledgeAntiCheat)
@@ -779,6 +806,8 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     {
         // A change made in the middle of a search would falsify its answers, and one it turned off must not come back early.
         if (SearchRuns) return new ApplyResult(ApplyOutcome.Blocked, [], Blocks: [new Block(SearchBlock)]);
+        // From here on it is the tweak with its number: the policy check too compares with what is really to be written.
+        if (t.Value is not null) t = options.Values.TryGetValue(t.Id, out var wanted) && t.Value.Accepts(wanted) ? t.WithValue(wanted) : WithNumber(t, null);
         var blocks = Preflight(t, facts, options);
         if (blocks.Count > 0) return new ApplyResult(ApplyOutcome.Blocked, [], Blocks: blocks);
 
@@ -858,6 +887,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         }
 
         NoteRun(backup, options);
+        backup.Value = t.WrittenValue;
         var saved = RecordApplied(t, backup, done, pendingUndo);
 
         // The data lets the Changes page show the line in the UI language; the message stays English for the log file.
@@ -866,7 +896,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
 
         // Verify: re-read every action. "afterRestart" tweaks are confirmed on the next scan after a reboot.
         var ineffective = t.Verify != "afterRestart" && done.Any(a => !a.TakesEffectAfterRestart && SafeState(a) != ActionState.Applied);
-        return new ApplyResult(ineffective ? ApplyOutcome.AppliedIneffective : ApplyOutcome.Applied, changes, BackupNotUpdated: !saved);
+        return new ApplyResult(ineffective ? ApplyOutcome.AppliedIneffective : ApplyOutcome.Applied, changes, BackupNotUpdated: !saved) { Value = t.WrittenValue };
     }
 
     /// <summary>Notes the run in the backup; a change applied again after a reset stays in the run that made it.</summary>
@@ -1176,7 +1206,9 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
                 // Not for a change that takes effect after a restart while the restart is pending (the running value is
                 // still the old one), nor for backups of version 0.4.0 and older, which stored that old value as applied.
                 var waitsForRestart = a.TakesEffectAfterRestart && (pending || entry.Applied?.SameAs(entry.Original) == true);
-                var outcome = a.RestoreIfUnchanged(ctx, entry.Original, waitsForRestart ? null : entry.Applied);
+                // Another number inside the range is still this change, whoever set it: the first original comes back.
+                var ownNumber = current.GetValueOrDefault(entry.TargetKey) is { } asked && t.Value?.TargetOf(asked) is not null && SafeState(asked) == ActionState.Applied;
+                var outcome = a.RestoreIfUnchanged(ctx, entry.Original, waitsForRestart || ownNumber ? null : entry.Applied);
                 if (outcome == RestoreOutcome.ChangedSince)
                 {
                     skipped.Add(entry.Description);
@@ -1527,11 +1559,50 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     public static bool WritesDefaultProfile(TweakDefinition t) => t.Actions.OfType<RegistryAction>().Any(a => a.Hive == Hive.DefaultUser);
 
     /// <summary>The tweak's actions for this PC: templates expand to their targets (<see cref="TweakAction.Expand"/>).</summary>
-    public IReadOnlyList<TweakAction> Expand(TweakDefinition t)
+    public IReadOnlyList<TweakAction> Expand(TweakDefinition t) => Expand(t, null);
+
+    private IReadOnlyList<TweakAction> Expand(TweakDefinition t, BackupView? view)
     {
         var x = new ExpansionContext(ctx);
-        return t.Actions.SelectMany(a => a.Expand(x)).ToList();
+        return WithNumber(t, view).Actions.SelectMany(a => a.Expand(x)).ToList();
     }
+
+    // ---------------- the number of a tweak ----------------
+
+    /// <summary>
+    /// The tweak with the number that counts for it on this PC (<see cref="NextNumber"/>), so everything that compares or
+    /// writes its actions takes a number the user chose for what it is: the change itself, in place. A tweak without a number,
+    /// and one whose number was chosen already, stay as they are.
+    /// </summary>
+    private TweakDefinition WithNumber(TweakDefinition t, BackupView? view)
+    {
+        if (t.Value is null || t.HasChosenValue) return t;
+        var now = NumberNow(t);
+        var backup = now is { } n && t.Value.Accepts(n) ? null : BackupOf(t.Id, view);
+        return NextNumber(t, now, backup) is { } next && next != t.WrittenValue ? t.WithValue(next) : t;
+    }
+
+    private static long? NextNumber(TweakDefinition t, long? now, TweakBackup? backup) => t.Value is not { } value ? null
+        : now is { } n && value.Accepts(n) ? n
+        : backup?.Value is { } chosen && value.Accepts(chosen) ? chosen
+        : t.WrittenValue;
+
+    /// <summary>The number the PC has now where <paramref name="t"/> keeps its own; null when there is none or it cannot be read.</summary>
+    private long? NumberNow(TweakDefinition t) =>
+        t.Value is { } value && t.Actions.Find(value.Targets[0].Is) is { } action && SafeRead(action) is { Existed: true, Data: { } data } ? ValueTarget.Parse(data) : null;
+
+    /// <summary>The numbers in place now, by tweak id: only of tweaks that have one, and only a number inside their range.</summary>
+    public IReadOnlyDictionary<string, long> ValuesOf(IEnumerable<TweakDefinition> tweaks) =>
+        tweaks.DistinctBy(t => t.Id).Select(t => (t.Id, t.Value, Now: NumberNow(t))).Where(x => x.Now is { } now && x.Value!.Accepts(now))
+            .ToDictionary(x => x.Id, x => x.Now!.Value, StringComparer.Ordinal);
+
+    /// <summary>The block reasons of a number that is not taken.</summary>
+    public const string ValueBlock = "block.valueOutOfRange", NoValueBlock = "block.noValue";
+
+    /// <summary>Why <paramref name="value"/> is not taken for <paramref name="t"/>: it has no number to choose, or this one is outside the range.</summary>
+    public static Block ValueRefused(TweakDefinition t, long value) => t.Value is { } range
+        ? new Block(ValueBlock, string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{value} ({range.Min}-{range.Max})"))
+        : new Block(NoValueBlock);
 
     /// <summary>When Windows started; tests set it.</summary>
     internal Func<DateTimeOffset> BootTime { get; set; } = () => DateTimeOffset.Now - TimeSpan.FromMilliseconds(Environment.TickCount64);

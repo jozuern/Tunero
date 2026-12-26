@@ -78,6 +78,21 @@ public sealed partial class TweakCatalog
             yield return $"{t.Id}: seen working on {proven}, but without effect from {broken} on";
         if (t.IgnoredInMicrosoftProfile && !t.Actions.OfType<Actions.RegistryAction>().Any(a => a.Path.Contains(@"\Policies\Microsoft\Edge", StringComparison.OrdinalIgnoreCase)))
             yield return $"{t.Id}: ignoredInMicrosoftProfile is for Edge policies";
+        foreach (var problem in ValueProblems(t)) yield return problem;
+    }
+
+    /// <summary>The range decides what a file or the command line may write: a mistake in it is caught before anything uses it.</summary>
+    private static IEnumerable<string> ValueProblems(TweakDefinition t)
+    {
+        if (t.Value is not { } v) yield break;
+        if (v.Min < 0 || v.Max <= v.Min || v.Max > uint.MaxValue || v.Step < 1 || v.Step > v.Max - v.Min) yield return $"{t.Id}: {v.Min} to {v.Max} in steps of {v.Step} is no range";
+        if (v.Windows is { } windows && v.Accepts(windows)) yield return $"{t.Id}: Windows' own number {windows} is in the range, so an untouched PC would read as changed";
+        if (!t.Sources.Contains(v.Source)) yield return $"{t.Id}: the source of the range is not one of the tweak's sources";
+        if (v.Targets.Count == 0) yield return $"{t.Id}: nothing holds the number";
+        var recommended = t.RecommendedValue;
+        if (recommended is not { } number || !v.Accepts(number)) yield return $"{t.Id}: what the actions write is not in the range";
+        else if (v.Targets.Any(target => t.Actions.Count(target.Is) != 1 || ValueTarget.NumberOf(t.Actions.Find(target.Is)!) != target.For(number)))
+            yield return $"{t.Id}: the actions do not write the numbers the targets say";
     }
 
     [System.Text.RegularExpressions.GeneratedRegex("^ms-settings:[a-z][a-z-]*$")]

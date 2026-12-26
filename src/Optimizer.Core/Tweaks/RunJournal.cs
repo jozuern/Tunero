@@ -15,6 +15,9 @@ public sealed record PlannedChange(string TweakId)
 
     /// <summary>JSON of the definition of a change built at run time (<see cref="TweakBackup.Definition"/>), to finish the run.</summary>
     public string? Definition { get; init; }
+
+    /// <summary>The number the user chose for it (<see cref="ApplyOptions.Values"/>); null when none was named.</summary>
+    public long? Value { get; init; }
 }
 
 /// <summary>A run of changes as it is stored while it goes on (run.json).</summary>
@@ -37,6 +40,9 @@ public sealed record InterruptedRun(RunKind Kind, DateTimeOffset Started, IReadO
 {
     /// <summary>The one it was cut off in: part of it may be written. Counted in <see cref="NotDone"/> too.</summary>
     public PlannedChange? HalfDone { get; init; }
+
+    /// <summary>The numbers of the changes that are not done, for <see cref="ApplyOptions.Values"/> when the run is finished.</summary>
+    public IReadOnlyDictionary<string, long> Values => NotDone.Where(c => c.Value is not null).DistinctBy(c => c.TweakId).ToDictionary(c => c.TweakId, c => c.Value!.Value, StringComparer.Ordinal);
 
     public int Total => Done.Count + NotDone.Count;
 }
@@ -71,7 +77,8 @@ public static class RunJournal
     /// The note of a run that starts. The caller holds the change lock, so a note that is there already is of a run that was
     /// cut off, and no window has asked about it yet.
     /// </summary>
-    internal static Entry Begin(BackupStore store, RunKind kind, IEnumerable<TweakDefinition> tweaks, Func<string, bool> inCatalog)
+    /// <param name="values">The numbers of an apply (<see cref="ApplyOptions.Values"/>).</param>
+    internal static Entry Begin(BackupStore store, RunKind kind, IEnumerable<TweakDefinition> tweaks, Func<string, bool> inCatalog, IReadOnlyDictionary<string, long>? values = null)
     {
         SetAside(store);
         var entry = new Entry(store, new RunState
@@ -81,6 +88,7 @@ public static class RunJournal
             {
                 Page = t.DocId == t.Id ? null : t.DocId, Subject = t.Subject,
                 Definition = inCatalog(t.Id) ? null : JsonSerializer.Serialize(t, TweakCatalog.JsonOptions),
+                Value = values is not null && values.TryGetValue(t.Id, out var number) ? number : t.HasChosenValue ? t.WrittenValue : null,
             }).ToList(),
         });
         entry.Write();

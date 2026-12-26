@@ -535,6 +535,15 @@
       "risk": "safe",
       "scope": "user",
       "signOut": true,
+      "value": {
+        "min": 20,
+        "max": 200,
+        "step": 10,
+        "unit": "files",
+        "windows": 15,
+        "source": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/context-menus-shortened-select-over-15-files",
+        "targets": [ { "name": "MultipleInvokePromptMinimum" } ]
+      },
       "actions": [
         {
           "type": "registry",

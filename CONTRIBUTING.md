@@ -120,13 +120,17 @@ Reset to defaults deletes that file.
 
 ## Changes file and JSON result
 
-The changes file of Export (`ChangeTransfer`, `.tunero.json`) names only ids and keys, never a path or a command: what an
-entry does is in the signed exe, and an import checks every entry against this PC. The one part with values is `power`: numbers of power
-plan settings, taken only where this PC's Windows has the setting and lists the value for it. `kind`, `format` (1), `appVersion`,
+The changes file of Export (`ChangeTransfer`, `.tunero.json`) names only ids and keys, never a path or a command, and of values
+only numbers: what an entry does is in the signed exe, and an import checks every entry against this PC, the number of a tweak
+against the range in the catalog, and the number of a power plan setting against what this PC's Windows lists for it.
+`kind`, `format` (1), `appVersion`,
 `windowsBuild`, `created`, `tweaks` and `priorities` are always there; `apps`, `services`, `startup`, `existing` (settings that were
-on without Tunero), `installed` (winget ids), `power` (settings of the power plan that were changed one by one: `group`, `setting`, `battery`,
-`value`) and `profile` only when they were exported. An older version reads the file and ignores the
-parts it does not know (before 2.0: `existing`, `installed`, `power` and `profile`). A file with a higher `format` is refused. An installed program is offered for the import only with an id
+on without Tunero), `installed` (winget ids), `power` (settings of the power plan that were changed one by one: `group`, `setting`,
+`battery`, `value`), `profile`, `values` and `existingValues` only when there is something for them. Versions
+before 2.0 read the file and ignore `existing` and what follows it. `values` holds the number of each change that has one
+(`"updates.qualityUpdatesWeekLater": 14`). A change with another number than the recommended one stands only there and not in
+`tweaks`, because an older version would set the recommended number for it; `existingValues` is the same for `existing`. A file with a
+higher `format` is refused. An installed program is offered for the import only with an id
 that passes `Winget.IsSafeId`, and one that is not in `apps.json` is marked as not reviewed and not ticked.
 
 `--json` writes the `--log` file of a command line run as JSON (`CliReport`). Scripts may rely on it: `format` goes up when a field or
@@ -143,7 +147,7 @@ a word changes its meaning or goes away; new fields and words can come without t
 `result` is with `--status` the state (`applied`, `notApplied`, `partial`, `notApplicable`, `unsupported`, `appliedIneffective`,
 `revertedByWindows`, `enforcedByPolicy`, `pendingRestart`, `undoPendingRestart`), with `--plan` `wouldApply`, `wouldRemove`, `blocked`, `needsApp`
 or `skipped`, and after a run `applied`, `appliedIneffective`, `failed`, `blocked`, `nothingToDo`, `needsRestorePointDecision`, `removed`, `undone`, `notUndone`, `needsApp` or `skipped`.
-Where they apply, an entry also has `reason` (why it was skipped: `alreadySet`, `notForThisPc`, `notOnThisPc`, `notAllowed`, `setByPolicy`, `unknown`, `noWinget`),
+Where they apply, an entry also has `reason` (why it was skipped: `alreadySet`, `notForThisPc`, `notOnThisPc`, `notAllowed`, `setByPolicy`, `unknown`, `noWinget`, `valueNotAllowed`),
 `needs` (what keeps a change for the app: `preview`, `expert`, `boot`, `antiCheat`, `notReversible`, `caution`: a power plan setting with a consequence people do not expect, which `text` names), `text` (for people), `restart`,
 `byTunero` and `windowsDefault` (`same`, `different`, `unknown`), and `left`: true for a change that was turned back and
 that the user leaves that way.
@@ -222,6 +226,7 @@ The app is WPF with WPF-UI and nothing else (no WinForms, WebView2 or WinUI insi
 7. Optional fields, checked when the catalog loads (`TweakCatalog.TraitProblems`), by the docs lint and by `CatalogTraitsTests`:
    - `settingsUri`: the page of Windows Settings with the same or the nearest switch, from [Microsoft's list](https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-settings). Every tweak that needs an edition of Windows or the User Choice Protection Driver off has one, or stands in the test's list of those without a switch.
    - `canAffect` (what can stop working: `input`, `sound`, `gameStart` and so on, enum `Symptom`) and `touches` (`capture`, `audio`, `usb`, `overlay`): only what the trade-offs on the page say. The lint looks for the words of each value in that section (`DocLint.CheckSideEffects`). A change built in code (a fix, a service, a startup entry) has its `canAffect` in `Tweaks/SideEffects.cs`, by its page.
+   - `value`: the number the user may choose, for a tweak that writes one (`TweakValue`): `min`, `max`, `step` (of the buttons in the window), `unit` (labels `value.<unit>`, `.range` and `.name`), `windows` (Windows' own number where a source states it), `source` (states the range; also in `sources`) and `targets`, the registry values or system parameters that hold it (the first is read, `add` and `wrap` give the ones that follow from it). The recommended number is what the actions write. The range goes only as far as the title stays true and never includes Windows' number: any number in it counts as on, whoever set it. Both pages name the range (`TweakValueTests`).
    - `provenOn` (`{ "build": 26300, "revision": 9550, "date": "2026-10-11" }`): the Windows version of the test in `proof`. `brokenFrom` (`{ "build": 26300, "revision": 9974 }`): from this version on the tweak has no effect. It is then no longer offered, reads as applied without effect where it is on, and can still be undone.
    - `ignoredInMicrosoftProfile`: an Edge policy that Microsoft's page lists as not applying to a profile signed in with a Microsoft account; both pages say so too.
 8. A change after which Windows deletes something of the user is `"reversibility": "permanent"` and no profile recommends it (`WhatDeletesUserDataIsPermanent` has the reviewed list; a page that speaks of deleting has to be added to one of its two lists).

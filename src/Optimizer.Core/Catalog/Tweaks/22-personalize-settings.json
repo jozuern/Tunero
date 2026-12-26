@@ -793,6 +793,15 @@
       },
       "risk": "safe",
       "scope": "user",
+      "value": {
+        "min": 0,
+        "max": 350,
+        "step": 50,
+        "unit": "milliseconds",
+        "windows": 400,
+        "source": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow",
+        "targets": [ { "name": "menuShowDelay" } ]
+      },
       "actions": [
         {
           "type": "systemParameter",
@@ -801,7 +810,8 @@
         }
       ],
       "sources": [
-        "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow"
+        "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow",
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc978617(v=technet.10)"
       ]
     },
     {
@@ -817,6 +827,15 @@
       },
       "risk": "safe",
       "scope": "user",
+      "value": {
+        "min": 50,
+        "max": 350,
+        "step": 50,
+        "unit": "milliseconds",
+        "windows": 400,
+        "source": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow",
+        "targets": [ { "name": "mouseHoverTime" } ]
+      },
       "actions": [
         {
           "type": "systemParameter",
@@ -825,7 +844,9 @@
         }
       ],
       "sources": [
-        "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow"
+        "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow",
+        "https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-trackmouseevent",
+        "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-settimer"
       ]
     },
     {

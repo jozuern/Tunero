@@ -16,14 +16,14 @@ public class SystemParameterActionTests
     public async Task TimingIsSetAndTheEarlierValueComesBack(string id, SystemParameter parameter, uint value)
     {
         using var fx = new EngineFixture();
-        fx.SystemParameters.Values[parameter] = 250; // the user had set something of their own
+        fx.SystemParameters.Values[parameter] = 600; // the user had set something of their own, slower than Windows
         var t = TweakCatalog.Current.Tweaks.Single(x => x.Id == id);
         Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(t, Facts, Options)).Outcome);
         Assert.Equal(value, fx.SystemParameters.Values[parameter]);
         Assert.Equal(TweakState.Applied, fx.Engine.Detect(t, Facts).State);
 
         Assert.True(fx.Engine.Revert(t).Success);
-        Assert.Equal(250u, fx.SystemParameters.Values[parameter]);
+        Assert.Equal(600u, fx.SystemParameters.Values[parameter]);
     }
 
     /// <summary>

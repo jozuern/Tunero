@@ -132,7 +132,41 @@ public sealed class TweakDefinition
     public bool Hidden { get; init; }
 
     public AppliesTo AppliesTo { get; init; } = new();
-    public required List<TweakAction> Actions { get; init; }
+
+    public required List<TweakAction> Actions { get => _actions; init => _actions = value; }
+    private List<TweakAction> _actions = [];
+
+    /// <summary>The number of this tweak that the user may choose; null for a tweak that is only on or off.</summary>
+    public TweakValue? Value { get; init; }
+
+    /// <summary>The number Tunero recommends: the one the catalog's actions write.</summary>
+    [JsonIgnore]
+    public long? RecommendedValue => Value is null ? null : _recommended ?? WrittenValue;
+    private long? _recommended;
+
+    /// <summary>The number the actions of this definition write: the recommended one, or the one of <see cref="WithValue"/>.</summary>
+    [JsonIgnore]
+    public long? WrittenValue => Value is { Targets: [var first, ..] } && Actions.Find(first.Is) is { } a ? ValueTarget.NumberOf(a) : null;
+
+    /// <summary>The number was chosen with <see cref="WithValue"/>, so nothing replaces it by the one that is set on the PC.</summary>
+    [JsonIgnore]
+    internal bool HasChosenValue { get; private set; }
+
+    /// <summary>
+    /// The same tweak writing <paramref name="value"/>. The id and everything else stay: on the PC it is one change, with one
+    /// backup, whatever the number.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The tweak takes no number, or not this one (<see cref="TweakValue.Accepts"/>).</exception>
+    public TweakDefinition WithValue(long value)
+    {
+        if (Value?.Accepts(value) != true) throw new ArgumentOutOfRangeException(nameof(value), value, $"{Id} does not take this number");
+        var copy = (TweakDefinition)MemberwiseClone();
+        copy._recommended = RecommendedValue;
+        copy._actions = [.. Actions.Select(a => Value.TargetOf(a) is { } target ? a.WithNumber(target.For(value)) : a)];
+        copy.HasChosenValue = true;
+        return copy;
+    }
+
     public List<string> ConflictsWith { get; init; } = [];
     public List<Condition> BlockedWhen { get; init; } = [];
     public Condition? RecommendWhen { get; init; }

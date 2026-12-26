@@ -108,7 +108,7 @@ public sealed class HistoryRecorder(HistoryStore? store, string app, string wind
                 _ => null,
             };
             if (result is not { } known) continue;
-            records.Add((again ? For(new ReapplyRecord { Tweak = t.Id }, t) : For(new ChangeRecord { Tweak = t.Id }, t)) with { Result = known, Error = Error(r.Error), Failures = Failures(r.Failures) });
+            records.Add((again ? For(new ReapplyRecord { Tweak = t.Id }, t) : For(new ChangeRecord { Tweak = t.Id }, t)) with { Result = known, Error = Error(r.Error), Failures = Failures(r.Failures), Value = r.Value });
         }
         // A change that fails at every sign-in is one line, not one a day.
         if (again && Current?.Source == HistorySource.SignInTask && records.Exists(Failed))
