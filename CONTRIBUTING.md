@@ -143,7 +143,7 @@ a word changes its meaning or goes away; new fields and words can come without t
 `revertedByWindows`, `enforcedByPolicy`, `pendingRestart`, `undoPendingRestart`), with `--plan` `wouldApply`, `wouldRemove`, `blocked`, `needsApp`
 or `skipped`, and after a run `applied`, `appliedIneffective`, `failed`, `blocked`, `nothingToDo`, `needsRestorePointDecision`, `removed`, `undone`, `notUndone`, `needsApp` or `skipped`.
 Where they apply, an entry also has `reason` (why it was skipped: `alreadySet`, `notForThisPc`, `notOnThisPc`, `notAllowed`, `setByPolicy`, `unknown`, `noWinget`),
-`needs` (what keeps a change for the app: `preview`, `expert`, `boot`, `antiCheat`, `notReversible`), `text` (for people), `restart`,
+`needs` (what keeps a change for the app: `preview`, `expert`, `boot`, `antiCheat`, `notReversible`, `caution`: a power plan setting with a consequence people do not expect, which `text` names), `text` (for people), `restart`,
 `byTunero` and `windowsDefault` (`same`, `different`, `unknown`), and `left`: true for a change that was turned back and
 that the user leaves that way.
 

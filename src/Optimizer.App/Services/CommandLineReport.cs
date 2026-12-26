@@ -5,6 +5,7 @@ using Optimizer.Core.Actions;
 using Optimizer.Core.Backup;
 using Optimizer.Core.Docs;
 using Optimizer.Core.Platform;
+using Optimizer.Core.Power;
 using Optimizer.Core.Tweaks;
 
 namespace Optimizer.App.Services;
@@ -26,7 +27,7 @@ internal sealed record CliItem(string Part, string Id, string Title, string Resu
     /// <summary>Why it is left out: the name of the <see cref="SkipReason"/>.</summary>
     public string? Reason { get; init; }
 
-    /// <summary>What keeps a change for the app: preview, expert, boot, antiCheat, notReversible.</summary>
+    /// <summary>What keeps a change for the app: preview, expert, boot, antiCheat, notReversible, caution.</summary>
     public IReadOnlyList<string>? Needs { get; init; }
 
     public string? Text { get; init; }
@@ -92,6 +93,7 @@ internal sealed class CliReport(string command)
         if (t.IsBootCritical) needs.Add("boot");
         if (t.AntiCheatSensitive) needs.Add("antiCheat");
         if (t.Reversibility != Reversibility.Reversible) needs.Add("notReversible");
+        if (PowerSettings.CautionsOf(t).Count > 0) needs.Add("caution");
         return needs;
     }
 
@@ -107,8 +109,10 @@ internal sealed class CliReport(string command)
     public void NeedsApp(TweakDefinition t)
     {
         var title = ChangeRunner.TitleOf(t, Loc.Instance.Language);
-        Lines.Add(Loc.Instance.Format("Cli_NeedsApp", title));
-        Items.Add(new CliItem("change", t.Id, title, "needsApp") { Needs = NeedsOf(t) });
+        // The other reasons are a property of the change; this one is about its value, so it is said in words.
+        var caution = PowerSettings.CautionsOf(t) is [var c, ..] ? Labels.Current.Get(Loc.Instance.Language, c.TextKey) : null;
+        Lines.Add(Loc.Instance.Format("Cli_NeedsApp", caution is null ? title : $"{title}. {caution}"));
+        Items.Add(new CliItem("change", t.Id, title, "needsApp") { Needs = NeedsOf(t), Text = caution });
     }
 
     public void Skipped(SkippedEntry s)
@@ -143,11 +147,11 @@ internal sealed record CliAllow(bool Preview = false, bool Expert = false, bool 
     }
 
     /// <summary>
-    /// Whether the switch covers this change. Three kinds stay in the app whatever it says, because somebody has to see what they
-    /// risk: changes to the boot configuration, changes that can keep a game's anti-cheat from starting, and changes that
-    /// delete data for good.
+    /// Whether the switch covers this change. Four kinds stay in the app whatever it says, because somebody has to see what they
+    /// risk: changes to the boot configuration, changes that can keep a game's anti-cheat from starting, changes that
+    /// delete data for good, and power plan settings with a consequence people do not expect (no password after sleep).
     /// </summary>
     public bool Covers(TweakDefinition t) =>
-        !t.IsBootCritical && !t.AntiCheatSensitive && t.Reversibility == Reversibility.Reversible
+        !t.IsBootCritical && !t.AntiCheatSensitive && t.Reversibility == Reversibility.Reversible && PowerSettings.CautionsOf(t).Count == 0
         && (Preview || !t.Preview) && (Expert || t.EffectiveRisk != Risk.Expert);
 }

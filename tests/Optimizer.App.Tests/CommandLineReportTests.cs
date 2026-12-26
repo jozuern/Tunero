@@ -9,6 +9,7 @@ using Optimizer.Core.Catalog;
 using Optimizer.Core.Debloat;
 using Optimizer.Core.Docs;
 using Optimizer.Core.Platform;
+using Optimizer.Core.Power;
 using Optimizer.Core.Tests;
 using Optimizer.Core.Tweaks;
 
@@ -51,7 +52,7 @@ public sealed class CommandLineReportTests : IDisposable
         Assert.Equal((new CliAllow(Expert: true), "all"), CliAllow.Parse("expert,all"));
     }
 
-    /// <summary>A change that is both needs both names, and three kinds are never covered.</summary>
+    /// <summary>A change that is both needs both names, and some kinds are never covered.</summary>
     [Fact]
     public void AllowNeverCoversWhatSomebodyHasToSee()
     {
@@ -160,6 +161,45 @@ public sealed class CommandLineReportTests : IDisposable
         Assert.Contains(("removedApp", "Contoso.Notes", "removed"), Short(report));
         // Programs to install stay with the app, whatever the switch says.
         Assert.DoesNotContain(_fx.Pc.Processes.Calls, c => c.Contains("Vendor.App", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// A file that turns off the password after sleep: nobody sees a question on the command line, so the run leaves the setting
+    /// to the app and says what it means. No name of --allow lets it through.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task APowerSettingWithAConsequenceStaysInTheApp(bool everything)
+    {
+        var allow = everything ? new CliAllow(true, true, true) : new CliAllow();
+        var power = PowerSettings.Read(_fx.Pc.Power, _fx.Pc.PowerSettings, TweakCatalog.Current, "en")!;
+        var password = power.Settings.Single(s => s.Info.Id == FakePowerSettings.Password).Info;
+        var file = new TransferFile(ChangeTransfer.FileKind, 1, "", "", DateTimeOffset.Now, [], [])
+        {
+            Power = [new(password.Group, password.Id, Battery: false, 0), new(FakePowerSettings.Processor, FakePowerSettings.Boost, Battery: false, 2)],
+        };
+        var plan = ChangeTransfer.Plan(file, TweakCatalog.Current, _fx.Host.Facts, new HashSet<string>(), new TransferTargets(null, null, null) { Power = power });
+        var (off, boost) = (PowerSettings.IdFor(password, battery: false), Assert.Single(plan.Together).Id);
+        var caution = Labels.Current.Get(Loc.Instance.Language, "powerCaution.noPassword");
+
+        var planned = new CliReport("--plan");
+        CommandLineApply.Describe(plan, allow, _ => null, planned);
+        Assert.Equal([("change", boost, "wouldApply"), ("change", off, "needsApp")], Short(planned));
+
+        var before = _fx.Pc.Power.ReadAc(_fx.Pc.Power.Active, password.Group, password.Id);
+        var applied = new CliReport("--apply");
+        Assert.Equal(CommandLineApply.Done, await Apply(plan, allow, applied));
+        Assert.Equal([("change", boost, "applied"), ("change", off, "needsApp")], Short(applied));
+        Assert.Equal(before, _fx.Pc.Power.ReadAc(_fx.Pc.Power.Active, password.Group, password.Id));
+        Assert.False(_fx.Services.Store.Exists(off));
+
+        foreach (var report in new[] { planned, applied })
+        {
+            Assert.Equal(["caution"], report.Items[1].Needs);
+            Assert.Equal(caution, report.Items[1].Text);
+            Assert.Contains(report.Lines, l => l.EndsWith(caution, StringComparison.Ordinal));
+        }
     }
 
     /// <summary>What Windows says ends with a period of its own; the sentence around it has one period.</summary>
