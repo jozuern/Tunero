@@ -148,7 +148,7 @@ public partial class ConfirmWindow : FluentWindow
         .OrderBy(r => r.Unchanged)
         .ToList();
 
-    private static bool InWords(ChangeLine c) => c.Label?.Key is not null;
+    internal static bool InWords(ChangeLine c) => c.Label?.Key is { } key && !key.StartsWith("target.registry", StringComparison.Ordinal);
 
     /// <summary>The button with the focus when the dialog opens: the one Enter presses, Cancel where nothing takes Enter.</summary>
     private Wpf.Ui.Controls.Button StartButton => ApplyButton.IsDefault && ApplyButton.IsEnabled ? ApplyButton : CancelButton;

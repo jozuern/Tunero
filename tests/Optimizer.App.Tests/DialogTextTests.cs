@@ -348,6 +348,17 @@ public sealed class DialogTextTests
         public Task<bool> CreateAsync(string description) => throw new NotSupportedException();
     }
 
+    /// <summary>A registry value is a path in every row of the table, also where only bits, one part or the whole key change.</summary>
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("target.registryBits", false)]
+    [InlineData("target.registryToken", false)]
+    [InlineData("target.registryKey", false)]
+    [InlineData("target.service", true)]
+    [InlineData("target.powerMode", true)]
+    public void RegistryPathsKeepTheFontOfPaths(string? key, bool words) =>
+        Assert.Equal(words, ConfirmWindow.InWords(new ChangeLine("HKCU\\Key\\Value", "0", "1", new TargetText { Key = key, Args = ["x"] })));
+
     /// <summary>Every value already set: the blue bar alone says it, without red reasons it cannot be applied or warnings.</summary>
     [Fact]
     public void AConfirmationWithNothingToApplyShowsNoBlocksOrWarnings()
