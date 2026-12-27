@@ -80,20 +80,20 @@ public sealed class StartPageViewTests(RealWindow real)
         var view = View(window);
         string[] Heads() => [.. Shown<SortHead>(view).Select(h => h.Key)];
         window.Width = 1040;
-        await Settle();
+        await StandsStill(view);
         var narrow = Heads();
         Assert.Contains("Name", narrow);
         Assert.Contains("On", narrow);
         Assert.DoesNotContain("Signature", narrow);
         window.Width = 2200;
-        await Settle();
+        await StandsStill(view);
         var wide = Heads();
         Assert.Equal(["Name", "About", "Publisher", "State", "Start", "Impact", "Signature", "On"], wide);
         // With more rows than fit: the scroll bar takes its width from the heads as well.
         foreach (var width in new[] { 1040.0, 1300, 1600, 2200 })
         {
             window.Width = width;
-            await Settle();
+            await StandsStill(view);
             Assert.Contains(Shown<System.Windows.Controls.Primitives.ScrollBar>(view), b => b.Orientation == Orientation.Vertical);
             var row = RowOf(window, "Discord");
             var name = Shown<System.Windows.Controls.TextBlock>(row).Single(t => t.Text == "Discord");
@@ -119,7 +119,7 @@ public sealed class StartPageViewTests(RealWindow real)
         foreach (var width in new[] { 1040.0, 1440, 2200 })
         {
             window.Width = width;
-            await Settle();
+            await StandsStill(view);
             var title = Shown<System.Windows.Controls.TextBlock>(view).First(t => t.Text == Loc.Instance["Startup_Title"]).TranslatePoint(new Point(), view).X;
             var card = Shown<Wpf.Ui.Controls.Card>(view).First();
             Assert.Equal(title, card.TranslatePoint(new Point(), view).X, 2.0);

@@ -123,14 +123,14 @@ public sealed class PowerPlanPageTests(RealWindow real)
                 {
                     window.Width = width;
                     fixture.Vm.SelectedItem = open ? model.Rows.OfType<PowerSettingRow>().First() : null;
-                    await Settle();
+                    await StandsStill(table);
                     double Taken(string key) => ((GridLength)table.Resources[key]).Value;
                     var name = table.ActualWidth - 24 - new[] { "Mains", "Battery", "Default", "By" }.Sum(Taken);
                     Assert.True(name >= 200, $"{width} px, details {open}: {name} px for the names of {table.ActualWidth}");
                     if (!battery) Assert.Equal(Visibility.Collapsed, Column("Battery"));
                 }
             (window.Width, fixture.Vm.SelectedItem) = (1700, null);
-            await Settle();
+            await StandsStill(table);
             Assert.Equal(battery ? Visibility.Visible : Visibility.Collapsed, Column("Battery"));
             Assert.Equal((Visibility.Visible, Visibility.Visible), (Column("Default"), Column("By")));
         });

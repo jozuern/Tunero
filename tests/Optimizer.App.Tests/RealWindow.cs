@@ -111,6 +111,24 @@ public sealed class RealWindow : IDisposable
     /// <summary>Waits until the window has nothing left to do.</summary>
     internal static async Task Settle() => await Dispatcher.CurrentDispatcher.InvokeAsync(() => { }, DispatcherPriority.SystemIdle);
 
+    /// <summary>
+    /// After the window's width or its panes changed: the navigation slides for a moment, and what stands beside it changes its
+    /// width with every step. Ends once the width was the same for a fifth of a second.
+    /// </summary>
+    internal static async Task StandsStill(FrameworkElement element)
+    {
+        await Settle();
+        var (width, same) = (element.ActualWidth, 0);
+        for (var i = 0; same < 5; i++)
+        {
+            Assert.True(i < 250, $"the width of {element.GetType().Name} still changes after 10 seconds");
+            await Task.Delay(40);
+            await Settle();
+            same = element.ActualWidth == width ? same + 1 : 0;
+            width = element.ActualWidth;
+        }
+    }
+
     /// <summary>Presses a key as the keyboard does: it goes to what has the focus, through every handler on the way.</summary>
     internal static async Task Press(Key key, ModifierKeys with = ModifierKeys.None)
     {
