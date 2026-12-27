@@ -195,6 +195,9 @@ public sealed record ImportPlan(
     /// <summary>The changes that were on in the other PC without Tunero, by id: listed apart.</summary>
     public IReadOnlySet<string> Existing { get; init; } = new HashSet<string>();
 
+    /// <summary>The active power plan as it was read for the file's settings: the values in place now, and what the new ones mean.</summary>
+    public PowerPlan? Power { get; init; }
+
     /// <summary>What is left out, by name and reason; the counts sum it up.</summary>
     public IReadOnlyList<SkippedEntry> Skipped { get; init; } = [];
 
@@ -503,6 +506,7 @@ public static partial class ChangeTransfer
             Install = [.. install.OrderBy(i => !i.Reviewed).ThenBy(i => i.App.Name, StringComparer.OrdinalIgnoreCase)],
             Profile = profile,
             Existing = existing,
+            Power = targets?.Power,
             Skipped = skipped,
         };
     }

@@ -76,7 +76,7 @@
                     <StackPanel Orientation="Horizontal">
                         <ui:SymbolIcon FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
                             <ui:SymbolIcon.Style>
-                                <Style TargetType="ui:SymbolIcon" BasedOn="{StaticResource {x:Type ui:SymbolIcon}}">
+                                <Style TargetType="ui:SymbolIcon">
                                     <Setter Property="Symbol" Value="ChevronRight20" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsExpanded}" Value="True">

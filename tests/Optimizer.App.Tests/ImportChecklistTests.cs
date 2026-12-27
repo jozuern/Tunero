@@ -84,6 +84,46 @@ public sealed class ImportChecklistTests : IDisposable
         Assert.Equal(Optimizer.Core.Docs.Labels.Current.Get(Loc.Instance.Language, "powerCaution.noPassword"), row.Text);
     }
 
+    /// <summary>
+    /// The way from one PC to another: only with its tick the export takes the settings changed one by one, and the import
+    /// names each with the value it brings and the one in place, under a heading of its own.
+    /// </summary>
+    [Fact]
+    public void PowerPlanSettingsGoAlongWithTheirTickAndAreNamedBeforeTheImport() => SingleThread.Run(async () =>
+    {
+        var pc = _window.App.Pc;
+        pc.PowerSettings.Describes = true;
+        var boost = (pc.Power.Active, FakePowerSettings.Processor, FakePowerSettings.Boost);
+        pc.Power.Ac[boost] = 2;
+        await Vm.ScanAsync();
+        var plan = Optimizer.Core.Power.PowerSettings.Read(pc.Power, pc.PowerSettings, TweakCatalog.Current, "en")!;
+        var change = Optimizer.Core.Power.PowerSettings.Tweak(plan.Settings.Single(s => s.Info.Id == FakePowerSettings.Boost), battery: false, 1)!;
+        await Vm.Runner.ApplyAsync(change);
+        await _window.Settled();
+        Assert.Equal(1u, pc.Power.Ac[boost]);
+
+        Dialogs.SaveFile = Path.Combine(_folder, "without.json");
+        await Vm.ExportChangesCommand.ExecuteAsync(null);
+        Assert.False(File.Exists(Dialogs.SaveFile));
+        Vm.ExportPower = true;
+        Assert.True(_window.Settings.ExportPower);
+        Dialogs.SaveFile = Dialogs.OpenFile = Path.Combine(_folder, "with.json");
+        await Vm.ExportChangesCommand.ExecuteAsync(null);
+        Assert.Equal([new TransferPower(FakePowerSettings.Processor, FakePowerSettings.Boost, false, 1)], (await ChangeTransfer.ReadFileAsync(Dialogs.OpenFile))!.Power);
+
+        await Vm.Runner.UndoAsync(change);
+        await _window.Settled();
+        Assert.Equal(2u, pc.Power.Ac[boost]);
+        await Vm.ImportChangesCommand.ExecuteAsync(null);
+        await _window.Settled();
+        var group = Assert.Single(Assert.Single(Dialogs.Imports).Groups);
+        Assert.Equal(Loc.Instance["Import_Power"], group.Title);
+        var row = Assert.Single(group.Picks.Rows);
+        Assert.Equal((change.Id, true, Loc.Instance.Format("Import_PowerValue", "Enabled", "Aggressive")), (row.Key, row.IsChecked, row.Text));
+        Assert.Equal(1u, pc.Power.Ac[boost]);
+        Assert.True(HasBackup(change.Id));
+    });
+
     private static string Key(string title) =>
         new[] { "Import_Profile", "Import_Changes", "Import_Existing", "Import_Own", "Import_Install", "Import_Unreviewed", "Import_Remove" }.First(k => Loc.Instance[k] == title);
 

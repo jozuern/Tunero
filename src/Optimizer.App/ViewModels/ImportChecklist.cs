@@ -3,6 +3,7 @@ using Optimizer.App.Services;
 using Optimizer.Core.Backup;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
+using Optimizer.Core.Power;
 using Optimizer.Core.Tweaks;
 
 namespace Optimizer.App.ViewModels;
@@ -55,8 +56,9 @@ public sealed class ImportChecklist : ObservableObject
         ImportRow Change(TweakDefinition t, string text, bool ticked) => new(t.Id, ChangeRunner.TitleOf(t, lang), text, ticked, t);
         if (plan.Profile is { } profile)
             Add("profile", "Import_Profile", "Import_ProfileHint", [new ImportRow(profile.Id, ProfileNames.Of(profile), Loc.Instance[$"ProfileDesc_{profile.Id}"], true, profile)]);
-        Add("changes", "Import_Changes", null, plan.Together.Where(t => !plan.Existing.Contains(t.Id)).Select(t => Change(t, "", true)));
+        Add("changes", "Import_Changes", null, plan.Together.Where(t => !plan.Existing.Contains(t.Id) && !IsPower(t)).Select(t => Change(t, "", true)));
         Add("existing", "Import_Existing", "Import_ExistingHint", plan.Together.Where(t => plan.Existing.Contains(t.Id)).Select(t => Change(t, "", true)));
+        Add("power", "Import_Power", "Import_PowerHint", plan.Together.Where(IsPower).Select(t => Change(t, ValueText(t, plan.Power), true)));
         Add("own", "Import_Own", "Import_OwnHint", plan.OneByOne.Select(t => Change(t, WhyApart(t, expertMode, lang), false)));
         Add("install", "Import_Install", "Import_InstallHint", plan.Install.Where(a => a.Reviewed).Select(a => new ImportRow(a.App.Id, a.App.Name, lang == "de" ? a.App.De : a.App.En, true, a)));
         Add("unreviewed", "Import_Unreviewed", "Import_UnreviewedHint", plan.Install.Where(a => !a.Reviewed).Select(a => new ImportRow(a.App.Id, a.App.Name, "", false, a)));
@@ -101,12 +103,21 @@ public sealed class ImportChecklist : ObservableObject
         };
     }
 
+    private static bool IsPower(TweakDefinition t) => PowerSettings.IsOwn(t.Id);
+
+    /// <summary>The value a power plan setting gets and the one it has: its name alone does not say what the file brings.</summary>
+    private static string ValueText(TweakDefinition t, PowerPlan? plan)
+    {
+        if (plan is null || PowerSettings.TextsOf(plan, t) is not { } texts) return "";
+        return texts.Now is { } now ? Loc.Instance.Format("Import_PowerValue", texts.New, now) : texts.New;
+    }
+
     /// <summary>Why the change has a confirmation of its own: the tags its row on the Tweaks page has.</summary>
     private static string WhyApart(TweakDefinition t, bool expertMode, string lang)
     {
         var preview = Labels.Current.Get(lang, "badge.preview");
         // A power plan setting with a consequence people do not expect: that sentence is the reason.
-        if (Optimizer.Core.Power.PowerSettings.CautionsOf(t) is [var caution, ..]) return Labels.Current.Get(lang, caution.TextKey);
+        if (PowerSettings.CautionsOf(t) is [var caution, ..]) return Labels.Current.Get(lang, caution.TextKey);
         var why = string.Join(", ", TweakItemViewModel.BadgesFor(t, Labels.Current, lang).Where(b => b.Caution || b.Text == preview).Select(b => b.Text));
         return t.EffectiveRisk == Risk.Expert && !expertMode ? string.Join(". ", new[] { why, Loc.Instance["Import_ExpertOff"] }.Where(s => s.Length > 0)) : why;
     }

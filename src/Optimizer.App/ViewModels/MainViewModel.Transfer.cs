@@ -48,13 +48,19 @@ public sealed partial class MainViewModel
         set { _settings.ExportInstalled = value; _settings.Save(); OnPropertyChanged(); }
     }
 
+    public bool ExportPower
+    {
+        get => _settings.ExportPower;
+        set { _settings.ExportPower = value; _settings.Save(); OnPropertyChanged(); }
+    }
+
     [RelayCommand]
     private async Task ExportChangesAsync()
     {
         try
         {
             var (facts, profile, states) = (_state.Facts, Profile, _state.TweakStates);
-            var parts = new ExportParts(ExportApps, ExportServices, ExportStartup, ExportExisting, ExportInstalled);
+            var parts = new ExportParts(ExportApps, ExportServices, ExportStartup, ExportExisting, ExportInstalled, ExportPower);
             // winget needs a few seconds for its list: said, or the button looks dead.
             if (parts.Installed) ShowResult(Loc.Instance["Transfer_ReadingPrograms"]);
             var winget = parts.Installed ? await Apps.TrustedWingetAsync() : null;
@@ -75,7 +81,7 @@ public sealed partial class MainViewModel
             if (_dialogs.PickSaveFile(name, Loc.Instance["Transfer_FileType"], ChangeTransfer.Extension) is not { } path) return;
             var text = ChangeTransfer.Serialize(file);
             await Task.Run(() => SafeDelete.WriteReplacing(path, text));
-            Log.Info("transfer", "exported", new { tweaks = file.Tweaks.Count, priorities = file.Priorities.Count, apps = file.Apps?.Count, services = file.Services?.Count, startup = file.Startup?.Count, existing = file.Existing?.Count, installed = file.Installed?.Count, pcSpecific });
+            Log.Info("transfer", "exported", new { tweaks = file.Tweaks.Count, priorities = file.Priorities.Count, apps = file.Apps?.Count, services = file.Services?.Count, startup = file.Startup?.Count, existing = file.Existing?.Count, installed = file.Installed?.Count, power = file.Power?.Count, pcSpecific });
             ShowResult(string.Join(" ", ExportNotes(file, content).Prepend(Loc.Instance.Format("Transfer_Exported", file.Count, Path.GetFileName(path), pcSpecific)).Append(WhereToKeep(path))),
                 InfoBarSeverity.Success);
         }

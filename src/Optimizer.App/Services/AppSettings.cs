@@ -100,6 +100,9 @@ public sealed class AppSettings
     public bool ExportExisting { get; set; }
     public bool ExportInstalled { get; set; }
 
+    /// <summary>The same for the settings of the power plan that were changed one by one.</summary>
+    public bool ExportPower { get; set; }
+
     /// <summary>An import ran here: Changes shows what is left to do on this PC, also after the restart, until the user closes it.</summary>
     public bool FinishListShown { get; set; }
 

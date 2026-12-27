@@ -3822,7 +3822,7 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Cli_Help_FirstSignIn" xml:space="preserve"><value>Only for install media made with Tunero: the first sign-in on the new PC.</value></data>
   <data name="Cli_Help_BuildMedia" xml:space="preserve"><value>For developers: builds install media from a request file.</value></data>
   <data name="Cli_Help_Profile" xml:space="preserve"><value>Profile for --apply-recommended: gaming, laptopGaming, battery, office, quiet or lowEnd.</value></data>
-  <data name="Cli_Help_Include" xml:space="preserve"><value>Adds parts to --export: apps, services, startup, existing, installed.</value></data>
+  <data name="Cli_Help_Include" xml:space="preserve"><value>Adds parts to --export: apps, services, startup, existing, installed, power.</value></data>
   <data name="Cli_Help_Allow" xml:space="preserve"><value>Lets --apply, --set and --setup do more: preview, expert, and --apply also remove-apps.</value></data>
   <data name="Cli_Help_Uninstall" xml:space="preserve"><value>Opens the window with the question that uninstalls Tunero.</value></data>
   <data name="Cli_Help_NoRestorePoint" xml:space="preserve"><value>Goes on when no restore point can be created.</value></data>
@@ -3994,4 +3994,9 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="PowerPlan_DocValues" xml:space="preserve"><value>Possible values</value></data>
   <data name="PowerPlan_DocIds" xml:space="preserve"><value>Ids for powercfg</value></data>
   <data name="PowerPlan_DocGroup" xml:space="preserve"><value>Group</value></data>
+  <data name="Changes_ExportPower" xml:space="preserve"><value>Power plan settings</value></data>
+  <data name="Changes_ExportPowerHint" xml:space="preserve"><value>Power plan settings: those you changed one by one with Tunero, not those of a tweak. On the other PC they go into the plan that is active there.</value></data>
+  <data name="Import_Power" xml:space="preserve"><value>Settings of the power plan</value></data>
+  <data name="Import_PowerHint" xml:space="preserve"><value>They go into the power plan that is active on this PC.</value></data>
+  <data name="Import_PowerValue" xml:space="preserve"><value>{0} (now: {1})</value></data>
 </root>

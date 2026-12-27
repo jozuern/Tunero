@@ -117,6 +117,22 @@ public sealed class PlaceTests
         Assert.Equal(Page.Hardware, vm.CurrentPage);
     });
 
+    /// <summary>What needs some knowledge of the matter is there in the full view only, in its place among the others.</summary>
+    [Fact]
+    public void DriverDelaysAndPowerPlanAreInTheFullView() => With(full: false, fixture =>
+    {
+        var vm = fixture.Vm;
+        vm.OpenPlace(Place.Tweaks);
+        Assert.DoesNotContain("Section_PowerPlan", vm.Sections.Select(s => s.Section.NameKey));
+        Assert.Contains(Loc.Instance["Section_PowerPlan"], vm.MoreInFullView);
+        vm.FullView = true;
+        Assert.Equal(["PowerSleep_Title", "Section_PowerPlan"], vm.Sections.Select(s => s.Section.NameKey).SkipWhile(k => k != "PowerSleep_Title").Take(2));
+        // Measure as a whole is a place of the full view.
+        Assert.Equal(ViewLevel.Full, PlaceRegistry.Of(Place.Measure).Level);
+        vm.OpenPlace(Place.Measure);
+        Assert.Equal(["Section_Speed", "Delays_Title"], vm.Sections.Select(s => s.Section.NameKey));
+    });
+
     [Fact]
     public void TheSimpleViewNamesWhatItLeavesOut() => With(full: false, fixture =>
     {

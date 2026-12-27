@@ -382,4 +382,29 @@ public sealed class PowerPlanViewModelTests : IDisposable
         Assert.Contains(Loc.Instance["PowerPlan_NoDefaults"], page.PlanNote, StringComparison.Ordinal);
         Assert.All(Rows(page), r => Assert.Empty(r.DefaultText));
     }
+
+    /// <summary>"Choose another plan" leads to the changes that switch the plan, whatever the list there was narrowed to.</summary>
+    [Theory]
+    [InlineData("en")]
+    [InlineData("de")]
+    public void ThePlansAreAClickAway(string language) => SingleThread.Run(async () =>
+    {
+        var before = Loc.Instance.Language;
+        Loc.Instance.SetLanguage(language);
+        try
+        {
+            string[] plans = ["power.balancedPlan", "power.gamingPlan", "power.ultimatePlan"];
+            using var window = new WindowFixture(["input.mouseAccelOff", "power.usbSelectiveSuspendOff", .. plans]);
+            window.Settings.FullView = true;
+            await window.Vm.ScanAsync();
+            window.Vm.TweakSearch = "mouse";
+            window.Vm.PowerPlan.ChoosePlanCommand.Execute(null);
+            Assert.Equal(Page.Tweaks, window.Vm.CurrentPage);
+            Assert.Equal(plans, window.Vm.Tweaks.Select(t => t.Tweak.Id).Order());
+        }
+        finally
+        {
+            Loc.Instance.SetLanguage(before);
+        }
+    });
 }

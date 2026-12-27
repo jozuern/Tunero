@@ -304,10 +304,12 @@
                             <CheckBox Content="{l:Tr Changes_ExportServices}" IsChecked="{Binding ExportServices}" Margin="0,0,24,0" />
                             <CheckBox Content="{l:Tr Changes_ExportStartup}" IsChecked="{Binding ExportStartup}" Margin="0,0,24,0" />
                             <CheckBox Content="{l:Tr Changes_ExportExisting}" IsChecked="{Binding ExportExisting}" Margin="0,0,24,0" />
-                            <CheckBox Content="{l:Tr Changes_ExportInstalled}" IsChecked="{Binding ExportInstalled}" />
+                            <CheckBox Content="{l:Tr Changes_ExportInstalled}" IsChecked="{Binding ExportInstalled}" Margin="0,0,24,0" />
+                            <CheckBox Content="{l:Tr Changes_ExportPower}" IsChecked="{Binding ExportPower}" />
                         </WrapPanel>
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Changes_ExportAlsoHint}" TextWrapping="Wrap" Margin="0,4,0,0" />
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Changes_ExportExistingHint}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Changes_ExportPowerHint}" TextWrapping="Wrap" Margin="0,8,0,0" />
                     </StackPanel>
                 </ui:CardExpander>
                 <!-- The same without Tunero: a script to read, keep or run elsewhere -->
