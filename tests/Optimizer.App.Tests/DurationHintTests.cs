@@ -87,9 +87,9 @@ public sealed class DurationHintTests
     public void VirusTotalSaysItFromTwoMinutesOn()
     {
         var spacing = Optimizer.Core.Startup.VirusTotalClient.PublicApiSpacing;
-        Assert.False(StartupViewModel.VirusTotalTakesMinutesFor(0, spacing));
-        Assert.False(StartupViewModel.VirusTotalTakesMinutesFor(8, spacing));
-        Assert.True(StartupViewModel.VirusTotalTakesMinutesFor(9, spacing));
+        Assert.False(VirusTotalCheck.TakesMinutesFor(0, spacing));
+        Assert.False(VirusTotalCheck.TakesMinutesFor(8, spacing));
+        Assert.True(VirusTotalCheck.TakesMinutesFor(9, spacing));
     }
 
     [Fact]

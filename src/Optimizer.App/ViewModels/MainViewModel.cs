@@ -99,8 +99,8 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             OpenStorage = () => CurrentPage = Page.Storage,
         };
         Storage = new StorageViewModel(this, services, dialogs) { KeepAnalyses = recordScans };
-        Startup = new StartupViewModel(this, services, Runner);
-        ServicesPage = new ServicesViewModel(this, services, Runner);
+        Startup = new StartupViewModel(this, services, Runner) { OpenSettings = OpenSettings };
+        ServicesPage = new ServicesViewModel(this, services, Runner, Startup);
         Programs = new ProgramsViewModel(this, services, dialogs);
         Apps = new AppsViewModel(this, services, dialogs, programsPage: Programs) { UsageGoal = () => _state.Usage.Goal };
         Tools = new ToolsViewModel(this, services, Runner, dialogs);

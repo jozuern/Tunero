@@ -34,30 +34,28 @@ public sealed class ServicesTaskListTests : IDisposable
         var page = new ServicesViewModel(_fx.Host, _fx.Services, _fx.Runner) { ReadServices = () => [], VerifySignature = Verify };
         await page.EnsureLoadedAsync();
 
-        Assert.False(page.ShowMicrosoftTasks);
-        // Only Windows' own program: hidden. A second program of its own: listed, with what needs a look.
-        var row = Assert.Single(page.Tasks);
+        // Only Windows' own program: in the group of Windows and Microsoft, closed at first. A second program of its own: among
+        // those of others, with what needs a look.
+        var row = Assert.Single(page.TaskTable.Rows.OfType<StartLine>());
         Assert.Equal("Updater", row.Name);
-        Assert.Equal((Planted, $"\"{Planted}\""), (row.Entry.ImagePath, row.Command));
-        Assert.False(row.IsPlainMicrosoft);
-        Assert.True(row.NeedsAttention);
-        Assert.Equal([Loc.Instance["Startup_TagUnsigned"]], row.AttentionTags.Select(t => t.Text));
-        Assert.Equal(Loc.Instance["Startup_TagUnsignedTip"], row.AttentionTags[0].Tip);
-        // The line under the name: trigger, publisher and signature (the tag says Not signed, the line not again). The
-        // location is the task's path, as on the Startup page, so More options copies it.
-        Assert.Equal($"{Loc.Instance["Task_Other"]}, {Loc.Instance["Startup_NoPublisherLine"]}", row.TriggerMetaText);
-        Assert.Equal(@"\Updater", row.Location);
+        Assert.Equal((Planted, $"\"{Planted}\""), (row.Entry!.Entry.ImagePath, row.Entry.Command));
+        Assert.False(row.Row.IsWindows);
+        Assert.Equal(Loc.Instance["Startup_TagUnsigned"], row.AttentionText);
+        Assert.Equal((Loc.Instance["Startup_TagUnsigned"], Loc.Instance["Startup_TagUnsignedTip"]), (row.Entry.AttentionTags[0].Text, row.Entry.AttentionTags[0].Tip));
+        // The location is the task's path, so Copy location copies it.
+        Assert.Equal(@"\Updater", row.Row.Location);
 
-        page.ShowMicrosoftTasks = true;
-        Assert.Equal(["Cleanup", "Updater"], page.Tasks.Select(t => t.Name));
-        // The search finds a task by its other programs too.
-        page.TaskSearch = "x.exe";
-        Assert.Equal(["Updater"], page.Tasks.Select(t => t.Name));
+        page.TaskTable.GroupCommand.Execute(page.TaskTable.Rows.OfType<StartGroup>().Last());
+        Assert.Equal(["Updater", "Cleanup"], page.TaskTable.Names());
+        // The search finds a task by its other programs too, and the details name them.
+        page.TaskTable.Search = "taskkill";
+        Assert.Equal(["Cleanup", "Updater"], page.TaskTable.Names());
+        Assert.Contains(row.Row.Facts, f => f.Head == Loc.Instance["Start_FactAlsoRuns"] && f.Text.Contains("foo.exe", StringComparison.Ordinal));
     }
 
-    /// <summary>Windows' own services and tasks are hidden at first: a search that would find one says so, and one click shows it.</summary>
+    /// <summary>Windows' own services and tasks stand in a closed group: a search goes through them as well.</summary>
     [Fact]
-    public async Task ASearchNamesTheMatchesAmongWindowsOwn()
+    public async Task ASearchFindsWindowsOwnServicesAndTasks()
     {
         _fx.Pc.Tasks.Listed.Add(new ScheduledTaskInfo(@"\Microsoft\Windows\Defrag\ScheduledDefrag", true, "Microsoft", Taskkill, null, false, false, null));
         _fx.Pc.Tasks.Listed.Add(new ScheduledTaskInfo(@"\Defrag of a vendor", true, "Vendor", Planted, null, false, false, null));
@@ -71,22 +69,12 @@ public sealed class ServicesTaskListTests : IDisposable
             VerifySignature = Verify,
         };
         await page.EnsureLoadedAsync();
-        Assert.Equal((null, null), (page.HiddenServiceMatches, page.HiddenTaskMatches));
+        Assert.Equal([$"[{Loc.Instance["Start_GroupOthers"]}]", "Vendor Updater", $"[{Loc.Instance["Start_GroupMicrosoft"]}]"], page.ServiceTable.Listed());
 
-        page.Search = "remote procedure";
-        Assert.True(page.RowsNoMatch);
-        Assert.Equal(Loc.Instance.Format("List_HiddenMatches", 1), page.HiddenServiceMatches);
-        page.ShowHiddenServiceMatchesCommand.Execute(null);
-        Assert.Equal(["RpcSs"], page.Rows.Select(r => r.Name));
-        Assert.Null(page.HiddenServiceMatches);
-
-        // Also beside a match that shows.
-        page.TaskSearch = "defrag";
-        Assert.Equal(["Defrag of a vendor"], page.Tasks.Select(t => t.Name));
-        Assert.Equal(Loc.Instance.Format("List_HiddenMatches", 1), page.HiddenTaskMatches);
-        page.ShowHiddenTaskMatchesCommand.Execute(null);
-        Assert.Equal(2, page.Tasks.Count);
-        Assert.Null(page.HiddenTaskMatches);
+        page.ServiceTable.Search = "remote procedure";
+        Assert.Equal(["Remote Procedure Call (RPC)"], page.ServiceTable.Listed());
+        page.TaskTable.Search = "defrag";
+        Assert.Equal(["Defrag of a vendor", "ScheduledDefrag"], page.TaskTable.Listed());
     }
 
     /// <summary>
@@ -99,12 +87,16 @@ public sealed class ServicesTaskListTests : IDisposable
         _fx.Pc.Tasks.Listed.Add(new ScheduledTaskInfo(@"\Microsoft\Windows\Defrag\ScheduledDefrag", true, "Microsoft", Taskkill, null, false, false, null));
         _fx.Pc.Tasks.Listed.Add(new ScheduledTaskInfo(@"\Microsoft\Windows\Maps\MapsToastTask", true, "Microsoft", Taskkill, null, false, false, null));
         _fx.Host.ExpertMode = false;
-        var page = new ServicesViewModel(_fx.Host, _fx.Services, _fx.Runner) { ReadServices = () => [], VerifySignature = Verify, ShowMicrosoftTasks = true };
+        var page = new ServicesViewModel(_fx.Host, _fx.Services, _fx.Runner) { ReadServices = () => [], VerifySignature = Verify };
         await page.EnsureLoadedAsync();
-        Assert.Equal([false, false], page.Tasks.Select(t => t.CanToggle));
-        Assert.Equal([Loc.Instance["Startup_ReadOnly"], Loc.Instance["Startup_NeedsExpert"]], page.Tasks.Select(t => t.ReadOnlyNote!));
+        StartLine maps = page.TaskTable.Named("MapsToastTask"), defrag = page.TaskTable.Named("ScheduledDefrag");
+        Assert.Null(maps.Switch);
+        Assert.Null(defrag.Switch);
+        Assert.Equal(Loc.Instance["Startup_NeedsExpertTip"], maps.LockReason);
+        var why = defrag.LockReason;
+        Assert.NotEqual(Loc.Instance["Startup_NeedsExpertTip"], why);
         _fx.Host.ExpertMode = true;
-        Assert.Equal([false, true], page.Tasks.Select(t => t.CanToggle));
+        Assert.Equal((true, true, null, why), (maps.Switch is not null, defrag.Switch is null, maps.LockReason, defrag.LockReason));
         _fx.Host.ExpertMode = false;
     }
 
@@ -131,8 +123,8 @@ public sealed class ServicesTaskListTests : IDisposable
 
     /// <summary>
     /// One of Windows' own tasks whose COM handler the signed-in user's own registration replaces (no administrator rights
-    /// needed): listed with Show Windows tasks off, marked Unusual, with the user's DLL. The same task on the machine's
-    /// class stays hidden as Windows' own.
+    /// needed): among the tasks of others, marked Unusual, with the user's DLL. The same task on the machine's class stays in
+    /// the group of Windows.
     /// </summary>
     [Fact]
     public async Task AWindowsTaskWhoseHandlerTheUserReplacedIsListed()
@@ -147,10 +139,8 @@ public sealed class ServicesTaskListTests : IDisposable
         var page = new ServicesViewModel(_fx.Host, _fx.Services, _fx.Runner) { ReadServices = () => [], VerifySignature = Verify };
         await page.EnsureLoadedAsync();
 
-        var row = Assert.Single(page.Tasks);
-        Assert.Equal((@"Microsoft\Windows\Wininet\CacheTask", Planted), (row.Name, row.Entry.ImagePath));
-        Assert.True(row.NeedsAttention);
-        Assert.Contains(Loc.Instance["Startup_TagUnusual"], row.AttentionTags.Select(t => t.Text));
-        Assert.Equal(Loc.Instance["Task_AtLogon"], row.TriggerText);
+        var row = Assert.Single(page.TaskTable.Lines, l => !l.Row.IsWindows);
+        Assert.Equal(("CacheTask", @"\Microsoft\Windows\Wininet", Planted), (row.Name, row.Place, row.Entry!.Entry.ImagePath));
+        Assert.Contains(Loc.Instance["Startup_TagUnusual"], row.AttentionText, StringComparison.Ordinal);
     }
 }

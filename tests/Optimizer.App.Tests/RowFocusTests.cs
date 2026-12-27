@@ -15,7 +15,9 @@ public sealed class RowFocusTests
     [Fact]
     public void ARowKeepsItsKeyWhenItIsBuiltAgain()
     {
-        ServiceRowVm Service() => new(new ServiceRow("Spooler", "Print Spooler", null, ServiceStart.Automatic, true, null, null, null), "en", null!);
+        using var fx = new AppFixture();
+        var table = new StartupViewModel(fx.Host, fx.Services, fx.Runner).Programs;
+        StartLine Service() => new(table, new ServiceRowVm(new ServiceRow("Spooler", "Print Spooler", null, ServiceStart.Automatic, true, null, null, null), "en", null!));
         Assert.NotNull(RowFocus.KeyOf(Service()));
         Assert.Equal(RowFocus.KeyOf(Service()), RowFocus.KeyOf(Service()));
         Assert.Null(RowFocus.KeyOf("a text"));
@@ -23,8 +25,7 @@ public sealed class RowFocusTests
         Assert.Equal(RowFocus.KeyOf(new Banner("three are gone", true)), RowFocus.KeyOf(new Banner("three are gone", true) { SecondText = "Leave" }));
         Assert.NotEqual(RowFocus.KeyOf(new Banner("three are gone", true)), RowFocus.KeyOf(new Banner("one is gone", true)));
 
-        using var fx = new AppFixture();
-        StartupRow Entry(string key) => new(new StartupEntry(StartupKind.LogonTask, "Updater", null, null, @"\Updater", Hive.Machine, true, key), "en", fx.Services, fx.Runner);
+        StartLine Entry(string key) => new(table, new StartupRow(new StartupEntry(StartupKind.LogonTask, "Updater", null, null, @"\Updater", Hive.Machine, true, key), "en", fx.Services, fx.Runner));
         Assert.Equal(RowFocus.KeyOf(Entry("task:a")), RowFocus.KeyOf(Entry("task:a")));
         Assert.NotEqual(RowFocus.KeyOf(Entry("task:a")), RowFocus.KeyOf(Entry("task:b")));
     }

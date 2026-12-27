@@ -117,6 +117,34 @@ public sealed class PlaceTests
         Assert.Equal(Page.Hardware, vm.CurrentPage);
     });
 
+    /// <summary>
+    /// What starts by itself: the simple view has the programs, the full one the tasks, the services and the drivers as well,
+    /// each in one place. "Services" and "Services at start" were two before.
+    /// </summary>
+    [Fact]
+    public void StartupHasOneSectionForEachKind() => With(full: false, fixture =>
+    {
+        var vm = fixture.Vm;
+        vm.OpenPlace(Place.Startup);
+        Assert.Equal("Section_StartPrograms", vm.CurrentSection.NameKey);
+        Assert.False(vm.ShowsSections);
+        Assert.Equal(["Section_StartPrograms"], PlaceRegistry.Of(Place.Startup).Sections.Where(s => s.Level == ViewLevel.Simple).Select(s => s.NameKey));
+        vm.FullView = true;
+        Assert.Equal(["Section_StartPrograms", "Section_Tasks", "Section_Services", "Section_StartDrivers", "Section_StartMore", "Section_StartTimes", "Prio_Title"], vm.Sections.Select(s => s.Section.NameKey));
+        foreach (var section in vm.Sections)
+        {
+            vm.OpenSection(section.Section);
+            Assert.Equal(section.Section.Page, vm.CurrentPage);
+        }
+        // Each table is open in exactly one of them.
+        vm.OpenSection(vm.Sections[1].Section);
+        Assert.Same(vm.ServicesPage.TaskTable, vm.OpenStartTable);
+        vm.OpenSection(vm.Sections[2].Section);
+        Assert.Same(vm.ServicesPage.ServiceTable, vm.OpenStartTable);
+        vm.OpenSection(vm.Sections[3].Section);
+        Assert.Same(vm.Startup.Drivers, vm.OpenStartTable);
+    });
+
     /// <summary>What needs some knowledge of the matter is there in the full view only, in its place among the others.</summary>
     [Fact]
     public void DriverDelaysAndPowerPlanAreInTheFullView() => With(full: false, fixture =>

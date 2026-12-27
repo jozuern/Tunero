@@ -158,20 +158,24 @@ public sealed partial class ChangeRunner
     /// whose value brings what people do not expect (no password after sleep); a tweak of the catalog that writes such a value
     /// says it in its own words and goes with the others.
     /// </summary>
-    internal static bool AsksAlone(TweakDefinition t) =>
-        !t.IsBatchSafe || (Optimizer.Core.Power.PowerSettings.IsOwn(t.Id) && Optimizer.Core.Power.PowerSettings.CautionsOf(t).Count > 0);
+    internal static bool AsksAlone(TweakDefinition t) => AsksAlone(t, new ApplyOptions());
+
+    /// <summary>The same for rows the user ticked by hand, of which more go together (<see cref="ApplyOptions.ChosenByHand"/>).</summary>
+    private static bool AsksAlone(TweakDefinition t, ApplyOptions with) =>
+        !with.TakesTogether(t) || (Optimizer.Core.Power.PowerSettings.IsOwn(t.Id) && Optimizer.Core.Power.PowerSettings.CautionsOf(t).Count > 0);
 
     /// <summary>A change to make, as a row. One that always asks on its own gets its warnings as that question and no tick.</summary>
-    private SheetRow RowFor(TweakDefinition t, ApplyOptions options, string? group = null)
+    /// <param name="note">What is good to know before it is ticked and no reason to leave the tick out.</param>
+    private SheetRow RowFor(TweakDefinition t, ApplyOptions options, string? group = null, string? note = null)
     {
         var values = services.Engine.Preview(Numbered(t, options));
         var number = NumberOf(t, options);
-        if (!AsksAlone(t)) return new SheetRow(t, ShownTitle(t)) { Notice = WillNotice(t), Tags = TagsOf(t, number), Values = values, Group = group };
+        if (!AsksAlone(t, options)) return new SheetRow(t, ShownTitle(t)) { Notice = WillNotice(t), Tags = TagsOf(t, number), Values = values, Group = group, Note = note };
         var request = ConfirmRequestFor(t, services.Engine.Detect(t, facts()), expertMode(), "", "", []);
         var asks = request.AntiCheatWarning is { } antiCheat ? [.. request.Warnings, antiCheat] : request.Warnings;
         return new SheetRow(t, ShownTitle(t))
         {
-            Notice = WillNotice(t), Tags = TagsOf(t, number), Values = values, Group = group,
+            Notice = WillNotice(t), Tags = TagsOf(t, number), Values = values, Group = group, Note = note,
             Blocked = request.Blocks.Count > 0 ? string.Join(" ", request.Blocks) : null,
             Asks = asks.Count > 0 ? string.Join(" ", asks)
                 : Loc.Instance[t.AntiCheatSensitive ? "Badge_TipAntiCheat" : t.Reversibility == Reversibility.Reinstall ? "Badge_TipReinstall" : "Badge_TipExpert"],
@@ -289,10 +293,14 @@ public sealed partial class ChangeRunner
     private async Task<ConfirmRequest> BatchRequestAsync(IReadOnlyList<TweakDefinition> tweaks, string title, string summary, ApplyOptions with)
     {
         var lang = Loc.Instance.Language;
-        var asks = tweaks.Any(AsksAlone);
+        var asks = tweaks.Any(t => AsksAlone(t, with));
         // What asks on its own stands at the end, under a heading that says why it has no tick.
-        var rows = await Task.Run(() => tweaks.OrderBy(t => AsksAlone(t) ? 1 : 0)
-            .Select(t => RowFor(t, with, !asks ? null : Loc.Instance[AsksAlone(t) ? "Sheet_OnlyTicked" : "Sheet_Together"])).ToList());
+        // A service turned off takes the ones that need it along, as the question about a single one says (RequestAsync).
+        var needed = Optimizer.Core.Services.ServiceManager.DependenciesNow(services.Context.Services);
+        string? NoteOf(TweakDefinition t) => t is { DocId: "service.change", Actions: [ServiceAction service] }
+            && Optimizer.Core.Services.ServiceManager.Warnings(service, needed, lang) is { Count: > 0 } warnings ? string.Join(" ", warnings) : null;
+        var rows = await Task.Run(() => tweaks.OrderBy(t => AsksAlone(t, with) ? 1 : 0)
+            .Select(t => RowFor(t, with, !asks ? null : Loc.Instance[AsksAlone(t, with) ? "Sheet_OnlyTicked" : "Sheet_Together"], NoteOf(t))).ToList());
         // How many stands above the ticks and on the button.
         var badges = new List<Badge>();
         if (tweaks.Any(t => t.Restart)) badges.Add(new(Labels.Current.Get(lang, "badge.restart"), false));
@@ -373,7 +381,7 @@ public sealed partial class ChangeRunner
     private async Task<BatchOutcome?> ApplyTogetherAsync(IReadOnlyList<TweakDefinition> tweaks, ApplyOptions options, Protection protection,
         IProgress<BatchStep> steps, CancellationToken stop)
     {
-        var (together, single) = (tweaks.Where(t => !AsksAlone(t)).ToList(), tweaks.Where(AsksAlone).ToList());
+        var (together, single) = (tweaks.Where(t => !AsksAlone(t, options)).ToList(), tweaks.Where(t => AsksAlone(t, options)).ToList());
         var outcome = new BatchOutcome([]);
         if (together.Count > 0)
         {
@@ -573,7 +581,8 @@ public sealed partial class ChangeRunner
     /// backup is left out and stays selected.
     /// </summary>
     /// <param name="title">The confirmation's title; null: the selection's.</param>
-    public Task<IReadOnlyList<TweakDefinition>> UndoBatchAsync(IReadOnlyList<TweakDefinition> tweaks, string? title = null) =>
+    /// <param name="note">What the confirmation says before anything else: which of the picked rows it leaves out.</param>
+    public Task<IReadOnlyList<TweakDefinition>> UndoBatchAsync(IReadOnlyList<TweakDefinition> tweaks, string? title = null, string? note = null) =>
         tweaks.Count == 0 ? Task.FromResult<IReadOnlyList<TweakDefinition>>([]) : InSheetAsync<IReadOnlyList<TweakDefinition>>("undo batch", async slot =>
     {
         foreach (var t in tweaks) ChangeLogText.Remember(t);
@@ -587,7 +596,7 @@ public sealed partial class ChangeRunner
         var rows = backups.OrderByDescending(x => x.Backup.LastApplied).Select(x => UndoRowFor(x.Tweak, x.Backup)).ToList();
         var badges = UndoBadges(rows.Select(r => r.Tweak));
         var summary = FullView() ? Labels.Current.Get(Loc.Instance.Language, "undo.reversible") : Loc.Instance["Sheet_UndoMany"];
-        var request = UndoRequest(title ?? Loc.Instance["Tweaks_PickedUndoTitle"], summary, rows, badges);
+        var request = UndoRequest(title ?? Loc.Instance["Tweaks_PickedUndoTitle"], note is null ? summary : $"{note}\n{summary}", rows, badges);
         if (await AskAsync(request, slot) is null) return [];
 
         var sheet = request.Sheet!;

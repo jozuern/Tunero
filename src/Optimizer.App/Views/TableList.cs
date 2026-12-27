@@ -116,8 +116,11 @@ public class TableList : ListBox
     internal void SetFrom(string key, double from)
     {
         Columns.First(c => c.Key == key).From = from;
-        LayOutColumns(ActualWidth > 0 ? ActualWidth : double.MaxValue);
+        LayOutColumns();
     }
+
+    /// <summary>After a change of what the columns need (<see cref="TableColumn"/>): they come and go at the width the list has now.</summary>
+    internal void LayOutColumns() => LayOutColumns(ActualWidth > 0 ? ActualWidth : double.MaxValue);
 
     protected override void OnInitialized(EventArgs e)
     {
@@ -143,7 +146,7 @@ public class TableList : ListBox
         {
             var shown = width >= column.From;
             if (Resources[column.Key + "Shown"] is Visibility now && now == Visibility.Visible == shown) continue;
-            Resources[column.Key] = new GridLength(shown ? column.Width : 0);
+            Resources[column.Key] = shown && column.IsStar ? new GridLength(column.Width, GridUnitType.Star) : new GridLength(shown ? column.Width : 0);
             Resources[column.Key + "Shown"] = shown ? Visibility.Visible : Visibility.Collapsed;
             Resources[column.Key + "Hidden"] = shown ? Visibility.Collapsed : Visibility.Visible;
             Resources[column.Key + "Span"] = shown ? 1 : 2;
@@ -358,7 +361,10 @@ public sealed class TableColumn
     /// <summary>0 for a part of another column that gives way in a narrow list, as the tags behind a name do.</summary>
     public double Width { get; set; }
 
-    /// <summary>The narrowest list that has room for it.</summary>
+    /// <summary>The width is a share of what the other columns leave, as the name's own ("*").</summary>
+    public bool IsStar { get; set; }
+
+    /// <summary>The narrowest list that has room for it; infinity: it does not show at all.</summary>
     public double From { get; set; }
 }
 

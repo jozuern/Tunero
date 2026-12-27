@@ -895,11 +895,6 @@ These apps are removed for all users and new accounts. Their own data on this PC
   <data name="Startup_AllKinds" xml:space="preserve">
     <value>All locations</value>
   </data>
-  <data name="Startup_ShowMicrosoft" xml:space="preserve">
-    <value>Show Windows entries</value>
-  </data>
-  <data name="Startup_SummaryChecking" xml:space="preserve"><value>Checking signatures before hiding Windows entries and counting what needs attention.</value></data>
-  <data name="Startup_Loading" xml:space="preserve"><value>Reading the entries and checking their signatures. The list sorts itself again when that is done.</value></data>
   <data name="Startup_NoPublisher" xml:space="preserve">
     <value>Publisher unknown</value>
   </data>
@@ -909,7 +904,6 @@ These apps are removed for all users and new accounts. Their own data on this PC
   <data name="Startup_ReadOnly" xml:space="preserve">
     <value>Listed only</value>
   </data>
-  <data name="Startup_NeedsExpert" xml:space="preserve"><value>Needs "Allow risky changes"</value></data>
   <data name="Startup_NeedsExpertTip" xml:space="preserve"><value>A risky change: turn on "Allow risky changes" in Settings to switch this entry.</value></data>
   <data name="Startup_ReadOnlyTip" xml:space="preserve"><value>Tunero does not switch this entry. More options can open its file location or copy the entry's location.</value></data>
   <data name="Startup_OwnTaskName" xml:space="preserve"><value>Tunero: Apply my changes again</value></data>
@@ -956,38 +950,17 @@ These apps are removed for all users and new accounts. Their own data on this PC
   <data name="Svc_Search" xml:space="preserve">
     <value>Search services</value>
   </data>
-  <data name="Svc_Loading" xml:space="preserve"><value>Reading the services and scheduled tasks and checking their signatures.</value></data>
-  <data name="Svc_ShowWindows" xml:space="preserve"><value>Show Windows services</value></data>
   <data name="Svc_Rules" xml:space="preserve">
     <value>Automatic starts with Windows, Automatic (delayed) shortly after, Manual only when a program or Windows needs the service, Disabled never. Of Windows' own services, those Tunero explains can go to Manual. With "Allow risky changes" in Settings the others can get any start type too, except the protected ones, which say why they stay. Services of other vendors can be set to any start type.</value>
   </data>
-  <data name="Svc_ReadOnly" xml:space="preserve">
-    <value>Not changed here</value>
-  </data>
-  <data name="Svc_Warn" xml:space="preserve">
-    <value>Read the note on the left first.</value>
-  </data>
-  <data name="Svc_AlreadyManual" xml:space="preserve"><value>Only Manual is offered here</value></data>
   <data name="Svc_Running" xml:space="preserve">
     <value>running</value>
   </data>
   <data name="Svc_Stopped" xml:space="preserve">
     <value>stopped</value>
   </data>
-  <data name="Task_ShowMicrosoft" xml:space="preserve">
-    <value>Show Windows tasks</value>
-  </data>
   <data name="Task_Hint" xml:space="preserve">
     <value>Tasks from other vendors are often updaters and telemetry. Leave the updaters of browsers and security software on: without them these apps may no longer update by themselves. A task you switch off is kept and can be switched on again. Windows' own tasks need "Allow risky changes" in Settings, and the protected ones stay on.</value>
-  </data>
-  <data name="Task_AtLogon" xml:space="preserve">
-    <value>At sign-in</value>
-  </data>
-  <data name="Task_AtBoot" xml:space="preserve">
-    <value>At startup</value>
-  </data>
-  <data name="Task_Other" xml:space="preserve">
-    <value>On a schedule or event</value>
   </data>
   <data name="Apps_Title" xml:space="preserve">
     <value>Updates and new apps</value>
@@ -2239,7 +2212,6 @@ No: version {0} tries again.</value></data>
   <data name="Startup_ExportOn" xml:space="preserve"><value>On</value></data>
   <data name="Startup_ExportOff" xml:space="preserve"><value>Off</value></data>
   <data name="Startup_Exported" xml:space="preserve"><value>Saved to {1}. Entries: {0}.</value></data>
-  <data name="Startup_OnlyNew" xml:space="preserve"><value>Only new since the snapshot</value></data>
   <data name="Startup_SnapshotSaved" xml:space="preserve"><value>Snapshot saved. Entries: {0}. Install or update something, then compare to see what it added.</value></data>
   <data name="Startup_NoSnapshot" xml:space="preserve"><value>No snapshot saved yet. Save one first.</value></data>
   <data name="Startup_SnapshotDiff" xml:space="preserve"><value>Compared with the snapshot from {0}: {1} new or changed, {2} removed.</value></data>
@@ -2392,7 +2364,6 @@ Other versions: {1}</value></data>
   <data name="Quick_GroupRestart" xml:space="preserve"><value>Restart a part of Windows</value></data>
   <data name="Quick_GroupRepair" xml:space="preserve"><value>Repair Windows</value></data>
   <data name="Apps_Loading" xml:space="preserve"><value>Checking installed apps and drivers</value></data>
-  <data name="Startup_SignInKinds" xml:space="preserve"><value>Apps at sign-in</value></data>
   <data name="Cleanup_Nothing" xml:space="preserve"><value>Empty</value></data>
   <data name="Settings_Hint" xml:space="preserve"><value>Language, theme, how much to show, optional online features and diagnostics.</value></data>
   <data name="Changes_Transfer" xml:space="preserve"><value>Move to another PC</value></data>
@@ -2745,7 +2716,6 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Feature_On" xml:space="preserve"><value>On</value></data>
   <data name="Feature_Off" xml:space="preserve"><value>Off</value></data>
   <data name="Cleanup_EmptyList" xml:space="preserve"><value>Nothing to clean in: {0}</value></data>
-  <data name="Startup_OnlyAttention" xml:space="preserve"><value>Only entries that need attention</value></data>
   <data name="Startup_KindFilter" xml:space="preserve"><value>Kind of location</value></data>
   <data name="Svc_StartTypeName" xml:space="preserve"><value>Start type of {0}</value></data>
   <data name="Net_DnsRouter" xml:space="preserve"><value>Your router ({0})</value></data>
@@ -2891,14 +2861,6 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Net_Related" xml:space="preserve"><value>Related settings</value></data>
   <data name="Net_GameSearch" xml:space="preserve"><value>Search games</value></data>
   <data name="Net_NoGameMatch" xml:space="preserve"><value>No game matches the search.</value></data>
-  <data name="Startup_ServicesHint" xml:space="preserve"><value>Only the services that start with Windows are listed here. All of them are under Services.</value></data>
-  <data name="Startup_TasksHint" xml:space="preserve"><value>Only the tasks that run at start or sign-in are listed here. All of them are under Tasks.</value></data>
-  <data name="Startup_ServicesLink" xml:space="preserve"><value>Show all services</value></data>
-  <data name="Startup_Groups" xml:space="preserve"><value>Startup groups</value></data>
-  <data name="Startup_TabTasks" xml:space="preserve"><value>Other scheduled tasks</value></data>
-  <data name="Startup_TabServices" xml:space="preserve"><value>Services</value></data>
-  <data name="Startup_TabDrivers" xml:space="preserve"><value>Drivers</value></data>
-  <data name="Startup_TabAdvanced" xml:space="preserve"><value>Advanced</value></data>
   <data name="Startup_AdvancedHint" xml:space="preserve"><value>Other places Windows and programs load code from, such as Explorer add-ons and setup steps at sign-in. Most are listed only: change them in the program they belong to.</value></data>
   <data name="Startup_DriversHint" xml:space="preserve"><value>Drivers are listed only: if one does not load, a device can stop working or Windows can fail to start. Update or remove drivers in Device Manager or with the device's own installer.</value></data>
   <data name="Startup_MoreOptions" xml:space="preserve"><value>More options</value></data>
@@ -2911,25 +2873,6 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Startup_PlainTaskAtBoot" xml:space="preserve"><value>Scheduled task at startup</value></data>
   <data name="Startup_PlainPolicy" xml:space="preserve"><value>Set by Group Policy</value></data>
   <data name="Startup_PlainRunOnce" xml:space="preserve"><value>Runs once</value></data>
-  <data name="Startup_CountSignInOne" xml:space="preserve"><value>1 app starts at sign-in</value></data>
-  <data name="Startup_CountSignIn" xml:space="preserve"><value>{0} apps start at sign-in</value></data>
-  <data name="Startup_CountTasksOne" xml:space="preserve"><value>1 task of another program runs on its own schedule</value></data>
-  <data name="Startup_CountTasks" xml:space="preserve"><value>{0} tasks of other programs run on their own schedule</value></data>
-  <data name="Startup_CountServicesOne" xml:space="preserve"><value>1 service starts with Windows</value></data>
-  <data name="Startup_CountServices" xml:space="preserve"><value>{0} services start with Windows</value></data>
-  <data name="Startup_CountDriversOne" xml:space="preserve"><value>1 driver loads with Windows</value></data>
-  <data name="Startup_CountDrivers" xml:space="preserve"><value>{0} drivers load with Windows</value></data>
-  <data name="Startup_CountAdvancedOne" xml:space="preserve"><value>1 entry in another place code is loaded from</value></data>
-  <data name="Startup_CountAdvanced" xml:space="preserve"><value>{0} entries in other places code is loaded from</value></data>
-  <data name="Startup_SummaryCount" xml:space="preserve"><value>{0}.</value></data>
-  <data name="Startup_SummaryCountOff" xml:space="preserve"><value>{0} (off).</value></data>
-  <data name="Startup_SummaryCountSomeOff" xml:space="preserve"><value>{0}, {1} of them off.</value></data>
-  <data name="Startup_OffOne" xml:space="preserve"><value>Of all {0}, 1 is off.</value></data>
-  <data name="Startup_Off" xml:space="preserve"><value>Of all {1}, {0} are off.</value></data>
-  <data name="Startup_AttentionOne" xml:space="preserve"><value>1 needs attention.</value></data>
-  <data name="Startup_Attention" xml:space="preserve"><value>{0} need attention.</value></data>
-  <data name="Startup_AttentionHelp" xml:space="preserve"><value>Needs attention means not signed, started through a script or registered in an unusual place. That is a reason to look, not a sign of malware by itself: many small or old tools are not signed. An entry you do not know can be turned off and on again.</value></data>
-  <data name="Startup_AttentionHelpShort" xml:space="preserve"><value>Needs attention is a reason to look, not a sign of malware: many small programs are not signed.</value></data>
   <data name="Startup_AdviceCanBeOff" xml:space="preserve"><value>Can be off</value></data>
   <data name="Startup_AdviceCanBeOffTip" xml:space="preserve"><value>Only the automatic start is lost: the program works the same once you open it.</value></data>
   <data name="Startup_AdviceYourChoice" xml:space="preserve"><value>Your choice</value></data>
@@ -2959,7 +2902,6 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Boot_Limits" xml:space="preserve"><value>Measured by Windows itself, until the PC has settled after signing in. Starts vary on their own, an update or a new program changes them too, and Windows may not record every start.</value></data>
   <data name="Startup_ComeBack" xml:space="preserve"><value>Windows also opens apps again that were open before a restart. They come back without an entry in this list.</value></data>
   <data name="Startup_ComeBackOpen" xml:space="preserve"><value>Open sign-in options</value></data>
-  <data name="Startup_Showing" xml:space="preserve"><value>Showing {0} of {1}.</value></data>
   <data name="Bench_StepOf" xml:space="preserve"><value>Step {0} of 4</value></data>
   <data name="Bench_StepLabelDone" xml:space="preserve"><value>Done</value></data>
   <data name="Bench_PickGame" xml:space="preserve"><value>Pick the game</value></data>
@@ -3602,7 +3544,6 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Startup_HintMore" xml:space="preserve">
     <value>Turn off apps you do not need right after sign-in: they stay installed and still open when you start them yourself. The switch works like the one in Task Manager, and the Changes page undoes it.</value>
   </data>
-  <data name="Svc_HintMore" xml:space="preserve"><value>Every change shows its exact effect first and can be undone. If the PC starts slowly, look at the Startup page first.</value></data>
   <data name="Media_IntroMore" xml:space="preserve">
     <value>With fewer preinstalled apps, no account questions and Tunero's profile on the first sign-in. You do not need it to use this PC.</value>
   </data>
@@ -3650,9 +3591,6 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Media_EditionHintMore" xml:space="preserve">
     <value>Tunero preselects this PC's edition if it is offered, otherwise Pro. With your own ISO, you choose from the editions it holds.</value>
   </data>
-  <data name="Svc_RulesShort" xml:space="preserve">
-    <value>Of Windows' own services, those Tunero explains can go to Manual; "Allow risky changes" in Settings opens the rest. A lock says why there is nothing to choose.</value>
-  </data>
   <data name="Debloat_CannotUndoMore" xml:space="preserve">
     <value>Apps that are still in the Microsoft Store can be installed again from the Removed apps section at the end of the list. Tunero offers apps from a reviewed list, never parts of Windows; apps nobody reviewed show only when you turn them on below.</value>
   </data>
@@ -3668,8 +3606,6 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Section_WindowsApps" xml:space="preserve"><value>Apps from Windows</value></data>
   <data name="Section_GetApps" xml:space="preserve"><value>Updates and new apps</value></data>
   <data name="Section_StartPrograms" xml:space="preserve"><value>Programs</value></data>
-  <data name="Section_StartTasks" xml:space="preserve"><value>Tasks at sign-in</value></data>
-  <data name="Section_StartServices" xml:space="preserve"><value>Services at start</value></data>
   <data name="Section_StartDrivers" xml:space="preserve"><value>Drivers</value></data>
   <data name="Section_StartMore" xml:space="preserve"><value>More places</value></data>
   <data name="Section_Services" xml:space="preserve"><value>Services</value></data>
@@ -3697,14 +3633,11 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Section_NetworkHint" xml:space="preserve"><value>Find out where the connection breaks, choose DNS servers and tidy up network drives.</value></data>
   <data name="Programs_HintMore" xml:space="preserve"><value>The list is the one Windows keeps. Leave what you do not know: entries with Driver, Runtime or Redistributable in the name belong to devices or to other programs.</value></data>
   <data name="Section_StartProgramsHint" xml:space="preserve"><value>Programs that start when you sign in. The fewer there are, the sooner the PC is ready.</value></data>
-  <data name="Section_StartTasksHint" xml:space="preserve"><value>Tasks that Windows runs at the start or when you sign in.</value></data>
-  <data name="Section_StartServicesHint" xml:space="preserve"><value>Background services that start together with Windows.</value></data>
-  <data name="Section_StartDriversHint" xml:space="preserve"><value>Drivers of other makers that load with Windows. Most belong to a device or to a security program.</value></data>
+  <data name="Section_StartDriversHint" xml:space="preserve"><value>Drivers that load with Windows. Drivers from other makers mostly belong to a device or to a security program.</value></data>
   <data name="Section_StartMoreHint" xml:space="preserve"><value>Other places where programs hook into Windows, Explorer and the sign-in. Most people never need this.</value></data>
   <data name="Section_TasksHint" xml:space="preserve"><value>What programs and Windows run by themselves, at set times or on events.</value></data>
   <data name="Prio_HintMore" xml:space="preserve"><value>Useful for a game that competes with busy background programs, or to keep a backup or download tool out of the way.</value></data>
   <data name="Section_GraphicsDriverHint" xml:space="preserve"><value>Settings of the graphics driver for all games.</value></data>
-  <data name="Startup_TasksLink" xml:space="preserve"><value>Show all tasks</value></data>
   <data name="Table_SortedUp" xml:space="preserve"><value>sorted ascending</value></data>
   <data name="Table_SortedDown" xml:space="preserve"><value>sorted descending</value></data>
   <data name="Impact_None" xml:space="preserve"><value>None</value></data>
@@ -4148,4 +4081,81 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Checks_Passed" xml:space="preserve"><value>Fine</value></data>
   <data name="Checks_ShowAll" xml:space="preserve"><value>See all checks</value></data>
   <data name="Checks_Hide" xml:space="preserve"><value>Hide the checks</value></data>
+  <data name="Section_StartTimes" xml:space="preserve"><value>Boot times</value></data>
+  <data name="Section_StartTimesHint" xml:space="preserve"><value>How long Windows took to start the last few times, as Windows measured it.</value></data>
+  <data name="Start_All" xml:space="preserve"><value>All</value></data>
+  <data name="Start_Running" xml:space="preserve"><value>Running</value></data>
+  <data name="Start_Automatic" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Start_TurnedOn" xml:space="preserve"><value>Turned on</value></data>
+  <data name="Start_TurnedOff" xml:space="preserve"><value>Turned off</value></data>
+  <data name="Start_Others" xml:space="preserve"><value>Other vendors</value></data>
+  <data name="Start_Look" xml:space="preserve"><value>Worth a look</value></data>
+  <data name="Start_New" xml:space="preserve"><value>New</value></data>
+  <data name="Start_Filters" xml:space="preserve"><value>Filter the list</value></data>
+  <data name="Start_GroupPrograms" xml:space="preserve"><value>Programs</value></data>
+  <data name="Start_GroupWindows" xml:space="preserve"><value>Part of Windows</value></data>
+  <data name="Start_GroupOthers" xml:space="preserve"><value>From other makers</value></data>
+  <data name="Start_GroupMicrosoft" xml:space="preserve"><value>From Windows and Microsoft</value></data>
+  <data name="Start_GroupOpen" xml:space="preserve"><value>open</value></data>
+  <data name="Start_GroupClosed" xml:space="preserve"><value>closed</value></data>
+  <data name="Start_PickName" xml:space="preserve"><value>Select {0}</value></data>
+  <data name="Start_HeadName" xml:space="preserve"><value>Name</value></data>
+  <data name="Start_HeadAbout" xml:space="preserve"><value>What it does</value></data>
+  <data name="Start_HeadRuns" xml:space="preserve"><value>What it runs</value></data>
+  <data name="Start_HeadPlace" xml:space="preserve"><value>Place</value></data>
+  <data name="Start_HeadFolder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Start_HeadService" xml:space="preserve"><value>Service name</value></data>
+  <data name="Start_HeadFile" xml:space="preserve"><value>File</value></data>
+  <data name="Start_HeadStart" xml:space="preserve"><value>Start type</value></data>
+  <data name="Start_HeadFrom" xml:space="preserve"><value>Started by</value></data>
+  <data name="Start_HeadWhen" xml:space="preserve"><value>When it runs</value></data>
+  <data name="Start_HeadLast" xml:space="preserve"><value>Last run</value></data>
+  <data name="Start_HeadNext" xml:space="preserve"><value>Next run</value></data>
+  <data name="Start_HeadPublisher" xml:space="preserve"><value>Publisher</value></data>
+  <data name="Start_HeadState" xml:space="preserve"><value>State</value></data>
+  <data name="Start_HeadImpact" xml:space="preserve"><value>Impact at start</value></data>
+  <data name="Start_HeadImpactTip" xml:space="preserve"><value>Measured by Windows at your last sign-in, as Task Manager shows it. Large: more than 1 second of processor time or more than 3 MB read and written. Noticeable: from 300 milliseconds or 300 KB. Empty: Windows measured nothing for this program.</value></data>
+  <data name="Start_HeadSignature" xml:space="preserve"><value>Signature</value></data>
+  <data name="Start_HeadVirusTotal" xml:space="preserve"><value>VirusTotal</value></data>
+  <data name="Start_HeadOn" xml:space="preserve"><value>On or off</value></data>
+  <data name="Start_Location" xml:space="preserve"><value>Registered in</value></data>
+  <data name="Start_FactsTitle" xml:space="preserve"><value>Details</value></data>
+  <data name="Start_FactAuthor" xml:space="preserve"><value>Author</value></data>
+  <data name="Start_FactAlsoRuns" xml:space="preserve"><value>It also runs</value></data>
+  <data name="Start_ImpactMeasured" xml:space="preserve"><value>{0}, measured by Windows at your last sign-in</value></data>
+  <data name="Start_ImpactLine" xml:space="preserve"><value>Impact at start: {0}</value></data>
+  <data name="Start_FromRunKey" xml:space="preserve"><value>Registry</value></data>
+  <data name="Start_HasTrigger" xml:space="preserve"><value>Windows also starts this service by itself when something it waits for happens. That stays so on Manual; only Disabled ends it.</value></data>
+  <data name="Start_PerUser" xml:space="preserve"><value>Windows makes one of these for each account at sign-in. A change counts for every account, from the next sign-in on.</value></data>
+  <data name="Start_OnlyManual" xml:space="preserve"><value>The other start types need "Allow risky changes" in Settings.</value></data>
+  <data name="Start_TurnOff" xml:space="preserve"><value>Turn off</value></data>
+  <data name="Start_TurnOn" xml:space="preserve"><value>Turn on</value></data>
+  <data name="Start_SetType" xml:space="preserve"><value>Set start type</value></data>
+  <data name="Start_CheckSignatures" xml:space="preserve"><value>Check signatures</value></data>
+  <data name="Start_CopyList" xml:space="preserve"><value>Copy as a list</value></data>
+  <data name="Start_OffTitle" xml:space="preserve"><value>Turn off the selected entries</value></data>
+  <data name="Start_OnTitle" xml:space="preserve"><value>Turn on the selected entries</value></data>
+  <data name="Start_TypeTitle" xml:space="preserve"><value>Set the start type of the selected services: {0}</value></data>
+  <data name="Start_LeftProtected" xml:space="preserve"><value>Left out, because they are protected (their details say why): {0}</value></data>
+  <data name="Start_LeftRisky" xml:space="preserve"><value>Left out, because they need "Allow risky changes" in Settings: {0}</value></data>
+  <data name="Start_LeftFixed" xml:space="preserve"><value>Left out, because Tunero does not switch them: {0}</value></data>
+  <data name="Start_LeftAlready" xml:space="preserve"><value>Already set this way: {0}</value></data>
+  <data name="Start_NoFiles" xml:space="preserve"><value>None of the selected entries has a file to check.</value></data>
+  <data name="Start_SignaturesGood" xml:space="preserve"><value>No missing or invalid signature. Files checked: {0}.</value></data>
+  <data name="Start_SignaturesBad" xml:space="preserve"><value>Files checked: {0}. Not signed or not valid: {1}</value></data>
+  <data name="Start_Copied" xml:space="preserve"><value>Copied as a list. Entries: {0}.</value></data>
+  <data name="Start_OpenServices" xml:space="preserve"><value>Open the Services console</value></data>
+  <data name="Start_OpenTasks" xml:space="preserve"><value>Open Task Scheduler</value></data>
+  <data name="Start_OpenReport" xml:space="preserve"><value>Open the VirusTotal report</value></data>
+  <data name="Start_Reading" xml:space="preserve"><value>Reading the list</value></data>
+  <data name="Start_PickAllTip" xml:space="preserve"><value>Selects every row the list shows (Ctrl+A), but none in a closed group.</value></data>
+  <data name="Start_NothingToDo" xml:space="preserve"><value>None of the selected entries can be changed this way.</value></data>
+  <data name="Start_ShowAll" xml:space="preserve"><value>Show everything</value></data>
+  <data name="Start_Checking" xml:space="preserve"><value>Checking signatures</value></data>
+  <data name="Start_SnapshotNew" xml:space="preserve"><value>New or changed: {0}</value></data>
+  <data name="Start_MoreInFull" xml:space="preserve"><value>In the full view there are {0} more entries: parts of Windows, tasks, services, drivers and other places.</value></data>
+  <data name="Start_MakerUnknown" xml:space="preserve"><value>Maker unknown</value></data>
+  <data name="Start_MakerHelp" xml:space="preserve"><value>Worth a look: Windows does not know who made these programs. Many small tools are like that.</value></data>
+  <data name="Start_NothingStarts" xml:space="preserve"><value>No program starts by itself when you sign in.</value></data>
+  <data name="Start_Empty" xml:space="preserve"><value>Nothing found here.</value></data>
 </root>

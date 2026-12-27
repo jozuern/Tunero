@@ -562,6 +562,20 @@ public class StartupTests
         Assert.Equal(',', StartupExport.SeparatorFor(new System.Globalization.CultureInfo("en-US")));
     }
 
+    /// <summary>Names and command lines come from other programs: a spreadsheet must not run one as a formula, also with spaces in front.</summary>
+    [Theory]
+    [InlineData("=cmd|' /c calc'!A1", "'=cmd|' /c calc'!A1")]
+    [InlineData("+1", "'+1")]
+    [InlineData("-run", "'-run")]
+    [InlineData("@SUM(A1)", "'@SUM(A1)")]
+    [InlineData("  =1+1", "'  =1+1")]
+    [InlineData("\r\n=1+1", "' =1+1")]
+    [InlineData("\"=1+1\"", "\"\"\"=1+1\"\"\"")]
+    [InlineData("Plain = name", "Plain = name")]
+    [InlineData("  ", "  ")]
+    [InlineData("", "")]
+    public void ACellIsNeverAFormula(string value, string cell) => Assert.Equal(cell, StartupExport.Cell(value, '\t'));
+
     /// <summary>A variable of the user's own (inherited by this app) cannot make a script look like one from System32.</summary>
     [Fact]
     public void UserVariablesDoNotMakeAScriptTrusted()

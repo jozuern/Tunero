@@ -115,6 +115,8 @@ public sealed partial class MainViewModel
         SelectedItem = FindRow(key, CurrentPage == Page.Games, games, others) ?? HiddenByProfile(_state, f => FindingItemViewModel.KeyOf(f) == key)
             ?? (keepExpert && HiddenExpertTweak(_state.Profiled, key, ExpertMode) is { } p ? PaneRow(p) : (InspectorItem?)null)
             ?? (CurrentPage == Page.Changes ? ChangeRowOf(key) : CurrentPage == Page.DriverDelays ? Delays.RowOf(key) : CurrentPage == Page.PowerPlan ? PowerPlan.RowOf(key) : null)
+            // A line of the tables of Startup keeps its details up to date itself, and closes them when it is gone.
+            ?? (SelectedItem is StartDetails line && line.Key == key ? (InspectorItem)line : null)
             ?? PassedRowOf(key);
     }
 

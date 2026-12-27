@@ -20,6 +20,7 @@ internal static partial class BindingMessages
         [typeof(TweakGroupRow), typeof(TweakItemViewModel)],
         [typeof(AppRow), typeof(AppsListHead), typeof(AppsListFoot)],
         [typeof(PowerGroupRow), typeof(PowerSettingRow)],
+        [typeof(StartGroup), typeof(StartLine)],
     ];
 
     /// <summary>The message to report, or null when the binding works.</summary>

@@ -21,10 +21,12 @@ public static class StartupExport
         return sb.ToString();
     }
 
+    /// <summary>One cell of a list another program reads, a file or the clipboard: never a formula, and quoted where it holds a separator or a quote.</summary>
     public static string Cell(string value, char separator)
     {
         var text = value.ReplaceLineEndings(" ");
-        if (text.Length > 0 && text[0] is '=' or '+' or '-' or '@' or '\t') text = "'" + text;
+        // Also behind spaces: a spreadsheet can skip them before it looks for the sign.
+        if (text is ['\t', ..] || text.AsSpan().TrimStart() is ['=' or '+' or '-' or '@', ..]) text = "'" + text;
         return text.IndexOfAny([separator, '"', ',', ';']) >= 0 ? "\"" + text.Replace("\"", "\"\"") + "\"" : text;
     }
 

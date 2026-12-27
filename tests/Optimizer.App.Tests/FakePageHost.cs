@@ -106,7 +106,19 @@ internal sealed class FakePageHost : IPageHost, INotifyPropertyChanged
     public IAsyncRelayCommand ScanCommand => throw new NotSupportedException();
     public Page CurrentPage { get; set; } = Page.Storage;
     public string OpenName => Optimizer.App.Views.PlaceRegistry.NameOf(Optimizer.App.Views.PlaceRegistry.At(CurrentPage));
-    public InspectorItem? SelectedItem { get; set; }
+
+    /// <summary>Announced as the window announces it: a page marks the row whose details are open.</summary>
+    public InspectorItem? SelectedItem
+    {
+        get;
+        set
+        {
+            if (field == value) return;
+            field = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedItem)));
+        }
+    }
+
     public string? VirusTotalKey { get; set; }
     public string? PickSaveFile(string defaultName, string filterName, string extension) => null;
 }

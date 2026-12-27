@@ -35,10 +35,13 @@ public sealed class ProgramIcon : FrameworkElement
     private ImageSource? _image;
     private bool _asked;
 
+    // At the top of a card with several lines. A default and not a value set here: one from a row's template would lose
+    // against that, and a table wants the icon in the middle.
+    static ProgramIcon() => VerticalAlignmentProperty.OverrideMetadata(typeof(ProgramIcon), new FrameworkPropertyMetadata(VerticalAlignment.Top, FrameworkPropertyMetadataOptions.AffectsArrange));
+
     public ProgramIcon()
     {
         Width = Height = Side;
-        VerticalAlignment = VerticalAlignment.Top;
         IsHitTestVisible = false;
         SnapsToDevicePixels = true;
         RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);

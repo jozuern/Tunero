@@ -64,7 +64,7 @@ public sealed class ServiceStartTests : IDisposable
         return page;
     }
 
-    private static ServiceRowVm Row(ServicesViewModel page) => page.Rows.Single(r => r.Name == Name);
+    private static ServiceRowVm Row(ServicesViewModel page) => page.ServiceTable.Lines.Single(r => r.Key == ServiceRowVm.KeyOf(Name)).Service!;
 
     private string Id => ServiceManager.ChangeId(Name);
 
@@ -82,37 +82,49 @@ public sealed class ServiceStartTests : IDisposable
     }
 
     /// <summary>
-    /// A Windows service Tunero explains: Manual offered with the catalog's warning, and once it is on Manual a caption
-    /// that says there is nothing to change (the locked box alone would look broken). The others say that Expert mode
-    /// changes them, and with it every start type is offered.
+    /// A Windows service Tunero explains: Manual offered, with a line that says why the others are not. Once it is on Manual
+    /// there is nothing to choose, and the lock says how to get more. The others say that Expert mode changes them, and with
+    /// it every start type is offered.
     /// </summary>
     [Theory]
-    [InlineData(ServiceMode.Warn, ServiceStart.Automatic, "Svc_Warn", false)]
-    [InlineData(ServiceMode.ManualOk, ServiceStart.Automatic, null, false)]
-    [InlineData(ServiceMode.Warn, ServiceStart.Manual, "Svc_AlreadyManual", true)]
-    [InlineData(ServiceMode.ManualOk, ServiceStart.Manual, "Svc_AlreadyManual", true)]
-    [InlineData(ServiceMode.Tweak, ServiceStart.Manual, "Startup_NeedsExpert", true)]
-    public void AWindowsServiceSaysWhyItsBoxIsLocked(ServiceMode mode, ServiceStart start, string? key, bool locked)
+    [InlineData(ServiceMode.Warn, ServiceStart.Automatic, null)]
+    [InlineData(ServiceMode.ManualOk, ServiceStart.Automatic, null)]
+    [InlineData(ServiceMode.Warn, ServiceStart.Manual, "Svc_LockTipManual")]
+    [InlineData(ServiceMode.ManualOk, ServiceStart.Manual, "Svc_LockTipManual")]
+    [InlineData(ServiceMode.Tweak, ServiceStart.Manual, "Svc_LockTipExpert")]
+    public void AWindowsServiceSaysWhyItsBoxIsLocked(ServiceMode mode, ServiceStart start, string? key)
     {
         var windows = new SignatureInfo(SignatureStatus.Signed, "Microsoft Windows", Catalog: true, MicrosoftRoot: true);
         var service = new ServiceRow("bthserv", "Bluetooth Support Service", null, start, false, null, @"C:\Windows\System32\bthserv.dll",
             new ServiceNote { Name = "bthserv", Mode = mode }) { Signature = windows };
         var row = new ServiceRowVm(service, "en", null!);
-        Assert.Equal((key is null ? null : Loc.Instance[key], locked), (row.EditText, row.IsLocked));
+        Assert.Equal((key is null ? null : Loc.Instance[key], key is not null), (row.LockReason, row.IsLocked));
+        Assert.Equal(key is null ? Loc.Instance["Start_OnlyManual"] : null, row.ChoiceNote);
         var expert = new ServiceRowVm(service, "en", null!, allowRisky: true);
-        Assert.Equal((false, 4), (expert.IsLocked, expert.Options.Count));
+        Assert.Equal((false, 4, null, null), (expert.IsLocked, expert.Options.Count, expert.ChoiceNote, expert.LockReason));
     }
 
-    /// <summary>A protected service stays locked in Expert mode too, and the row and its lock say why.</summary>
+    /// <summary>A protected service stays locked in Expert mode too, and says why; that is not what the service is for.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void AProtectedServiceSaysWhyItStays(bool expert)
     {
         var row = new ServiceRowVm(new ServiceRow("Dhcp", "DHCP Client", null, ServiceStart.Automatic, true, null, @"C:\Windows\System32\dhcpcore.dll", null), "en", null!, expert);
-        Assert.Equal((true, Loc.Instance["Svc_ReadOnly"], "Needed for the network and the internet connection."), (row.IsLocked, row.EditText, row.LockTipShown));
-        Assert.Equal(row.LockTip, row.Note);
+        Assert.Equal((true, "Needed for the network and the internet connection."), (row.IsLocked, row.LockReason));
         Assert.Equal([ServiceStart.Automatic], row.Options.Select(o => o.Start));
+        Assert.Null(row.Cell(StartColumn.About));
+    }
+
+    /// <summary>A service of another vendor gets every start type; the page Services is the one place for it, the scan of what starts has no switch for one.</summary>
+    [Fact]
+    public void AServiceHasStartTypesInsteadOfASwitch()
+    {
+        var row = new ServiceRowVm(Read(), "en", null!);
+        Assert.Equal([ServiceStart.Automatic, ServiceStart.AutomaticDelayed, ServiceStart.Manual, ServiceStart.Disabled], row.Options.Select(o => o.Start));
+        Assert.Equal((false, null, ServiceStart.Automatic), (row.IsLocked, row.LockReason, row.Selected!.Start));
+        var listed = StartTestRows.Row(StartTestRows.Entry(StartupKind.Service, "Vendor Service"), Vendor);
+        Assert.Equal((false, null), (listed.CanToggle, listed.ReadOnlyState));
     }
 
     /// <summary>Turning a service off names the services that need it, before it is decided.</summary>

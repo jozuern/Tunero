@@ -19,6 +19,13 @@ public sealed record SignatureInfo(SignatureStatus Status, string? Publisher, bo
     public bool IsDriverSigning => Publisher == "Microsoft Windows Hardware Compatibility Publisher";
 
     /// <summary>
+    /// Microsoft's signature on a driver of an antivirus program that loads before the others. Microsoft signs every one of
+    /// them with it (learn.microsoft.com/windows-hardware/drivers/install/elam-driver-submission), its own of Defender
+    /// included: it does not name the maker either.
+    /// </summary>
+    public bool IsEarlyLaunchSigning => Publisher == "Microsoft Windows Early Launch Anti-malware Publisher";
+
+    /// <summary>
     /// Signers of Microsoft's own files. Exact names: "Microsoft Windows Hardware Compatibility Publisher" (WHQL and
     /// attestation signing) and "Microsoft Windows Early Launch Anti-malware Publisher" sign other vendors' drivers and
     /// files, so a name prefix would count those as Microsoft's. "Microsoft Windows Hardware Abstraction Layer Publisher"

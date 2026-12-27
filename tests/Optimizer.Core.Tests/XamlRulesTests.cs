@@ -137,14 +137,15 @@ public partial class XamlRulesTests
     public void OnlyListsWithHeadingsInTheirRowsSaySo()
     {
         var lists = AppXaml().SelectMany(f => f.Doc.Descendants().Where(e => (string?)e.Attribute("Style") == "{StaticResource VirtualCardList}").Select(e => (f.Relative, List: e))).ToList();
-        Assert.True(lists.Count > 5);
+        Assert.True(lists.Count > 3);
         Assert.Contains(lists, l => HasHeadings(l.List));
         Assert.All(lists, l => Assert.True(HasHeadings(l.List) == l.List.Attributes().Any(a => a.Name.LocalName == "Headings.InRows" && a.Value == "True"), $"{l.Relative}:{((IXmlLineInfo)l.List).LineNumber}"));
 
-        // A table whose rows stand in groups: the names of the groups are its headings, while it is not sorted by a column.
+        // A table whose rows stand in groups: the names of the groups are its headings, while it has them (they go with a search,
+        // a filter or an order of columns): bound, not always true.
         var tables = AppXaml().SelectMany(f => f.Doc.Descendants().Where(e => e.Name.LocalName == "TableList" && e.Attribute("GroupCommand") is not null).Select(e => (f.Relative, f.Doc, List: e))).ToList();
         Assert.True(tables.Count > 1);
-        Assert.All(tables, t => Assert.True(t.List.Attributes().Any(a => a.Name.LocalName == "Headings.InRows")
+        Assert.All(tables, t => Assert.True(t.List.Attributes().Any(a => a.Name.LocalName == "Headings.InRows" && a.Value.StartsWith("{Binding", StringComparison.Ordinal))
             && t.Doc.Descendants().Where(e => e.Name.LocalName == "DataTemplate").Any(HasHeadings), $"{t.Relative}: the groups of the table are no headings"));
 
         static bool HasHeadings(XElement list) => list.Descendants().Any(e => e.Attribute("AutomationProperties.HeadingLevel") is not null || (string?)e.Attribute("Style") is "{StaticResource SectionHeader}");

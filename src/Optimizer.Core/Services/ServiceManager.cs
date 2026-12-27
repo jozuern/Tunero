@@ -150,16 +150,23 @@ public static class ServiceManager
     /// What to know before <paramref name="change"/> turns a service off: the services that need it, and that Microsoft
     /// advises against it. Nothing for the other start types: Windows starts a service on Manual when another one needs it.
     /// </summary>
-    public static IReadOnlyList<string> Warnings(ServiceAction change, IServiceManager services, string lang, ProtectedServiceCatalog? protectedServices = null)
+    public static IReadOnlyList<string> Warnings(ServiceAction change, IServiceManager services, string lang, ProtectedServiceCatalog? protectedServices = null) =>
+        Warnings(change, DependenciesNow(services), lang, protectedServices);
+
+    /// <summary>The same for one of several, which share what was read about all services (<see cref="DependenciesNow"/>).</summary>
+    public static IReadOnlyList<string> Warnings(ServiceAction change, Lazy<ServiceDependencies> all, string lang, ProtectedServiceCatalog? protectedServices = null)
     {
         if (change.StartType != ServiceStart.Disabled) return [];
         var warnings = new List<string>();
-        var dependents = new ServiceDependencies(services.Configs(), name => services.IsRunning(name) == true).Of(change.Name);
-        if (ServiceDependencies.Text(dependents, lang) is { } text) warnings.Add(text);
+        if (ServiceDependencies.Text(all.Value.Of(change.Name), lang) is { } text) warnings.Add(text);
         var advised = (protectedServices ?? Catalog.CatalogData.Current.ProtectedServices).Advised;
         if (advised.Has(change.Name)) warnings.Add(advised.Text(lang));
         return warnings;
     }
+
+    /// <summary>Which service needs which one and what runs, read when it is asked for the first time.</summary>
+    public static Lazy<ServiceDependencies> DependenciesNow(IServiceManager services) =>
+        new(() => new ServiceDependencies(services.Configs(), name => services.IsRunning(name) == true));
 
     /// <summary>Per-user services have a suffix (CDPUserSvc_1a2b3c); the catalog uses the template name.</summary>
     public static string BaseName(string name)

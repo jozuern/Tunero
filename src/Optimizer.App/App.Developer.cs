@@ -44,8 +44,12 @@ public partial class App
         }
         if (args.Value("--pane") is "closed") window.Nav.IsPaneOpen = false;
         // The tab of a page with tabs, counted from 0.
-        if (int.TryParse(args.Value("--page-tab"), CultureInfo.InvariantCulture, out var pageTab) && PageRegistry.Of(vm.CurrentPage).Tabs is { } tabs)
-            tabs.Set(vm, Math.Clamp(pageTab, 0, tabs.Count - 1));
+        if (int.TryParse(args.Value("--page-tab"), CultureInfo.InvariantCulture, out var pageTab))
+        {
+            // Startup keeps the numbers it had while the tasks and the services were tabs of it.
+            if (vm.CurrentPage == Page.Startup) (vm.CurrentPage, pageTab) = StartupTabAt(pageTab);
+            if (PageRegistry.Of(vm.CurrentPage).Tabs is { } tabs) tabs.Set(vm, Math.Clamp(pageTab, 0, tabs.Count - 1));
+        }
         // Pixels per layout pixel in the PNG files of this run (1 to 3): 2 gives sharp text where a page shows the
         // picture smaller or on a high-density screen. The window and its layout keep their size.
         if (double.TryParse(args.Value("--shot-scale"), CultureInfo.InvariantCulture, out var shotScale)) _shotScale = Math.Clamp(shotScale, 1, 3);
@@ -78,11 +82,16 @@ public partial class App
         }
         // Developer aid: the table sorted by a column (name, impact, affects, risk, needs, state).
         if (args.Value("--tweak-sort") is { } column) vm.TweakSort.By(column, column is "impact" or "risk");
-        // Developer aid: the search box of the lists on Tweaks, Startup and Services & tasks.
-        if (args.Value("--list-search") is { } words) (vm.TweakSearch, vm.Startup.Search, vm.ServicesPage.Search, vm.ServicesPage.TaskSearch) = (words, words, words, words);
+        // Developer aid: the search box of the lists on Tweaks, Startup and Services.
+        if (args.Value("--list-search") is { } words)
+        {
+            vm.TweakSearch = words;
+            foreach (var table in vm.Startup.Tables.Concat(vm.ServicesPage.Tables)) table.Search = words;
+        }
         if (args.Value("--category") is { } cat) vm.OpenTweakGroup(cat);
         if (int.TryParse(args.Value("--impact"), CultureInfo.InvariantCulture, out var impact)) vm.TweakImpactMin = impact;
-        // Developer aid: these tweaks ticked (comma-separated ids, or "all" as Ctrl+A), with the bar for them; nothing runs.
+        // Developer aid: these tweaks ticked (comma-separated ids, or "all" as Ctrl+A), with the bar for them; nothing runs. The
+        // rows of the place Startup are ticked once they are read (ShowStartRows).
         if (args.Value("--pick") is { } pick)
         {
             if (pick == "all") vm.PickAllTweaksCommand.Execute(null);
@@ -135,6 +144,7 @@ public partial class App
                  _ => false,
              }; waited += 250)
             await Task.Delay(250);
+        if (vm.CurrentPage is Page.Startup or Page.Services && vm.OpenStartTable is { } startTable) ShowStartRows(args, startTable);
         // Developer aid: the row of a game on the Games page open, by the start of its name ("first": the first one; "facts": the last row).
         if (args.Value("--open-game") is { } openGame)
         {
@@ -249,15 +259,16 @@ public partial class App
         await Task.Delay(400);
         SaveScreenshot(window, shot);
         if (args.Value("--tab-order") is { } tabFile) WriteTabOrder(window, tabFile);
-        // Developer aid: the More options menu of the first row that has one (Startup, Services & tasks), or with "header"
+        // Developer aid: the More options menu of the first row that has one (Startup, Services), or with "header"
         // the menu of the page header's drop-down button (Startup's More), saved next to the picture (a popup).
         (System.Windows.Controls.Button Button, System.Windows.Controls.ContextMenu Menu)? options = !args.Has("--more-options") ? null
             : args.Value("--more-options") == "header"
                 ? Descendants<Wpf.Ui.Controls.DropDownButton>(window).FirstOrDefault(b => b.IsVisible && b.Flyout is System.Windows.Controls.ContextMenu) is { Flyout: System.Windows.Controls.ContextMenu flyout } dropDown
                     ? (dropDown, flyout)
                     : null
-                : Descendants<System.Windows.Controls.Button>(window).FirstOrDefault(b => b.ContextMenu is not null && b.IsVisible) is { ContextMenu: { } rowMenu } rowButton
-                    ? (rowButton, rowMenu)
+                // A menu of these rows is made when it opens.
+                : Descendants<Wpf.Ui.Controls.Button>(window).FirstOrDefault(b => b is { DataContext: StartLine, IsVisible: true }) is { DataContext: StartLine line } rowButton
+                    ? (rowButton, StartMenu.Of(line, simple: !vm.FullView))
                     : null;
         if (options is var (more, menu))
         {
@@ -591,7 +602,7 @@ public partial class App
             await Task.Delay(1000);
         }
         foreach (var page in Enum.GetValues<Page>()) await Measure($"open {page} (again)", () => vm.CurrentPage = page);
-        lines.Add($"rows: apps {vm.Apps.Apps.Count}, drivers {vm.Apps.Drivers.Count}, startup {vm.Startup.Rows.Count}, services {vm.ServicesPage.Rows.Count}, tasks {vm.ServicesPage.Tasks.Count}");
+        lines.Add($"rows: apps {vm.Apps.Apps.Count}, drivers {vm.Apps.Drivers.Count}, startup {vm.Startup.Programs.Rows.Count}, services {vm.ServicesPage.ServiceTable.Rows.Count}, tasks {vm.ServicesPage.TaskTable.Rows.Count}");
         vm.CurrentPage = Page.Tweaks;
         await Measure("Tweaks: rebuild after a scan", vm.Rebuild);
         await Measure("Tweaks: expand all groups", () => vm.OpenAllTweakGroupsCommand.Execute(null));
@@ -664,6 +675,35 @@ public partial class App
         using (var writer = new StreamWriter(file))
             foreach (var line in lines) writer.WriteLine(line);
     }
+
+    /// <summary>
+    /// The open table of the place Startup as it is asked for: with a filter (--list-filter running), sorted by a column
+    /// (--list-sort Publisher), rows ticked (--pick with names, or "all" as Ctrl+A) and one with its details open (--select
+    /// with its name). Nothing is changed.
+    /// </summary>
+    private static void ShowStartRows(CliArgs args, StartTable table)
+    {
+        if (args.Value("--list-filter") is { } filter && table.Chips.All.Any(c => c.Key == filter)) table.Chips.Key = filter;
+        if (Enum.TryParse<StartColumn>(args.Value("--list-sort"), ignoreCase: true, out var column)) table.Sort.By(column.ToString(), column == StartColumn.Impact);
+        if (args.Value("--pick") is { } pick)
+        {
+            if (pick == "all") table.PickAllCommand.Execute(null);
+            else
+                foreach (var line in table.Lines.Where(l => pick.Split(',').Contains(l.Name, StringComparer.CurrentCultureIgnoreCase))) line.IsPicked = true;
+        }
+        if (args.Value("--select") is { } name && table.Lines.FirstOrDefault(l => string.Equals(l.Name, name, StringComparison.CurrentCultureIgnoreCase)) is { } row) table.OpenCommand.Execute(row);
+    }
+
+    /// <summary>Where <c>--page Startup --page-tab n</c> leads: 0 programs, 1 tasks, 2 services, 3 drivers, 4 more places, 5 boot times.</summary>
+    internal static (Page Page, int Tab) StartupTabAt(int tab) => tab switch
+    {
+        1 => (Page.Services, ServicesViewModel.TabTasks),
+        2 => (Page.Services, ServicesViewModel.TabServices),
+        3 => (Page.Startup, (int)StartupTab.Drivers),
+        4 => (Page.Startup, (int)StartupTab.Advanced),
+        >= 5 => (Page.Startup, (int)StartupTab.BootTimes),
+        _ => (Page.Startup, (int)StartupTab.SignIn),
+    };
 
     private static IEnumerable<T> Descendants<T>(DependencyObject parent) where T : DependencyObject
     {

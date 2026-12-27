@@ -751,11 +751,16 @@ public sealed partial class StartupScanner(IRegistryRoots registry, ITaskSchedul
     }
 
     /// <summary>What a program or driver says it is in its version information; null without one or when it cannot be read.</summary>
-    public static string? FileDescription(string? path)
+    public static string? FileDescription(string? path) => VersionText(path, v => v.FileDescription);
+
+    /// <summary>Who made a program or driver by its own words, which anybody can write into a file; null without any.</summary>
+    public static string? FileCompany(string? path) => VersionText(path, v => v.CompanyName);
+
+    private static string? VersionText(string? path, Func<System.Diagnostics.FileVersionInfo, string?> read)
     {
         try
         {
-            return File.Exists(path) && System.Diagnostics.FileVersionInfo.GetVersionInfo(path).FileDescription?.Trim() is { Length: > 0 } text ? text : null;
+            return File.Exists(path) && read(System.Diagnostics.FileVersionInfo.GetVersionInfo(path))?.Trim() is { Length: > 0 } text ? text : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {

@@ -232,12 +232,18 @@
                                   Visibility="{Binding SelectedItem.Editor, Converter={StaticResource NullToVisibility}, FallbackValue=Collapsed}">
                         <ContentControl Content="{Binding SelectedItem.Editor}" Focusable="False">
                             <ContentControl.Resources>
-                                <DataTemplate DataType="{x:Type vm:PowerSettingRow}">
-                                    <v:PowerSettingView />
-                                </DataTemplate>
-                                <DataTemplate DataType="{x:Type vm:OwnNumber}">
-                                    <v:OwnNumberView />
-                                </DataTemplate>
+                                <ResourceDictionary>
+                                    <ResourceDictionary.MergedDictionaries>
+                                        <!-- A startup entry, service or task -->
+                                        <ResourceDictionary Source="/Tunero;component/Views/StartupParts.xaml" />
+                                    </ResourceDictionary.MergedDictionaries>
+                                    <DataTemplate DataType="{x:Type vm:PowerSettingRow}">
+                                        <v:PowerSettingView />
+                                    </DataTemplate>
+                                    <DataTemplate DataType="{x:Type vm:OwnNumber}">
+                                        <v:OwnNumberView />
+                                    </DataTemplate>
+                                </ResourceDictionary>
                             </ContentControl.Resources>
                         </ContentControl>
                     </ScrollViewer>

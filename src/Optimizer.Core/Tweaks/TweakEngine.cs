@@ -126,6 +126,16 @@ public sealed record ApplyOptions
 
     /// <summary>The setup that asks for the change (<see cref="TweakBackup.Setup"/>); null when the user does.</summary>
     public string? Setup { get; init; }
+
+    /// <summary>
+    /// The user ticked every change of the batch and confirmed them together by name (several services set to Disabled): the
+    /// batch takes those too that "Apply recommended" leaves out (<see cref="TweakDefinition.CanBeChosenTogether"/>). An Expert
+    /// one still needs <see cref="ExpertMode"/>.
+    /// </summary>
+    public bool ChosenByHand { get; init; }
+
+    /// <summary>The change is made together with others after one confirmation, and does not wait for one of its own.</summary>
+    public bool TakesTogether(TweakDefinition t) => t.IsBatchSafe || ChosenByHand && t.CanBeChosenTogether;
 }
 
 /// <summary>
@@ -762,7 +772,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         foreach (var t in list)
         {
             if (stop.IsCancellationRequested) break;
-            if (!t.IsBatchSafe)
+            if (!options.TakesTogether(t))
             {
                 results.Add(new BatchItemResult(t, new ApplyResult(ApplyOutcome.Blocked, [], Blocks: [new Block("block.notBatchSafe")])));
                 continue;

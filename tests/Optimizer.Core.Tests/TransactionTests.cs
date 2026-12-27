@@ -154,6 +154,30 @@ public class TransactionTests
         Assert.All(third, r => Assert.Equal(ApplyOutcome.NothingToDo, r.Result.Outcome));
     }
 
+    /// <summary>
+    /// Several the user ticked one by one, such as services to be disabled: a preview and a risky one go along, the risky one
+    /// only in Expert mode. One that asks a question of its own (anti-cheat, startup of Windows) never does.
+    /// </summary>
+    [Fact]
+    public async Task WhatWasTickedByHandGoesTogetherUnlessItAsksItsOwnQuestion()
+    {
+        using var fx = new EngineFixture();
+        const string path = @"SOFTWARE\PCOTest\Chosen";
+        TweakDefinition Risky(string id, bool preview = false, bool antiCheat = false) => new()
+        {
+            Id = id, Category = "Test", Hidden = true, Preview = preview, AntiCheatSensitive = antiCheat, Risk = preview ? Risk.Moderate : Risk.Expert,
+            Impact = new ImpactInfo { Gaming = 0, Basis = "situational", Effect = ["none"] }, Actions = [Reg(path, id, 1)],
+        };
+        TweakDefinition[] chosen = [Risky("test.preview", preview: true), Risky("test.expert"), Risky("test.antiCheat", antiCheat: true)];
+
+        var without = await fx.Engine.ApplyBatchAsync(chosen, Facts, Options with { ExpertMode = false, ChosenByHand = true });
+        Assert.NotEqual(ApplyOutcome.Applied, without[1].Result.Outcome);
+
+        var outcomes = await fx.Engine.ApplyBatchAsync(chosen[1..], Facts, Options with { ExpertMode = true, ChosenByHand = true });
+        Assert.Equal([ApplyOutcome.Applied, ApplyOutcome.Blocked], outcomes.Select(r => r.Result.Outcome));
+        Assert.Equal(ApplyOutcome.Applied, without[0].Result.Outcome);
+    }
+
     /// <summary>A backup file another process holds open is not "no backup": apply and undo refuse instead of guessing.</summary>
     [Fact]
     public async Task ALockedBackupBlocksApplyAndUndo()

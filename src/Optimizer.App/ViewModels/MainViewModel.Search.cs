@@ -210,14 +210,12 @@ public sealed partial class MainViewModel
                 PlaceWanted?.Invoke(this, r);
                 return;
             case SearchKind.Service:
-                ServicesTab = 0;
-                ServicesPage.ShowWindowsServices = true;
-                ServicesPage.Search = r.ItemId ?? r.Title;
+                ServicesTab = ServicesViewModel.TabServices;
+                ServicesPage.ServiceTable.Reveal(r.ItemId ?? r.Title);
                 break;
             case SearchKind.ScheduledTask:
-                ServicesTab = 1;
-                if (r.ItemId?.StartsWith(@"\Microsoft\", StringComparison.OrdinalIgnoreCase) == true) ServicesPage.ShowMicrosoftTasks = true;
-                ServicesPage.TaskSearch = r.Title;
+                ServicesTab = ServicesViewModel.TabTasks;
+                ServicesPage.TaskTable.Reveal(r.ItemId ?? r.Title);
                 break;
             case SearchKind.StartupEntry:
                 Startup.Reveal(r.Title);
@@ -301,14 +299,6 @@ public sealed partial class MainViewModel
     {
         ToolsTab = ToolsViewModel.TabFixes;
         CurrentPage = Page.Tools;
-    }
-
-    /// <summary>Startup with services or tasks chosen: their own page, on the tab for them.</summary>
-    [RelayCommand]
-    private void OpenServicesTab(int tab)
-    {
-        ServicesTab = tab;
-        CurrentPage = Page.Services;
     }
 
     /// <summary>Tools, tab Network: the other network settings are tweaks, in the Network group of the Tweaks page.</summary>

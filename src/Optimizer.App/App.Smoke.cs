@@ -265,6 +265,9 @@ public partial class App
                 vm.CurrentPage = page.Id;
                 await PagesReadAsync(page.ViewModels(vm));
                 if (page.Id == Page.Tweaks) vm.OpenAllTweakGroupsCommand.Execute(null);
+                if (page.Id is Page.Startup or Page.Services)
+                    foreach (var table in new[] { vm.Startup.Programs, vm.Startup.Drivers, vm.Startup.Places, vm.ServicesPage.ServiceTable, vm.ServicesPage.TaskTable })
+                        foreach (var group in table.Rows.OfType<StartGroup>().Where(g => !g.IsExpanded).ToList()) table.GroupCommand.Execute(group);
                 // A finished measurement of a made-up PC: this run records nothing, and without one there is no table.
                 if (page.Id == Page.DriverDelays) vm.Delays.ShowDemo();
                 if (page.Id == Page.PowerPlan) vm.PowerPlan.ShowHidden = true;
@@ -322,6 +325,8 @@ public partial class App
             Page.Games => vm.Games.DeviceTweaks.Concat(vm.Games.GpuTweaks),
             Page.Tools => vm.Network.DnsOptions,
             Page.Health => vm.Health.AllRows,
+            Page.Startup => vm.Startup.Tables.SelectMany(OneOfEachKind),
+            Page.Services => vm.ServicesPage.Tables.SelectMany(OneOfEachKind),
             Page.DriverDelays => vm.Delays.Rows,
             Page.PowerPlan => vm.PowerPlan.Rows.OfType<PowerSettingRow>(),
             _ => [],
@@ -330,10 +335,14 @@ public partial class App
             {
                 FindingItemViewModel f => $"{f.Finding.Kind} {f.Finding.Status}{(f.Fix is null ? "" : " with a fix")}{(f.IsIgnored ? " ignored" : "")}",
                 TweakItemViewModel t => $"{t.Status_.State} {t.Tweak.EffectiveRisk}{(t.HasBackup ? " by Tunero" : "")}{(t.OffersWindowsDefault ? " with a default" : "")} {t.Tweak.Id.Split('.')[0]}",
+                StartDetails d => $"{d.Table.Tab} {KindOf(d.Line)}",
                 PowerSettingRow { Sides: [var side, ..] } p => $"power setting {(side.IsNumber ? "number" : side.IsChoice ? "choice" : "read only")}{(p.IsMine ? " by Tunero" : "")}{(side.CanSetDefault ? " with a default" : "")}",
                 _ => row.GetType().Name,
             }, Row: row))
             .DistinctBy(x => x.Kind).ToList();
+
+        static IEnumerable<InspectorItem> OneOfEachKind(StartTable table) => table.Lines.DistinctBy(KindOf).Select(line => new StartDetails(table, line));
+        static string KindOf(StartLine line) => $"{(line.Switch is not null ? "with a switch" : line.Service is { CanChoose: true } ? "with a choice" : line.IsLocked ? "locked" : "listed")}{(line.NeedsAttention ? " to look at" : "")}{(line.Entry is { CanDelete: true } ? " to delete" : "")}";
     }
 
     /// <summary>In steps of a view, so a list that builds its rows as they come into view builds each; then back up in one jump and down again.</summary>
@@ -443,7 +452,7 @@ public partial class App
             }
             // The headings of the rows a list has not built yet count too: a list builds only the rows in view.
             var inRows = Descendants<ItemsControl>((FrameworkElement)window.GetService(page.View)!).Where(l => l.IsVisible && Headings.GetInRows(l)).SelectMany(l => l.Items.Cast<object>())
-                .Select(row => row switch { AppRow r => r.GroupHeader, TweakGroupRow r => r.Title, PowerGroupRow r => r.Name, _ => null }).OfType<string>();
+                .Select(row => row switch { AppRow r => r.GroupHeader, TweakGroupRow r => r.Title, PowerGroupRow r => r.Name, StartGroup r => r.Name, _ => null }).OfType<string>();
             var expected = headings.Select(h => h.Text).Concat(inRows).Distinct().ToList();
             var reached = new List<string> { headings[0].Text };
             for (var from = Focus(); ; from = Focus())

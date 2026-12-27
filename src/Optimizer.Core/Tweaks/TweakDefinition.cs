@@ -206,4 +206,11 @@ public sealed class TweakDefinition
     /// </summary>
     [JsonIgnore]
     public bool IsBatchSafe => EffectiveRisk != Risk.Expert && Reversibility == Reversibility.Reversible && !IsBootCritical && !AntiCheatSensitive && !Preview;
+
+    /// <summary>
+    /// May be one of several the user ticked by hand and confirms together by name (<see cref="ApplyOptions.ChosenByHand"/>):
+    /// also a risky one or one that is a preview, as Expert mode offers it, but none that asks a question of its own.
+    /// </summary>
+    [JsonIgnore]
+    public bool CanBeChosenTogether => IsBatchSafe || Reversibility == Reversibility.Reversible && !IsBootCritical && !AntiCheatSensitive;
 }

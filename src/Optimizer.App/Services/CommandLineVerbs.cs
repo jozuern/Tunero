@@ -104,7 +104,7 @@ internal static class CommandLineVerbs
         SingleInstance.AfterUpdate, InstallService.InstalledFrom, FirstSignInStart.ApplySwitch,
         "--activity-demo", "--bench-demo", "--category", "--changes-demo", "--confirm", "--confirm-as", "--confirm-shot", "--connection-demo", "--delays-demo", "--drift-shot",
         "--driver-delays", "--driver-delays-out",
-        "--expert", "--height", "--impact", "--import-shot", "--lang", "--laptop-demo", "--licenses-shot", "--list-search", "--measure-demo", "--media-demo",
+        "--expert", "--height", "--impact", "--import-shot", "--lang", "--laptop-demo", "--licenses-shot", "--list-filter", "--list-search", "--list-sort", "--measure-demo", "--media-demo",
         "--media-iso", "--message-shot", "--more-options", "--open-game", "--overview-demo", "--page", "--page-tab", "--pane", "--perf", "--pick",
         "--play-demo", "--pm-demo", "--power-setting", "--preview-drift", "--preview-uninstall", "--region", "--report", "--report-shot", "--results", "--results-demo",
         "--scan-hangs", "--screenshot", "--script-shot", "--scroll", "--search", "--select", "--select-program", "--sensors", "--setup-shot", "--setups-demo", "--shot-scale",

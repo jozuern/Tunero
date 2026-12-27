@@ -120,6 +120,8 @@ public sealed partial class MainViewModel
         get
         {
             if (FullView || IsBeyondView) return null;
+            // With the number of what it leaves out, once the list is read.
+            if (CurrentPage == Page.Startup && Startup.MoreText is { } rest) return rest;
             var more = string.Join(", ", CurrentPlace.Sections.Where(s => !Shows(s)).Select(s => s.Name));
             if (CurrentPage == Page.Tweaks) return Profile is null ? null : Loc.Instance.Format("TweakSet_MoreInFull", TweaksOfThisPc, more);
             return more.Length == 0 ? null : Loc.Instance.Format("View_MoreHere", more);
@@ -160,6 +162,7 @@ public sealed partial class MainViewModel
     private void WatchTabs()
     {
         ShowSections();
+        WatchStartTables();
         PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(ServicesTab) or nameof(DebloatTab) or nameof(AppsTab) or nameof(ToolsTab) or nameof(GamesTab) or nameof(HealthTab)) Moved();
@@ -167,6 +170,7 @@ public sealed partial class MainViewModel
         Startup.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(StartupViewModel.SelectedTab)) Moved();
+            else if (e.PropertyName == nameof(StartupViewModel.MoreText)) OnPropertyChanged(nameof(MoreInFullView));
         };
     }
 
