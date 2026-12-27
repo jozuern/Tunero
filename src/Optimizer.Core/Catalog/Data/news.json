@@ -13,7 +13,7 @@
         {
           "text": {
             "en": "Fix a problem: choose what you notice, such as stutter, noise or no sound, and see what has to do with it and what helps.",
-            "de": "Problem lösen: Du wählst, was dich stört, etwa Ruckeln, Lärm oder kein Ton, und siehst, was damit zu tun hat und was hilft."
+            "de": "Problem lösen: Du wählst, was dich stört, etwa Ruckeln, Lärm oder fehlenden Ton, und siehst, was damit zu tun hat und was hilft."
           },
           "page": "Symptoms"
         },
@@ -33,7 +33,7 @@
         {
           "text": {
             "en": "In the full view: tables to sort and change several entries at once, setups to switch between, and every setting of the power plan.",
-            "de": "In der vollständigen Ansicht: Tabellen zum Sortieren und Ändern mehrerer Einträge, Setups zum Wechseln und jede Einstellung des Energiesparplans."
+            "de": "In der vollständigen Ansicht: Tabellen, in denen du sortierst und mehrere Einträge auf einmal änderst, Setups zum Wechseln und jede Einstellung des Energiesparplans."
           },
           "page": "Tweaks"
         }

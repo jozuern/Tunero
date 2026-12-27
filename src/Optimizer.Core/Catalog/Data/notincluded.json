@@ -507,8 +507,8 @@
       "doc": "TurnOffWindowsCopilot",
       "title": { "en": "TurnOffWindowsCopilot (old Copilot policy)", "de": "TurnOffWindowsCopilot (alte Copilot-Richtlinie)" },
       "reason": {
-        "en": "Microsoft has marked this policy as deprecated and says it is not meant for the new Copilot app. To get rid of the app, remove Copilot on the Apps from Windows page.",
-        "de": "Microsoft hat diese Richtlinie als veraltet markiert und schreibt, dass sie nicht für die neue Copilot-App gedacht ist. Wenn du die App loswerden willst, entferne Copilot auf der Seite Apps von Windows."
+        "en": "Microsoft has marked this policy as deprecated and says it is not meant for the new Copilot app. To get rid of the app, remove Copilot on the \"Apps from Windows\" page.",
+        "de": "Microsoft hat diese Richtlinie als veraltet markiert und schreibt, dass sie nicht für die neue Copilot-App gedacht ist. Wenn du die App loswerden willst, entferne Copilot auf der Seite „Apps von Windows“."
       },
       "keywords": ["turnoffwindowscopilot", "windowscopilot", "copilot policy", "copilot richtlinie"]
     },

@@ -113,6 +113,7 @@ public sealed class SymptomTests
     [InlineData("slowPc", "Slow_Title")]
     [InlineData("batteryEmptiesFast", "Health_Battery")]
     [InlineData("noInternet", "Net_Check")]
+    [InlineData("soundCrackles", "Delays_Title")]
     [InlineData("sinceChange", "Culprit_Title")]
     public void TheCardThatAnswersComesFirst(string symptom, string card) =>
         Assert.Equal(card, C.Symptoms.Symptoms.Single(s => s.Id == symptom).Steps.First(s => s.In == SymptomPart.Measure).Id);

@@ -316,7 +316,7 @@
   <data name="Settings_Expert" xml:space="preserve"><value>Riskante Änderungen erlauben</value></data>
   <data name="Settings_SectionTweaks" xml:space="preserve"><value>Tweaks</value></data>
   <data name="Settings_SectionInstall" xml:space="preserve"><value>Installation</value></data>
-  <data name="Settings_ExpertHint" xml:space="preserve"><value>Zeigt Änderungen, die die Sicherheit für mehr Leistung schwächen oder die Startkonfiguration ändern. Tunero empfiehlt sie nie automatisch. Lass ihn aus, solange du keine davon gezielt brauchst.</value></data>
+  <data name="Settings_ExpertHint" xml:space="preserve"><value>Zeigt Änderungen, die die Sicherheit für mehr Leistung schwächen oder die Startkonfiguration ändern. Tunero empfiehlt sie nie automatisch. Lass das aus, solange du keine davon gezielt brauchst.</value></data>
   <data name="Settings_Reapply" xml:space="preserve"><value>Meine Änderungen erneut anwenden, wenn Windows sie zurücksetzt</value></data>
   <data name="Reapply_Hint" xml:space="preserve"><value>Zwei Minuten nach deiner Anmeldung wendet Tunero erneut an, was ein Update zurückgesetzt hat. Eine geplante Aufgabe startet es ohne Nachfrage mit Systemrechten, es läuft nichts dauerhaft im Hintergrund. Vorschau-Tweaks, riskante Änderungen und alles, was Anti-Cheats betreffen kann, lässt Tunero aus; die Übersicht nennt sie dir.</value></data>
   <data name="Reapply_NotHere" xml:space="preserve"><value>Nur in der installierten Tunero-Version verfügbar, die als Administrator läuft.</value></data>
@@ -1044,14 +1044,14 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Mit den Apps werd
     <value>Netzwerk</value>
   </data>
   <data name="PowerSleep_Title" xml:space="preserve"><value>Energie und Standby</value></data>
-  <data name="PowerSleep_Hint" xml:space="preserve"><value>Wann der Bildschirm ausgeht und der PC in den Energiesparmodus wechselt, und was seine Tasten tun.</value></data>
+  <data name="PowerSleep_Hint" xml:space="preserve"><value>Wann der Bildschirm ausgeht und der PC in den Standby geht, und was seine Tasten tun.</value></data>
   <data name="PowerSleep_Plan" xml:space="preserve"><value>Diese Werte gehören zum aktiven Energiesparplan „{0}“. Ein anderer Plan hat eigene.</value></data>
   <data name="PowerSleep_None" xml:space="preserve"><value>Tunero konnte diese Einstellungen auf diesem PC nicht lesen.</value></data>
   <data name="PowerSleep_Mains" xml:space="preserve"><value>Netzbetrieb</value></data>
   <data name="PowerSleep_Battery" xml:space="preserve"><value>Akkubetrieb</value></data>
   <data name="PowerSleep_ScreenOff" xml:space="preserve"><value>Bildschirm ausschalten</value></data>
   <data name="PowerSleep_ScreenOffHint" xml:space="preserve"><value>Nach dieser Zeit ohne Maus, Tastatur oder Controller. Ein Video oder ein Spiel, das darum bittet, lässt den Bildschirm an.</value></data>
-  <data name="PowerSleep_Sleep" xml:space="preserve"><value>Energiesparmodus starten</value></data>
+  <data name="PowerSleep_Sleep" xml:space="preserve"><value>In den Standby gehen</value></data>
   <data name="PowerSleep_SleepHint" xml:space="preserve"><value>Deine Programme bleiben offen, aber Downloads und Sicherungen werden angehalten.</value></data>
   <data name="PowerSleep_PowerButton" xml:space="preserve"><value>Netzschalter drücken</value></data>
   <data name="PowerSleep_PowerButtonHint" xml:space="preserve"><value>Kurz gedrückt. Mehrere Sekunden gehalten, schaltet er den PC immer hart aus.</value></data>
@@ -1288,7 +1288,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Perf_Hint" xml:space="preserve">
     <value>Wie heiß und wie schnell ist dieser PC, was ist gerade langsam, was bremst ein Spiel, und hat eine Änderung geholfen?</value>
   </data>
-  <data name="Health_HardwareLink" xml:space="preserve"><value>Hardwaredetails unter „Systeminfo“</value></data>
+  <data name="Health_HardwareLink" xml:space="preserve"><value>Hardwaredetails unter „Dieser PC“</value></data>
   <data name="Health_PerformanceLink" xml:space="preserve"><value>Live-Messwerte und Tests für Spiele unter „Messen“</value></data>
   <data name="Health_Answer" xml:space="preserve"><value>Stabilität: {0}. Schutz und Daten: {1}. {3}: {2}.</value></data>
   <data name="Health_ProblemsNone" xml:space="preserve"><value>keine Probleme</value></data>
@@ -1366,14 +1366,14 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Health_CompareNeeds" xml:space="preserve"><value>Dafür braucht es davor und danach je mindestens {0} Tage und {1} Stunden Akkubetrieb.</value></data>
   <data name="Health_Wakes" xml:space="preserve"><value>Aufwachen</value></data>
   <data name="Health_WakesValue" xml:space="preserve"><value>In den letzten {2} Tagen {0} von {1} Mal aus dem Ruhezustand</value></data>
-  <data name="Health_WakesWhy" xml:space="preserve"><value>Das dauert länger als aus dem Energiesparmodus und braucht bis dahin weniger Strom.</value></data>
+  <data name="Health_WakesWhy" xml:space="preserve"><value>Das dauert länger als aus dem Standby und braucht bis dahin weniger Strom.</value></data>
   <data name="Health_Standby" xml:space="preserve"><value>Im Standby</value></data>
   <data name="Health_StandbyValue" xml:space="preserve"><value>Verliert etwa {0:0.0} % pro Stunde</value></data>
   <data name="Health_StandbyBasis" xml:space="preserve"><value>Aus {0} Standby-Zeiten im Akkubetrieb, zusammen {1} Stunden.</value></data>
   <data name="Health_Idle" xml:space="preserve"><value>Ohne Eingabe im Akkubetrieb</value></data>
   <data name="Health_IdleScreen" xml:space="preserve"><value>Bildschirm aus nach {0}</value></data>
   <data name="Health_IdleScreenNever" xml:space="preserve"><value>Bildschirm bleibt an</value></data>
-  <data name="Health_IdleSleep" xml:space="preserve"><value>Energiesparmodus nach {0}</value></data>
+  <data name="Health_IdleSleep" xml:space="preserve"><value>Standby nach {0}</value></data>
   <data name="Health_IdleSleepNever" xml:space="preserve"><value>kein Energiesparmodus</value></data>
   <data name="Health_IdleHibernate" xml:space="preserve"><value>Ruhezustand nach {0}</value></data>
   <data name="Health_IdleHibernateNever" xml:space="preserve"><value>kein Ruhezustand</value></data>
@@ -2016,7 +2016,7 @@ Es wird nichts geändert. Tunero muss offen bleiben, und eine Aufnahme braucht A
     <value>Vorgeschlagen, weil dieser PC keine eigene Grafikkarte hat und entweder wenig Arbeitsspeicher (höchstens 8 GB) oder eine Festplatte als Systemlaufwerk.</value>
   </data>
   <data name="Profile_AutoSet" xml:space="preserve">
-    <value>Tunero hat das Profil passend zu diesem PC auf {0} gesetzt. Du kannst es oben auf dieser Seite ändern.</value>
+    <value>Tunero richtet seine Vorschläge jetzt auf „{0}“ aus, passend zu diesem PC. Oben auf dieser Seite kannst du das ändern.</value>
   </data>
   <data name="Findings_HiddenByProfile" xml:space="preserve">
     <value>Weitere Ergebnisse, die nur für andere Profile zählen: {0}. Du siehst sie, wenn du oben auf dieser Seite das Profil wechselst.</value>
@@ -2994,7 +2994,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Dash_TileSpace" xml:space="preserve"><value>Frei auf {0}</value></data>
   <data name="Dash_TileSpaceDetail" xml:space="preserve"><value>von {0}</value></data>
   <data name="Dash_TileStartup" xml:space="preserve"><value>Programme im Autostart</value></data>
-  <data name="Dash_TileStartupDetail" xml:space="preserve"><value>starten mit Windows, nicht von Microsoft</value></data>
+  <data name="Dash_TileStartupDetail" xml:space="preserve"><value>ohne die von Microsoft</value></data>
   <data name="Dash_TileCrashes" xml:space="preserve"><value>Plötzlich ausgegangen</value></data>
   <data name="Dash_TileCrashesDetail" xml:space="preserve"><value>in den letzten 30 Tagen, Bluescreens mitgezählt</value></data>
   <data name="Dash_TileChanges" xml:space="preserve"><value>Änderungen von Tunero</value></data>
@@ -3369,7 +3369,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Media_InstalledTicked" xml:space="preserve"><value>Angehakt, weil dieser PC sie hat: {0}. Apps, die nicht in dieser Liste stehen, kommen nicht auf die ISO.</value></data>
   <data name="Media_InstalledNone" xml:space="preserve"><value>Keine App dieser Liste wurde auf diesem PC gefunden.</value></data>
   <data name="Media_OwnTitle" xml:space="preserve"><value>Eigene Änderungen mitnehmen</value></data>
-  <data name="Media_OwnText" xml:space="preserve"><value>Bei der ersten Anmeldung wendet Tunero die angehakten Änderungen zusammen mit dem Profil an. Auf die ISO kommen nur ihre Namen, und jede lässt sich auf dem neuen PC rückgängig machen. Vorschau-Tweaks, riskante Änderungen und Änderungen, die Anti-Cheats betreffen können, bleiben draußen: Dort könnte sie niemand bestätigen.</value></data>
+  <data name="Media_OwnText" xml:space="preserve"><value>Bei der ersten Anmeldung wendet Tunero die angehakten Änderungen zusammen mit dem Profil an. Auf die ISO kommen nur ihre Namen und deine eigenen Zahlen, und jede Änderung lässt sich auf dem neuen PC rückgängig machen. Vorschau-Tweaks, riskante Änderungen und Änderungen, die Anti-Cheats betreffen können, bleiben draußen: Dort könnte sie niemand bestätigen.</value></data>
   <data name="Media_OwnTakeHere" xml:space="preserve"><value>Von diesem PC übernehmen</value></data>
   <data name="Media_OwnTakeFile" xml:space="preserve"><value>Aus Änderungsdatei übernehmen</value></data>
   <data name="Media_OwnList" xml:space="preserve"><value>Änderungen</value></data>
@@ -3548,7 +3548,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
     <value>Die Live-Messwerte zeigen Temperaturen, Auslastung und Takte. „Gerade langsam?“ nennt, was in diesem Moment überlastet ist, wenn kein Spiel läuft. „Was bremst mein Spiel?“ zeichnet auf, während du spielst, und sagt, was das Spiel gebremst hat. Der FPS-Benchmark zeigt, ob eine Änderung einem Spiel geholfen hat, der Throttling-Test, ob sich der PC unter Last selbst ausbremst.</value>
   </data>
   <data name="Changes_HintMore" xml:space="preserve">
-    <value>Entfernte Apps stehen unter „Apps entfernen“; bereinigte Dateien lassen sich nicht zurückholen.</value>
+    <value>Entfernte Apps stehen unter „Apps“; bereinigte Dateien lassen sich nicht zurückholen.</value>
   </data>
   <data name="Info_More" xml:space="preserve">
     <value>Mehr Informationen</value>
@@ -3700,7 +3700,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Tweaks_NeedsRestart" xml:space="preserve"><value>Neustart</value></data>
   <data name="Tweaks_NeedsSignOut" xml:space="preserve"><value>Abmelden</value></data>
   <data name="Tweaks_Against" xml:space="preserve"><value>Negativ</value></data>
-  <data name="Tweaks_InSettings" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="Tweaks_InSettings" xml:space="preserve"><value>Windows-Einstellungen</value></data>
   <data name="Tweaks_PickedAlone" xml:space="preserve"><value>Beim Anwenden nicht dabei: {0}. Sie brauchen eine eigene Bestätigung, nutz dafür ihren Schalter.</value></data>
   <data name="Tweaks_PickedSet" xml:space="preserve"><value>Schon gesetzt: {0}.</value></data>
   <data name="Tweaks_PickedBlocked" xml:space="preserve"><value>Auf diesem PC nicht anwendbar: {0}. Warum, steht in den Details.</value></data>
@@ -3803,7 +3803,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Delays_DocSourceText" xml:space="preserve"><value>Microsofts Anleitung für Treiberentwickler: {0}</value></data>
   <data name="Section_PowerPlan" xml:space="preserve"><value>Energiesparplan</value></data>
   <data name="PowerPlan_Hint" xml:space="preserve"><value>Jede Einstellung des aktiven Energiesparplans, auch die, die Windows verbirgt, und welche davon geändert wurden.</value></data>
-  <data name="PowerPlan_HintMore" xml:space="preserve"><value>Ein Energiesparplan legt zum Beispiel fest, wie der Prozessor auf Last reagiert, wann ein Laufwerk ruht und wann der PC in den Energiesparmodus wechselt. Namen und Beschreibungen kommen von Windows. Wenn dich an deinem PC nichts stört, gibt es hier nichts zu tun. Jede Änderung lässt sich rückgängig machen.</value></data>
+  <data name="PowerPlan_HintMore" xml:space="preserve"><value>Ein Energiesparplan legt zum Beispiel fest, wie der Prozessor auf Last reagiert, wann ein Laufwerk ruht und wann der PC in den Standby geht. Namen und Beschreibungen kommen von Windows. Wenn dich an deinem PC nichts stört, gibt es hier nichts zu tun. Jede Änderung lässt sich rückgängig machen.</value></data>
   <data name="PowerPlan_Active" xml:space="preserve"><value>Aktiver Plan: {0}</value></data>
   <data name="PowerPlan_MadeBy" xml:space="preserve"><value>Tunero hat diesen Plan angelegt.</value></data>
   <data name="PowerPlan_DefaultsFrom" xml:space="preserve"><value>Er ist aus dem Windows-Plan „{0}“ entstanden, deshalb gelten hier dessen Standardwerte.</value></data>
@@ -3816,7 +3816,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="PowerPlan_Filters" xml:space="preserve"><value>Anzeigen</value></data>
   <data name="PowerPlan_All" xml:space="preserve"><value>Alle</value></data>
   <data name="PowerPlan_Mine" xml:space="preserve"><value>Von mir geändert</value></data>
-  <data name="PowerPlan_Differs" xml:space="preserve"><value>Anders als Windows</value></data>
+  <data name="PowerPlan_Differs" xml:space="preserve"><value>Anders als Windows-Standard</value></data>
   <data name="PowerPlan_Hidden" xml:space="preserve"><value>Auch verborgene</value></data>
   <data name="PowerPlan_HiddenTip" xml:space="preserve"><value>Einstellungen, die Windows in seinen eigenen Energieoptionen weglässt</value></data>
   <data name="PowerPlan_HiddenMatches" xml:space="preserve"><value>Verborgene Treffer zeigen ({0})</value></data>
@@ -3863,7 +3863,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Sheet_Looks" xml:space="preserve"><value>Das sieht danach anders aus: {0}.</value></data>
   <data name="Sheet_LookTaskbar" xml:space="preserve"><value>Taskleiste</value></data>
   <data name="Sheet_LookStart" xml:space="preserve"><value>Startmenü</value></data>
-  <data name="Sheet_LookContextMenu" xml:space="preserve"><value>Rechtsklick-Menü</value></data>
+  <data name="Sheet_LookContextMenu" xml:space="preserve"><value>Rechtsklickmenü</value></data>
   <data name="Sheet_LookExplorer" xml:space="preserve"><value>Datei-Explorer</value></data>
   <data name="Sheet_LookDesktop" xml:space="preserve"><value>Desktop</value></data>
   <data name="Sheet_LookWindows" xml:space="preserve"><value>Fenster und Menüs</value></data>
@@ -3898,19 +3898,19 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Sheet_RowBlocked" xml:space="preserve"><value>Nicht geändert: {0}</value></data>
   <data name="Sheet_RowNotStarted" xml:space="preserve"><value>Nicht begonnen, hier wurde also nichts geändert.</value></data>
   <data name="Sheet_RowFailed" xml:space="preserve"><value>Diese Änderung hat nicht geklappt. Dabei ist alles wie vorher geblieben. Versuch es noch einmal. Klappt es wieder nicht, starte vorher den PC neu.</value></data>
-  <data name="Sheet_RowFailedPartly" xml:space="preserve"><value>Diese Änderung hat nicht geklappt, und ein Teil davon ließ sich nicht zurücksetzen. Er steht unter „Änderungen“: Wähle dort „Rückgängig machen“.</value></data>
+  <data name="Sheet_RowFailedPartly" xml:space="preserve"><value>Diese Änderung hat nicht geklappt, und ein Teil davon ließ sich nicht zurücksetzen. Er steht unter „Änderungen“: Wähle dort „Rückgängig“.</value></data>
   <data name="Sheet_RowUndoKept" xml:space="preserve"><value>Ein Teil davon wurde seitdem von dir, Windows oder einem anderen Programm geändert und bleibt, wie er ist.</value></data>
-  <data name="Sheet_RowUndoFailed" xml:space="preserve"><value>Nicht alles ging zurück. Der Rest bleibt unter „Änderungen“, und mit „Rückgängig machen“ versuchst du es dort noch einmal.</value></data>
+  <data name="Sheet_RowUndoFailed" xml:space="preserve"><value>Nicht alles ging zurück. Der Rest bleibt unter „Änderungen“, und mit „Rückgängig“ versuchst du es dort noch einmal.</value></data>
   <data name="Sheet_DoneImproved" xml:space="preserve"><value>{0} Einstellungen sind verbessert</value></data>
   <data name="Sheet_DoneImprovedOne" xml:space="preserve"><value>1 Einstellung ist verbessert</value></data>
   <data name="Sheet_DoneChanged" xml:space="preserve"><value>{0} Einstellungen sind geändert</value></data>
   <data name="Sheet_DoneChangedOne" xml:space="preserve"><value>Die Einstellung ist geändert</value></data>
-  <data name="Sheet_DoneSome" xml:space="preserve"><value>{0} von {1} Einstellungen sind geändert</value></data>
+  <data name="Sheet_DoneSome" xml:space="preserve"><value>{0} von {1} Einstellungen geändert</value></data>
   <data name="Sheet_DoneNothing" xml:space="preserve"><value>Es wurde nichts geändert</value></data>
   <data name="Sheet_DoneFailed" xml:space="preserve"><value>Das hat nicht geklappt</value></data>
   <data name="Sheet_DoneUndone" xml:space="preserve"><value>{0} Änderungen sind rückgängig gemacht</value></data>
   <data name="Sheet_DoneUndoneOne" xml:space="preserve"><value>Die Änderung ist rückgängig gemacht</value></data>
-  <data name="Sheet_DoneUndoneSome" xml:space="preserve"><value>{0} von {1} Änderungen sind rückgängig gemacht</value></data>
+  <data name="Sheet_DoneUndoneSome" xml:space="preserve"><value>{0} von {1} Änderungen rückgängig gemacht</value></data>
   <data name="Sheet_DoneSetup" xml:space="preserve"><value>Das Setup „{0}“ ist an</value></data>
   <data name="Sheet_Error" xml:space="preserve"><value>Mittendrin ist etwas schiefgegangen. Was bis dahin geändert wurde, steht unter „Änderungen“. Dort kannst du es rückgängig machen und es dann noch einmal versuchen.</value></data>
   <data name="Sheet_WillNotice" xml:space="preserve"><value>Das bedeutet es für dich:</value></data>
@@ -3921,7 +3921,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Sheet_Close" xml:space="preserve"><value>Fertig</value></data>
   <data name="Sheet_Details" xml:space="preserve"><value>Technische Details</value></data>
   <data name="Sheet_UndoAll" xml:space="preserve"><value>Alle {0} rückgängig machen</value></data>
-  <data name="Sheet_Background" xml:space="preserve"><value>Du kannst dieses Fenster schließen. Tunero macht weiter, und die Leiste an seinem unteren Rand zeigt, wie weit es ist.</value></data>
+  <data name="Sheet_Background" xml:space="preserve"><value>Du kannst dieses Fenster schließen. Tunero macht weiter, und die Leiste unten im Hauptfenster zeigt, wie weit es ist.</value></data>
   <data name="Sheet_SetupTitle" xml:space="preserve"><value>Zu „{0}“ wechseln?</value></data>
   <data name="Sheet_SetupText" xml:space="preserve"><value>Tunero schaltet ein, was zu diesem Setup gehört, und nimmt zurück, was nur zum vorherigen gehörte.</value></data>
   <data name="Sheet_SetupSkipped" xml:space="preserve"><value>Auf diesem PC ausgelassen: {0}</value></data>
@@ -4001,7 +4001,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Settled_TakenBack" xml:space="preserve"><value>Du hast die Änderung dafür {0} zurückgenommen. Deshalb steht es nicht auf deiner Liste.</value></data>
   <data name="Tweak_TakenBack" xml:space="preserve"><value>Du hast das {0} zurückgenommen. Tunero empfiehlt es nicht mehr.</value></data>
   <data name="Tweak_RecommendAgain" xml:space="preserve"><value>Wieder empfehlen</value></data>
-  <data name="Goal_UsedFor" xml:space="preserve"><value>Genutzt für: {0}</value></data>
+  <data name="Goal_UsedFor" xml:space="preserve"><value>Vorschläge für: {0}</value></data>
   <data name="Goal_Change" xml:space="preserve"><value>Ändern</value></data>
   <data name="Goal_ChangeName" xml:space="preserve"><value>Ändern, wofür dieser PC genutzt wird</value></data>
   <data name="Goal_Title" xml:space="preserve"><value>Wofür nutzt du diesen PC?</value></data>
@@ -4010,7 +4010,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Goal_gaming" xml:space="preserve"><value>Zum Spielen. Tempo geht vor.</value></data>
   <data name="Goal_laptopGaming" xml:space="preserve"><value>Zum Spielen am Laptop. Volles Tempo am Netzteil, und nichts, was unterwegs den Akku leert.</value></data>
   <data name="Goal_battery" xml:space="preserve"><value>Für unterwegs. Der Akku soll so lange halten, wie es geht.</value></data>
-  <data name="Goal_office" xml:space="preserve"><value>Zum Schreiben, Surfen und für Videoanrufe, mit wenig Unterbrechungen.</value></data>
+  <data name="Goal_office" xml:space="preserve"><value>Zum Schreiben, Surfen und für Videoanrufe, mit wenigen Unterbrechungen.</value></data>
   <data name="Goal_quiet" xml:space="preserve"><value>Der PC soll leise und kühl bleiben, auch wenn er dadurch langsamer ist.</value></data>
   <data name="Goal_lowEnd" xml:space="preserve"><value>Für einen PC mit wenig Arbeitsspeicher oder alter Festplatte, der sich nicht zäh anfühlen soll.</value></data>
   <data name="Goal_Continue" xml:space="preserve"><value>Weiter</value></data>
@@ -4046,7 +4046,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Todo_ImproveOne" xml:space="preserve"><value>Eine Einstellung, die Tunero verbessern kann</value></data>
   <data name="Todo_UpToYou" xml:space="preserve"><value>Über {0} Einstellungen entscheidest du</value></data>
   <data name="Todo_UpToYouOne" xml:space="preserve"><value>Über eine Einstellung entscheidest du</value></data>
-  <data name="Todo_Against" xml:space="preserve"><value>„{0}“ passt nicht zu {1}</value></data>
+  <data name="Todo_Against" xml:space="preserve"><value>„{0}“ passt nicht zu „{1}“</value></data>
   <data name="Todo_WhyRisky" xml:space="preserve"><value>Die Änderung ist riskant, schau sie dir deshalb einzeln an.</value></data>
   <data name="Todo_WhyAntiCheat" xml:space="preserve"><value>Die Änderung kann für den Cheat-Schutz mancher Spiele eine Rolle spielen.</value></data>
   <data name="Todo_WhyDeletes" xml:space="preserve"><value>Die Änderung löscht Daten, und „Rückgängig“ holt sie nicht zurück.</value></data>
@@ -4162,7 +4162,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Symptom_First" xml:space="preserve"><value>Das zuerst</value></data>
   <data name="Symptom_FirstHint" xml:space="preserve"><value>Das kostet nichts und geht gleich.</value></data>
   <data name="Symptom_Change" xml:space="preserve"><value>Das kann Tunero ändern</value></data>
-  <data name="Symptom_ChangeHint" xml:space="preserve"><value>Hake an, was du willst. Du kannst alles wieder rückgängig machen.</value></data>
+  <data name="Symptom_ChangeHint" xml:space="preserve"><value>Hake an, was du willst. Du kannst alles rückgängig machen, außer wo eine Zeile etwas anderes sagt.</value></data>
   <data name="Symptom_Measure" xml:space="preserve"><value>Messen oder genauer hinsehen</value></data>
   <data name="Symptom_MeasureHint" xml:space="preserve"><value>Wenn es noch da ist: Finde mehr darüber heraus.</value></data>
   <data name="Symptom_Later" xml:space="preserve"><value>Kostet Zeit oder Geld</value></data>
@@ -4258,7 +4258,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Health_DismRestorePlain" xml:space="preserve"><value>Mit neuen Dateien reparieren</value></data>
   <data name="Health_SystemFilesPlainMore" xml:space="preserve"><value>Windows prüft seine eigenen Dateien und ersetzt beschädigte. Wenn es meldet, dass es nicht alles reparieren konnte, repariere mit neuen Dateien und prüfe danach noch einmal.</value></data>
   <data name="Quick_GroupReset" xml:space="preserve"><value>Etwas zurücksetzen</value></data>
-  <data name="Quick_GroupResetHint" xml:space="preserve"><value>Diese ersetzen Einstellungen, die ein Programm oder du vielleicht gemacht haben. Probier zuerst die darüber.</value></data>
+  <data name="Quick_GroupResetHint" xml:space="preserve"><value>Diese ersetzen Einstellungen, die du oder ein Programm vielleicht geändert hat. Probier zuerst die darüber.</value></data>
   <data name="Quick_GroupMenu" xml:space="preserve"><value>In ein Menü neu starten</value></data>
   <data name="Quick_MoreRepairs" xml:space="preserve"><value>Es gibt noch {0} weitere Reparaturen. Sie setzen etwas zurück und stehen deshalb in der vollständigen Ansicht.</value></data>
   <data name="Quick_PerfCountersPlainHint" xml:space="preserve"><value>Hilft, wenn der Task-Manager oder ein Benchmark keine Werte zeigt.</value></data>
@@ -4352,6 +4352,6 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Trial_SomeLeft" xml:space="preserve"><value>Das ließ sich nicht zurücknehmen. Du findest es unter „Änderungen“.</value></data>
   <data name="Trial_New" xml:space="preserve"><value>Neuer Test</value></data>
   <data name="Trial_Admin" xml:space="preserve"><value>Zum Messen braucht Tunero Administratorrechte. Starte es als Administrator.</value></data>
-  <data name="Symptom_ChangeHintNoBox" xml:space="preserve"><value>Du kannst alles wieder rückgängig machen.</value></data>
+  <data name="Symptom_ChangeHintNoBox" xml:space="preserve"><value>Du kannst alles rückgängig machen, außer wo eine Zeile etwas anderes sagt.</value></data>
   <data name="LeftOut_Sources" xml:space="preserve"><value>Alle Gründe mit Quellen (öffnet GitHub, auf Englisch)</value></data>
 </root>

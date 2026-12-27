@@ -33,7 +33,7 @@
   },
   "power.fastStartupOff": {
     "title": { "en": "Shut the PC down completely every time", "de": "Den PC immer ganz herunterfahren" },
-    "notice": { "en": "Turning it on takes longer. In return, it then helps with small problems as well as a restart does.", "de": "Das Einschalten dauert länger. Dafür hilft es bei kleinen Problemen dann so gut wie ein Neustart." }
+    "notice": { "en": "Turning it on takes longer. In return, it then helps with small problems as well as a restart does.", "de": "Das Einschalten dauert länger. Dafür hilft Aus- und Einschalten bei kleinen Problemen dann genauso gut wie ein Neustart." }
   },
   "power.hibernateOff": {
     "title": { "en": "Free up space by turning off hibernation", "de": "Platz gewinnen und den Ruhezustand ausschalten" },
@@ -215,7 +215,7 @@
   // 08-expert.json
   "security.vbsOff": {
     "title": { "en": "Give up a protection of Windows for a little more speed", "de": "Für etwas mehr Tempo auf einen Schutz verzichten" },
-    "notice": { "en": "Some games gain a few percent. Malware has it easier, and some online games may refuse to start.", "de": "Manche Spiele gewinnen ein paar Prozent. Schadsoftware hat es leichter, und einige Online-Spiele starten vielleicht nicht." }
+    "notice": { "en": "Some games gain a few percent. Malware has it easier, and some online games may refuse to start.", "de": "Manche Spiele gewinnen ein paar Prozent. Schadsoftware hat es leichter, und einige Onlinespiele starten vielleicht nicht." }
   },
 
   // 09-system-leftovers.json
@@ -355,7 +355,7 @@
   },
   "privacy.appCompatTelemetryOff": {
     "title": { "en": "Stop reporting which programs you have installed", "de": "Installierte Programme nicht mehr an Microsoft melden" },
-    "notice": { "en": "You will notice nothing. Microsoft may learn later when a program does not get along with a new Windows version.", "de": "Du merkst nichts davon. Microsoft erfährt aber schlechter, wenn ein Programm mit einem neuen Windows nicht klarkommt." }
+    "notice": { "en": "You will notice nothing. Microsoft may learn later when a program does not get along with a new Windows version.", "de": "Du merkst nichts davon. Microsoft erfährt vielleicht erst später, wenn ein Programm mit einem neuen Windows nicht klarkommt." }
   },
   "privacy.appPersonalDataOff": {
     "title": { "en": "Keep contacts, calendar and mail from Store apps", "de": "Apps aus dem Store nicht an Kontakte und Mails lassen" },
@@ -403,7 +403,7 @@
   },
   "battery.wifiPowerSavingDc": {
     "title": { "en": "Let Wi-Fi save as much power as possible on battery", "de": "WLAN im Akkubetrieb möglichst viel Strom sparen lassen" },
-    "notice": { "en": "The battery may last a little longer. Video calls and online games can stutter on battery.", "de": "Der Akku hält vielleicht etwas länger. Videoanrufe und Online-Spiele können im Akkubetrieb stocken." }
+    "notice": { "en": "The battery may last a little longer. Video calls and online games can stutter on battery.", "de": "Der Akku hält vielleicht etwas länger. Videoanrufe und Onlinespiele können im Akkubetrieb stocken." }
   },
   "battery.pcieAspmMaxDc": {
     "title": { "en": "Let built-in devices save power on battery again", "de": "Eingebaute Geräte im Akkubetrieb wieder Strom sparen lassen" },
@@ -1103,7 +1103,7 @@
   // checks
   "A.amdAdrenalin": {
     "title": { "en": "Have a look at the settings of your AMD graphics card", "de": "Schau dir die Einstellungen deiner AMD-Grafikkarte an" },
-    "notice": { "en": "Some of them matter in games, but Tunero cannot read them. The details say which ones to check.", "de": "Einige davon sind für Spiele wichtig, aber Tunero kann sie nicht lesen. Welche das sind, steht in den Einzelheiten." }
+    "notice": { "en": "Some of them matter in games, but Tunero cannot read them. The details say which ones to check.", "de": "Einige davon sind für Spiele wichtig, aber Tunero kann sie nicht lesen. Welche das sind, steht in den Details." }
   },
   "A.amdFtpm": {
     "title": { "en": "An old BIOS can make this PC freeze for a moment", "de": "Ein altes BIOS kann diesen PC kurz einfrieren lassen" },
@@ -1143,7 +1143,7 @@
   },
   "A.knownFaults": {
     "title": { "en": "Your driver or BIOS has a known fault", "de": "Dein Treiber oder BIOS hat einen bekannten Fehler" },
-    "notice": { "en": "A newer version fixes it. The details say what the fault can cause.", "de": "Eine neuere Version behebt ihn. Was der Fehler auslösen kann, steht in den Einzelheiten." }
+    "notice": { "en": "A newer version fixes it. The details say what the fault can cause.", "de": "Eine neuere Version behebt ihn. Was der Fehler auslösen kann, steht in den Details." }
   },
   "A.mixedRam": {
     "title": { "en": "Your memory modules are not a matching set", "de": "Deine Speicherriegel sind kein zusammengehöriger Satz" },
@@ -1171,15 +1171,15 @@
   },
   "A.ryzenMemory": {
     "title": { "en": "Your memory may not have the best speed for your processor", "de": "Der Arbeitsspeicher passt vielleicht nicht gut zum Prozessor" },
-    "notice": { "en": "That matters mainly in games. The details show how fast it runs and what suits the processor.", "de": "Wichtig ist das vor allem in Spielen. In den Einzelheiten steht, wie schnell er läuft und was besser passt." }
+    "notice": { "en": "That matters mainly in games. The details show how fast it runs and what suits the processor.", "de": "Wichtig ist das vor allem in Spielen. In den Details steht, wie schnell er läuft und was besser passt." }
   },
   "A.ssdFirmware": {
-    "title": { "en": "The built-in software of your SSD has a known fault", "de": "Die eingebaute Software deiner SSD hat einen Fehler" },
+    "title": { "en": "The built-in software of your SSD has a known fault", "de": "Die eingebaute SSD-Software hat einen bekannten Fehler" },
     "notice": { "en": "The drive can get slow, or files can be lost. Back them up first, then install the newer version from the maker.", "de": "Das Laufwerk kann langsam werden oder Dateien verlieren. Sichere sie zuerst, dann installiere die neue Version des Herstellers." }
   },
   "A.storageErrors": {
     "title": { "en": "Windows had trouble with a drive", "de": "Windows hatte Probleme mit einem Laufwerk" },
-    "notice": { "en": "Back up important files to be safe. The details say whether the drive is damaged or only answered late.", "de": "Sichere wichtige Dateien lieber gleich. In den Einzelheiten steht, ob das Laufwerk defekt ist oder nur zu spät geantwortet hat." }
+    "notice": { "en": "Back up important files to be safe. The details say whether the drive is damaged or only answered late.", "de": "Sichere wichtige Dateien lieber gleich. In den Details steht, ob das Laufwerk defekt ist oder nur zu spät geantwortet hat." }
   },
   "A.systemHdd": {
     "title": { "en": "Windows runs from a slow hard disk", "de": "Windows läuft von einer langsamen Festplatte" },
@@ -1219,7 +1219,7 @@
   },
   "F3.monitorOnIgpu": {
     "title": { "en": "A monitor is not plugged into the graphics card", "de": "Ein Monitor steckt nicht an der Grafikkarte" },
-    "notice": { "en": "Games on this monitor can run slower and react later. Move its cable at the back of the PC to the graphics card.", "de": "Spiele auf diesem Monitor laufen womöglich langsamer. Steck sein Kabel hinten am PC an die Grafikkarte um." }
+    "notice": { "en": "Games on this monitor can run slower and react later. Move its cable at the back of the PC to the graphics card.", "de": "Spiele auf diesem Monitor laufen womöglich langsamer und reagieren später. Steck sein Kabel hinten am PC an die Grafikkarte um." }
   },
   "F4.gpuPreference": {
     "title": { "en": "Games may run on the slower graphics chip", "de": "Spiele laufen vielleicht auf dem langsameren Grafikchip" },
@@ -1235,7 +1235,7 @@
   },
   "F7.nvidiaGlobal": {
     "title": { "en": "An NVIDIA setting for all games could be better", "de": "Eine NVIDIA-Einstellung für alle Spiele könnte besser sein" },
-    "notice": { "en": "Depending on the setting, games run slower, react later or show torn pictures. The details say which one it is.", "de": "Je nach Einstellung laufen Spiele langsamer, reagieren später oder das Bild reißt. Welche es ist, steht in den Einzelheiten." }
+    "notice": { "en": "Depending on the setting, games run slower, react later or show torn pictures. The details say which one it is.", "de": "Je nach Einstellung laufen Spiele langsamer, reagieren später oder das Bild reißt. Welche es ist, steht in den Details." }
   },
   "F8.powerMode": {
     "title": { "en": "Windows is set to save as much power as possible", "de": "Windows ist aufs Stromsparen eingestellt" },
@@ -1247,7 +1247,7 @@
   },
   "F10.x3d": {
     "title": { "en": "Games may not make full use of your processor", "de": "Spiele nutzen deinen Prozessor vielleicht nicht richtig aus" },
-    "notice": { "en": "Some then run slower. Something AMD asks for is off, missing or too old: the details say what.", "de": "Manche laufen dann langsamer. Etwas, das AMD verlangt, ist aus, fehlt oder ist zu alt. Was, steht in den Einzelheiten." }
+    "notice": { "en": "Some then run slower. Something AMD asks for is off, missing or too old: the details say what.", "de": "Manche laufen dann langsamer. Etwas, das AMD verlangt, ist aus, fehlt oder ist zu alt. Was, steht in den Details." }
   },
   "F11.backgroundCpu": {
     "title": { "en": "Programs are busy in the background", "de": "Programme sind im Hintergrund beschäftigt" },
@@ -1343,7 +1343,7 @@
   },
   "G.access": {
     "title": { "en": "Some games may refuse to start on this PC", "de": "Manche Spiele starten auf diesem PC vielleicht nicht" },
-    "notice": { "en": "Their protection against cheaters asks for certain safety features. The details show what is off or missing.", "de": "Der Schutz gegen Schummler verlangt bestimmte Sicherheitsfunktionen. Was aus ist oder fehlt, steht in den Einzelheiten." }
+    "notice": { "en": "Their protection against cheaters asks for certain safety features. The details show what is off or missing.", "de": "Der Cheat-Schutz verlangt bestimmte Sicherheitsfunktionen. Was aus ist oder fehlt, steht in den Details." }
   },
   "P.autostart": {
     "title": { "en": "Something starts from an unusual place", "de": "Etwas startet von einer ungewöhnlichen Stelle" },
@@ -1355,7 +1355,7 @@
   },
   "P.protection": {
     "title": { "en": "A protection of Windows is off or out of date", "de": "Ein Schutz von Windows ist aus oder veraltet" },
-    "notice": { "en": "The PC is easier to attack until that is fixed. The details say whether it is the virus scanner, the firewall or something else.", "de": "Der PC ist so lange leichter angreifbar. In den Einzelheiten steht, ob es am Virenscanner, an der Firewall oder an etwas anderem liegt." }
+    "notice": { "en": "The PC is easier to attack until that is fixed. The details say whether it is the virus scanner, the firewall or something else.", "de": "Der PC ist so lange leichter angreifbar. In den Details steht, ob es am Virenscanner, an der Firewall oder an etwas anderem liegt." }
   },
   "P.remoteTools": {
     "title": { "en": "Someone could control this PC from elsewhere", "de": "Jemand könnte diesen PC aus der Ferne steuern" },
@@ -1367,7 +1367,7 @@
   },
   "P.updates": {
     "title": { "en": "Windows updates are paused or missing", "de": "Windows-Updates sind angehalten oder fehlen" },
-    "notice": { "en": "Known security holes stay open for that time. A short pause is fine, a long one makes the PC easier to attack.", "de": "Bekannte Sicherheitslücken bleiben so lange offen. Eine kurze Pause ist in Ordnung, eine lange macht den PC angreifbar." }
+    "notice": { "en": "Known security holes stay open for that time. A short pause is fine, a long one makes the PC easier to attack.", "de": "Bekannte Sicherheitslücken bleiben so lange offen. Eine kurze Pause ist in Ordnung, eine lange macht den PC leichter angreifbar." }
   },
 
   // Built on this PC: per device, game, program or service, found by the start of the id
@@ -1464,11 +1464,11 @@
     "notice": { "en": "The program it belongs to has everything ready right after the start.", "de": "Das Programm dazu hat gleich nach dem Start alles bereit." }
   },
   "startup.off.shellextension": {
-    "title": { "en": "Take this program out of the right-click menu", "de": "Dieses Programm aus dem Rechtsklick-Menü nehmen" },
+    "title": { "en": "Take this program out of the right-click menu", "de": "Dieses Programm aus dem Rechtsklickmenü nehmen" },
     "notice": { "en": "The menu for files may open faster. The entries of this program are no longer in it.", "de": "Das Menü bei Dateien öffnet sich vielleicht schneller. Die Einträge dieses Programms fehlen dann darin." }
   },
   "startup.on.shellextension": {
-    "title": { "en": "Put this program back into the right-click menu", "de": "Dieses Programm wieder ins Rechtsklick-Menü aufnehmen" },
+    "title": { "en": "Put this program back into the right-click menu", "de": "Dieses Programm wieder ins Rechtsklickmenü aufnehmen" },
     "notice": { "en": "You find its entries there again when you right-click a file.", "de": "Klickst du eine Datei mit rechts an, sind seine Einträge wieder da." }
   },
   "startup.off.imagehijack": {

@@ -13,7 +13,7 @@ Du siehst und änderst, wofür du sonst powercfg und lange Kennungen brauchst, z
 Die Funktionen sind von Microsoft dokumentiert [1][2][3], und viele der Einstellungen beschreibt Microsoft auch, vor allem für PC-Hersteller [4]. Was ein einzelner Wert bewirkt, hängt vom PC ab und ist hier nicht gemessen. Einen Gewinn verspricht Tunero nicht.
 
 ## Nachteile & Risiken
-Das hängt von der Einstellung ab. Prozessor-Einstellungen können weniger Leistung oder mehr Wärme bedeuten, Bildschirm-Einstellungen einen Bildschirm, der nie ausgeht, Energiespar-Einstellungen einen PC, der nie schläft oder für eine Aufgabe nicht mehr aufwacht. Einstellungen für den Drahtlosadapter oder den Standby können das Netzwerk bremsen oder trennen. Eine Einstellung bestimmt, ob du dich nach dem Energiesparmodus wieder anmelden musst: Ist sie aus, kann jeder den PC benutzen, der ihn aufweckt. Ein anderer Energiesparplan hat eigene Werte.
+Das hängt von der Einstellung ab. Prozessor-Einstellungen können weniger Leistung oder mehr Wärme bedeuten, Bildschirm-Einstellungen einen Bildschirm, der nie ausgeht, Energiespar-Einstellungen einen PC, der nie schläft oder für eine Aufgabe nicht mehr aufwacht. Einstellungen für den Drahtlosadapter oder den Standby können das Netzwerk bremsen oder trennen. Eine Einstellung bestimmt, ob du dich nach dem Standby wieder anmelden musst: Ist sie aus, kann jeder den PC benutzen, der ihn aufweckt. Ein anderer Energiesparplan hat eigene Werte.
 
 ## Wann du es nicht nutzen solltest
 Wenn du nicht weißt, was eine Einstellung tut, oder dich am Verhalten des PCs nichts stört.

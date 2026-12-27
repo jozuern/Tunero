@@ -1,13 +1,13 @@
 # Keine Zeitgeber zur Aktivierung (Wake Timer)
 
 ## Zusammenfassung
-Geplante Aufgaben, Wartung und Updates wecken den PC nicht mehr aus dem Energiesparmodus. Hilft, wenn sich der PC nachts von selbst einschaltet. Gilt für den aktiven Energiesparplan.
+Geplante Aufgaben, Wartung und Updates wecken den PC nicht mehr aus dem Standby. Hilft, wenn sich der PC nachts von selbst einschaltet. Gilt für den aktiven Energiesparplan.
 
 ## So funktioniert es
 Die Energieeinstellung „Zeitgeber zur Aktivierung zulassen“ legt fest, ob sich das System per Zeitgeber wecken lassen darf, etwa um Updates zu installieren [1]. Tunero setzt sie für Netz- und Akkubetrieb des aktiven Energiesparplans auf 0 (deaktiviert) [1]. Sonst plant Windows um 3 Uhr eine Regelwartung, die den PC über einen solchen Zeitgeber wecken kann [2].
 
 ## Warum es helfen kann
-Der PC bleibt nachts im Energiesparmodus: keine Lüfter, kein Lärm, kein leerer Akku in der Tasche.
+Der PC bleibt nachts im Standby: keine Lüfter, kein Lärm, kein leerer Akku in der Tasche.
 
 ## Belege
 Microsoft beschreibt die Energieeinstellung [1][2]. Kein Einfluss auf Framerate oder Latenz.

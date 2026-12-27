@@ -23,7 +23,7 @@ We read the state from the settings file of the recovery environment, whether Sy
 
 ## How to fix
 ::: status Problem
-1. Open the **Fix a problem** page in Tunero and use **Turn on the recovery environment**.
+1. Open the **Fix a problem** page in Tunero and use **Turn on the recovery environment** (in the simple view: **Turn on the repair tools of Windows**).
 2. If Windows reports that its image is missing, it was deleted or its partition is gone. Settings > System > Recovery > "Fix problems using Windows Update" installs the current version of Windows again and keeps your files, apps and settings [4].
 :::
 ::: status Unknown

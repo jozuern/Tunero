@@ -284,7 +284,7 @@ public sealed class StartupFileMoveTests : IDisposable
             Assert.Equal(ApplyOutcome.Failed, result.Outcome);
             Assert.False(result.LeftChanged);
             Assert.Contains("A program is using \"Helper.exe\"", result.ErrorIn("en"), StringComparison.Ordinal);
-            Assert.Contains("Ein Programm benutzt \"Helper.exe\"", result.ErrorIn("de"), StringComparison.Ordinal);
+            Assert.Contains("Ein Programm benutzt „Helper.exe“", result.ErrorIn("de"), StringComparison.Ordinal);
         }
         Assert.Equal([1, 2, 3], await File.ReadAllBytesAsync(file));
         Assert.Equal(rules, Rules(file));
@@ -305,7 +305,7 @@ public sealed class StartupFileMoveTests : IDisposable
 
         var undo = UndoLater(delete);
         Assert.False(undo.Success);
-        Assert.Contains("wieder eine Datei namens \"Helper.lnk\"", Assert.Single(undo.Errors).In("de"), StringComparison.Ordinal);
+        Assert.Contains("wieder eine Datei namens „Helper.lnk“", Assert.Single(undo.Errors).In("de"), StringComparison.Ordinal);
         Assert.Equal([4, 5], await File.ReadAllBytesAsync(file));
         Assert.Single(Kept());
         Assert.NotNull(_fx.Store.Get(delete.Id));

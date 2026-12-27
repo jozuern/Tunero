@@ -185,7 +185,7 @@
     },
     {
       "id": "reinstall",
-      "title": {"en": "Reinstall Windows and keep everything", "de": "Installier Windows neu und behalte alles"},
+      "title": {"en": "Reinstall Windows and keep everything", "de": "Installiere Windows neu und behalte alles"},
       "text": {"en": "The recovery settings can do that through Windows Update. Apps, files and settings stay.", "de": "In den Wiederherstellungseinstellungen geht das über Windows Update. Apps, Dateien und Einstellungen bleiben."},
       "settings": "ms-settings:recovery",
       "source": "https://support.microsoft.com/en-gb/windows/deployment/install-upgrade/fix-issues-by-reinstalling-the-current-version-of-windows"
@@ -197,7 +197,7 @@
       "group": "slow",
       "icon": "HourglassHalf24",
       "title": {"en": "The PC is slow", "de": "Der PC ist langsam"},
-      "examples": {"en": "hangs, freezes, programs open late", "de": "hängt, friert ein, Programme öffnen spät"},
+      "examples": {"en": "hangs, freezes, programs open late", "de": "hängt, friert ein, Programme gehen spät auf"},
       "sentence": {
         "en": "Programs open slowly, and windows react late or hang.",
         "de": "Programme öffnen sich langsam, und Fenster reagieren spät oder hängen."
@@ -511,6 +511,25 @@
       ]
     },
     {
+      "id": "soundCrackles",
+      "group": "picture",
+      "icon": "DeviceEq24",
+      "title": {"en": "The sound crackles", "de": "Der Ton knackt"},
+      "examples": {"en": "crackling, popping, sound drops out", "de": "Knacken, Knistern, Ton setzt kurz aus"},
+      "sentence": {
+        "en": "Music, videos or calls crackle, pop or drop out for a moment.",
+        "de": "Musik, Videos oder Anrufe knacken, knistern oder setzen kurz aus."
+      },
+      "keywords": ["sound crackles", "audio crackling", "crackling sound", "sound pops", "popping sound", "sound stutters", "sound cuts out", "audio drops out", "ton knackt", "ton knistert", "knacken im ton", "ton setzt aus", "sound knackt", "ton stockt"],
+      "steps": [
+        {"kind": "tool", "id": "Quick_AudioRestart", "part": "first"},
+        {"kind": "advice", "id": "soundPlug"},
+        {"kind": "advice", "id": "soundEnhancements"},
+        {"kind": "test", "id": "Delays_Title"},
+        {"kind": "tool", "id": "Drv_Title"}
+      ]
+    },
+    {
       "id": "pictureFlickers",
       "group": "picture",
       "icon": "DesktopPulse24",
@@ -589,6 +608,7 @@
         {"kind": "test", "id": "Play_Title"},
         {"kind": "test", "id": "Bench_Title"},
         {"kind": "test", "id": "Throttle_Title"},
+        {"kind": "test", "id": "Delays_Title"},
         {"kind": "tool", "id": "Health_Days"},
         {"kind": "tweak", "id": "nvidia.shaderCacheUnlimited"},
         {"kind": "tweakGroup", "id": "performance"}
@@ -688,7 +708,7 @@
       "examples": {"en": "Vanguard or FACEIT error, closes at once", "de": "Fehler von Vanguard oder FACEIT, geht sofort zu"},
       "sentence": {
         "en": "The game closes right away, or its cheat protection shows an error.",
-        "de": "Das Spiel schließt sich sofort, oder sein Schummelschutz meldet einen Fehler."
+        "de": "Das Spiel schließt sich sofort, oder sein Cheat-Schutz meldet einen Fehler."
       },
       "keywords": ["game does not start", "game not starting", "game closes", "vanguard error", "van 9001", "van 9003", "anti-cheat error", "secure boot error", "spiel startet nicht", "spiel geht nicht", "spiel schließt sich", "vanguard fehler", "anti-cheat fehler", "secure boot fehler"],
       "steps": [

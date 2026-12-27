@@ -101,7 +101,7 @@ public sealed class ServiceDependencies(IReadOnlyList<ServiceConfig> configs, Fu
             .ToList();
     }
 
-    /// <summary>"These services need it and do not work without it: A, B, C and 4 more."; null when none does.</summary>
+    /// <summary>"What does not work without it: A, B, C and 4 more."; null when none does.</summary>
     public static string? Text(IReadOnlyList<ServiceDependent> dependents, string lang, int shown = 5)
     {
         if (dependents.Count == 0) return null;

@@ -160,8 +160,8 @@ public class ServiceProtectionTests
         var dependents = new ServiceDependencies(configs, running.Contains).Of("HTTP");
         Assert.Equal(["Print Spooler", "Zz per user", "Starts by itself", "Fax"], dependents.Select(d => d.DisplayName));
         Assert.Equal([true, true, false, false], dependents.Select(d => d.Running));
-        Assert.Equal("These services need it and do not work without it: Print Spooler, Zz per user, Starts by itself, Fax.", ServiceDependencies.Text(dependents, "en"));
-        Assert.Equal("Diese Dienste brauchen ihn und funktionieren ohne ihn nicht: Print Spooler, Zz per user und 2 weitere.", ServiceDependencies.Text(dependents, "de", shown: 2));
+        Assert.Equal("What does not work without it: Print Spooler, Zz per user, Starts by itself, Fax.", ServiceDependencies.Text(dependents, "en"));
+        Assert.Equal("Was ohne ihn nicht funktioniert: Print Spooler, Zz per user und 2 weitere.", ServiceDependencies.Text(dependents, "de", shown: 2));
         Assert.Null(ServiceDependencies.Text([], "en"));
         Assert.Equal(4, new ServiceFacts(configs, running, Protected).AddTo(Windows("Http")).Dependents.Count);
     }
@@ -172,7 +172,7 @@ public class ServiceProtectionTests
         using var fx = new EngineFixture();
         fx.Services.Registered.AddRange([Service("TermService"), Service("UmRdpService", "TermService") with { DisplayName = "Port redirector" }]);
         var warnings = ServiceManager.Warnings(new ServiceAction { Name = "TermService", StartType = ServiceStart.Disabled }, fx.Services, "en");
-        Assert.Equal(["These services need it and do not work without it: Port redirector.", Protected.Advised.En], warnings);
+        Assert.Equal(["What does not work without it: Port redirector.", Protected.Advised.En], warnings);
         // On Manual, Windows starts it when the other one needs it.
         Assert.Empty(ServiceManager.Warnings(new ServiceAction { Name = "TermService", StartType = ServiceStart.Manual }, fx.Services, "en"));
     }

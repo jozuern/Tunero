@@ -198,14 +198,14 @@
     {
       "name": "DiagTrack",
       "mode": "tweak",
-      "en": "Connected User Experiences and Telemetry: sends diagnostic data. The tweak Telemetry to minimum (Tweaks, Privacy) turns it off together with its policy and undoes both, so it is the better way.",
-      "de": "Benutzererfahrung und Telemetrie im verbundenen Modus: sendet Diagnosedaten. Der Tweak Telemetrie auf Minimum (Tweaks, Datenschutz) schaltet ihn zusammen mit seiner Richtlinie aus und macht beides rückgängig, das ist der bessere Weg."
+      "en": "Connected User Experiences and Telemetry: sends diagnostic data. The tweak \"Telemetry to minimum\" (Tweaks, Privacy) turns it off together with its policy and undoes both, so it is the better way.",
+      "de": "Benutzererfahrung und Telemetrie im verbundenen Modus: sendet Diagnosedaten. Der Tweak „Telemetrie auf Minimum“ (Tweaks, Datenschutz) schaltet ihn zusammen mit seiner Richtlinie aus und macht beides rückgängig, das ist der bessere Weg."
     },
     {
       "name": "SysMain",
       "mode": "tweak",
-      "en": "SysMain (Superfetch): preloads frequently used programs. The tweak SysMain (Superfetch) off (Tweaks, Memory) turns it off and undoes it. It is offered only on PCs without a hard disk: preloading was designed for hard disks.",
-      "de": "SysMain (Superfetch): lädt häufig genutzte Programme vor. Der Tweak SysMain (Superfetch) aus (Tweaks, RAM) schaltet es aus und macht es rückgängig. Es gibt ihn nur auf PCs ohne Festplatte (HDD): Das Vorladen wurde für Festplatten entwickelt."
+      "en": "SysMain (Superfetch): preloads frequently used programs. The tweak \"SysMain (Superfetch) off\" (Tweaks, Memory) turns it off and undoes it. It is offered only on PCs without a hard disk: preloading was designed for hard disks.",
+      "de": "SysMain (Superfetch): lädt häufig genutzte Programme vor. Der Tweak „SysMain (Superfetch) aus“ (Tweaks, RAM) schaltet es aus und macht es rückgängig. Es gibt ihn nur auf PCs ohne Festplatte (HDD): Das Vorladen wurde für Festplatten entwickelt."
     },
     {
       "name": "edgeupdate",

@@ -61,6 +61,8 @@ public sealed class SearchQueryTests : IDisposable
         en | high ping | highPing
         en | no sound | noSound
         en | sound not working | noSound
+        en | sound crackles | soundCrackles
+        en | audio crackling | soundCrackles
         en | no internet | noInternet
         en | wifi not working | noInternet
         en | internet not working | noInternet
@@ -226,6 +228,7 @@ public sealed class SearchQueryTests : IDisposable
         de | hoher ping | highPing
         de | kein ton | noSound
         de | ton geht nicht | noSound
+        de | ton knackt | soundCrackles
         de | kopfhörer kein ton | noSound
         de | kein internet | noInternet
         de | internet geht nicht | noInternet

@@ -362,7 +362,7 @@ public sealed class GoalQuestionTests : IDisposable
         vm.ChosenGoal = vm.Goals.Single(g => g.Profile.Id == "office");
         vm.ConfirmGoalCommand.Execute(null);
         Assert.Equal((false, "office", true, true), (vm.GoalOpen, window.Settings.Profile, window.Settings.GoalAsked, window.Settings.IntroSeen));
-        Assert.Equal("Used for: Office", vm.UsedForText);
+        Assert.Equal("Suggestions for: Office", vm.UsedForText);
         Assert.Equal([OverviewPlace.Top], _wanted);
         // How the app works stood under the question: no note after it.
         Assert.Empty(vm.Banners);
@@ -380,7 +380,7 @@ public sealed class GoalQuestionTests : IDisposable
         window.Vm.ConfirmGoalCommand.Execute(null);
         gate.SetResult();
         await scan;
-        Assert.Equal(("quiet", "Used for: Quiet and cool", false), (window.Settings.Profile, window.Vm.UsedForText, window.Vm.GoalOpen));
+        Assert.Equal(("quiet", "Suggestions for: Quiet and cool", false), (window.Settings.Profile, window.Vm.UsedForText, window.Vm.GoalOpen));
     });
 
     /// <summary>Marked by the user before the suggestion was known: the suggestion says so on its tile and changes nothing.</summary>

@@ -286,7 +286,7 @@
         "stability"
       ],
       "en": "After sleep, monitoring tools may stop showing the current GPU temperature with this driver. Fan curves that depend on such a tool may then react wrongly.",
-      "de": "Nach dem Energiesparmodus zeigen Überwachungsprogramme mit diesem Treiber unter Umständen nicht mehr die aktuelle GPU-Temperatur. Lüfterkurven, die sich nach so einem Programm richten, können dann falsch reagieren.",
+      "de": "Nach dem Standby zeigen Überwachungsprogramme mit diesem Treiber unter Umständen nicht mehr die aktuelle GPU-Temperatur. Lüfterkurven, die sich nach so einem Programm richten, können dann falsch reagieren.",
       "note": "NVIDIA confirms the fault in the notes of 576.28 without naming a version. 576.15 is a hotfix for 576.02. The sentence about fan curves is our conclusion.",
       "sources": [
         "https://us.download.nvidia.com/Windows/576.28/576.28-win11-win10-release-notes.pdf",
@@ -334,7 +334,7 @@
         "stability"
       ],
       "en": "Notebooks with a GeForce RTX 50 can show a black screen after sleep with this driver.",
-      "de": "Notebooks mit einer GeForce RTX 50 können mit diesem Treiber nach dem Energiesparmodus einen schwarzen Bildschirm zeigen.",
+      "de": "Notebooks mit einer GeForce RTX 50 können mit diesem Treiber nach dem Standby einen schwarzen Bildschirm zeigen.",
       "note": "Open issue in the notes of 576.02 (Modern Standby), fixed in 576.28.",
       "sources": [
         "https://us.download.nvidia.com/Windows/576.02/576.02-win11-win10-release-notes.pdf",

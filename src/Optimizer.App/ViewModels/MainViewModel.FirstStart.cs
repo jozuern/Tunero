@@ -56,7 +56,7 @@ public sealed partial class MainViewModel
     [NotifyCanExecuteChangedFor(nameof(ConfirmGoalCommand))]
     private GoalChoice? _chosenGoal;
 
-    /// <summary>"Used for: Gaming", at the top of the page.</summary>
+    /// <summary>"Suggestions for: Gaming", at the top of the page.</summary>
     public string UsedForText => Loc.Instance.Format("Goal_UsedFor", ProfileName(_state.Usage));
 
     private readonly TaskCompletionSource _goalAnswered = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -84,7 +84,7 @@ public sealed partial class MainViewModel
         ChosenGoal = Goals.FirstOrDefault(g => g.Profile.Id == chosen);
     }
 
-    /// <summary>"Change" beside "Used for: Gaming".</summary>
+    /// <summary>"Change" beside "Suggestions for: Gaming".</summary>
     [RelayCommand]
     private void ChangeGoal()
     {

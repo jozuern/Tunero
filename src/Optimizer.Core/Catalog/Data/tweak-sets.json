@@ -45,7 +45,7 @@
     },
     {
       "id": "calm",
-      "title": { "en": "Calmer taskbar and Start", "de": "Taskleiste und Startmenü ruhiger" },
+      "title": { "en": "Calmer taskbar and Start", "de": "Mehr Ruhe in Taskleiste und Start" },
       "text": { "en": "No web results in the search, fewer distractions.", "de": "Suche ohne Treffer aus dem Internet, weniger Ablenkung." },
       "tweaks": [
         "privacy.webSearchOff",
