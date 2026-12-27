@@ -35,6 +35,7 @@ export function desktopData(lang: Lang) {
       packages: `${details}#download`,
       ratings: `${details}#ratings`,
       tweaks: localPath(lang, '/tweaks/'),
+      checks: localPath(lang, '/checks/'),
       leftOut: localPath(lang, '/left-out/'),
       versions: question(faqIndex('windows')),
       remove: question(faqIndex('remove')),

@@ -69,7 +69,7 @@ test('a window restored from the last visit gives the focus to its taskbar butto
 });
 
 test('Close details gives the focus back to the tweak, so Esc still closes Tunero', async ({ page }) => {
-  await visit(page, { saved: { ...seen, scanned: true, window: 'tunero' } });
+  await visit(page, { saved: { ...seen, scanned: true, window: 'tunero', view: 'full' } });
   await nav(page, 'tweaks').click();
   const pick = tunero(page).locator('.tweak .pick').first();
   await pick.click();
@@ -97,8 +97,7 @@ test('a screen reader hears that the scan runs and what it found, not every part
   await visit(page, { motion: 'on', saved: { ...seen, window: 'tunero' } });
   const status = tunero(page).locator('.scan-status');
   await expect(status).toHaveAttribute('role', 'status');
-  await expect(status).toHaveText('');
-  await tunero(page).getByRole('button', { name: 'Scan this PC' }).click();
+  // The scan starts with the window, and again on demand: the text arrives in a status that is already there.
   const probe = tunero(page).locator('.probe');
   await expect(probe).toBeVisible();
   expect(await probe.evaluate((line) => line.closest('[aria-live], [role="status"]') === null && line.getAttribute('aria-hidden') === 'true')).toBe(true);
@@ -151,7 +150,7 @@ test('narrower than 1180 px the taskbar search, and narrower than 900 px the rai
   await expect(page.locator('.taskbar').getByRole('button', { name: 'Search', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Fix it yourself' }).click();
   await page.setViewportSize({ width: 860, height: 768 });
-  for (const name of ['Tweaks', 'Changes']) await expect(tunero(page).getByRole('button', { name, exact: true })).toBeVisible();
+  for (const name of ['Windows tweaks', 'Changes', 'Simple', 'Full']) await expect(tunero(page).getByRole('button', { name, exact: true })).toBeVisible();
 });
 
 for (const path of ['/', '/de/']) {

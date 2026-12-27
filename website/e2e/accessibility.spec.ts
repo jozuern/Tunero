@@ -5,7 +5,7 @@
 // the widget, the taskbar): it reports those as "incomplete", not as findings, so they stay a check by eye.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { test, expect, visit, seen, scan, tunero, nav } from './demo.ts';
+import { test, expect, visit, seen, scan, sheet, tunero, nav } from './demo.ts';
 
 /** The WCAG 2 A and AA rules, with every finding as one readable line: rule, impact, element, what is wrong. */
 async function findings(page: Page): Promise<string[]> {
@@ -32,16 +32,33 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect(await findings(page)).toEqual([]);
     });
 
-    test('every page of the demo Tunero', async ({ page }) => {
+    for (const [view, pages] of [
+      ['simple', ['fix', 'space', 'apps', 'startup', 'tweaks', 'games', 'changes', 'settings']],
+      ['full', ['overview', 'apps', 'startup', 'tweaks', 'thisPc', 'changes']],
+    ] as const) {
+      test(`every page of the demo Tunero, ${view} view`, async ({ page }) => {
+        // With something changed, so Changes has a list and the switches show both states.
+        const applied = [{ kind: 'finding', id: 'F1.refresh' }, { kind: 'tweak', id: 'privacy.suggestionsOff' }, { kind: 'startup', id: 'startup-1' }];
+        await visit(page, { saved: { ...seen, applied, scanned: true, window: 'tunero', view } });
+        const found: string[] = [];
+        for (const name of pages) {
+          await nav(page, name).click();
+          await expect(nav(page, name)).toHaveAttribute('aria-current', 'page');
+          found.push(...(await findings(page)).map((f) => `${name}: ${f}`));
+        }
+        expect(found).toEqual([]);
+      });
+    }
+
+    test('the window that asks before a change, and its result', async ({ page }) => {
       await visit(page, { saved: seen });
       await scan(page);
-      const found: string[] = [];
-      for (const name of ['tweaks', 'startup', 'apps', 'changes']) {
-        await nav(page, name).click();
-        await expect(nav(page, name)).toHaveAttribute('aria-current', 'page');
-        found.push(...(await findings(page)).map((f) => `${name}: ${f}`));
-      }
-      expect(found).toEqual([]);
+      await tunero(page).locator('[data-auto="improve"]').click();
+      await sheet(page).getByRole('button', { name: 'Show exact values' }).click();
+      expect(await findings(page)).toEqual([]);
+      await sheet(page).locator('[data-auto="sheet:go"]').click();
+      await expect(sheet(page)).toHaveAttribute('data-sheet', 'done');
+      expect(await findings(page)).toEqual([]);
     });
 
     // One window at a time, in front: with several open, the ones behind are partly covered, and axe counts a button
@@ -76,7 +93,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await visit(page, { saved: seen });
       await scan(page);
       await page.setViewportSize({ width: 860, height: 768 });
-      await expect(tunero(page).getByRole('button', { name: 'Tweaks', exact: true })).toBeVisible();
+      await expect(tunero(page).getByRole('button', { name: 'Windows tweaks', exact: true })).toBeVisible();
       expect(await findings(page)).toEqual([]);
     });
 

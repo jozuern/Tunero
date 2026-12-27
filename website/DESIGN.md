@@ -26,20 +26,36 @@ watch it rewind. Doing it is the explanation; the rewind is the trust.
    style suggestions, a feedback request), a crowded tray, recommendations and an account nag in Start, trending
    content in search, a long startup list, a restless wallpaper. A watermark in the corner, styled like the Windows
    test mode watermark: "Demo PC, Windows 11 Pro. Nothing here touches your computer." The demo PC is Pro because
-   some of its tweaks are documented for Pro and up; a tweak that Microsoft supports only on Enterprise and Education,
-   or whose effect it has not confirmed, is not in the demo. The Tunero icon on the desktop pulses until it is
+   some of its tweaks are documented for Pro and up. Which tweaks its sets have is decided by the catalog's own
+   conditions (`appliesTo`, `recommendWhen`) for the facts of this PC (`scenario.pc` in `src/lib/demo.ts`), as in the app:
+   one that Microsoft supports only on Enterprise and Education is not among them. The Tunero icon on the desktop pulses until it is
    opened.
-2. **Tunero.** A recreation of the real app in its Fluent look (navigation rail, cards, toggle switches): Overview,
-   Tweaks, Startup, Remove apps, Changes. Check titles, ratings, summaries and the scan's check count come from the catalog. The scan
-   walks through every check and finds the fixed demo set of problems: the display at 60 Hz of 144 and the processor
-   turbo blocked by the power plan (both rated 5), plus many startup programs. Turbo is fixed by the tweak the catalog
-   names for it, which on this PC carries the rating the catalog gives it when turbo is blocked (4, with the app's
-   reason). As in the app, a rating of 0 shows no mark; the detail pane says "No FPS effect".
-3. **Fixing.** Fix a finding, switch a tweak on, or turn on a whole category with the app's "Turn on" button. Each change shows what it writes (registry key and value
-   from the catalog, or the power plan setting with its old and new value) and its sources, the ones its explanation page
-   cites, with a link to that page on this site (a finding links there too). The desktop reacts at the same moment: the toast stops,
-   the tray icon goes, the Start ad goes, the startup list shrinks, removed apps fly out of Start. Every desktop effect
-   is something that tweak really does. No frame rates, no speed numbers.
+2. **Tunero.** A recreation of the real app in its Fluent look and its words: every label comes from the app's
+   `Strings*.resx` (`src/desktop/app/appKeys.ts` lists the keys), everything about a change from the catalog. A key the app
+   no longer has stops the build.
+   - The rail has the app's places in its order (`places.ts`, compared with `PlaceRegistry.cs` by a test) and at its foot
+     the switch between the two views. The demo opens in the simple view, which is what a new user sees; the full view adds
+     its places, the exact name and the values of each change, and tables. The session remembers the view.
+   - The Overview scans when it opens and says in one sentence what needs you. The demo set: the display at 60 Hz of 144
+     (rated 5), the processor turbo blocked by the power plan (4), memory below its rated speed (3) and many startup
+     programs. The memory is a step of the visitor's own, in the BIOS, and stays when Tunero is done: the demo does not
+     pretend a program can do that. Turbo is fixed by the tweak the catalog names for it, with the rating the catalog gives
+     it when turbo is blocked.
+   - Windows tweaks shows the app's sets (`tweak-sets.json`) in everyday words (`plain.json`), Fix a problem six of the
+     app's symptoms (`symptoms.json`) with the pages of their first checks. Apps removes the preinstalled apps, Startup
+     turns programs off, Changes takes everything back.
+   - The other places need the files, games and hardware of a real PC. They show the app's own lines on what it has there
+     and the explanation pages that fit, never an invented result. At the foot of each played page one line names what else
+     the app has at that place.
+   - The impact is a word with bars: Small, Noticeable, Large. A rating of 0 shows no mark; the details say "No FPS effect".
+3. **Changing.** Every change goes through one window (`ChangeSheet.svelte`, state in `lib/sheet.ts`), as in the app: it
+   lists what will change with a tick each, shows the exact values on demand, runs them one after the other and says what
+   people will notice, with Undo per row. The details of each change show what it writes (registry key and value from the
+   catalog, or the power plan setting with its old and new value) and its sources, the ones its explanation page cites,
+   with a link to that page on this site. The desktop reacts at the same moment: the toast stops, the tray icon goes, the
+   Start ad goes, the startup list shrinks, removed apps fly out of Start. Every desktop effect is something that change
+   really does; one that Windows shows only after the next sign-in says so and changes nothing here. No frame rates, no
+   speed numbers.
 4. **Undo.** Changes page, Undo all: the desktop rewinds change by change, back to the cluttered state, except the removed
    apps, which stay removed as in the app (only the Microsoft Store brings them back).
 5. **The desktop is the navigation.**
@@ -93,15 +109,16 @@ watch it rewind. Doing it is the explanation; the rewind is the trust.
   flight, each on a fixed eased path (drift out, wait, arc into the target), leaving in a stream; the ripple bends
   the picture like glass with a thin rim, slows as it grows, is sized by what burst and is gone in 1.8 s.
 - **Watch Tunero fix it** (`guide.ts`, plan in `lib/autoplay.ts`): a cursor clicks the real buttons page by page, the
-  clicks a visitor would make (Fix, Turn on per group, each startup switch, Remove per app). The app has no button that does all
-  of this (the Overview's checklist covers fixes and recommended tweaks, not startup programs or apps), and the demo does not
-  pretend it has one. Any key or click takes over. About 30 seconds. The cursor moves like
+  clicks a visitor would make (Improve on the Overview, the sets the desktop shows something of, the startup table of the
+  full view, the ticks of the apps), each through the window that asks. The app has no button that does all of this, and the
+  demo does not pretend it has one. Any key or click takes over; changes already confirmed run to their end, as in the app.
+  About 45 seconds. The cursor moves like
   a hand (timed by distance), rests on a button in its hover state before it presses it, and the page glides to the next
-  one; a caption above the take-over hint names the step ("Step 1 of 4: Fix what the scan found"). Each click is seen
-  where it lands: a fixed problem flashes green, its mark pops and what it wrote unfolds; a group's switches flip one
-  after the other; a switched row lights up; a removed app folds away and unfolds under Removed apps; the Changes count
-  pops. These belong to the pages, so a visitor's own clicks get them too.
-- **The finale:** when nothing is left, the wallpaper blooms and a band of light sweeps across, and an end card counts
+  one; a caption above the take-over hint names the step ("Step 1 of 4: Improve what the scan found"). Each click is seen
+  where it lands: the window ticks its rows off one after the other; a switched row lights up; a removed app folds away
+  and unfolds under Removed apps; the icon of Changes pops. These belong to the pages, so a visitor's own clicks get them too.
+- **The finale:** when nothing of the clutter is left (tweaks that show nowhere on the desktop do not count) and the last
+  result is closed, the wallpaper blooms and a band of light sweeps across, and an end card counts
   what was done and offers Install, the comparison and Undo all.
 - **Before/after:** a line the visitor drags across the whole screen; the shader splits the wallpaper, and the
   taskbar, Start and notifications are drawn twice from a view of the store that only shows (`comparisonView`).
@@ -232,9 +249,11 @@ way: a German address was asked for by name, and search engines, which read in E
 - `src/lib/page-text.ts`, `explain.ts`, `changes.ts`, `left-out.ts`, `undo-test.ts`: the explanation pages and the undo
   test (above); `find.ts` and `find-list.ts` their search; `src/i18n/explain.ts` the words around them.
 - `src/lib/demo.ts`: the demo scenario, a list of check and tweak ids, each with the desktop effect it drives. Titles,
-  ratings, summaries and values are read from the catalog; the build fails when an id no longer exists.
-- `src/lib/demo-state.ts` and `src/lib/windows.ts`: what the demo state does and where the windows go, without the DOM
-  and tested with node; `src/desktop/store.svelte.ts` holds them in Svelte runes, and `src/desktop/effects.ts` shows
+  everyday texts, ratings, summaries and values are read from the catalog; the build fails when an id no longer exists.
+- `src/desktop/app/`: the Tunero window. `places.ts` holds its places and their sections, `appKeys.ts` the app's strings
+  it uses; the build fails when the app no longer has one of them.
+- `src/lib/demo-state.ts`, `src/lib/sheet.ts` and `src/lib/windows.ts`: what the demo state does, the window that asks
+  before a change, and where the windows go, without the DOM and tested with node; `src/desktop/store.svelte.ts` holds them in Svelte runes, and `src/desktop/effects.ts` shows
   each change on the desktop (shatter, trail).
 - `src/i18n/en.ts`, `de.ts`: the copy of the classic page and the pages around it; `desktop-en.ts`, `desktop-de.ts`:
   the demo desktop's copy.
@@ -254,7 +273,8 @@ way: a German address was asked for by name, and search engines, which read in E
   visit, a session from an older deploy, no flash of the untouched PC, the visitor taking over the guided fix, a
   notification that comes back visible, a comparison that changes nothing, the wallpaper's stills and pixel cap, the
   demo label's whole text at every width, the links to the repository and the legal pages, the note after Install, and
-  the language following the browser. `visitors.spec.ts` holds what visitors once could not do: short laptop windows
+  the language following the browser. `change.spec.ts` holds the way through the window that asks: ticks, values, result
+  and undo, in both views. `visitors.spec.ts` holds what visitors once could not do: short laptop windows
   where the headline ran under the taskbar and notifications covered the widget, Start's search for
   winget, uninstall or a bug report, a tweak's sources, Install on a Mac, and the long classic page on a phone.
   `accessibility.spec.ts` runs axe-core's WCAG 2 A and AA rules (`@axe-core/playwright`) on every kind of page in light

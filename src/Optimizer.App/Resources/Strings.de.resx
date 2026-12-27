@@ -185,7 +185,6 @@
   <data name="Scan_Idle" xml:space="preserve"><value>Bereit</value></data>
   <data name="Nav_Tweaks" xml:space="preserve"><value>Windows anpassen</value></data>
   <data name="Nav_Changes" xml:space="preserve"><value>Änderungen</value></data>
-  <data name="Tweaks_Title" xml:space="preserve"><value>Tweaks</value></data>
   <data name="Tweaks_Hint" xml:space="preserve"><value>Windows-Einstellungen, die Tunero für dich ändern kann.</value></data>
   <data name="Tweaks_ImpactLegend" xml:space="preserve"><value>Zahl und Balken zeigen, wie viel ein Tweak deinem Profil bringt, von 0 (nichts) bis 5 (groß), soweit sich das belegen lässt. Wo wir keine Messung haben, ist die Zahl unsere eigene Einschätzung. Blasse Balken: Wir haben keine verlässliche Messung gefunden, die zeigt, dass es hilft.</value></data>
   <data name="Tweaks_Summary" xml:space="preserve"><value>{0} Tweaks</value></data>
@@ -299,7 +298,6 @@
   <data name="Changes_BackupsText" xml:space="preserve"><value>Die Originalwerte jeder Einstellung, die Tunero geändert hat, eine JSON-Datei pro Tweak (Einstellungen pro Benutzer in einem Unterordner je Konto). „Rückgängig“ stellt sie von hier wieder her.</value></data>
   <data name="Changes_BackupsOpenName" xml:space="preserve"><value>Ordner öffnen: Sicherung von Tunero</value></data>
   <data name="Changes_EnableRp" xml:space="preserve"><value>Einschalten (5 % des Laufwerks)</value></data>
-  <data name="Changes_Backups" xml:space="preserve"><value>Änderungen, die du rückgängig machen kannst</value></data>
   <data name="Changes_Log" xml:space="preserve"><value>Änderungsprotokoll (diese Sitzung)</value></data>
   <data name="Rp_On" xml:space="preserve"><value>Ein. Tunero erstellt vor der ersten Änderung jeder Sitzung einen Wiederherstellungspunkt.</value></data>
   <data name="Rp_Off" xml:space="preserve"><value>Aus. Ohne ihn gibt es keine Wiederherstellungspunkte. Die eigene Sicherung von Tunero funktioniert trotzdem.</value></data>
@@ -436,9 +434,6 @@
   </data>
   <data name="Common_Remove" xml:space="preserve">
     <value>Entfernen</value>
-  </data>
-  <data name="Impact_Short" xml:space="preserve">
-    <value>Wirkung {0} von 5</value>
   </data>
   <data name="Tweak_AlreadyOn" xml:space="preserve">
     <value>außerhalb von Tunero gesetzt</value>
@@ -2596,8 +2591,6 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Quick_BiosRestartDone" xml:space="preserve"><value>Der PC startet ins BIOS neu.</value></data>
   <data name="Prio_Browse" xml:space="preserve"><value>Durchsuchen</value></data>
   <data name="Prio_ProgramFiles" xml:space="preserve"><value>Programme</value></data>
-  <data name="Tweaks_GroupApply" xml:space="preserve"><value>{0} anwenden</value></data>
-  <data name="Tweaks_GroupApplyTip" xml:space="preserve"><value>Wendet alle Tweaks dieser Gruppe an, die noch nicht angewendet sind und sich gefahrlos zusammen anwenden lassen: Risiko Sicher, vollständig umkehrbar, keine Vorschau. Alternativen, die sich gegenseitig ausschließen (etwa die Energiesparpläne), bleiben außen vor, die wählst du selbst. Vorher siehst du jede Änderung.</value></data>
   <data name="Tweaks_ExpertHidden" xml:space="preserve"><value>Riskante Änderungen ausgeblendet: {0} (erlauben)</value></data>
   <data name="Vt_AddKey" xml:space="preserve"><value>Mit VirusTotal prüfen: Schlüssel in den Einstellungen eintragen</value></data>
   <data name="Startup_Enabled" xml:space="preserve"><value>Ein</value></data>

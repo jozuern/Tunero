@@ -1,9 +1,9 @@
-import { test, expect, visit, saved, seen, scan, tunero, nav, widget } from './demo.ts';
+import { test, expect, visit, saved, seen, scan, improve, tunero, nav, widget } from './demo.ts';
 
 test('a fix and the window in front survive a reload', async ({ page }) => {
   await visit(page, { saved: seen });
   await scan(page);
-  await tunero(page).getByRole('button', { name: 'Fix: Display refresh rate below its maximum' }).click();
+  await improve(page);
   await expect(widget(page)).toContainText('144 Hz');
   await page.reload();
   await expect(page.locator('.desktop.ready')).toBeAttached();
@@ -14,7 +14,7 @@ test('a fix and the window in front survive a reload', async ({ page }) => {
 test('switching the language keeps the demo PC as it is', async ({ page }) => {
   await visit(page, { saved: seen });
   await scan(page);
-  await tunero(page).getByRole('button', { name: 'Fix: Display refresh rate below its maximum' }).click();
+  await improve(page);
   await page.locator('[data-taskbar="settings"]').click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await settings.getByRole('button', { name: 'Time & language' }).click();
@@ -55,6 +55,22 @@ test('a session saved by an older deploy, with a change this one no longer has, 
   await nav(page, 'changes').click();
   await expect(tunero(page).getByText(/^No changes yet\./)).toBeVisible();
   expect((await saved(page))?.applied).toEqual([]);
+});
+
+test('the full view stays after a reload, and the simple one is where a session from before the two views opens', async ({ page }) => {
+  await visit(page, { saved: { ...seen, scanned: true, window: 'tunero' } });
+  const full = tunero(page).getByRole('button', { name: 'Full', exact: true });
+  await expect(full).toHaveAttribute('aria-pressed', 'false');
+  await full.click();
+  await nav(page, 'measure').click();
+  await page.reload();
+  await expect(full).toHaveAttribute('aria-pressed', 'true');
+  await expect(nav(page, 'measure')).toBeVisible();
+  // The simple view does not have this place: it opens on the Overview instead of an empty page.
+  await nav(page, 'measure').click();
+  await tunero(page).getByRole('button', { name: 'Simple', exact: true }).click();
+  await expect(nav(page, 'measure')).toHaveCount(0);
+  await expect(nav(page, 'overview')).toHaveAttribute('aria-current', 'page');
 });
 
 test('a returning visitor with changes does not see the untouched demo PC before the desktop has restored them', async ({ page }) => {

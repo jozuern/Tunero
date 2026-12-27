@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { initial, apply, undo, undoAll, undoable, clutter, isActive, serialize, deserialize, allChanges, turnedOff, tally, findingChange, type Change } from './demo-state.ts';
+import { initial, apply, undo, undoAll, undoable, clutter, isActive, serialize, deserialize, allChanges, turnedOff, tally, findingChange, changeWords, improvements, nameOf, type Change } from './demo-state.ts';
 import type { Demo } from './demo.ts';
 
-const item = (id: string, effect: string) => ({ id, title: id, summary: '', impact: 0, basis: 'situational', writes: [], effect });
+const item = (id: string, effect: string) => ({ id, title: id, plain: `plain ${id}`, notice: '', summary: '', impact: 0, basis: 'situational', writes: [], effect });
 const demo = {
   checksRun: 50,
   findings: [{ ...item('F1.refresh', 'refresh-rate'), fix: 'apply' }, { ...item('F16.startupPrograms', 'tray'), fix: 'startup' }],
@@ -80,8 +80,8 @@ test('deserialize falls back to the initial state', () => {
   assert.deepEqual(deserialize('{"applied":[{"kind":"evil","id":1}]}'), initial());
 });
 
-test('serialize round trip keeps applied, scanned, bootSeen and window', () => {
-  const state = { ...apply(initial(), [tweakA]), scanned: true, bootSeen: true, window: 'settings' as const };
+test('serialize round trip keeps applied, scanned, bootSeen, window and view', () => {
+  const state = { ...apply(initial(), [tweakA]), scanned: true, bootSeen: true, window: 'settings' as const, view: 'full' as const };
   assert.deepEqual(deserialize(serialize(state)), state);
 });
 
@@ -114,4 +114,43 @@ test('tally counts what is applied, by kind', () => {
 test('tally counts a problem fixed by its tweak', () => {
   const withTurbo = { ...demo, findings: [...demo.findings, { ...item('F6.turbo', 'none'), fix: 'tweak', tweak: 'b' }] } as unknown as Demo;
   assert.equal(tally(apply(initial(), [tweakB]), withTurbo).problems, 1);
+});
+
+test('a session from before the two views opens in the simple one', () => {
+  const { view: _view, ...old } = { ...apply(initial(), [tweakA]), scanned: true };
+  const state = deserialize(JSON.stringify(old), demo);
+  assert.equal(state.view, 'simple');
+  assert.deepEqual(state.applied, [tweakA]);
+  assert.deepEqual(deserialize(JSON.stringify({ ...old, view: 'everything' })), initial());
+});
+
+test('settings that show nowhere on the desktop do not keep it cluttered', () => {
+  const more = { ...demo, tweaks: [...demo.tweaks, item('quiet', 'none')] } as unknown as Demo;
+  const all = allChanges(more).filter((c) => c.id !== 'quiet');
+  assert.equal(clutter(apply(initial(), all), more), 0);
+  assert.equal(clutter(apply(initial(), [{ kind: 'tweak', id: 'quiet' }]), more), 1);
+});
+
+test('what Windows ships with is no change', () => {
+  const set = { ...demo, tweaks: [{ ...item('a', 'none'), alreadySet: true }] } as unknown as Demo;
+  assert.ok(!allChanges(set).some((c) => c.id === 'a'));
+});
+
+test('improvements are the fixes and the recommended tweaks, each once and the strongest first', () => {
+  const pc = {
+    ...demo,
+    findings: [{ ...item('A.xmp', 'none'), impact: 3, fix: 'own' }, { ...item('F6.turbo', 'none'), impact: 4, fix: 'tweak', tweak: 'a' }, { ...item('F1.refresh', 'refresh-rate'), impact: 5, fix: 'apply' }],
+    tweaks: [{ ...item('b', 'none'), impact: 1, recommended: true }, { ...item('a', 'none'), impact: 4, recommended: true }],
+  } as unknown as Demo;
+  assert.deepEqual(improvements(pc).map((c) => `${c.kind}:${c.id}`), ['finding:F1.refresh', 'tweak:a', 'tweak:b']);
+});
+
+test('a change has its everyday name in the simple view and its exact one in the full view', () => {
+  const words = { title: 'exact', plain: 'everyday', notice: '' };
+  assert.equal(nameOf(words, 'simple'), 'everyday');
+  assert.equal(nameOf(words, 'full'), 'exact');
+  // A finding is a problem; its change has a name of its own.
+  const pc = { ...demo, findings: [{ ...item('F1.refresh', 'refresh-rate'), fix: 'apply', change: words }] } as unknown as Demo;
+  assert.equal(changeWords(pc, { kind: 'finding', id: 'F1.refresh' }).title, 'exact');
+  assert.equal(changeWords(pc, tweakA).title, 'a');
 });

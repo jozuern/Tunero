@@ -137,13 +137,19 @@ test.describe('Start search finds what visitors type', () => {
 test('a tweak and a finding show their sources and their explanation page', async ({ page }) => {
   await visit(page, { saved: seen });
   await scan(page);
-  await expect(tunero(page).getByRole('link', { name: 'Explanation and sources' }).first()).toHaveAttribute('href', '/checks/F1.refresh/');
-  await nav(page, 'tweaks').click();
-  await tunero(page).locator('.tweak .pick').first().click();
-  const details = tunero(page).locator('.pane, .inline').filter({ visible: true });
-  await expect(details.getByRole('heading', { name: 'Sources' })).toBeVisible();
-  await expect(details.locator('.sources a').first()).toHaveAttribute('href', /^https:\/\/learn\.microsoft\.com\//);
-  await expect(details.getByRole('link', { name: 'The whole explanation' })).toHaveAttribute('href', '/tweaks/power.turboRestore/');
+  await tunero(page).getByRole('button', { name: /^Show me how/ }).click();
+  await expect(tunero(page).locator('.own').getByRole('link', { name: 'The whole explanation' })).toHaveAttribute('href', '/checks/A.xmp/');
+  // In the simple view the details unfold under the row; in the full one they stand beside the table.
+  for (const [view, set, id] of [['Simple', '[data-auto="set:ads"]', 'privacy.suggestionsOff'], ['Full', '', 'power.turboRestore']]) {
+    await tunero(page).getByRole('button', { name: view, exact: true }).click();
+    await nav(page, 'tweaks').click();
+    if (set) await tunero(page).locator(set).click();
+    await tunero(page).locator('.tweak .pick').first().click();
+    const details = tunero(page).locator('.pane, .inline').filter({ visible: true });
+    await expect(details.getByRole('heading', { name: 'Sources' })).toBeVisible();
+    await expect(details.locator('.sources a').first()).toHaveAttribute('href', /^https:\/\/learn\.microsoft\.com\//);
+    await expect(details.getByRole('link', { name: 'The whole explanation' })).toHaveAttribute('href', `/tweaks/${id}/`);
+  }
 });
 
 test.describe('not on a Windows PC', () => {
@@ -225,7 +231,7 @@ test('the start page offers the download with its facts, and pictures of the rea
   await expect(hero.locator('code')).toHaveText('winget install jozuern.Tunero');
   await hero.getByRole('button', { name: 'Screenshots of the real app' }).click();
   const photos = page.getByRole('dialog', { name: 'Screenshots' });
-  for (const name of ['Overview', 'Tweaks', 'Search', 'System info']) {
+  for (const name of ['Overview', 'Windows tweaks', 'Search', 'This PC']) {
     await photos.getByRole('button', { name, exact: true }).click();
     const picture = photos.getByRole('img', { name: `Screenshot of Tunero: ${name}` });
     await expect(picture).toBeVisible();

@@ -1,25 +1,28 @@
 // "Watch Tunero fix it": a cursor clicks through the plan of lib/autoplay.ts on the real buttons of the Tunero window,
-// page by page, so the visitor sees the clicks the app needs and the desktop answering each one. It moves like a hand:
+// page by page and through the window that asks before each change, so the visitor sees the clicks the app needs and the
+// desktop answering them. It moves like a hand:
 // quick over a long way and settling on short ones, a moment on the button (which shows its hover state) before it
 // presses it, the page gliding to what comes next, and a caption naming the step. Any key or click of the visitor
 // stops it where it is. Under reduced motion the same changes apply at once, without the cursor.
-import { autoplayPlan, type AutoPage } from '../lib/autoplay.ts';
+import { autoplayPlan, sheetClose, sheetGo } from '../lib/autoplay.ts';
 import type { DesktopStore } from './store.svelte.ts';
 import { reducedMotion } from './motion.ts';
 import { click } from './sound.ts';
-import { cascadeStep } from './app/flash.ts';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/**
- * The rhythm per page: how long the cursor rests on a button before it presses it, and how long it lets the answer
- * play after the press (a fixed problem unfolds what it changed, a group's switches flip one after the other).
- */
-const rhythm: Record<AutoPage, { dwell: number; after: number }> = {
-  overview: { dwell: 260, after: 1150 },
-  tweaks: { dwell: 180, after: 360 },
-  startup: { dwell: 90, after: 160 },
-  apps: { dwell: 140, after: 330 },
+/** How long the cursor rests on a button before it presses it, and how long it lets the answer play after the press. */
+const rhythm = {
+  button: { dwell: 180, after: 260 },
+  /** One of several ticks in a row. */
+  tick: { dwell: 60, after: 60 },
+  /** The window that asks: long enough to see what it lists. */
+  ask: { dwell: 700, after: 0 },
+  /** Its result, with what people will notice. */
+  result: { dwell: 900, after: 240 },
+  /** Both from the second time on: the visitor knows the window by then. */
+  askAgain: { dwell: 260, after: 0 },
+  resultAgain: { dwell: 420, after: 160 },
 };
 /** After a page change, before the cursor moves on: the page is seen first. */
 const pageSettle = 280;
@@ -146,6 +149,8 @@ export async function playGuide(store: DesktopStore, from: Point) {
   const plan = autoplayPlan(store.state, store.demo);
   const pages = [...new Set(plan.map((step) => step.page))];
 
+  store.closeSheet();
+
   if (reducedMotion()) {
     store.appPage = 'overview';
     for (const step of plan) store.apply(step.changes);
@@ -167,52 +172,62 @@ export async function playGuide(store: DesktopStore, from: Point) {
   window.addEventListener('pointerdown', stop, true);
   window.addEventListener('keydown', stop, true);
   const cursor = makeCursor(from);
-  let hovered: Element | null = null;
+  let hovered = null as Element | null;
+  /** Moves to a button and presses it; false when it is not there or the visitor took over. */
+  const clickOn = async (selector: string, { dwell, after }: { dwell: number; after: number }, tries?: number) => {
+    const target = await find(selector, tries);
+    if (!target || stopped) return false;
+    await reveal(target);
+    await cursor.moveTo(target);
+    if (!stopped) await cursor.hover((hovered = target), dwell);
+    if (!stopped) await cursor.press(target);
+    // The visitor may have taken over during the press: their click, not the guide's, counts then.
+    if (stopped) return false;
+    target.click();
+    await wait(after);
+    return !stopped;
+  };
+  const auto = (target: string) => `[data-auto="${CSS.escape(target)}"]`;
   try {
     await wait(450);
     for (const step of plan) {
       if (stopped) break;
       if (store.guideStep?.page !== step.page) store.guideStep = { page: step.page, index: pages.indexOf(step.page) + 1, total: pages.length };
       if (store.appPage !== step.page) {
-        const nav = await find(`[data-nav="${step.page}"]`);
-        if (nav) {
-          await cursor.moveTo(nav);
-          await cursor.hover((hovered = nav), 110);
-          if (stopped) break;
-          await cursor.press(nav);
-          if (stopped) break;
-        }
+        await clickOn(`[data-nav="${step.page}"]`, { dwell: 110, after: pageSettle });
+        if (stopped) break;
         store.appPage = step.page;
-        await wait(pageSettle);
+      }
+      if (step.view && store.view !== step.view) {
+        await clickOn(auto(`view:${step.view}`), { dwell: 140, after: pageSettle });
+        if (stopped) break;
+        store.setView(step.view);
+      }
+      let reached = true;
+      for (const [index, target] of step.clicks.entries()) {
+        const several = step.clicks.length > 3 && index < step.clicks.length - 1;
+        reached = reached && (await clickOn(auto(target), several ? rhythm.tick : rhythm.button));
+        if (stopped) break;
       }
       if (stopped) break;
-      const target = await find(`[data-auto="${CSS.escape(step.target)}"]`);
-      if (!target) {
+      const first = step === plan[0];
+      reached = reached && (await clickOn(auto(sheetGo), first ? rhythm.ask : rhythm.askAgain));
+      if (stopped) break;
+      if (!reached) {
+        // A button was not there: the change is made all the same, so the plan still ends with everything done.
+        store.closeSheet();
         store.apply(step.changes);
         continue;
       }
-      await reveal(target);
-      await cursor.moveTo(target);
-      if (stopped) break;
-      await cursor.hover((hovered = target), rhythm[step.page].dwell);
-      if (stopped) break;
-      await cursor.press(target);
-      // The visitor may have taken over during the press: their click, not the guide's, counts then.
-      if (stopped) break;
-      target.click();
-      const cascade = step.page === 'tweaks' ? step.changes.length * cascadeStep : 0;
-      await wait(rhythm[step.page].after + cascade);
+      while (!stopped && (store.sheet?.phase === 'running' || store.removing)) await wait(60);
+      if (!stopped && store.sheet) await clickOn(auto(sheetClose), first ? rhythm.result : rhythm.resultAgain);
+      else if (!stopped) await wait(rhythm.result.after);
     }
     if (!stopped) {
       store.guideStep = null;
-      const home = await find('[data-nav="overview"]');
-      if (home) {
-        await cursor.moveTo(home);
-        if (!stopped) await cursor.hover((hovered = home), 140);
-        if (!stopped) await cursor.press(home);
-      }
-      // The visitor may have taken over on the way there: then the page stays the one they are on.
-      if (!stopped) store.appPage = 'overview';
+      // Back to where a new user starts. The visitor may take over on the way there: then the page stays theirs.
+      if (store.view === 'full' && (await clickOn(auto('view:simple'), rhythm.button))) store.setView('simple');
+      if (await clickOn('[data-nav="overview"]', { dwell: 140, after: 0 })) store.appPage = 'overview';
     }
   } finally {
     window.removeEventListener('pointerdown', stop, true);

@@ -75,6 +75,10 @@ type Action = {
   [key: string]: unknown;
 };
 type Override = { when?: { fact: string; eq: unknown }; gaming?: number; reasonKey: string };
+/** A condition of the catalog on what the scan read about a PC. */
+export type Condition = { fact: string; eq?: unknown; in?: unknown[]; gte?: number } | { not: Condition } | { all: Condition[] };
+/** What the scan read, by the catalog's fact names. */
+export type Facts = Record<string, string | number | boolean>;
 export type CatalogTweak = {
   id: string;
   category: string;
@@ -94,6 +98,9 @@ export type CatalogTweak = {
   risk: string;
   impact: { gaming: number; basis: string };
   impactOverrides?: Override[];
+  /** Which PCs it is for, and on which of them the Overview recommends it. */
+  appliesTo?: { formFactor?: string; minBuild?: number; when?: Condition };
+  recommendWhen?: Condition;
   fixes?: string[];
   actions: Action[];
 };
@@ -128,7 +135,8 @@ export function doc(id: string, lang: Lang, options: { status?: CheckStatus; var
   const text = read(`src/Optimizer.Core/Catalog/Docs/${lang}/${id}.md`);
   const title = text.match(/^# (.+)$/m)![1].trim();
   const sections = text.split(/^## /m).slice(1).map((p) => p.slice(p.indexOf('\n') + 1).trim());
-  let summary = sections[0];
+  // Where a page has a text for each goal, the one for games counts, as on its explanation page here (page-text.ts).
+  let summary = sections[0].replace(/^::: goal ([\w,]+)\n([\s\S]*?)\n:::$/gm, (_, goals: string, body: string) => (goals.split(',').includes('gaming') ? body : ''));
   const blocks = [...summary.matchAll(/^::: status ([\w,]+)\n([\s\S]*?)\n:::/gm)];
   if (blocks.length > 0) {
     const block = blocks.find((b) => b[1].split(',').includes(options.status ?? 'Problem'));
@@ -157,6 +165,101 @@ const docTitle = (lang: Lang, id: string) => {
     return undefined;
   }
 };
+
+/**
+ * A tweak, a check or a change in the app's everyday words (Catalog/Data/plain.json): what the simple view calls it and
+ * what people will notice.
+ */
+export function plainText(id: string, lang: Lang): { title: string; notice: string } {
+  const entry = readJson('src/Optimizer.Core/Catalog/Data/plain.json')[id] as { title: Record<Lang, string>; notice: Record<Lang, string> } | undefined;
+  if (!entry) throw new Error(`plain.json has no words for ${id}`);
+  return { title: entry.title[lang], notice: entry.notice[lang] };
+}
+
+export interface TweakSet {
+  id: string;
+  title: string;
+  text: string;
+  /** The settings its one button applies, and the ones people decide about one by one. */
+  tweaks: string[];
+  more: string[];
+}
+
+/** The sets of the simple view of Windows tweaks (Catalog/Data/tweak-sets.json), in the file's order. */
+export const tweakSets = (lang: Lang): TweakSet[] =>
+  (readJson('src/Optimizer.Core/Catalog/Data/tweak-sets.json').sets as { id: string; title: Record<Lang, string>; text: Record<Lang, string>; tweaks: string[]; more: string[] }[]).map((set) => ({
+    id: set.id,
+    title: set.title[lang],
+    text: set.text[lang],
+    tweaks: set.tweaks,
+    more: set.more,
+  }));
+
+/** Whether a condition of the catalog holds on a PC with these facts. A fact nobody gave stops the build. */
+export function holds(condition: Condition, facts: Facts): boolean {
+  if ('not' in condition) return !holds(condition.not, facts);
+  if ('all' in condition) return condition.all.every((c) => holds(c, facts));
+  const value = facts[condition.fact];
+  if (value === undefined) throw new Error(`The demo PC does not say what ${condition.fact} is`);
+  if (condition.in) return condition.in.includes(value);
+  if (condition.gte !== undefined) return Number(value) >= condition.gte;
+  if ('eq' in condition) return value === condition.eq;
+  throw new Error(`A condition on ${condition.fact} of a kind the site does not know`);
+}
+
+/** The parts of Windows that look different after a tweak (LookChange.cs), by the last part of the app's Sheet_Look keys. */
+export function lookAreas(id: string): string[] | undefined {
+  const line = read('src/Optimizer.Core/Tweaks/LookChange.cs').match(new RegExp(`\\["${id.replace(/\./g, '\\.')}"\\] = \\[([^\\]]+)\\]`));
+  return line?.[1].split(',').map((area) => area.trim().replace('LookArea.', ''));
+}
+
+export interface Symptom {
+  title: string;
+  examples: string;
+  sentence: string;
+  /** The checks and tweaks among its steps, in the app's order, each with its explanation page. */
+  steps: { id: string; title: string; page: string }[];
+}
+
+interface SymptomEntry {
+  id: string;
+  title: Record<Lang, string>;
+  examples: Record<Lang, string>;
+  sentence: Record<Lang, string>;
+  steps: { kind: string; id: string }[];
+}
+const symptomEntries = () => readJson('src/Optimizer.Core/Catalog/Data/symptoms.json').symptoms as SymptomEntry[];
+
+/** How many symptoms Fix a problem lists. */
+export const symptomCount = () => symptomEntries().length;
+
+/** What Fix a problem says about a symptom (Catalog/Data/symptoms.json). */
+export function symptom(id: string, lang: Lang): Symptom {
+  const entry = symptomEntries().find((s) => s.id === id);
+  if (!entry) throw new Error(`symptoms.json has no ${id}`);
+  const steps = entry.steps
+    .filter((step) => step.kind === 'check' || step.kind === 'tweak')
+    .map((step) => {
+      const title = docTitle(lang, step.id);
+      if (!title) throw new Error(`${id}: ${step.id} has no ${lang} page`);
+      return { id: step.id, title: title.replace(/\s*\{\{\w+\}\}/g, ''), page: docPage(lang, step.id) };
+    });
+  return { title: entry.title[lang], examples: entry.examples[lang], sentence: entry.sentence[lang], steps };
+}
+
+/** What a fix by hand asks of people ("In the BIOS, about 10 minutes, free."), from Catalog/Data/findings.json. */
+export function effort(id: string, lang: Lang): string {
+  const entry = (readJson('src/Optimizer.Core/Catalog/Data/findings.json').entries as { id: string; who: string; time: string; cost: string; variant?: string; when?: string }[]).find((e) => e.id === id && !e.variant && !e.when);
+  if (!entry) throw new Error(`findings.json has no entry for ${id}`);
+  const words = labels(lang);
+  return `${(['who', 'time', 'cost'] as const)
+    .map((part) => {
+      const key = `guide.${part}.${entry[part][0].toUpperCase()}${entry[part].slice(1)}`;
+      if (!words[key]) throw new Error(`labels.json has no ${key} (${lang})`);
+      return words[key];
+    })
+    .join(', ')}.`;
+}
 
 /** How many checks the scan has: their explanation pages (A.*, F*.* and G.*). Fails the build when the README says another number. */
 export function checkCount(lang: Lang): number {
@@ -214,19 +317,24 @@ export type TweakAction = Action;
 export const tweakFixes = (id: string) => tweak(id).fixes;
 
 /**
- * A tweak's rating for games on a PC where `fact` is true, as its `impactOverrides` set it, with the app's sentence on
- * why it is higher there. Fails the build when the catalog has no such override.
+ * A tweak's rating for games on a PC with these facts, as its `impactOverrides` set it, with the app's sentence on why it
+ * is higher there; undefined where the rating for most PCs counts.
  */
-export function tweakImpactWhen(id: string, fact: string, lang: Lang): { impact: number; reason: string } {
-  const override = catalog.find((x) => x.id === id)?.impactOverrides?.find((o) => o.when?.fact === fact && o.when.eq === true);
-  if (override?.gaming === undefined) throw new Error(`Tweak ${id} has no rating for ${fact}`);
-  return { impact: override.gaming, reason: labels(lang)[override.reasonKey] ?? '' };
+export function tweakImpactOn(id: string, facts: Facts, lang: Lang): { impact: number; reason: string } | undefined {
+  const override = catalogTweak(id).impactOverrides?.find((o) => o.when && holds(o.when, facts));
+  return override?.gaming === undefined ? undefined : { impact: override.gaming, reason: labels(lang)[override.reasonKey] ?? '' };
+}
+
+/** A tweak of the catalog as it stands there. */
+export function catalogTweak(id: string): CatalogTweak {
+  const t = catalog.find((x) => x.id === id);
+  if (!t) throw new Error(`Tweak ${id} not found in the catalog`);
+  return t;
 }
 
 /** A catalog tweak's rating for games on most PCs, the basis of that rating, its risk and what it does. */
 export function tweak(id: string): { impact: number; basis: string; risk: string; actions: TweakAction[]; fixes: string[] } {
-  const t = catalog.find((x) => x.id === id);
-  if (!t) throw new Error(`Tweak ${id} not found in the catalog`);
+  const t = catalogTweak(id);
   return { impact: t.impact.gaming, basis: t.impact.basis, risk: t.risk, actions: t.actions, fixes: t.fixes ?? [] };
 }
 

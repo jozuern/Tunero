@@ -49,7 +49,8 @@
   // In the page's HTML from the start (search engines read it there), seen once the desktop is ready. Not while Undo all
   // plays: the desktop is still filling up, and Watch would start from the middle of it.
   const intro = $derived(!compact && !store.guiding && !store.rewinding && !store.compare && !windowOpen && store.clutter > 0);
-  const end = $derived(ready && store.finale && !store.guiding && !store.compare && store.clutter === 0);
+  // Not over the result of the last change: that window is read and closed first.
+  const end = $derived(ready && store.finale && !store.guiding && !store.compare && !store.sheet && !store.removing && store.clutter === 0);
   const counts = $derived(tally(store.state, store.demo));
 
   // The headline leaves with a fade, except when the restored session hides it right at the start (a fixed PC, an open

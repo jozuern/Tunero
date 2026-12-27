@@ -149,7 +149,7 @@
 
   {#if store.windows.tunero.open}
     <Window id="tunero" title="Tunero" icon="tunero" labels={copy.window}>
-      <TuneroApp {app} copy={copy.app} tweakCount={facts.tweakCount} download={facts.download} />
+      <TuneroApp {app} copy={copy.app} tweakCount={facts.tweakCount} download={facts.download} checks={links.checks} />
     </Window>
   {/if}
   {#if store.windows.trust.open}

@@ -1,81 +1,112 @@
 <script lang="ts">
-  // The Tunero window: a recreation of the app's navigation and the pages the demo needs, in the app's words.
+  // The Tunero window: the app's navigation by places with its simple and its full view, the pages the demo plays, and
+  // the window that asks before every change, all in the app's words.
   import { scale } from 'svelte/transition';
   import { backOut } from 'svelte/easing';
   import type { DesktopStrings } from '../../i18n/desktop-en.ts';
+  import type { View } from '../../lib/demo-state.ts';
   import { useStore } from '../store.svelte.ts';
   import { animated } from '../motion.ts';
   import Icon from '../Icon.svelte';
-  import type { IconName } from '../icons.ts';
   import type { AppStrings, Page } from './appKeys.ts';
+  import { places, type Place } from './places.ts';
+  import { handOff } from './focus.ts';
   import Overview from './Overview.svelte';
+  import Fix from './Fix.svelte';
   import Tweaks from './Tweaks.svelte';
   import Startup from './Startup.svelte';
   import Apps from './Apps.svelte';
   import Changes from './Changes.svelte';
+  import PlacePage from './PlacePage.svelte';
+  import ChangeSheet from './ChangeSheet.svelte';
 
-  let { app, copy, tweakCount, download }: { app: AppStrings; copy: DesktopStrings['app']; tweakCount: number; download: string } = $props();
+  let { app, copy, tweakCount, download, checks }: { app: AppStrings; copy: DesktopStrings['app']; tweakCount: number; download: string; checks: string } = $props();
   const store = useStore();
 
   // The page lives in the store, so the guided fix can turn it.
   const page = $derived(store.appPage);
+  const full = $derived(store.view === 'full');
   let content: HTMLElement;
   $effect(() => {
     if (store.showTweak) go('tweaks');
   });
 
-  // The Changes count pops when it changes, so each change is seen arriving there.
+  // The icon of Changes pops when a change arrives there; the app shows no number.
   const bump = (node: Element) => scale(node, { start: 0.5, duration: animated(360), easing: backOut });
 
   function go(next: Page) {
+    if (next !== 'fix' || page === 'fix') store.symptom = null;
     store.appPage = next;
     content?.scrollTo({ top: 0 });
+    // A button on the page that led here is gone with it.
+    void handOff(null, () => content?.querySelector<HTMLElement>('h1'));
   }
 
-  const nav: { group?: 'windows' | 'clean'; page: Page; icon: IconName; label: keyof AppStrings }[] = [
-    { page: 'overview', icon: 'home', label: 'Nav_Dashboard' },
-    { group: 'windows', page: 'tweaks', icon: 'wrench', label: 'Nav_Tweaks' },
-    { page: 'startup', icon: 'desktop', label: 'Nav_Startup' },
-    { group: 'clean', page: 'apps', icon: 'apps', label: 'Nav_Debloat' },
+  /** The step only the owner of the PC can take, as the app's yellow number on the Overview counts it. */
+  const needsYou = $derived(store.state.scanned ? store.demo.findings.filter((f) => f.fix === 'own').length : 0);
+  const shown = $derived(places.filter((p) => full || !p.full));
+  const views: { view: View; label: 'View_Simple' | 'View_Full'; hint: 'View_SimpleHint' | 'View_FullHint'; icon: 'tiles' | 'table' }[] = [
+    { view: 'simple', label: 'View_Simple', hint: 'View_SimpleHint', icon: 'tiles' },
+    { view: 'full', label: 'View_Full', hint: 'View_FullHint', icon: 'table' },
   ];
 </script>
 
+{#snippet entry(place: Place)}
+  <button type="button" data-nav={place.page} data-changes={place.page === 'changes' ? '' : undefined} class:current={page === place.page} aria-current={page === place.page ? 'page' : undefined} title={app[place.label]} onclick={() => go(place.page)}>
+    {#if place.page === 'changes'}{#key store.undoable.length}<span class="pop" in:bump><Icon name={place.icon} size={16} /></span>{/key}
+    {:else}<Icon name={place.icon} size={16} />{/if}
+    <span class="label">{app[place.label]}</span>
+    {#if place.page === 'overview' && needsYou > 0}<span class="badge" title={app.Dash_NeedYouOne} aria-hidden="true">{needsYou}</span>{/if}
+  </button>
+{/snippet}
+
 <div class="app">
-  <nav class="rail" aria-label="Tunero">
-    {#each nav as item (item.page)}
-      {#if item.group}
-        <span class="group">{app[item.group === 'windows' ? 'Nav_GroupWindows' : 'Nav_GroupCleanUp']}</span>
-      {/if}
-      <button type="button" data-nav={item.page} class:current={page === item.page} aria-current={page === item.page ? 'page' : undefined} title={app[item.label]} onclick={() => go(item.page)}>
-        <Icon name={item.icon} size={16} />
-        <span class="label">{app[item.label]}</span>
-      </button>
-    {/each}
-    <span class="spacer"></span>
-    <button type="button" data-changes data-nav="changes" class:current={page === 'changes'} aria-current={page === 'changes' ? 'page' : undefined} title={app.Nav_Changes} onclick={() => go('changes')}>
-      <Icon name="history" size={16} />
-      <span class="label">{app.Nav_Changes}</span>
-      {#if store.undoable.length > 0}{#key store.undoable.length}<span class="count" in:bump>{store.undoable.length}</span>{/key}{/if}
-    </button>
+  <nav class="rail" aria-label="Tunero" inert={store.sheet !== null}>
+    <div class="places">
+      {#each shown.filter((p) => !p.footer) as place (place.page)}
+        {#if place.line && full}<span class="line" aria-hidden="true"></span>{/if}
+        {@render entry(place)}
+      {/each}
+      <span class="spacer"></span>
+      <span class="line" aria-hidden="true"></span>
+      {#each shown.filter((p) => p.footer) as place (place.page)}{@render entry(place)}{/each}
+    </div>
+    <div class="view">
+      <span class="view-title" id="view-title">{app.View_Title}</span>
+      <div class="switch" role="group" aria-labelledby="view-title">
+        {#each views as v (v.view)}
+          <button type="button" data-auto="view:{v.view}" class:on={store.view === v.view} aria-pressed={store.view === v.view} title="{app[v.label]}: {app[v.hint]}" onclick={() => store.setView(v.view)}
+            ><span class="view-icon"><Icon name={v.icon} size={16} /></span><span class="label">{app[v.label]}</span></button
+          >
+        {/each}
+      </div>
+    </div>
   </nav>
 
-  <div class="content" bind:this={content}>
+  <div class="content" bind:this={content} inert={store.sheet !== null}>
     {#if page === 'overview'}
-      <Overview {app} {copy} {go} {download} />
+      <Overview {app} {copy} {go} {download} {checks} />
+    {:else if page === 'fix'}
+      <Fix {app} {copy} {go} />
     {:else if page === 'tweaks'}
       <Tweaks {app} {copy} {tweakCount} />
     {:else if page === 'startup'}
-      <Startup {app} />
+      <Startup {app} {copy} />
     {:else if page === 'apps'}
       <Apps {app} {copy} />
-    {:else}
+    {:else if page === 'changes'}
       <Changes {app} {copy} />
+    {:else}
+      <PlacePage {page} {app} {copy} />
     {/if}
   </div>
+
+  {#if store.sheet}<ChangeSheet {app} sheet={store.sheet} />{/if}
 </div>
 
 <style>
   .app {
+    position: relative;
     display: flex;
     flex: 1;
     min-height: 0;
@@ -85,24 +116,34 @@
   .rail {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    width: 220px;
+    width: 228px;
     flex: none;
+    min-height: 0;
     padding: 4px 4px 12px;
   }
 
-  .group {
-    margin: 16px 8px 4px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--ink-2);
+  .places {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 0;
+    overflow-y: auto;
   }
 
-  .rail button {
+  .line {
+    flex: none;
+    height: 1px;
+    margin: 4px 12px;
+    background: var(--stroke-strong);
+  }
+
+  .places button {
     position: relative;
     display: flex;
     align-items: center;
     gap: 16px;
+    flex: none;
     height: 36px;
     padding: 0 12px;
     border: none;
@@ -113,15 +154,15 @@
     text-align: left;
   }
 
-  .rail button:hover {
+  .places button:hover {
     background: var(--stroke);
   }
 
-  .rail button.current {
+  .places button.current {
     background: var(--stroke);
   }
 
-  .rail button.current::before {
+  .places button.current::before {
     content: '';
     position: absolute;
     left: 0;
@@ -132,19 +173,73 @@
     background: var(--accent);
   }
 
+  .pop {
+    display: grid;
+  }
+
   .spacer {
     flex: 1;
   }
 
-  .count {
+  .badge {
     margin-left: auto;
-    min-width: 20px;
-    padding: 0 6px;
-    border-radius: 10px;
+    min-width: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: #fce100;
+    color: #000000;
+    font-size: 11px;
+    line-height: 16px;
+    text-align: center;
+  }
+
+  :global([data-theme='light']) .badge {
+    background: #9d5d00;
+    color: #ffffff;
+  }
+
+  .view {
+    flex: none;
+    padding: 12px 8px 0;
+  }
+
+  .view-title {
+    color: var(--ink-2);
+    font-size: 12px;
+  }
+
+  .switch {
+    display: flex;
+    margin-top: 4px;
+    padding: 3px;
+    border: 1px solid var(--stroke);
+    border-radius: 6px;
+    background: var(--surface);
+  }
+
+  .switch button {
+    flex: 1;
+    height: 28px;
+    padding: 0 4px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .switch button:hover {
+    background: var(--stroke);
+  }
+
+  .switch .on,
+  .switch .on:hover {
     background: var(--accent);
     color: var(--accent-ink);
-    font-size: 12px;
-    text-align: center;
+  }
+
+  .view-icon {
+    display: none;
   }
 
   .content {
@@ -178,10 +273,11 @@
     background: var(--surface-2);
   }
 
-  .content :global(.btn) {
+  .app :global(.btn) {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    flex: none;
     height: 32px;
     padding: 0 12px;
     border: 1px solid var(--stroke-strong);
@@ -192,17 +288,17 @@
     white-space: nowrap;
   }
 
-  .content :global(.btn:hover) {
+  .app :global(.btn:hover) {
     background: var(--stroke);
   }
 
-  .content :global(.btn.primary) {
+  .app :global(.btn.primary) {
     border-color: var(--accent);
     background: var(--accent);
     color: var(--accent-ink);
   }
 
-  .content :global(.btn.primary:hover) {
+  .app :global(.btn.primary:hover) {
     filter: brightness(1.08);
   }
 
@@ -211,8 +307,8 @@
     outline: none;
   }
 
-  .content :global(.btn[aria-disabled='true']),
-  .content :global(.btn:disabled) {
+  .app :global(.btn[aria-disabled='true']),
+  .app :global(.btn:disabled) {
     opacity: 0.5;
   }
 
@@ -221,12 +317,9 @@
       width: 52px;
     }
 
-    .group {
-      display: none;
-    }
-
     /* Out of sight but still the buttons' names: the icons alone carry none. The title shows it on hover. */
-    .label {
+    .label,
+    .view-title {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -235,13 +328,29 @@
       white-space: nowrap;
     }
 
-    .rail .count {
+    .badge {
       position: absolute;
       top: 2px;
       right: 2px;
-      min-width: 16px;
-      padding: 0 4px;
-      font-size: 10px;
+    }
+
+    .view {
+      padding: 8px 2px 0;
+    }
+
+    .switch {
+      flex-direction: column;
+      margin-top: 0;
+    }
+
+    .switch button {
+      flex: none;
+      padding: 0;
+    }
+
+    .view-icon {
+      display: grid;
+      place-items: center;
     }
 
     .content {

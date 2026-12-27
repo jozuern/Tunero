@@ -1,52 +1,38 @@
 <script lang="ts">
-  // Changes: everything applied, newest first, each with Undo, and Undo all, which rewinds the desktop step by step.
+  // Changes: every setting Tunero changed, newest first, each with Undo, and Undo all, which rewinds the desktop step by
+  // step. The full view adds the exact name, the values and the explanation page.
   import { fade } from 'svelte/transition';
   import type { DesktopStrings } from '../../i18n/desktop-en.ts';
-  import type { Change } from '../../lib/demo-state.ts';
+  import { changeWords, itemOf, nameOf, type Change } from '../../lib/demo-state.ts';
+  import { changeKey } from '../../lib/sheet.ts';
   import { useStore } from '../store.svelte.ts';
   import { animated } from '../motion.ts';
   import Icon from '../Icon.svelte';
-  import { single } from '../clicks.ts';
-  import type { IconName } from '../icons.ts';
-  import { startupIcons } from '../startup.ts';
+  import Writes from './Writes.svelte';
   import { fill, type AppStrings } from './appKeys.ts';
   import { handOff } from './focus.ts';
 
-  let { app }: { app: AppStrings; copy: DesktopStrings['app'] } = $props();
+  let { app, copy }: { app: AppStrings; copy: DesktopStrings['app'] } = $props();
   const store = useStore();
   const demo = store.demo;
-
-  const icons: Record<Change['kind'], IconName> = { finding: 'desktop', tweak: 'wrench', app: 'apps', startup: 'desktop' };
-  const icon = (change: Change): IconName =>
-    change.kind === 'startup' ? startupIcons[demo.startup.findIndex((s) => s.id === change.id)] : icons[change.kind];
-  const lookup = (change: Change) => {
-    const list = { finding: demo.findings, tweak: demo.tweaks, app: demo.apps, startup: demo.startup }[change.kind];
-    return list.find((item) => item.id === change.id)!;
-  };
+  const full = $derived(store.view === 'full');
+  const name = (change: Change) => nameOf(changeWords(demo, change), store.view);
   const entries = $derived([...store.undoable].reverse());
 
-  let undone = $state<number | null>(null);
   /** The page's title: where the keyboard focus goes when the list it was in is empty. */
   let title: HTMLElement;
   let list: HTMLElement | undefined = $state();
+  /** The Undo of the entry that took the place of the one undone. */
+  const nextUndo = (index: number) => () => {
+    const rest = [...(list?.querySelectorAll<HTMLElement>('[data-undo]') ?? [])];
+    return rest[Math.min(index, rest.length - 1)] ?? title;
+  };
 
-  // Not disabled while it plays (a disabled button drops the focus): it only does nothing then.
-  async function undoAll() {
-    if (entries.length === 0 || store.rewinding) return;
-    const count = store.undoable.length;
-    await store.undoAll();
-    undone = count;
-    void handOff(null, () => title);
-  }
+  const undoAll = () => store.ask({ kind: 'undo', changes: entries, title: app.UndoAll_Title, text: app.UndoAll_Text }, () => title);
 
-  /** Undoes one entry; the focus moves to the Undo of the entry that takes its place, or to the title after the last. */
-  function undoOne(change: Change, index: number, event: Event) {
-    const key = `${change.kind}:${change.id}`;
-    void handOff(event.currentTarget, () => {
-      const rest = [...(list?.querySelectorAll<HTMLElement>('[data-undo]') ?? [])].filter((b) => b.dataset.undo !== key);
-      return rest[Math.min(index, rest.length - 1)] ?? title;
-    });
-    store.undo(change);
+  function showAll(event: Event) {
+    void handOff(event.currentTarget, () => title);
+    store.setView('full');
   }
 
   const motion = (node: Element) => fade(node, { duration: animated(160) });
@@ -55,34 +41,40 @@
 <header class="head">
   <div>
     <h1 bind:this={title} tabindex="-1">{app.Changes_Title}</h1>
-    <p class="sub">{app.Changes_Backups}</p>
+    <p class="sub">{app.Changes_Hint}</p>
   </div>
-  <button type="button" class="btn primary" aria-disabled={entries.length === 0 || store.rewinding} onclick={undoAll}>
+  <button type="button" class="btn" disabled={entries.length === 0} onclick={undoAll}>
     <Icon name="undo" size={16} />{app.Changes_UndoAll}
   </button>
 </header>
 
-{#if undone !== null && entries.length === 0}
-  <div class="result" role="status">{fill(app.Result_UndoAll, undone)}</div>
-{/if}
-
-{#if entries.length === 0 && undone === null}
+{#if entries.length === 0}
   <p class="empty">{app.Changes_Empty}</p>
 {:else}
+  <h2>{entries.length === 1 ? fill(app.Changes_GroupDayOne, app.Past_Days1) : fill(app.Changes_GroupDay, app.Past_Days1, entries.length)}</h2>
   <ul bind:this={list}>
-    {#each entries as change, index (`${change.kind}:${change.id}`)}
-      {@const item = lookup(change)}
+    {#each entries as change, index (changeKey(change))}
+      {@const item = itemOf(demo, change)}
       <li class="card" out:motion>
-        <Icon name={icon(change)} size={20} />
-        <span class="text">
-          <strong>{item.title}</strong>
-          {#if item.writes.length > 0}<span>{fill(app.Changes_Entries, item.writes.length)}</span>
-          {:else if change.kind === 'startup'}<span>{app.Startup_SignInKinds}: {app.Startup_Disabled}</span>{/if}
-        </span>
-        <button type="button" class="btn" data-undo="{change.kind}:{change.id}" aria-label="{app.Tweak_Undo}: {item.title}" onclick={single((event) => undoOne(change, index, event))}>{app.Tweak_Undo}</button>
+        <span class="mark"><Icon name="check" size={20} /></span>
+        <div class="text">
+          <strong>{name(change)}</strong>
+          {#if full}
+            <details>
+              <summary>{item.writes.length === 1 ? app.Changes_EntriesOne : fill(app.Changes_Entries, item.writes.length)}</summary>
+              <Writes writes={item.writes} {copy} ondive={(write) => (store.dive = { title: name(change), write })} />
+            </details>
+            {#if item.page}<a href={item.page} target="_blank" rel="noopener">{copy.explained}</a>{/if}
+          {/if}
+        </div>
+        <button type="button" class="btn" data-undo={changeKey(change)} aria-label={fill(app.Changes_UndoName, name(change))} onclick={() => store.ask({ kind: 'undo', changes: [change] }, nextUndo(index))}>{app.Tweak_Undo}</button>
       </li>
     {/each}
   </ul>
+{/if}
+
+{#if !full}
+  <p class="more">{app.Changes_MoreInFull} <button type="button" onclick={showAll}>{app.View_ShowFull}</button></p>
 {/if}
 
 <style>
@@ -92,6 +84,16 @@
     justify-content: space-between;
     align-items: flex-start;
     gap: 8px 16px;
+  }
+
+  .head > div {
+    flex: 1 1 260px;
+  }
+
+  h2 {
+    margin: 8px 0;
+    font-size: 16px;
+    font-weight: 600;
   }
 
   ul {
@@ -109,25 +111,57 @@
     padding: 10px 16px !important;
   }
 
-  .text {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
+  .mark {
+    flex: none;
+    align-self: flex-start;
+    margin-top: 2px;
+    color: var(--ok);
   }
 
-  .text span {
+  .text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .text strong {
+    font-weight: 400;
+  }
+
+  summary,
+  .text a {
     color: var(--ink-2);
     font-size: 12px;
+  }
+
+  summary {
+    padding: 4px 0;
+  }
+
+  .text a {
+    display: inline-block;
+    padding: 4px 0;
+    color: var(--accent);
   }
 
   .empty {
     color: var(--ink-2);
   }
 
-  .result {
-    margin-bottom: 12px;
-    padding: 12px 16px;
-    border-radius: var(--radius);
-    background: color-mix(in srgb, var(--ok) 16%, transparent);
+  .more {
+    margin: 24px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--stroke);
+    color: var(--ink-2);
+    font-size: 12px;
+  }
+
+  .more button {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 </style>

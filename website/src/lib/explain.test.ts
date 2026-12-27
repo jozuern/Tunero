@@ -146,12 +146,12 @@ test('every tweak page has a risk, also where the app builds the change on the P
   for (const id of tweakIds) assert.ok(explainPage('en', id).facts.some((fact) => fact.label === 'Risk'), id);
   const fact = (id: string, label: string) => explainPage('en', id).facts.find((x) => x.label === label)?.value;
   for (const id of ['device.msiMode', 'device.interruptAffinity', 'fix.leftoverBoot']) {
-    assert.equal(fact(id, 'Risk'), 'Expert', id);
+    assert.equal(fact(id, 'Risk'), 'Risky', id);
     assert.ok(explainPage('en', id).undo.some((text) => text.includes('recovery environment')), id);
   }
   assert.equal(fact('device.msiMode', 'Takes effect'), 'after a restart');
   assert.ok(explainPage('en', 'device.msiMode').undo.some((text) => text.startsWith('A restart is needed')));
-  assert.equal(fact('service.change', 'Risk'), 'Safe, sometimes Moderate');
+  assert.equal(fact('service.change', 'Risk'), 'Safe, sometimes Moderate, sometimes Risky');
   assert.equal(fact('startup.delete', 'Takes effect'), 'in some cases after signing out and in again');
   // Only what is true every time has the app's own sentence about the undo.
   assert.ok(!explainPage('en', 'startup.delete').undo.some((text) => text.startsWith('Sign out and in again')));

@@ -54,7 +54,7 @@ const en = {
     sections: { label: 'On this page', download: 'Download', trust: 'Why trust it', ratings: 'Ratings', faq: 'Questions' },
     /** A screenshot of the real app under the lead: phones get no demo PC, so this is what they see of Tunero. */
     shot: {
-      alt: "Tunero's Overview after a scan: five things to improve, readiness for Gaming 88 of 100, and a checklist of the three changes that Tunero can make now.",
+      alt: "Tunero's Overview after a scan: one sentence on what needs you, a button for the settings Tunero can improve, and one list of what is left to do.",
       caption: 'The Overview after a scan of our test PC, a virtual machine (hence the Hyper-V graphics).',
       full: 'Open it full size',
     },
@@ -119,7 +119,7 @@ const en = {
   board: {
     title: 'Only problems the scan finds rate 5. No tweak does.',
     body: (tweaks: number, matter: number) => [
-      'Checks and tweaks share one scale from 0 to 5. The biggest gains come from problems the scan finds, such as a monitor below its refresh rate or a processor stuck at its base clock.',
+      'Checks and tweaks share one scale from 0 to 5. The biggest gains come from problems the scan finds, such as a monitor below its refresh rate or a processor stuck at its base clock. The app shows the number as bars with a word: Small, Noticeable or Large.',
       `${matter} of the ${tweaks} tweaks can matter for games, some only on certain PCs: Restore processor turbo rates 4 where the power plan holds the processor at its base clock, and 0 everywhere else. The app rates each tweak for your PC.`,
     ],
     all: (checks: number, tweaks: number) => `All ${checks} checks and ${tweaks} tweaks, each rated one at its highest rating. Every name links to its explanation page with sources.`,
@@ -160,12 +160,12 @@ const en = {
       {
         id: 'faster',
         q: 'Will it make my games faster?',
-        a: 'When the scan finds a real problem, often noticeably: a monitor stuck at 60 Hz, memory without its XMP or EXPO profile, or a processor held at its base clock costs a lot of frame rate. Most tweaks are about privacy and Windows and are rated 0 for games. The frame rate benchmark on the Measure page measures the difference in your own games.',
+        a: 'When the scan finds a real problem, often noticeably: a monitor stuck at 60 Hz, memory without its XMP or EXPO profile, or a processor held at its base clock costs a lot of frame rate. Most tweaks are about privacy and Windows and are rated 0 for games. "Before and after" under Games measures what a change brings in your own games.',
       },
       {
         id: 'laptop',
         q: 'Is it useful without games, on a laptop for example?',
-        a: 'Yes. On a laptop without a graphics card of its own Tunero suggests the Office profile, or the one for older PCs when it has little memory. There are also profiles for longer battery life and for less noise and heat. Freeing up space, Startup and Apps work the same in every profile.',
+        a: 'Yes. On the first start Tunero asks what the PC is for. On a laptop without a graphics card of its own it suggests Office, or Older PC when it has little memory. There is also Battery, and Quiet and cool. Free up space, Startup and Apps work the same whatever you choose.',
       },
       {
         id: 'smartscreen',

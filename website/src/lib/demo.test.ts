@@ -1,18 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildDemo, scenario } from './demo.ts';
-import { checkConstant, checkImpacts, inboxAppReinstall, tweak, tweakFixes } from './repo.ts';
+import { checkConstant, checkImpacts, inboxAppReinstall, plainText, tweak, tweakFixes } from './repo.ts';
 
 for (const lang of ['en', 'de'] as const) {
   test(`the scenario resolves in ${lang}`, () => {
     const demo = buildDemo(lang);
-    assert.equal(demo.findings.length, 3);
-    assert.equal(demo.tweaks.length, 7);
+    assert.equal(demo.findings.length, 4);
+    assert.equal(demo.sets.length, 4);
     assert.equal(demo.apps.length, 6);
     assert.equal(demo.startup.length, 9);
     assert.equal(demo.startupThreshold, checkConstant('F16.startupPrograms', 'Threshold'));
     assert.ok(demo.startup.length > demo.startupThreshold);
-    for (const item of [...demo.findings, ...demo.tweaks, ...demo.apps, ...demo.startup]) assert.ok(item.title, item.id);
+    for (const item of [...demo.findings, ...demo.tweaks, ...demo.apps, ...demo.startup]) assert.ok(item.title && item.plain, item.id);
+    for (const item of [...demo.tweaks, ...demo.findings, ...demo.startup.map((s) => s.change!)]) assert.ok(item.notice, item.title);
   });
 }
 
@@ -68,12 +69,48 @@ test('writes show the demo PC value before and the catalog value after', () => {
   assert.deepEqual([recommended.writes[0].from, recommended.writes[0].to], ['not set', '1']);
 });
 
-test('no demo tweak is limited to Enterprise and Education or unconfirmed by Microsoft', () => {
-  for (const t of buildDemo('en').tweaks) assert.doesNotMatch(t.summary, /only on Enterprise and Education|not confirmed/, t.id);
+test('the sets leave out what does not fit the demo PC', () => {
+  const demo = buildDemo('en');
+  const ids = demo.sets.flatMap((s) => [...s.tweaks, ...s.more]);
+  // Only on Enterprise and Education; only while UCPD does not protect the value.
+  assert.ok(!ids.includes('privacy.consumerFeaturesOff'));
+  assert.ok(!ids.includes('background.widgetsOff'));
+  for (const id of ids) assert.ok(demo.tweaks.some((t) => t.id === id), id);
+  for (const t of demo.tweaks) assert.doesNotMatch(t.summary, /only on Enterprise and Education/, t.id);
+  // The set for games comes first on a PC for games.
+  assert.equal(demo.sets[0].id, 'games');
+});
+
+test('what Windows ships with is already set, and nothing else is', () => {
+  const set = buildDemo('en').tweaks.filter((t) => t.alreadySet).map((t) => t.id);
+  assert.deepEqual(set.sort(), ['gpu.gameMode', 'storage.trimOn']);
+});
+
+test('the catalog decides what Tunero recommends on the demo PC', () => {
+  const recommended = buildDemo('en').tweaks.filter((t) => t.recommended).map((t) => t.id);
+  assert.deepEqual(recommended.sort(), ['gpu.windowedOptimizations', 'input.mouseAccelOff', 'power.turboRestore']);
+});
+
+test('what works only after a sign-out changes nothing on the desktop at once', () => {
+  for (const t of buildDemo('en').tweaks) if (t.signOut) assert.equal(t.effect, 'none', t.id);
+});
+
+test('a startup program is turned off where Windows keeps that, under its own name', () => {
+  const [first] = buildDemo('en').startup;
+  assert.equal(first.change!.plain, `${plainText('startup.off', 'en').title}: ${first.title}`);
+  assert.match(first.writes[0].where, /StartupApproved\\Run\\/);
+  assert.deepEqual([first.writes[0].from, first.writes[0].to], ['Enabled', 'Disabled']);
+});
+
+test('the symptoms name what the scan found for them', () => {
+  const symptoms = buildDemo('en').symptoms;
+  assert.deepEqual(symptoms.find((s) => s.id === 'slowStart')!.found, ['F16.startupPrograms']);
+  for (const s of symptoms) for (const step of s.steps) assert.ok(!s.found.includes(step.id), step.id);
 });
 
 test('an unknown id fails the build', () => {
-  assert.throws(() => buildDemo('en', { ...scenario, tweaks: [...scenario.tweaks, { id: 'nothing.here', effect: 'none' }] }));
+  assert.throws(() => buildDemo('en', { ...scenario, effects: { ...scenario.effects, 'nothing.here': 'turbo' } }));
+  assert.throws(() => buildDemo('en', { ...scenario, symptoms: ['nothing'] }));
 });
 
 test('tweaks carry their category label', () => {

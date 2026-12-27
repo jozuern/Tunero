@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { counts, checkCount, checkImpacts, checkConstant, tweak, doc, inboxApp, changelog, appString, tweakCategory } from './repo.ts';
+import { counts, checkCount, checkImpacts, checkConstant, tweak, doc, effort, holds, inboxApp, changelog, appString, lookAreas, plainText, symptom, tweakCategory, tweakImpactOn, tweakSets } from './repo.ts';
 
 test('the check pages match the README count', () => {
   assert.equal(checkCount('en'), counts.checks);
@@ -58,11 +58,58 @@ test('changelog gives the newest versions first', () => {
 test('appString reads the app texts from Strings.resx', () => {
   assert.equal(appString('Changes_UndoAll', 'en'), 'Undo all');
   assert.equal(appString('Changes_UndoAll', 'de'), 'Alles rückgängig');
-  assert.equal(appString('Nav_Services', 'en'), 'Services & tasks');
+  assert.equal(appString('Nav_Tweaks', 'en'), 'Windows tweaks');
   assert.throws(() => appString('Nothing_Here', 'en'));
 });
 
 test('tweakCategory gives the category label of a tweak', () => {
   assert.equal(tweakCategory('privacy.suggestionsOff', 'en'), 'Privacy');
   assert.equal(tweakCategory('privacy.suggestionsOff', 'de'), 'Datenschutz');
+});
+
+test('plainText gives the everyday words of a tweak, a check and a change', () => {
+  for (const id of ['A.xmp', 'privacy.suggestionsOff', 'fix.refreshRate']) {
+    const [en, de] = [plainText(id, 'en'), plainText(id, 'de')];
+    assert.ok(en.title && en.notice && de.title && de.notice, id);
+    assert.notEqual(en.title, de.title, id);
+  }
+  assert.throws(() => plainText('nothing.here', 'en'));
+});
+
+test('tweakSets lists the sets of the simple view with tweaks the catalog has', () => {
+  const sets = tweakSets('en');
+  assert.deepEqual(sets.map((s) => s.id).sort(), ['ads', 'calm', 'games', 'privacy']);
+  for (const set of sets) for (const id of [...set.tweaks, ...set.more]) assert.ok(tweak(id), id);
+});
+
+test('holds reads the conditions of the catalog', () => {
+  const facts = { 'os.build': 26300, 'gpu.hasDiscrete': true, 'os.edition': 'Professional' };
+  assert.equal(holds({ fact: 'os.build', gte: 26100 }, facts), true);
+  assert.equal(holds({ fact: 'os.edition', in: ['Enterprise', 'Education'] }, facts), false);
+  assert.equal(holds({ all: [{ fact: 'gpu.hasDiscrete', eq: true }, { not: { fact: 'os.build', gte: 30000 } }] }, facts), true);
+  assert.throws(() => holds({ fact: 'nobody.said', eq: true }, facts), /nobody\.said/);
+});
+
+test('a rating for some PCs counts only where its condition holds', () => {
+  assert.equal(tweakImpactOn('power.turboRestore', { 'finding.F6.turbo.problem': true }, 'en')?.impact, 4);
+  assert.equal(tweakImpactOn('power.turboRestore', { 'finding.F6.turbo.problem': false }, 'en'), undefined);
+});
+
+test('a page with a text for each goal gives the one for games', () => {
+  const { summary } = doc('F6.turbo', 'en', { status: 'Problem' });
+  assert.match(summary, /CPU-limited games lose speed/);
+  assert.doesNotMatch(summary, /:::|Demanding tasks/);
+});
+
+test('symptom names the pages of its checks and tweaks', () => {
+  const slow = symptom('slowStart', 'de');
+  assert.ok(slow.title && slow.examples && slow.sentence);
+  assert.ok(slow.steps.some((step) => step.page === '/de/checks/F16.startupPrograms/'));
+  assert.throws(() => symptom('nothing', 'en'));
+});
+
+test('effort and lookAreas read what the app says and shows about a change', () => {
+  assert.match(effort('A.xmp', 'en') ?? '', /BIOS.*minutes/);
+  assert.deepEqual(lookAreas('personalize.startRecommendedOff'), ['Start']);
+  assert.equal(lookAreas('privacy.advertisingIdOff'), undefined);
 });

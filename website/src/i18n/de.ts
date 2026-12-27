@@ -37,7 +37,7 @@ const de: Strings = {
     demo: 'Demo-PC öffnen',
     sections: { label: 'Auf dieser Seite', download: 'Download', trust: 'Vertrauen', ratings: 'Wertungen', faq: 'Fragen' },
     shot: {
-      alt: 'Die Übersicht von Tunero nach einem Scan: fünf Dinge lassen sich verbessern, Eignung für Gaming 88 von 100, und die drei Änderungen, die Tunero jetzt erledigen kann, zum Abhaken.',
+      alt: 'Die Übersicht von Tunero nach einem Scan: ein Satz dazu, was auf dich wartet, eine Schaltfläche für die Einstellungen, die Tunero verbessern kann, und eine Liste mit allem, was noch zu tun ist.',
       caption: 'Die Übersicht nach einem Scan auf unserem Test-PC, einer VM (daher die Hyper-V-Grafik).',
       full: 'In voller Größe öffnen',
     },
@@ -99,7 +99,7 @@ const de: Strings = {
   board: {
     title: 'Eine 5 bekommen nur Probleme, die der Scan findet. Kein Tweak.',
     body: (tweaks, matter) => [
-      'Prüfungen und Tweaks teilen sich eine Skala von 0 bis 5. Am meisten holst du heraus, wenn der Scan ein Problem findet, etwa einen Monitor, der unter seiner Refresh-Rate läuft, oder eine CPU, die am Basistakt hängt.',
+      'Prüfungen und Tweaks teilen sich eine Skala von 0 bis 5. Am meisten holst du heraus, wenn der Scan ein Problem findet, etwa einen Monitor, der unter seiner Refresh-Rate läuft, oder eine CPU, die am Basistakt hängt. Die App zeigt die Zahl als Balken mit einem Wort: Klein, Spürbar oder Groß.',
       `${matter} der ${tweaks} Tweaks können in Spielen etwas bringen, manche nur auf bestimmten PCs: „CPU-Turbo wiederherstellen“ hat eine 4, wenn der Energiesparplan die CPU am Basistakt hält, sonst eine 0. Die App bewertet jeden Tweak für deinen PC.`,
     ],
     all: (checks, tweaks) => `Alle ${checks} Prüfungen und ${tweaks} Tweaks, die bewerteten jeweils bei ihrer höchsten Wertung. Jeder Name führt zu seiner Erklärseite mit Quellen.`,
@@ -134,12 +134,12 @@ const de: Strings = {
       {
         id: 'schneller',
         q: 'Laufen meine Spiele damit schneller?',
-        a: 'Wenn der Scan ein echtes Problem findet, oft deutlich: Ein Monitor auf 60 Hz, RAM ohne XMP- oder EXPO-Profil oder eine CPU, die am Basistakt hängt, kostet viele FPS. Die meisten Tweaks betreffen Datenschutz und Windows und sind für Spiele mit 0 bewertet. Mit dem FPS-Benchmark auf der Seite Messen misst du den Unterschied in deinen eigenen Spielen.',
+        a: 'Wenn der Scan ein echtes Problem findet, oft deutlich: Ein Monitor auf 60 Hz, RAM ohne XMP- oder EXPO-Profil oder eine CPU, die am Basistakt hängt, kostet viele FPS. Die meisten Tweaks betreffen Datenschutz und Windows und sind für Spiele mit 0 bewertet. „Vorher und nachher“ unter Spiele misst, was eine Änderung in deinen eigenen Spielen bringt.',
       },
       {
         id: 'laptop',
         q: 'Lohnt sich Tunero auch ohne Spiele, etwa auf einem Laptop?',
-        a: 'Ja. Auf einem Laptop ohne eigene Grafikkarte schlägt Tunero das Profil Büro vor, bei wenig RAM das für ältere PCs. Dazu gibt es Profile für längere Akkulaufzeit und für weniger Lärm und Wärme. Platz schaffen, Autostart und Apps sind in jedem Profil gleich.',
+        a: 'Ja. Beim ersten Start fragt Tunero, wofür du den PC nutzt. Auf einem Laptop ohne eigene Grafikkarte schlägt es Büro vor, bei wenig RAM „Älterer PC“. Außerdem gibt es Akku sowie „Leise und kühl“. „Platz schaffen“, Autostart und Apps sind bei jeder Wahl gleich.',
       },
       {
         id: 'smartscreen',

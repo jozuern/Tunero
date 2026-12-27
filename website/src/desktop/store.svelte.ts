@@ -5,10 +5,12 @@ import { getContext, setContext, tick } from 'svelte';
 import { storageKeys } from '../lib/storage-keys.ts';
 import type { Demo, Effect, Write } from '../lib/demo.ts';
 import type { Page } from './app/appKeys.ts';
+import { placeOf } from './app/places.ts';
 import { revive, shatterGone, trails } from './effects.ts';
 import { bloom } from './wallpaper/wallpaper.ts';
 import { chord } from './sound.ts';
 import { reducedMotion } from './motion.ts';
+import { canTakeFocus, handOff } from './app/focus.ts';
 import {
   initial,
   apply,
@@ -22,13 +24,17 @@ import {
   deserialize,
   type Change,
   type DemoState,
+  type View,
   type WindowId,
 } from '../lib/demo-state.ts';
+import { openSheet, tickedChanges, type Sheet, type SheetRequest } from '../lib/sheet.ts';
 import { closedFrame, fittedFrame, frontWindow, openingFrame, taskbarAction, type WindowFrame } from '../lib/windows.ts';
 
 const storageKey = storageKeys.demo;
 /** Pause between two steps of Undo all, so the rewind can be followed. */
 export const rewindStep = 180;
+/** How long the window works on one of several changes, and on a single one: long enough to see the row it is at. */
+export const sheetStep = { several: 170, one: 380 };
 
 function readSaved(demo: Demo): DemoState {
   try {
@@ -56,8 +62,16 @@ export class DesktopStore {
   dive = $state<{ title: string; write: Write } | null>(null);
   /** The page the Tunero window shows. */
   appPage = $state<Page>('overview');
-  /** A tweak the Tunero window should show next: its Tweaks page opens with it selected. */
+  /** A tweak the Tunero window should show next: Windows tweaks opens with it selected. */
   showTweak = $state<string | null>(null);
+  /** The symptom Fix a problem has open, or null for its tiles. */
+  symptom = $state<string | null>(null);
+  /** The visitor closed the note at the top of the Overview. */
+  introRead = $state(false);
+  /** The window that asks before a change, shows it running and then its result; null while none is open. */
+  sheet = $state<Sheet | null>(null);
+  /** The apps being removed right now, and how many of them are gone. */
+  removing = $state<{ done: number; total: number } | null>(null);
   /** True while Undo all plays its steps. */
   rewinding = $state(false);
   /** True from the moment everything is fixed until the visitor moves on; the end card shows. */
@@ -81,6 +95,9 @@ export class DesktopStore {
   private rewindEnd: DemoState | null = null;
   private topZ = 10;
   private rewindRun = 0;
+  private sheetRun = 0;
+  /** Where the keyboard focus goes when the window for a change closes. */
+  private sheetBack: (() => HTMLElement | null | undefined) | null = null;
 
   constructor(demo: Demo) {
     this.demo = demo;
@@ -144,18 +161,24 @@ export class DesktopStore {
   }
 
   /** Undoes everything one step at a time, newest first; instant under reduced motion. */
-  async undoAll() {
+  undoAll() {
+    return this.rewind(undoAll(this.state).steps);
+  }
+
+  /** Undoes these changes one after the other. */
+  async rewind(steps: Change[]) {
     this.stopRewind();
     const run = ++this.rewindRun;
     this.finale = false;
-    const { steps } = undoAll(this.state);
+    const end = steps.reduce(undo, this.state);
     if (reducedMotion()) {
-      this.state = undoAll(this.state).state;
+      this.state = end;
+      revive(this.state, this.demo);
       this.save();
       return;
     }
     this.rewinding = true;
-    this.rewindEnd = undoAll(this.state).state;
+    this.rewindEnd = end;
     this.save();
     for (const step of steps) {
       if (run !== this.rewindRun) return;
@@ -170,27 +193,117 @@ export class DesktopStore {
     }
   }
 
-  /** Ends a running Undo all at once, in the state it was heading for. */
+  /** Ends a running rewind at once, in the state it was heading for. */
   stopRewind() {
-    if (!this.rewinding) return;
+    if (!this.rewinding || !this.rewindEnd) return;
     this.rewindRun++;
     this.rewinding = false;
+    this.state = this.rewindEnd;
     this.rewindEnd = null;
-    this.state = undoAll(this.state).state;
     revive(this.state, this.demo);
   }
 
-  markScanned() {
-    this.state = { ...this.state, scanned: true };
-    // During Undo all the saved state is the one it heads for: it must know about the scan too.
-    if (this.rewindEnd) this.rewindEnd = { ...this.rewindEnd, scanned: true };
+  private patch(part: Partial<DemoState>) {
+    this.state = { ...this.state, ...part };
+    // During a rewind the saved state is the one it heads for: it must know about this too.
+    if (this.rewindEnd) this.rewindEnd = { ...this.rewindEnd, ...part };
     this.save();
   }
 
+  markScanned() {
+    this.patch({ scanned: true });
+  }
+
   markBootSeen() {
-    this.state = { ...this.state, bootSeen: true };
-    if (this.rewindEnd) this.rewindEnd = { ...this.rewindEnd, bootSeen: true };
-    this.save();
+    this.patch({ bootSeen: true });
+  }
+
+  get view() {
+    return this.state.view;
+  }
+
+  /** Simple or full. A place only the full view has gives way to the Overview. */
+  setView(view: View) {
+    this.patch({ view });
+    if (view === 'simple' && placeOf(this.appPage).full) this.appPage = 'overview';
+  }
+
+  /**
+   * Opens the window that asks before these changes (lib/sheet.ts); nothing opens when there is nothing left to do.
+   * `back` names what takes the keyboard focus afterwards when what had it is gone.
+   */
+  ask(request: SheetRequest, back?: () => HTMLElement | null | undefined) {
+    if (this.sheet && this.sheet.phase !== 'done') return;
+    this.stopRewind();
+    const opener = document.activeElement;
+    this.sheetBack = () => (canTakeFocus(opener) ? opener : back?.());
+    this.sheet = openSheet(request, this.state);
+  }
+
+  tick(changes: string[]) {
+    if (this.sheet?.phase === 'ask') this.sheet.ticked = changes;
+  }
+
+  /** The visitor agrees: the ticked changes run one after the other, so the desktop answers each of them, then the result shows. */
+  async goSheet() {
+    const sheet = this.sheet;
+    if (sheet?.phase !== 'ask') return;
+    const changes = tickedChanges(sheet);
+    if (changes.length === 0) return;
+    const run = ++this.sheetRun;
+    const pause = changes.length === 1 ? sheetStep.one : sheetStep.several;
+    if (sheet.kind === 'remove') return this.removeApps(changes, run, pause);
+    if (reducedMotion()) {
+      if (sheet.kind === 'undo') void this.rewind(changes);
+      else this.apply(changes);
+      sheet.phase = 'done';
+      return;
+    }
+    sheet.phase = 'running';
+    if (sheet.kind === 'undo') {
+      await wait(pause);
+      await this.rewind(changes);
+    } else await this.applyInTurn(changes, run, pause);
+    if (run === this.sheetRun) sheet.phase = 'done';
+  }
+
+  /** Applies one change after the other. Once the window that showed it is gone, the rest follows at once. */
+  private async applyInTurn(changes: Change[], run: number, pause: number, each?: () => void) {
+    for (const change of changes) {
+      await wait(pause);
+      if (run !== this.sheetRun) return this.apply(changes);
+      this.apply([change]);
+      each?.();
+    }
+  }
+
+  /** Apps have no result window: the page says how far it is and lists what is gone. */
+  private async removeApps(changes: Change[], run: number, pause: number) {
+    this.closeSheet();
+    if (reducedMotion()) return this.apply(changes);
+    const progress = $state({ done: 0, total: changes.length });
+    this.removing = progress;
+    await this.applyInTurn(changes, run, pause, () => progress.done++);
+    await wait(pause);
+    if (run === this.sheetRun) this.removing = null;
+  }
+
+  /** Cancel, or Done under the result. While the changes run it stays. */
+  closeSheet() {
+    if (!this.sheet || this.sheet.phase === 'running') return;
+    this.sheet = null;
+    const back = this.sheetBack;
+    this.sheetBack = null;
+    // The window fades out and holds the focus until it is gone, so it is asked for now.
+    void handOff(document.querySelector('[data-sheet]'), () => back?.() ?? document.querySelector<HTMLElement>('[data-window="tunero"] .content h1'));
+  }
+
+  /** The Tunero window closes over it: a question is dropped, and changes that run come to their end without it. */
+  private dropSheet() {
+    this.sheetRun++;
+    this.removing = null;
+    this.sheet = null;
+    this.sheetBack = null;
   }
 
   open(id: WindowId) {
@@ -217,6 +330,7 @@ export class DesktopStore {
   }
 
   close(id: WindowId) {
+    if (id === 'tunero') this.dropSheet();
     this.windows[id].open = false;
     this.windows[id].maximized = false;
     this.save();
