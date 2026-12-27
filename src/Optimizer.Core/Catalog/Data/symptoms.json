@@ -31,7 +31,7 @@
     {
       "id": "moveFiles",
       "title": {"en": "Move big files to another drive", "de": "Verschieb große Dateien auf ein anderes Laufwerk"},
-      "text": {"en": "What you rarely need can go to an external drive or a USB drive. Then empty the Recycle Bin.", "de": "Was du selten brauchst, passt auf eine externe Festplatte oder einen USB-Stick. Leere danach den Papierkorb."},
+      "text": {"en": "What you rarely need can go to an external drive or a USB drive. What you delete frees space once the Recycle Bin is empty.", "de": "Was du selten brauchst, passt auf eine externe Festplatte oder einen USB-Stick. Gelöschtes gibt den Platz erst mit leerem Papierkorb frei."},
       "source": "https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/free-up-drive-space-in-windows"
     },
     {
@@ -89,7 +89,8 @@
       "title": {"en": "Check Wi-Fi, airplane mode or the cable", "de": "Prüf WLAN, Flugmodus oder das Kabel"},
       "text": {"en": "Wi-Fi has to be on and airplane mode off. A network cable has to sit firmly in the PC and in the router.", "de": "WLAN muss an sein und der Flugmodus aus. Ein Netzwerkkabel muss am PC und am Router fest stecken."},
       "settings": "ms-settings:network-status",
-      "source": "https://support.microsoft.com/en-us/windows/experience/connectivity-networking/fix-wi-fi-connection-issues-in-windows"
+      "source": "https://support.microsoft.com/en-us/windows/experience/connectivity-networking/fix-wi-fi-connection-issues-in-windows",
+      "alsoFrom": "https://support.microsoft.com/en-us/windows/experience/connectivity-networking/fix-ethernet-connection-problems-in-windows"
     },
     {
       "id": "bluetoothReady",
@@ -186,7 +187,7 @@
     {
       "id": "reinstall",
       "title": {"en": "Reinstall Windows and keep everything", "de": "Installiere Windows neu und behalte alles"},
-      "text": {"en": "The recovery settings can do that through Windows Update. Apps, files and settings stay.", "de": "In den Wiederherstellungseinstellungen geht das über Windows Update. Apps, Dateien und Einstellungen bleiben."},
+      "text": {"en": "In the recovery settings. Apps, files and settings stay. Not offered while updates are delayed: undo that change in Tunero first.", "de": "In den Wiederherstellungseinstellungen. Apps und Dateien bleiben. Fehlt der Punkt, werden Updates verzögert: Mach das zuerst rückgängig."},
       "settings": "ms-settings:recovery",
       "source": "https://support.microsoft.com/en-gb/windows/deployment/install-upgrade/fix-issues-by-reinstalling-the-current-version-of-windows"
     }
@@ -445,6 +446,7 @@
         {"kind": "advice", "id": "restartRouter"},
         {"kind": "tool", "id": "Quick_IpRenew", "part": "first"},
         {"kind": "tool", "id": "Quick_Dns", "part": "first"},
+        {"kind": "tweak", "id": "network.nicPowerSavingOff"},
         {"kind": "tool", "id": "Net_Check"},
         {"kind": "tool", "id": "Quick_Winsock", "part": "later"},
         {"kind": "tool", "id": "Quick_TcpIpReset", "part": "later"}
@@ -542,7 +544,6 @@
       "keywords": ["screen flickers", "flickering", "monitor flickers", "screen flashes", "bildschirm flackert", "monitor flackert", "flackern", "flimmern", "bild flackert"],
       "steps": [
         {"kind": "check", "id": "A.gpuResets"},
-        {"kind": "check", "id": "F20.vrr"},
         {"kind": "check", "id": "F5.basicDisplay"},
         {"kind": "check", "id": "F15.gpuDriverAge"},
         {"kind": "advice", "id": "monitorCable"},
@@ -695,7 +696,6 @@
         {"kind": "advice", "id": "networkCable"},
         {"kind": "advice", "id": "pauseDownloads"},
         {"kind": "advice", "id": "restartRouter"},
-        {"kind": "tweak", "id": "network.nicPowerSavingOff"},
         {"kind": "tweakGroup", "id": "network"},
         {"kind": "tool", "id": "Net_Check"}
       ]

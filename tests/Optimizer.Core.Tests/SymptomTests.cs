@@ -63,6 +63,7 @@ public sealed class SymptomTests
         {
             Assert.All(DocStore.Languages, lang => Assert.True(a.Title[lang].Length is > 0 and <= 60 && !a.Title[lang].EndsWith('.') && a.Text[lang].Length is > 0 and <= 140, $"{a.Id} in {lang}"));
             Assert.StartsWith("https://", a.Source);
+            Assert.StartsWith("https://", a.AlsoFrom ?? a.Source);
             Assert.True(a.Settings is null || System.Text.RegularExpressions.Regex.IsMatch(a.Settings, "^ms-settings:[a-z-]+$"), a.Id);
             Assert.False(a.Settings is not null && a.Page is not null, a.Id);
         }

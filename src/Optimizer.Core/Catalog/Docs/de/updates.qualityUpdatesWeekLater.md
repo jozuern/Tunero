@@ -15,8 +15,11 @@ Microsoft beschreibt die Richtlinie [1]. Sie hat keinen Einfluss auf Framerate o
 ## Nachteile & Risiken
 Auch Sicherheitskorrekturen kommen eine Woche später, eine bekannte Lücke bleibt also 7 Tage länger offen, mit einer höheren Zahl bis zu 30. Rückgängig entfernt die Richtlinie.
 
+Solange die Richtlinie gesetzt ist, fehlt unter Einstellungen > System > Wiederherstellung der Punkt „Probleme mit Windows Update beheben“, der Windows neu installiert und alles behält [2]. Mach die Änderung vorher rückgängig, wenn du ihn brauchst.
+
 ## Wann du es nicht nutzen solltest
 Wenn der PC sensible Daten verarbeitet, von anderen genutzt wird oder du Sicherheitskorrekturen am Erscheinungstag willst.
 
 ## Quellen
 1. https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update
+2. https://support.microsoft.com/de-de/Windows/Deployment/Install-Upgrade/fix-issues-by-reinstalling-the-current-version-of-windows

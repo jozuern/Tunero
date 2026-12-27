@@ -10,12 +10,12 @@ Tunero aktiviert oder deaktiviert die Aufgabe in der Aufgabenplanung [1]. Auslö
 Eine Aufgabe, die bei der Anmeldung ein Programm startet, kann die Anmeldung verlangsamen. Eine, die nach Zeitplan läuft, belegt RAM und CPU-Zeit, solange sie läuft.
 
 ## Belege
-Schneller werden kann die Anmeldung nur, wenn die Aufgabe dabei läuft; der Effekt auf die Framerate hängt davon ab, was das Programm im Hintergrund tut. Viele Windows-eigene Aufgaben laufen nur, wenn der PC nichts zu tun hat und am Strom hängt [2]. Sie auszuschalten bringt in einem Spiel nichts.
+Schneller werden kann die Anmeldung nur, wenn die Aufgabe dabei läuft; der Effekt auf die Framerate hängt davon ab, was das Programm im Hintergrund tut. Die Wartungsaufgaben von Windows laufen nur, wenn der PC nichts zu tun hat und am Strom hängt [2]. Sie auszuschalten bringt in einem Spiel nichts.
 
 ## Nachteile & Risiken
 Updater, die die Aufgabe nutzen, suchen nicht mehr selbst nach Updates; aktualisiere das Programm ab und zu von Hand.
 
-Windows-eigene Aufgaben lassen sich nur mit „Riskante Änderungen erlauben“ in den Einstellungen ausschalten, und was sie tun, passiert dann nicht mehr. Aufgaben für Updates, den Schutz des PCs, Reparaturen, die Uhr, Laufwerke, Geräte, Anmeldung und Netzwerk bleiben an: Tunero schaltet sie nicht um. Ein paar andere gehören allein dem System, und Windows lehnt die Änderung auch für Administratoren ab [3].
+Windows-eigene Aufgaben lassen sich nur mit „Riskante Änderungen erlauben“ in den Einstellungen ausschalten, und was sie tun, passiert dann nicht mehr. Aufgaben für Updates, den Schutz des PCs, Reparaturen, die Uhr, Laufwerke, Geräte, Anmeldung und Netzwerk bleiben an: Tunero schaltet sie nicht um. Bei ein paar anderen lehnt Windows die Änderung auch für Administratoren ab [3].
 
 ## Wann du es nicht nutzen solltest
 Bei Aufgaben von Sicherheitssoftware und Treibern und bei einer Windows-Aufgabe, deren Zweck du nicht kennst.

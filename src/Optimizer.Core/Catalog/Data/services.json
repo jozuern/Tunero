@@ -192,8 +192,8 @@
     {
       "name": "XboxGipSvc",
       "mode": "warn",
-      "en": "Xbox Accessory Management Service: firmware and settings for Xbox controllers.",
-      "de": "Xbox Accessory Management Service: Firmware und Einstellungen für Xbox-Controller."
+      "en": "Xbox Accessory Management Service: manages connected Xbox accessories, such as controllers.",
+      "de": "Xbox Accessory Management Service: verwaltet angeschlossenes Xbox-Zubehör, etwa Controller."
     },
     {
       "name": "DiagTrack",
@@ -204,14 +204,14 @@
     {
       "name": "SysMain",
       "mode": "tweak",
-      "en": "SysMain (Superfetch): preloads frequently used programs. The tweak \"SysMain (Superfetch) off\" (Tweaks, Memory) turns it off and undoes it. It is offered only on PCs without a hard disk: preloading was designed for hard disks.",
-      "de": "SysMain (Superfetch): lädt häufig genutzte Programme vor. Der Tweak „SysMain (Superfetch) aus“ (Tweaks, RAM) schaltet es aus und macht es rückgängig. Es gibt ihn nur auf PCs ohne Festplatte (HDD): Das Vorladen wurde für Festplatten entwickelt."
+      "en": "SysMain (Superfetch): preloads frequently used programs. The tweak \"SysMain (Superfetch) off\" (Tweaks, Memory) turns it off and undoes it. It is offered only on PCs without a hard disk: preloading was designed for hard disks. Microsoft's guide for Windows IoT Enterprise advises against turning it off.",
+      "de": "SysMain (Superfetch): lädt häufig genutzte Programme vor. Der Tweak „SysMain (Superfetch) aus“ (Tweaks, RAM) schaltet es aus und macht es rückgängig. Es gibt ihn nur auf PCs ohne Festplatte (HDD): Das Vorladen wurde für Festplatten entwickelt. Microsofts Leitfaden für Windows IoT Enterprise rät davon ab, ihn auszuschalten."
     },
     {
       "name": "edgeupdate",
       "mode": "manualOk",
-      "en": "Microsoft Edge Update: installs updates for Microsoft Edge.",
-      "de": "Microsoft Edge Update: installiert Updates für Microsoft Edge."
+      "en": "Microsoft Edge Update: installs updates for Microsoft Edge, security fixes included. Turned off, they no longer arrive.",
+      "de": "Microsoft Edge Update: installiert Updates für Microsoft Edge, auch Sicherheitskorrekturen. Ausgeschaltet kommen sie nicht mehr."
     },
     {
       "name": "edgeupdatem",

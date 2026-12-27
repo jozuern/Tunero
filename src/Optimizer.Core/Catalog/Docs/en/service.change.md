@@ -6,7 +6,7 @@ Changes when this service starts: automatically with Windows, a little later, on
 ## How it works
 The start type is changed through the Service Control Manager [1], the same as in the Services console. Automatic starts the service with Windows. Automatic (delayed) starts it after the others [2]. On Manual, a program starts it, another service that needs it, or Windows itself on an event such as a new device [3]. A disabled service cannot be started at all [1].
 
-The new start type counts from the next restart of Windows on. When you choose Disabled, Tunero also stops the service now. If another running service needs it, it keeps running until the restart.
+Whether the service starts with Windows changes from the next restart on. Disabled counts at once: Tunero also stops the service now. If another running service needs it, it keeps running until the restart.
 
 Some services exist once per account: Windows makes them from a template at sign-in [4]. Tunero changes the template, so the change applies to every account from its next sign-in on.
 

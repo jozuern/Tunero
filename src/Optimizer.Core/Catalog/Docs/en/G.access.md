@@ -15,7 +15,7 @@ FACEIT is installed and so is an old version of the sensor driver PawnIO ({{pawn
 Everything is on, but the BIOS of your {{board}} is from before December 2025. Riot Vanguard blocks some boards until their BIOS is updated.
 :::
 ::: variant baseline
-Off or missing on this PC: {{missing}}. Games with strict anti-cheats (Valorant, FACEIT, Battlefield 6, Call of Duty) will not start.
+Off or missing on this PC: {{missing}}. Games with strict anti-cheats (Valorant, FACEIT, Battlefield 6) will not start, and Call of Duty locks online modes.
 :::
 :::
 ::: status Ok
@@ -31,11 +31,11 @@ We could not read every security feature that anti-cheats check before a game st
 :::
 
 ## Why it matters
-Several current anti-cheats only allow play on PCs with a verified boot chain. If a required feature is missing, the game shows an error and does not start. That is why Tunero never recommends turning these features off for performance, and asks for confirmation before a change that turns them off while a strict anti-cheat is installed. Call of Duty (Black Ops 7, Warzone, Modern Warfare 4) also requires TPM 2.0 and Secure Boot with UEFI boot [11].
+Several current anti-cheats only allow play on PCs with a verified boot chain. If a required feature is missing, the game shows an error and does not start. That is why Tunero never recommends turning these features off for performance, and asks for confirmation before a change that turns them off while a strict anti-cheat is installed. Call of Duty also asks for TPM 2.0 and Secure Boot with UEFI boot [11]: without them, Warzone and Modern Warfare 4 lock every online mode, and Black Ops 7 locks some modes, such as Ranked Play, and can match you separately.
 
 The list in Tunero has a row for every anti-cheat we know, the installed ones first. "Ready" means that everything it always requires is on as far as Windows reports it. The makers can change their requirements at any time.
 
-**Riot Vanguard** (Riot games) requires TPM 2.0 and Secure Boot [2][3]. Depending on the PC it can also ask for memory integrity (HVCI) and IOMMU before a game starts [1]. When Vanguard reports VAN: RESTRICTION, it needs the firmware TPM (Intel PTT or AMD fTPM); a separate TPM module is not enough there [3].
+**Riot Vanguard** (Riot games) requires TPM 2.0 and Secure Boot [2][3]. Depending on the PC it can also ask for memory integrity (HVCI) and IOMMU before a game starts [1]. When Vanguard reports VAN: RESTRICTION, it needs the firmware TPM (Intel PTT or AMD fTPM); a separate TPM module is not enough there [3]. For some players it also asks for a newer Windows, up to build 26100 (24H2) [24].
 ::: if boardFirmware
 In December 2025 Riot described a fault in the firmware of some ASUS, Gigabyte, MSI and ASRock boards: they reported DMA protection as active although the IOMMU was not started correctly. Windows then shows everything as on, and Vanguard still blocks the game until the BIOS is updated [18]. Your BIOS is from {{biosDate}}, before the makers' fixes. Whether your model is affected is in the maker's list, so this is only a note.
 :::
@@ -59,7 +59,7 @@ We read the firmware type (UEFI or legacy), the Secure Boot state, the TPM versi
 
 ## How to fix
 ::: if boardFirmware
-**Board BIOS:** only if Vanguard shows a restriction, or if you want to be on the safe side: install the newest BIOS from the support page of your {{board}}. Afterwards check that IOMMU, Secure Boot and TPM are still on, because an update can reset the settings [20].
+**Board BIOS:** only if Vanguard shows a restriction, or if you want to be on the safe side: install the newest BIOS from the support page of your {{board}}. Afterwards check that IOMMU, Secure Boot and TPM are still on, as Riot advises for IOMMU [20].
 ::: if supportUrl
 
 Support page: {{supportUrl}}
@@ -180,3 +180,4 @@ Run the scan again. Each required item should show "Yes" or "Running", TPM shoul
 21. https://www.asus.com/support/faq/1014276/
 22. https://www.asus.com/support/faq/1040820/
 23. https://www.battleye.com/support/faq/
+24. https://support.riotgames.com/en-us/riot/penalties/error-van-restriction

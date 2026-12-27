@@ -10,12 +10,12 @@ The task is enabled or disabled in Task Scheduler [1]; its triggers and actions 
 A task that starts a program at sign-in can make signing in slower. One that runs on a schedule uses memory and processor time while it runs.
 
 ## Evidence
-Signing in can only get faster when the task runs at sign-in; the frame rate effect depends on what the program does in the background. Many of Windows' own tasks run only when the PC is idle and plugged in [2], so turning them off gains nothing in a game.
+Signing in can only get faster when the task runs at sign-in; the frame rate effect depends on what the program does in the background. The maintenance tasks of Windows run only when the PC is idle and plugged in [2], so turning them off gains nothing in a game.
 
 ## Trade-offs & risks
 Updaters that use the task no longer check for updates on their own; update the program manually now and then.
 
-Windows' own tasks can only be turned off with "Allow risky changes" in Settings, and what they do then no longer happens. Tasks for updates, the protection of the PC, repairs, the clock, drives, devices, sign-in and the network stay on: Tunero does not switch them. A few others belong to the system alone, and Windows refuses the change also to administrators [3].
+Windows' own tasks can only be turned off with "Allow risky changes" in Settings, and what they do then no longer happens. Tasks for updates, the protection of the PC, repairs, the clock, drives, devices, sign-in and the network stay on: Tunero does not switch them. For a few others, Windows refuses the change also to administrators [3].
 
 ## When not to use it
 For tasks of security software and drivers, and for a task of Windows whose purpose you do not know.

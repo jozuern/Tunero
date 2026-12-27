@@ -40,8 +40,8 @@
     },
     {
       "id": "recovery",
-      "en": "Needed to repair or reset Windows: restore points, the backup of the registry and the recovery environment.",
-      "de": "Nötig, um Windows zu reparieren oder zurückzusetzen: Wiederherstellungspunkte, die Sicherung der Registrierung und die Wiederherstellungsumgebung.",
+      "en": "Needed to repair or reset Windows: restore points and the recovery environment. The registry task makes a backup only if that was turned on.",
+      "de": "Nötig, um Windows zu reparieren oder zurückzusetzen: Wiederherstellungspunkte und die Wiederherstellungsumgebung. Die Aufgabe für die Registrierung sichert sie nur, wenn das eingeschaltet wurde.",
       "tasks": [
         "\\Microsoft\\Windows\\SystemRestore\\",
         "\\Microsoft\\Windows\\Registry\\",

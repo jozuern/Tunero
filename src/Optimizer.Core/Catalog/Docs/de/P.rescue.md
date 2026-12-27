@@ -24,7 +24,7 @@ Wir lesen den Zustand aus der Einstellungsdatei der Wiederherstellungsumgebung, 
 ## So behebst du es
 ::: status Problem
 1. Öffne in Tunero die Seite **Problem lösen** und nutze **Wiederherstellungsumgebung einschalten** (in der einfachen Ansicht: **Reparaturwerkzeuge von Windows einschalten**).
-2. Meldet Windows, dass das Abbild fehlt, wurde es gelöscht, oder seine Partition ist weg. Einstellungen > System > Wiederherstellung > „Probleme mit Windows Update beheben“ installiert die aktuelle Windows-Version neu, deine Dateien, Apps und Einstellungen bleiben erhalten [4].
+2. Meldet Windows, dass das Abbild fehlt, wurde es gelöscht, oder seine Partition ist weg. Einstellungen > System > Wiederherstellung > „Probleme mit Windows Update beheben“ installiert die aktuelle Windows-Version neu, deine Dateien, Apps und Einstellungen bleiben erhalten [4]. Der Punkt fehlt, solange eine Richtlinie Updates verzögert, auch eine von Tunero [4].
 :::
 ::: status Unknown
 Sieh selbst nach: Öffne das Terminal als Administrator und führe `reagentc /info` aus. Beim Status von Windows RE sollte „Enabled“ oder „Aktiviert“ stehen. Steht dort „Disabled“ oder „Deaktiviert“, öffne in Tunero die Seite **Problem lösen** und nutze **Wiederherstellungsumgebung einschalten**.

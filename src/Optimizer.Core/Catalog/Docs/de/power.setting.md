@@ -4,7 +4,7 @@
 Eine Einstellung des aktiven Energiesparplans, auch eine von Windows ausgeblendete, auf einem Wert, den Windows dafür zulässt, getrennt für Netz- und Akkubetrieb.
 
 ## So funktioniert es
-Ein Energiesparplan von Windows enthält über hundert Einstellungen. Die meisten blendet Windows in den Energieoptionen aus, und jede hat einen Wert für den Netzbetrieb und einen für den Akkubetrieb. Tunero schreibt den gewählten Wert in den Plan, der gerade aktiv ist, und Windows übernimmt ihn sofort [1]. Zur Wahl stehen nur Werte, die Windows selbst für die Einstellung nennt. Tunero zeigt den Standardwert für diese Art von Plan [2] und lässt eine Einstellung in Ruhe, die eine Gruppenrichtlinie festlegt [3]. Ob Windows die Einstellung ausblendet, bleibt, wie es ist.
+Ein Energiesparplan von Windows enthält viele Einstellungen. Die meisten blendet Windows in den Energieoptionen aus, und jede hat einen Wert für den Netzbetrieb und einen für den Akkubetrieb. Tunero schreibt den gewählten Wert in den Plan, der gerade aktiv ist, und aktiviert den Plan erneut, damit Windows ihn sofort übernimmt [1]. Zur Wahl stehen nur Werte, die Windows selbst für die Einstellung nennt. Tunero zeigt den Standardwert für diese Art von Plan [2] und lässt eine Einstellung in Ruhe, die eine Gruppenrichtlinie festlegt [3]. Ob Windows die Einstellung ausblendet, bleibt, wie es ist.
 
 ## Warum es helfen kann
 Du siehst und änderst, wofür du sonst powercfg und lange Kennungen brauchst, zum Beispiel wie schnell der Prozessor auf Last reagiert oder wie lange ein Laufwerk wartet, bis es ruht. Jede Änderung lässt sich einzeln rückgängig machen.

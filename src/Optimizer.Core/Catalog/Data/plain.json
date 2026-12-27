@@ -126,8 +126,8 @@
     "notice": { "en": "In daily use you will notice nothing. Settings then says that your organization manages this page.", "de": "Im Alltag merkst du nichts. In den Einstellungen steht dann, dass deine Organisation diese Seite verwaltet." }
   },
   "privacy.activityHistoryOff": {
-    "title": { "en": "Stop recording what you do on the PC", "de": "Nicht mehr aufzeichnen, was du am PC machst" },
-    "notice": { "en": "Windows no longer notes which apps, files and websites you opened. In daily use you will hardly notice it.", "de": "Windows merkt sich nicht mehr, welche Apps, Dateien und Webseiten du geöffnet hast. Im Alltag fällt das kaum auf." }
+    "title": { "en": "Turn off the activity history of Windows", "de": "Den Aktivitätsverlauf von Windows ausschalten" },
+    "notice": { "en": "Windows keeps no activity history of apps, files and websites any more. Lists such as recent files are separate settings.", "de": "Windows führt keinen Verlauf mehr über Apps, Dateien und Websites. Listen wie zuletzt geöffnete Dateien stellst du getrennt ein." }
   },
   "privacy.consumerFeaturesOff": {
     "title": { "en": "Turn off app suggestions from Microsoft", "de": "App-Vorschläge von Microsoft ausschalten" },
@@ -311,7 +311,7 @@
   },
   "privacy.webSearchOff": {
     "title": { "en": "Search the Start menu without web results", "de": "Im Startmenü ohne Ergebnisse aus dem Internet suchen" },
-    "notice": { "en": "You see only what is on this PC. For the web you use your browser.", "de": "Du siehst nur, was auf diesem PC ist. Im Internet suchst du mit dem Browser." }
+    "notice": { "en": "You see only what is on this PC and search the web in your browser. File Explorer no longer suggests earlier searches.", "de": "Du siehst nur, was auf dem PC ist, und suchst im Browser im Internet. Der Datei-Explorer schlägt frühere Suchen nicht mehr vor." }
   },
   "privacy.searchHighlightsOff": {
     "title": { "en": "Remove the daily pictures and topics from the search", "de": "Tägliche Bilder und Themen aus der Suche entfernen" },
@@ -427,7 +427,7 @@
   },
   "background.edgeBoostOff": {
     "title": { "en": "Run Edge only while you use it", "de": "Edge nur laufen lassen, wenn du es benutzt" },
-    "notice": { "en": "Websites work as before, but the first window opens a little slower. Edge says that your organization manages it.", "de": "Alles im Browser geht wie vorher, nur öffnet sich das erste Fenster langsamer. Edge meldet, dass es verwaltet wird." }
+    "notice": { "en": "The first window opens a little slower. With Edge closed, its extensions and web apps stop. Edge says that it is managed.", "de": "Das erste Fenster öffnet sich langsamer. Ist Edge zu, laufen seine Erweiterungen und Web-Apps nicht. Edge meldet „verwaltet“." }
   },
 
   // 15-updates-devices.json
@@ -447,7 +447,7 @@
   // 16-browser.json
   "edge.diagnosticDataRequired": {
     "title": { "en": "Let Edge send only the most necessary data to Microsoft", "de": "Edge nur das Nötigste an Microsoft senden lassen" },
-    "notice": { "en": "You will not notice a difference. Microsoft no longer learns from Edge which websites you visit.", "de": "Du merkst keinen Unterschied. Microsoft erfährt über Edge nicht mehr, welche Websites du besuchst." }
+    "notice": { "en": "You will not notice a difference. The diagnostic data of Edge no longer says which websites you visit.", "de": "Du merkst keinen Unterschied. In den Diagnosedaten von Edge steht nicht mehr, welche Websites du besuchst." }
   },
   "edge.personalizationOff": {
     "title": { "en": "Stop Edge from collecting your browsing for ads", "de": "Edge dein Surfen nicht mehr für Werbung sammeln lassen" },
@@ -475,7 +475,7 @@
   },
   "edge.promotionsOff": {
     "title": { "en": "Turn off ads for Microsoft services in Edge", "de": "Werbung für Microsoft-Dienste in Edge ausschalten" },
-    "notice": { "en": "Fewer pop-ups and offers. Edge no longer points out new features.", "de": "Weniger Einblendungen und Angebote. Edge weist nicht mehr auf neue Funktionen hin." }
+    "notice": { "en": "Fewer pop-ups and offers. Hints about new features stop only without a private Microsoft account in Edge.", "de": "Weniger Einblendungen und Angebote. Hinweise auf neue Funktionen enden nur ohne privates Microsoft-Konto in Edge." }
   },
   "edge.trackingPreventionStrict": {
     "title": { "en": "Let Edge block as many trackers as possible", "de": "Edge möglichst viele Tracker sperren lassen" },
@@ -514,15 +514,15 @@
     "notice": { "en": "Favorites, passwords and open tabs no longer appear on your other devices.", "de": "Favoriten, Kennwörter und offene Tabs erscheinen nicht mehr auf deinen anderen Geräten." }
   },
   "edge.aiOff": {
-    "title": { "en": "Remove the built-in AI from Edge", "de": "Die eingebaute KI aus Edge entfernen" },
-    "notice": { "en": "Frees some space on the drive. Searching your history then finds only exact words.", "de": "Das macht etwas Platz auf dem Laufwerk frei. Die Suche im Verlauf findet nur noch genaue Wörter." }
+    "title": { "en": "Remove the AI that Edge stored on this PC", "de": "Die KI entfernen, die Edge auf dem PC gespeichert hat" },
+    "notice": { "en": "Frees some space on the drive. Without a private Microsoft account in Edge, the history search then finds only exact words.", "de": "Das macht Platz auf dem Laufwerk frei. Ohne privates Microsoft-Konto in Edge findet die Verlaufssuche nur noch genaue Wörter." }
   },
   "edge.cloudWritingOff": {
-    "title": { "en": "Keep what you write on websites on this PC", "de": "Auf Websites Geschriebenes auf dem PC behalten" },
+    "title": { "en": "Stop sending what you write on websites to Microsoft", "de": "Auf Websites Geschriebenes nicht an Microsoft senden" },
     "notice": { "en": "Edge suggests no words and corrects more simply. Works only without a private Microsoft account in Edge.", "de": "Edge schlägt keine Wörter vor und korrigiert einfacher. Gilt nur ohne privates Microsoft-Konto in Edge." }
   },
   "edge.tabServicesOff": {
-    "title": { "en": "Stop Edge from sending your open tabs to Microsoft", "de": "Edge offene Tabs nicht mehr an Microsoft senden lassen" },
+    "title": { "en": "Stop Edge from sending tabs to Microsoft for sorting", "de": "Edge Tabs nicht zum Sortieren an Microsoft senden lassen" },
     "notice": { "en": "Edge no longer sorts tabs into groups for you. Works only without a private Microsoft account in Edge.", "de": "Edge sortiert Tabs nicht mehr für dich in Gruppen. Gilt nur ohne privates Microsoft-Konto in Edge." }
   },
   "edge.visualSearchOff": {
@@ -538,7 +538,7 @@
     "notice": { "en": "You will not notice a difference. The AI features stay.", "de": "Du merkst keinen Unterschied. Die KI-Funktionen bleiben." }
   },
   "chrome.urlDataOff": {
-    "title": { "en": "Stop Chrome from telling Google which pages you visit", "de": "Chrome besuchte Seiten nicht mehr an Google melden lassen" },
+    "title": { "en": "Stop Chrome from reporting visited pages for better search", "de": "Chrome besuchte Seiten nicht zur Verbesserung melden lassen" },
     "notice": { "en": "You will hardly notice it. Chrome says that your organization manages it.", "de": "Das fällt kaum auf. Chrome meldet, dass deine Organisation es verwaltet." }
   },
   "chrome.promotionsOff": {
@@ -651,15 +651,15 @@
   // 18-privacy-updates-focus.json
   "privacy.locationServiceOff": {
     "title": { "en": "Turn off location for everything in Windows", "de": "Den Standort für alles in Windows ausschalten" },
-    "notice": { "en": "Maps, weather and Find my device no longer know where the PC is.", "de": "Karten, Wetter und die Suche nach dem Gerät wissen nicht mehr, wo der PC ist." }
+    "notice": { "en": "Maps and Find my device no longer know where the PC is. Weather can still guess the place from your internet connection.", "de": "Karten und die Suche nach dem Gerät wissen nicht mehr, wo der PC ist. Das Wetter kann den Ort über die Internetverbindung schätzen." }
   },
   "privacy.searchConnectedOff": {
     "title": { "en": "Stop the Windows search from using your location", "de": "Die Windows-Suche deinen Standort nicht nutzen lassen" },
     "notice": { "en": "You will hardly notice it. On Windows Enterprise and Education the search then shows no web results either.", "de": "Das fällt kaum auf. Unter Windows Enterprise und Education zeigt die Suche dann auch nichts mehr aus dem Internet." }
   },
   "privacy.malwareReportOff": {
-    "title": { "en": "Stop reporting found malware to Microsoft", "de": "Gefundene Schadsoftware nicht mehr an Microsoft melden" },
-    "notice": { "en": "You will not notice a difference. Windows still looks for malware and removes it.", "de": "Du merkst keinen Unterschied. Windows sucht und entfernt Schadsoftware weiterhin." }
+    "title": { "en": "Stop the monthly malware check from reporting finds", "de": "Die monatliche Schadsoftware-Suche nichts melden lassen" },
+    "notice": { "en": "You will not notice a difference. The check still removes malware, and Microsoft Defender works as before.", "de": "Du merkst keinen Unterschied. Die Suche entfernt Schadsoftware weiterhin, und Microsoft Defender arbeitet wie bisher." }
   },
   "privacy.thirdPartySpotlightOff": {
     "title": { "en": "Turn off suggestions from other companies in Windows", "de": "Vorschläge anderer Firmen in Windows ausschalten" },
@@ -735,7 +735,7 @@
   },
   "focus.toastsOff": {
     "title": { "en": "Stop messages from apps from popping up", "de": "Aufspringende Meldungen von Apps ausschalten" },
-    "notice": { "en": "Nothing covers a game or film any more. You see new chats, mails and reminders only when you look for them.", "de": "Nichts verdeckt mehr ein Spiel oder einen Film. Neue Chats, Mails und Erinnerungen siehst du erst, wenn du nachschaust." }
+    "notice": { "en": "Messages from apps no longer cover a game or film, those of Windows still can. You see new chats and mails only when you look.", "de": "Meldungen von Apps verdecken kein Spiel und keinen Film mehr, die von Windows schon. Neue Chats und Mails siehst du erst beim Nachschauen." }
   },
   "focus.lockScreenToastsOff": {
     "title": { "en": "Hide messages while the PC is locked", "de": "Nachrichten bei gesperrtem PC verbergen" },
@@ -837,7 +837,7 @@
   },
   "security.passwordRevealOff": {
     "title": { "en": "Remove the eye button from password fields", "de": "Den Augen-Knopf aus Kennwortfeldern entfernen" },
-    "notice": { "en": "Nobody can make a typed password visible, but you cannot check it before you confirm either.", "de": "Niemand kann ein getipptes Kennwort sichtbar machen. Du kannst es vor dem Abschicken aber auch nicht prüfen." }
+    "notice": { "en": "Password fields of Windows can no longer show what you typed, so you cannot check it before you confirm.", "de": "Kennwortfelder von Windows zeigen Getipptes nicht mehr an. Du kannst es vor dem Abschicken also nicht prüfen." }
   },
   "security.llmnrOff": {
     "title": { "en": "Stop asking every device in the network for names", "de": "Nicht mehr alle Geräte im Netz nach Namen fragen" },
@@ -882,8 +882,8 @@
 
   // 20-network-doh.json
   "network.dohAutoUpgrade": {
-    "title": { "en": "Send the look-up of website addresses encrypted", "de": "Das Nachschlagen von Website-Adressen verschlüsseln" },
-    "notice": { "en": "Works only with Cloudflare, Google or Quad9. If a network blocks it, websites may not open until you undo this.", "de": "Wirkt nur mit Cloudflare, Google oder Quad9. Sperrt ein Netz das, öffnen sich Websites erst wieder nach dem Rückgängigmachen." }
+    "title": { "en": "Ask Windows to encrypt the look-up of website addresses", "de": "Windows bitten, Adressen verschlüsselt nachzuschlagen" },
+    "notice": { "en": "Only with Cloudflare, Google or Quad9. Our test could not confirm the encryption. If websites stop opening, undo this.", "de": "Nur mit Cloudflare, Google oder Quad9. Unser Test konnte es nicht bestätigen. Öffnen sich Websites nicht, mach es rückgängig." }
   },
 
   // 21-storage.json
@@ -899,7 +899,7 @@
   },
   "personalize.numLockAtSignIn": {
     "title": { "en": "Turn on the number keys for the sign-in", "de": "Den Ziffernblock bei der Anmeldung einschalten" },
-    "notice": { "en": "You can type your PIN on the number pad right away. On small laptops some letters may become numbers.", "de": "Du kannst deine PIN gleich auf dem Ziffernblock tippen. Auf kleinen Laptops werden manche Buchstaben zu Zahlen." }
+    "notice": { "en": "You can usually type your PIN on the number pad right away. On small laptops some letters may become numbers.", "de": "Du kannst deine PIN meist gleich auf dem Ziffernblock tippen. Auf kleinen Laptops werden manche Buchstaben zu Zahlen." }
   },
   "personalize.accentTitleBars": {
     "title": { "en": "Give windows a colored bar at the top", "de": "Fenstern oben einen farbigen Balken geben" },
@@ -1051,7 +1051,7 @@
   },
   "privacy.silentAppInstallsOff": {
     "title": { "en": "Stop Windows from installing apps you did not ask for", "de": "Windows keine ungefragten Apps mehr installieren lassen" },
-    "notice": { "en": "No new promoted apps arrive by themselves. Apps that are already there stay.", "de": "Beworbene Apps kommen nicht mehr von selbst dazu. Was schon da ist, bleibt." }
+    "notice": { "en": "Promoted apps should no longer arrive by themselves. No test has proven it yet. Apps that are already there stay.", "de": "Beworbene Apps sollten nicht mehr von selbst dazukommen. Belegt ist das noch nicht. Was schon da ist, bleibt." }
   },
   "explorer.homeGalleryHidden": {
     "title": { "en": "Remove Home and Gallery from File Explorer", "de": "„Start“ und „Katalog“ aus dem Datei-Explorer entfernen" },
@@ -1163,7 +1163,7 @@
   },
   "A.rebar": {
     "title": { "en": "A feature of the graphics card is not turned on", "de": "Eine Funktion der Grafikkarte ist nicht eingeschaltet" },
-    "notice": { "en": "Some games run faster with it, others gain nothing. Many PCs have a setting for it in the BIOS, laptops do not.", "de": "Manche Spiele laufen damit schneller, andere nicht. Viele PCs haben dafür eine Einstellung im BIOS, Laptops nicht." }
+    "notice": { "en": "Some games run faster with it, a few a little slower. Many PCs have a setting for it in the BIOS, laptops do not.", "de": "Manche Spiele laufen damit schneller, einzelne etwas langsamer. Viele PCs haben dafür eine Einstellung im BIOS, Laptops nicht." }
   },
   "A.restartPending": {
     "title": { "en": "Windows is waiting for a restart", "de": "Windows wartet auf einen Neustart" },
@@ -1207,7 +1207,7 @@
   },
   "A.xmp": {
     "title": { "en": "Your memory may run slower than it could", "de": "Dein Arbeitsspeicher kann vielleicht schneller laufen" },
-    "notice": { "en": "Games can lose speed because of it. On many PCs a setting in the BIOS changes that, on most laptops there is none.", "de": "Spiele können dadurch langsamer sein. Bei vielen PCs hilft eine Einstellung im BIOS, die meisten Laptops haben keine." }
+    "notice": { "en": "Games can lose speed because of it. On many PCs a BIOS setting helps. It counts as overclocking and can cause crashes.", "de": "Spiele können dadurch langsamer sein. Bei vielen PCs hilft eine BIOS-Einstellung. Sie gilt als Übertakten und kann Abstürze auslösen." }
   },
   "F1.refresh": {
     "title": { "en": "Your monitor runs slower than it can", "de": "Dein Monitor läuft langsamer, als er kann" },
@@ -1279,7 +1279,7 @@
   },
   "F17.lowDiskSpace": {
     "title": { "en": "A drive is almost full", "de": "Ein Laufwerk ist fast voll" },
-    "notice": { "en": "If Windows is on it, updates can fail and the PC can get slower. A drive for storage only does no harm.", "de": "Liegt Windows darauf, können Updates scheitern und der PC langsamer werden. Bei einem reinen Datenlaufwerk schadet es nicht." }
+    "notice": { "en": "With Windows or games on it, updates can fail, and Windows can get slower. A drive for storage only does no harm.", "de": "Liegen Windows oder Spiele darauf, können Updates scheitern, und Windows wird vielleicht langsamer. Ein reines Datenlaufwerk schadet nicht." }
   },
   "F18.trim": {
     "title": { "en": "Your SSD is not told what you deleted", "de": "Deine SSD erfährt nicht, was du gelöscht hast" },
@@ -1287,7 +1287,7 @@
   },
   "F19.energySaver": {
     "title": { "en": "The PC saves energy although it is plugged in", "de": "Der PC spart Energie, obwohl er am Strom hängt" },
-    "notice": { "en": "The screen is darker and see-through effects are off. If that does not bother you, leave it as it is.", "de": "Der Bildschirm ist dunkler, und durchsichtige Effekte fehlen. Stört dich das nicht, lass es so." }
+    "notice": { "en": "The screen is darker, and you cannot choose a faster power mode. If that does not bother you, leave it as it is.", "de": "Der Bildschirm ist dunkler, und einen schnelleren Energiemodus kannst du nicht wählen. Stört dich das nicht, lass es so." }
   },
   "F20.vrr": {
     "title": { "en": "Your monitor may not adapt to your games", "de": "Dein Monitor passt sich Spielen vielleicht nicht an" },
@@ -1405,7 +1405,7 @@
   },
   "fix.leftovers": {
     "title": { "en": "Remove settings that other tuning programs left behind", "de": "Reste anderer Tuning-Programme entfernen" },
-    "notice": { "en": "Windows then behaves as it does when new. You can undo all of it in one go.", "de": "Windows verhält sich dann wieder wie frisch installiert. Du kannst alles auf einmal rückgängig machen." }
+    "notice": { "en": "The settings on the list are then as in a new Windows. You can undo all of it in one go.", "de": "Die Einstellungen auf der Liste sind dann wie bei einem neuen Windows. Du kannst alles auf einmal rückgängig machen." }
   },
   "fix.leftovers.security": {
     "title": { "en": "Turn protection and updates of Windows back on", "de": "Schutz und Updates von Windows wieder einschalten" },
@@ -1437,7 +1437,7 @@
   },
   "nvidia.gameProfile": {
     "title": { "en": "Choose a calm picture or fast reaction for this game", "de": "Für dieses Spiel ruhiges Bild oder schnelle Reaktion wählen" },
-    "notice": { "en": "Your other games stay as they are. The choice counts from the next start of this game.", "de": "Deine anderen Spiele bleiben, wie sie sind. Die Wahl gilt ab dem nächsten Start dieses Spiels." }
+    "notice": { "en": "A calm picture can react a little later, fast reaction can tear the picture. Your other games stay as they are.", "de": "Ein ruhiges Bild reagiert vielleicht etwas später, bei schneller Reaktion kann es zerreißen. Andere Spiele bleiben, wie sie sind." }
   },
   "startup.off": {
     "title": { "en": "Stop this program from starting with Windows", "de": "Dieses Programm nicht mehr mit Windows starten" },
@@ -1477,7 +1477,7 @@
   },
   "startup.delete": {
     "title": { "en": "Delete this entry from the automatic starts", "de": "Diesen Eintrag aus dem Autostart löschen" },
-    "notice": { "en": "The program no longer starts by itself. It may add the entry again the next time you use it.", "de": "Das Programm startet nicht mehr von selbst. Wenn du es wieder benutzt, trägt es sich vielleicht neu ein." }
+    "notice": { "en": "The program no longer starts by itself, and an updater no longer looks for updates. It may add the entry again.", "de": "Das Programm startet nicht mehr von selbst, ein Updater sucht nicht mehr nach Updates. Vielleicht trägt es sich neu ein." }
   },
   "service.start": {
     "title": { "en": "Choose when this background helper starts", "de": "Festlegen, wann dieser Helfer im Hintergrund startet" },
@@ -1501,7 +1501,7 @@
   },
   "priority": {
     "title": { "en": "Decide how important this program is for the PC", "de": "Festlegen, wie wichtig dieses Programm für den PC ist" },
-    "notice": { "en": "This counts every time it starts. Set to high, it can make the rest of Windows slow.", "de": "Das gilt bei jedem Start. Steht es auf hoch, wird der Rest von Windows vielleicht träge." }
+    "notice": { "en": "This counts every time it starts. Set to high, it can slow down the rest of Windows. If a game no longer starts, undo this.", "de": "Das gilt bei jedem Start. Auf hoch kann der Rest von Windows träge werden. Startet ein Spiel nicht mehr, mach es rückgängig." }
   },
   "priority.remove": {
     "title": { "en": "Treat this program like all the others again", "de": "Dieses Programm wieder wie alle anderen behandeln" },
@@ -1533,7 +1533,7 @@
   },
   "app.reapplyTask": {
     "title": { "en": "Bring back changes that a Windows update removed", "de": "Änderungen zurückholen, die ein Windows-Update entfernt hat" },
-    "notice": { "en": "Tunero runs for a few seconds after you sign in, restores them without asking and closes again.", "de": "Nach der Anmeldung läuft Tunero ein paar Sekunden, stellt sie ohne Nachfrage wieder her und beendet sich." }
+    "notice": { "en": "Two minutes after you sign in, Tunero starts for a few seconds, restores them without asking and closes again.", "de": "Zwei Minuten nach der Anmeldung startet Tunero für ein paar Sekunden, stellt sie ohne Nachfrage wieder her und beendet sich." }
   },
   "startup.delete.exploreraddon": {
     "title": { "en": "Delete this program's extra in File Explorer", "de": "Den Zusatz dieses Programms im Datei-Explorer löschen" },

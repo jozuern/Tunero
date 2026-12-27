@@ -4,7 +4,7 @@
 One setting of the active power plan, also one that Windows hides, set to a value Windows allows for it, separately for mains and battery.
 
 ## How it works
-A Windows power plan holds more than a hundred settings, most of them hidden from the power options, each with one value for mains and one for battery. The app writes the value you choose into the plan that is active now, and Windows takes it over right away [1]. It offers only values that Windows itself lists for the setting, shows the default for this kind of plan [2] and leaves a setting alone that a Group Policy sets [3]. Whether Windows hides the setting stays as it is.
+A Windows power plan holds many settings, most of them hidden from the power options, each with one value for mains and one for battery. The app writes the value you choose into the plan that is active now and activates the plan again, so that Windows takes it over right away [1]. It offers only values that Windows itself lists for the setting, shows the default for this kind of plan [2] and leaves a setting alone that a Group Policy sets [3]. Whether Windows hides the setting stays as it is.
 
 ## Why it can help
 You see and change what otherwise needs powercfg and long ids, for example how fast the processor reacts to load, or how long a drive waits before it rests. Each change has its own undo.

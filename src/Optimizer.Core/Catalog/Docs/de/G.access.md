@@ -15,7 +15,7 @@ FACEIT ist installiert und dazu eine alte Version des Sensortreibers PawnIO ({{p
 Alles ist an, aber das BIOS deines {{board}} ist von vor Dezember 2025. Riot Vanguard sperrt manche Mainboards, bis ihr BIOS aktualisiert ist.
 :::
 ::: variant baseline
-Auf diesem PC aus oder nicht vorhanden: {{missing}}. Spiele mit strengen Anti-Cheats (Valorant, FACEIT, Battlefield 6, Call of Duty) starten nicht.
+Auf diesem PC aus oder nicht vorhanden: {{missing}}. Spiele mit strengen Anti-Cheats (Valorant, FACEIT, Battlefield 6) starten nicht, Call of Duty sperrt Online-Modi.
 :::
 :::
 ::: status Ok
@@ -31,11 +31,11 @@ Wir konnten nicht jede Sicherheitsfunktion lesen, die Anti-Cheats vor dem Spiels
 :::
 
 ## Warum das wichtig ist
-Mehrere aktuelle Anti-Cheats erlauben das Spielen nur auf PCs mit einer geprüften Startkette. Fehlt eine geforderte Funktion, zeigt das Spiel einen Fehler und startet nicht. Deshalb empfiehlt Tunero nie, diese Funktionen für mehr Leistung abzuschalten. Solange ein strenger Anti-Cheat installiert ist, fragt Tunero außerdem vor jeder Änderung nach, die eine davon abschalten würde. Auch Call of Duty (Black Ops 7, Warzone, Modern Warfare 4) verlangt TPM 2.0 und Secure Boot mit UEFI-Start [11].
+Mehrere aktuelle Anti-Cheats erlauben das Spielen nur auf PCs mit einer geprüften Startkette. Fehlt eine geforderte Funktion, zeigt das Spiel einen Fehler und startet nicht. Deshalb empfiehlt Tunero nie, diese Funktionen für mehr Leistung abzuschalten. Solange ein strenger Anti-Cheat installiert ist, fragt Tunero außerdem vor jeder Änderung nach, die eine davon abschalten würde. Auch Call of Duty verlangt TPM 2.0 und Secure Boot mit UEFI-Start [11]: Ohne sie sperren Warzone und Modern Warfare 4 jeden Online-Modus. Black Ops 7 sperrt einzelne Modi, etwa Ranglistenspiele, und kann dich getrennt zuordnen.
 
 Die Liste in Tunero hat eine Zeile für jeden Anti-Cheat, den wir kennen, die installierten zuerst. „Bereit“ heißt: Was er immer verlangt, ist an, soweit Windows es meldet. Die Hersteller können ihre Anforderungen jederzeit ändern.
 
-**Riot Vanguard** (Riot-Spiele) verlangt TPM 2.0 und Secure Boot [2][3]. Je nach PC kann es vor dem Spielstart zusätzlich Speicherintegrität (HVCI) und IOMMU verlangen [1]. Meldet Vanguard VAN: RESTRICTION, braucht es das Firmware-TPM (Intel PTT oder AMD fTPM). Ein separates TPM-Modul reicht dann nicht [3].
+**Riot Vanguard** (Riot-Spiele) verlangt TPM 2.0 und Secure Boot [2][3]. Je nach PC kann es vor dem Spielstart zusätzlich Speicherintegrität (HVCI) und IOMMU verlangen [1]. Meldet Vanguard VAN: RESTRICTION, braucht es das Firmware-TPM (Intel PTT oder AMD fTPM). Ein separates TPM-Modul reicht dann nicht [3]. Von manchen Spielern verlangt es auch ein neueres Windows, bis zu Build 26100 (24H2) [24].
 ::: if boardFirmware
 Im Dezember 2025 hat Riot einen Fehler in der Firmware mancher Mainboards von ASUS, Gigabyte, MSI und ASRock beschrieben: Sie meldeten den DMA-Schutz als aktiv, obwohl die IOMMU nicht richtig gestartet war. Windows zeigt dann alles als an, und Vanguard sperrt das Spiel trotzdem, bis das BIOS aktualisiert ist [18]. Dein BIOS ist vom {{biosDate}}, also älter als die Korrekturen der Hersteller. Ob dein Modell betroffen ist, steht in der Liste des Herstellers. Deshalb ist das nur ein Hinweis.
 :::
@@ -59,7 +59,7 @@ Wir lesen den Firmware-Typ (UEFI oder Legacy), den Secure-Boot-Status, die TPM-V
 
 ## So behebst du es
 ::: if boardFirmware
-**BIOS des Mainboards:** nur wenn Vanguard eine Einschränkung meldet oder du auf Nummer sicher gehen willst: Installiere das neueste BIOS von der Supportseite deines {{board}}. Prüfe danach, ob IOMMU, Secure Boot und TPM noch an sind, denn ein Update kann die Einstellungen zurücksetzen [20].
+**BIOS des Mainboards:** nur wenn Vanguard eine Einschränkung meldet oder du auf Nummer sicher gehen willst: Installiere das neueste BIOS von der Supportseite deines {{board}}. Prüfe danach, ob IOMMU, Secure Boot und TPM noch an sind, wie Riot es für IOMMU rät [20].
 ::: if supportUrl
 
 Supportseite: {{supportUrl}}
@@ -180,3 +180,4 @@ Starte den Scan erneut. Jede geforderte Funktion sollte „Ja“ oder „Aktiv�
 21. https://www.asus.com/support/faq/1014276/
 22. https://www.asus.com/support/faq/1040820/
 23. https://www.battleye.com/support/faq/
+24. https://support.riotgames.com/en-us/riot/penalties/error-van-restriction

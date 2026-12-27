@@ -15,8 +15,11 @@ A documented Windows Update policy [1]. No effect on frame rate or latency.
 ## Trade-offs & risks
 New Windows features arrive a year later, or after the days you choose. When your Windows version reaches the end of its support, update it yourself. Undo removes the policy.
 
+While the policy is set, Windows does not offer "Fix problems using Windows Update" under Settings > System > Recovery, which reinstalls Windows and keeps everything [2]. Undo the change first if you need it.
+
 ## When not to use it
 If you want new Windows features early, or run an Insider build (preview channels allow only 14 days [1]).
 
 ## Sources
 1. https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update
+2. https://support.microsoft.com/en-us/Windows/Deployment/Install-Upgrade/fix-issues-by-reinstalling-the-current-version-of-windows

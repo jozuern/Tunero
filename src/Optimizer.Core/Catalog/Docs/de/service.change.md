@@ -6,7 +6,7 @@
 ## So funktioniert es
 Tunero ändert den Starttyp über den Dienststeuerungs-Manager [1], so wie in der Konsole Dienste. Automatisch startet den Dienst mit Windows, Automatisch (verzögert) nach den anderen [2]. Auf Manuell startet ihn ein Programm, ein anderer Dienst, der ihn braucht, oder Windows selbst bei einem Ereignis, etwa einem neuen Gerät [3]. Ein deaktivierter Dienst lässt sich gar nicht starten [1].
 
-Der neue Starttyp zählt ab dem nächsten Neustart von Windows. Wählst du Deaktiviert, beendet Tunero den Dienst auch gleich. Braucht ihn gerade ein anderer laufender Dienst, läuft er bis zum Neustart weiter.
+Ob der Dienst mit Windows startet, ändert sich ab dem nächsten Neustart. Deaktiviert gilt sofort: Tunero beendet den Dienst auch gleich. Braucht ihn gerade ein anderer laufender Dienst, läuft er bis zum Neustart weiter.
 
 Manche Dienste gibt es einmal pro Konto: Windows erstellt sie bei der Anmeldung aus einer Vorlage [4]. Tunero ändert die Vorlage, die Änderung gilt also für jedes Konto ab seiner nächsten Anmeldung.
 

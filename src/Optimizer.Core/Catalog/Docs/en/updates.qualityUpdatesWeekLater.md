@@ -15,8 +15,11 @@ A documented Windows Update policy [1]. No effect on frame rate or latency. Whet
 ## Trade-offs & risks
 Security fixes also arrive a week later, so a known vulnerability stays open for those 7 days, and for up to 30 if you choose more. Undo removes the policy.
 
+While the policy is set, Windows does not offer "Fix problems using Windows Update" under Settings > System > Recovery, which reinstalls Windows and keeps everything [2]. Undo the change first if you need it.
+
 ## When not to use it
 If the PC handles sensitive data, is used by others, or you want security fixes on the day they are released.
 
 ## Sources
 1. https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update
+2. https://support.microsoft.com/en-us/Windows/Deployment/Install-Upgrade/fix-issues-by-reinstalling-the-current-version-of-windows

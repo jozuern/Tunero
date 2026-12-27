@@ -54,6 +54,9 @@ public sealed class SymptomAdvice
     /// <summary>The page of the app where it is done, by its name.</summary>
     public string? Page { get; init; }
     public required string Source { get; init; }
+
+    /// <summary>A second page, where the first does not say all of the text.</summary>
+    public string? AlsoFrom { get; init; }
 }
 
 public sealed class Symptom
