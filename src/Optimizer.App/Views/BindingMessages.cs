@@ -17,7 +17,7 @@ internal static partial class BindingMessages
     /// </summary>
     private static readonly Type[][] MixedLists =
     [
-        [typeof(TweakGroupRow), typeof(TweakItemViewModel), typeof(TweakHeadingRow)],
+        [typeof(TweakGroupRow), typeof(TweakItemViewModel)],
         [typeof(AppRow), typeof(AppsListHead), typeof(AppsListFoot)],
     ];
 

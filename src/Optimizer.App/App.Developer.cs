@@ -76,14 +76,15 @@ public partial class App
             vm.TweakFiltersOpen = true;
             foreach (var f in vm.TweakStateFilters.Concat(vm.TweakTagFilters).Where(f => tweakFilters.Split(',').Contains(f.Key))) f.IsOn = true;
         }
+        // Developer aid: the table sorted by a column (name, impact, affects, risk, needs, state).
+        if (args.Value("--tweak-sort") is { } column) vm.TweakSort.By(column, column is "impact" or "risk");
         // Developer aid: the search box of the lists on Tweaks, Startup and Services & tasks.
         if (args.Value("--list-search") is { } words) (vm.TweakSearch, vm.Startup.Search, vm.ServicesPage.Search, vm.ServicesPage.TaskSearch) = (words, words, words, words);
         if (args.Value("--category") is { } cat) vm.OpenTweakGroup(cat);
         if (int.TryParse(args.Value("--impact"), CultureInfo.InvariantCulture, out var impact)) vm.TweakImpactMin = impact;
-        // Developer aid: Select mode with these tweaks picked (comma-separated ids, or "all" as Select all shown); nothing runs.
+        // Developer aid: these tweaks ticked (comma-separated ids, or "all" as Ctrl+A), with the bar for them; nothing runs.
         if (args.Value("--pick") is { } pick)
         {
-            vm.TweakSelectMode = true;
             if (pick == "all") vm.PickAllTweaksCommand.Execute(null);
             else
                 foreach (var row in vm.Tweaks.Where(t => pick.Split(',').Contains(t.Tweak.Id))) row.IsPicked = true;
@@ -556,8 +557,12 @@ public partial class App
             await Measure($"Tweaks: open group {largest.Key}", () => vm.ToggleTweakGroupCommand.Execute(largest));
             await Measure($"Tweaks: close group {largest.Key}", () => vm.ToggleTweakGroupCommand.Execute(largest));
         }
-        await Measure("Tweaks: only recommended on", () => vm.OnlyRecommended = true);
-        await Measure("Tweaks: only recommended off", () => vm.OnlyRecommended = false);
+        await Measure("Tweaks: only recommended on", () => vm.TweakViewMode = TweakView.Recommended);
+        await Measure("Tweaks: only recommended off", () => vm.TweakViewMode = TweakView.All);
+        await Measure("Tweaks: sorted by impact", () => vm.TweakSort.By("impact", largestFirst: true));
+        await Measure("Tweaks: back to the groups", vm.TweakSort.Clear);
+        await Measure("Tweaks: everything ticked", () => vm.PickAllTweaksCommand.Execute(null));
+        await Measure("Tweaks: nothing ticked", () => vm.ClearTweakPicksCommand.Execute(null));
         var start = vm.SelectedProfile;
         foreach (var option in vm.ProfileOptions.Where(o => o != start).Take(2).Append(start).OfType<ProfileOption>())
             await Measure($"Tweaks: profile {option.Id}", () => vm.SetProfileForSession(option));

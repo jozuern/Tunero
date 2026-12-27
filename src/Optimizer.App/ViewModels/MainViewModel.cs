@@ -159,7 +159,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         if (CanChange) SetupNote = null;
         foreach (var command in new CommunityToolkit.Mvvm.Input.IRelayCommand[]
                  {
-                     RunActionCommand, RunRowActionCommand, ApplyRecommendedCommand, TakePrimaryCommand, ApplyPlanLineCommand, ApplyTweakGroupCommand, SetWindowsDefaultCommand, TurnOnPickedCommand, UndoPickedCommand, SetBackPickedCommand, UndoAllCommand, UndoRecordCommand, ReapplyRecordCommand, RestartWindowsCommand,
+                     RunActionCommand, RunRowActionCommand, ApplyRecommendedCommand, TakePrimaryCommand, ApplyPlanLineCommand, SetWindowsDefaultCommand, TurnOnPickedCommand, UndoPickedCommand, SetBackPickedCommand, UndoAllCommand, UndoRecordCommand, ReapplyRecordCommand, RestartWindowsCommand,
                      ChooseDriftCommand, LeaveDriftCommand, LeaveRecordCommand, EnableRestorePointsCommand, ScanCommand, UpdateNowCommand, ImportChangesCommand, CopyToNewAccountsCommand, UninstallCommand,
                  })
             command.NotifyCanExecuteChanged();
@@ -274,7 +274,6 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     [ObservableProperty] private string _readinessLine = "";
     [ObservableProperty] private InspectorItem? _selectedItem;
     [ObservableProperty] private FindingItemViewModel? _gameAccess;
-    [ObservableProperty] private bool _onlyRecommended;
     /// <summary>Tweaks page: words in the title or summary (or the tweak id). Not saved.</summary>
     [ObservableProperty] private string _tweakSearch = "";
     /// <summary>The user allows risky changes (the setting "Expert mode" up to 1.x). It counts in the full view only: <see cref="ExpertMode"/>.</summary>
@@ -336,7 +335,6 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     [ObservableProperty] private bool _hasRecommendations;
     [ObservableProperty] private bool _virusTotalConfigured;
     [ObservableProperty] private ProfileOption? _selectedProfile;
-    [ObservableProperty] private bool _onlyProfile = true;
     [ObservableProperty] private string? _suggestedProfileText;
     [ObservableProperty] private string _scoreHint = "";
     [ObservableProperty] private string? _hiddenFindingsText;
@@ -391,14 +389,6 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     public string BackupFolder => _services.Store.BackupFolder;
     public string? VirusTotalKey => Optimizer.Core.Startup.Dpapi.Unprotect(_settings.VirusTotalKey);
 
-    partial void OnOnlyRecommendedChanged(bool value)
-    {
-        // Set directly only by the --perf run (the view sets the field): the Changed and Everything views no longer hold.
-        if (value) (_onlyChanged, _tweaksShowAll, _onlyDifferent, _onlyOutside) = (false, false, false, false);
-        OnPropertyChanged(nameof(TweakViewMode));
-        RefillTweaks();
-    }
-
     partial void OnTweakSearchChanged(string value)
     {
         RefillTweaks();
@@ -406,20 +396,15 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     }
 
     /// <summary>After a search or filter on the Tweaks page: the new count, which only the eye saw change.</summary>
-    private void AnnounceTweakCount() =>
-        _system.Say($"{(TweaksNoMatch ? Loc.Instance["List_NoMatch"] : TweaksSummary)} {HiddenTweakMatches}".TrimEnd());
-
-    partial void OnOnlyProfileChanged(bool value)
+    private void AnnounceTweakCount()
     {
-        // Nothing sets it directly today (the view sets the field); kept so a direct set keeps the views consistent.
-        if (value) (_onlyChanged, _tweaksShowAll, _onlyDifferent, _onlyOutside) = (false, false, false, false);
-        OnPropertyChanged(nameof(TweakViewMode));
-        RefillTweaks();
+        if (!_filling) _system.Say($"{(TweaksNoMatch ? Loc.Instance["List_NoMatch"] : TweaksSummary)} {HiddenTweakMatches}".TrimEnd());
     }
 
-    /// <summary>A filter or the search changed: the rows are created again, and the selected tweak stays selected if it is still listed.</summary>
+    /// <summary>A filter or the search changed: the selected tweak stays selected if it is still listed.</summary>
     private void RefillTweaks()
     {
+        if (_filling) return;
         var selectedKey = SelectedItem?.Key;
         FillTweaks();
         RestoreSelection(selectedKey);

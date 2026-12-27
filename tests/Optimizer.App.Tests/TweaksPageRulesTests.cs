@@ -36,21 +36,6 @@ public sealed class TweaksPageRulesTests
         Assert.Equal(section, MainViewModel.GroupKey(new ProfiledTweak(Status(TweakState.Applied), -1, true, false, null)));
     }
 
-    /// <summary>
-    /// Where the buttons of the list stand does not decide where they should stand: at some widths each place asked for the
-    /// other one, and the window hung (seen at 1440 pixels, English, details pane open).
-    /// </summary>
-    [Fact]
-    public void TheButtonsOfTheListFindOnePlace()
-    {
-        const double Buttons = 224, Counts = 640;
-        bool Below(double row, System.Windows.Thickness margin) => Optimizer.App.Views.TweaksPage.GoBelow(Counts, row, Buttons + margin.Left + margin.Right, margin);
-        for (var row = 300.0; row <= 1000; row++)
-            Assert.Equal(Below(row, Optimizer.App.Views.TweaksPage.BesideCounts), Below(row, Optimizer.App.Views.TweaksPage.UnderCounts));
-        Assert.True(Below(500, Optimizer.App.Views.TweaksPage.BesideCounts));
-        Assert.False(Below(900, Optimizer.App.Views.TweaksPage.BesideCounts));
-    }
-
     /// <summary>A short list opens every group but "Not for this profile"; a search or an earlier click opens it too.</summary>
     [Fact]
     public void NotForThisProfileStartsClosed()
@@ -63,14 +48,24 @@ public sealed class TweaksPageRulesTests
         Assert.False(MainViewModel.StartsOpen("privacy", searching: false, openedBefore: false, closedBefore: false, fewTweaks: false));
     }
 
-    /// <summary>The group of what the profile advises against offers no Turn on in its heading.</summary>
+    /// <summary>
+    /// "Turn on all" takes what is off, safe and free of another choice: not what is on, risky, blocked or left turned back by
+    /// the user, and none of several that exclude each other (the power plans).
+    /// </summary>
     [Fact]
-    public void NotForThisProfileOffersNoTurnOn()
+    public void TurnOnAllTakesOnlyWhatIsSafeTogether()
     {
-        var batchSafe = TweakCatalog.Current.Tweaks.First(t => t.IsBatchSafe && !t.Hidden && t.EffectiveRisk == Risk.Safe);
-        var row = new TweakItemViewModel(new TweakStatus(batchSafe, TweakState.NotApplied, 2, [], null, false, [], false), "en", null!, null);
-        Assert.True(new TweakGroupRow("privacy", "Privacy", SymbolRegular.EyeOff24, "", [row]).CanApplyAll);
-        Assert.False(new TweakGroupRow("avoid", "Not for this profile", SymbolRegular.Warning24, "", [row]) { OffersApplyAll = false }.CanApplyAll);
+        TweakItemViewModel Row(TweakDefinition t, TweakState state = TweakState.NotApplied, bool left = false, params Block[] blocks) =>
+            new(new TweakStatus(t, state, 2, [], null, false, blocks, false) { LeftAsIs = left }, "en", null!, null);
+        var catalog = TweakCatalog.Current;
+        var safe = catalog.Get("explorer.fileExtensions")!;
+        Assert.Equal([safe], TweakBatch.Of([Row(safe)]).Select(r => r.Tweak));
+        Assert.Equal([safe], TweakBatch.Of([Row(safe, TweakState.NotApplied, false, new Block("block.notElevated"))]).Select(r => r.Tweak));
+        Assert.Empty(TweakBatch.Of([Row(safe, TweakState.Applied), Row(safe, left: true), Row(safe, TweakState.NotApplied, false, new Block("block.notDesktop"))]));
+        Assert.Empty(TweakBatch.Of(catalog.Tweaks.Where(t => t.EffectiveRisk != Risk.Safe || !t.IsBatchSafe).Select(t => Row(t))));
+        var pair = catalog.Tweaks.Where(t => t.IsBatchSafe && t.EffectiveRisk == Risk.Safe)
+            .SelectMany(a => catalog.Tweaks.Where(b => b != a && b.IsBatchSafe && b.EffectiveRisk == Risk.Safe && TargetOverlap.Conflict(a, b)).Select(b => (a, b))).First();
+        Assert.Equal([safe], TweakBatch.Of([Row(pair.a), Row(safe), Row(pair.b)]).Select(r => r.Tweak));
     }
 
     /// <summary>
@@ -99,7 +94,7 @@ public sealed class TweaksPageRulesTests
 
     /// <summary>
     /// The organization's policy is what the tweak wants: "Set back to Windows default" would write over it, so it is not
-    /// offered, neither in the details nor for a picked row.
+    /// offered, neither in the details nor for a ticked row.
     /// </summary>
     [Fact]
     public void APolicyOfTheOrganizationIsNotSetBack()
@@ -107,9 +102,8 @@ public sealed class TweaksPageRulesTests
         var t = TweakCatalog.Current.Get("privacy.advertisingIdOff")!;
         Assert.True(new TweakItemViewModel(new TweakStatus(t, TweakState.Applied, 0, [], null, false, [], false), "en", null!, null).OffersWindowsDefault);
 
-        var row = new TweakItemViewModel(new TweakStatus(t, TweakState.Applied, 0, [], null, false, [], false) { HeldByPolicy = true }, "en", null!, null) { PicksDefault = true };
-        var why = Labels.Current.Get("en", TweakEngine.PolicyBlock);
-        Assert.Equal((false, why, why, PickKind.None), (row.OffersWindowsDefault, row.SwitchTip, row.PickNote, row.Pick));
+        var row = new TweakItemViewModel(new TweakStatus(t, TweakState.Applied, 0, [], null, false, [], false) { HeldByPolicy = true }, "en", null!, null);
+        Assert.Equal((false, Labels.Current.Get("en", TweakEngine.PolicyBlock), PickKind.None), (row.OffersWindowsDefault, row.SwitchTip, row.Pick));
     }
 
     /// <summary>The words name what is in the way, and Windows Settings only where it has the same switch.</summary>

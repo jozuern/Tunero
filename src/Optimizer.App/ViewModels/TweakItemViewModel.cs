@@ -7,11 +7,27 @@ namespace Optimizer.App.ViewModels;
 
 public enum RowAction { None, Apply, ApplyAgain, Undo }
 
-/// <summary>What a picked row adds to the Tweaks page's selection: turning it on in one batch, undoing it, or setting it back to how Windows ships it.</summary>
-public enum PickKind { None, TurnOn, Undo, Default }
+/// <summary>What can be done with a ticked row together with others. None: it is set already, so only a script or a setup takes it.</summary>
+[Flags]
+public enum PickKind
+{
+    None = 0,
 
-/// <summary>One tweak row (card with a switch) and its inspector page, in the current language.</summary>
-public sealed class TweakItemViewModel : InspectorItem
+    /// <summary>Applied in one batch.</summary>
+    TurnOn = 1,
+
+    /// <summary>This app changed it: undone in one batch.</summary>
+    Undo = 2,
+
+    /// <summary>Set back to how Windows ships it.</summary>
+    Default = 4,
+
+    /// <summary>It could be applied, but only with its own confirmation: risky, boot-critical, not fully reversible or a preview.</summary>
+    Alone = 8,
+}
+
+/// <summary>One tweak: its row with a switch and its page in the details pane, in the current language.</summary>
+public sealed class TweakItemViewModel : InspectorItem, IPickRow
 {
     private readonly IPageHost? _owner;
     private bool _switch;
@@ -123,8 +139,14 @@ public sealed class TweakItemViewModel : InspectorItem
             _ => null,
         };
         ActionEnabled = Action == RowAction.Undo || hard.Count == 0;
-        (Pick, PickNote) = PickFor(status, canChange, hard.All(b => b.ReasonKey == "block.notElevated"), IsSetOutside,
-            BlockText ?? SwitchTip);
+        Pick = PickFor(status, canChange && hard.All(b => b.ReasonKey == "block.notElevated"), OffersWindowsDefault);
+        var risk = t.EffectiveRisk;
+        RiskText = labels.Get(lang, $"risk.{risk}");
+        RiskTip = risk switch { Risk.Expert => Loc.Instance["Badge_TipExpert"], Risk.Moderate => Loc.Instance["Badge_TipModerate"], _ => Loc.Instance["Badge_TipSafe"] };
+        NeedsText = t.Restart ? Loc.Instance["Tweaks_NeedsRestart"] : t.SignOut ? Loc.Instance["Tweaks_NeedsSignOut"] : "";
+        ValueText = t.Value is { } value && status.CurrentValue is { } number ? value.Text(lang, number) : null;
+        RowBadges = RowBadgesOf(t, badges, labels, lang);
+        TitleTip = string.Join("\n\n", new[] { Summary, RecommendedText, AgainstNote, ToggleNote }.Where(x => !string.IsNullOrEmpty(x)));
         // In the details pane there is no page banner: missing admin rights are named here too.
         var adminNote = status.Blocks.Any(b => b.ReasonKey == "block.notElevated") ? ChangeRunner.BlockText(status.Blocks.First(b => b.ReasonKey == "block.notElevated"), lang) : null;
         ActionNote = Action is RowAction.Undo or RowAction.None ? null : BlockText ?? adminNote;
@@ -182,27 +204,25 @@ public sealed class TweakItemViewModel : InspectorItem
     }
 
     /// <summary>
-    /// What a picked row adds to the selection, and for a row that cannot be picked, why. Several at once go through
-    /// the batch, which takes only what Apply recommended takes; the rest keeps its own confirmation (its switch). A
-    /// change this app made can always be undone with the others. Missing admin rights block every row alike, as for
-    /// the group's Apply: the page says so once.
+    /// What can be done with this row together with others. The batch takes only what Apply recommended takes; the rest keeps
+    /// its own confirmation (its switch). A change this app made can always be undone with the others. Missing admin rights
+    /// block every row alike: the page says so once.
     /// </summary>
-    /// <param name="onlyAdminMissing">No hard block besides missing administrator rights.</param>
-    /// <param name="why">The row's own words for why it cannot be changed: its block, or the tip in place of its switch.</param>
-    private static (PickKind Pick, string? Note) PickFor(TweakStatus status, bool canChange, bool onlyAdminMissing,
-        bool setOutside, string? why)
+    /// <param name="canApply">This app can write it here, and no hard block is in the way besides missing administrator rights.</param>
+    private static PickKind PickFor(TweakStatus status, bool canApply, bool offersDefault)
     {
-        var canTurnOn = canChange && !status.IsOn && onlyAdminMissing;
-        var pick = status.HasBackup ? PickKind.Undo
-            : canTurnOn && status.Tweak.IsBatchSafe ? PickKind.TurnOn
-            : PickKind.None;
-        // Select mode gives every row a box: one that cannot be picked is off and says why in its tooltip (an empty gap
-        // where the box should be looked as if it failed to draw).
-        var note = pick != PickKind.None ? null
-            : canTurnOn ? Loc.Instance["Tweaks_PickAlone"]
-            : setOutside ? Loc.Instance[status.State == TweakState.Partial ? "Tweaks_PickPartly" : "Tweaks_PickAlreadySet"]
-            : why ?? Loc.Instance["Tweaks_PickLocked"];
-        return (pick, note);
+        // What the user left turned back is applied again only with its own switch.
+        var open = canApply && !status.LeftAsIs && (!status.IsOn || status.State == TweakState.Partial);
+        return (status.HasBackup ? PickKind.Undo : PickKind.None)
+            | (!open ? PickKind.None : status.Tweak.IsBatchSafe ? PickKind.TurnOn : PickKind.Alone)
+            | (offersDefault && status.Tweak.IsBatchSafe ? PickKind.Default : PickKind.None);
+    }
+
+    /// <summary>The tags of the row in the table: what no column says (the risk, a restart and disputed evidence have one).</summary>
+    private static List<Badge> RowBadgesOf(TweakDefinition t, List<Badge> badges, Labels labels, string lang)
+    {
+        string[] inColumns = [labels.Get(lang, $"badge.risk{t.EffectiveRisk}"), labels.Get(lang, "badge.disputed"), labels.Get(lang, "badge.restart"), labels.Get(lang, "badge.signOut")];
+        return badges.Where(b => !inColumns.Contains(b.Text)).ToList();
     }
 
     /// <summary>
@@ -254,36 +274,16 @@ public sealed class TweakItemViewModel : InspectorItem
 
     public RowAction Action { get; }
 
-    public PickKind Pick { get; private set; }
+    /// <summary>What the bar under the list can do with this row when it is ticked.</summary>
+    public PickKind Pick { get; }
 
-    /// <summary>Why the row cannot be picked: it needs its own confirmation, is set outside this app or cannot be changed.</summary>
-    public string? PickNote { get; private set; }
+    /// <summary>Every row this app can write or undo here: a script or a setup also takes what is set already.</summary>
+    public bool CanPick => !IsLocked || HasBackup;
 
-    /// <summary>
-    /// The views "Different from Windows' default" and "Already set outside Tunero": a picked row is set back to how Windows
-    /// ships it, not applied. A change that needs its own confirmation is set back in its details.
-    /// </summary>
-    public bool PicksDefault
-    {
-        init
-        {
-            if (!value || Pick == PickKind.Undo) return;
-            Pick = OffersWindowsDefault && Tweak.IsBatchSafe ? PickKind.Default : PickKind.None;
-            PickNote = Pick == PickKind.Default ? null : Status_.HeldByPolicy ? SwitchTip
-                : Loc.Instance[OffersWindowsDefault ? "Tweaks_PickDefaultAlone" : "Tweaks_PickNoDefault"];
-        }
-    }
+    /// <summary>Why the row cannot be ticked: this app cannot change it here.</summary>
+    public string? PickNote => CanPick ? null : SwitchTip ?? Loc.Instance["Tweaks_PickLocked"];
 
-    public bool CanPick => Pick != PickKind.None;
-
-    /// <summary>Tweaks page in Select mode: the row shows its check box (the switch stays).</summary>
-    public bool ShowPick
-    {
-        get => _showPick;
-        set => SetProperty(ref _showPick, value);
-    }
-
-    /// <summary>The row's check box; the page keeps the picks by tweak id, so a rebuild after a scan keeps them.</summary>
+    /// <summary>The row's box; the page keeps the ticks by tweak id, so a rebuild after a scan keeps them.</summary>
     public bool IsPicked
     {
         get => _picked;
@@ -299,7 +299,32 @@ public sealed class TweakItemViewModel : InspectorItem
 
     public string PickLabel => Loc.Instance.Format("Programs_SelectName", Title);
 
-    private bool _showPick, _picked;
+    private bool _picked;
+
+    // ---- the row in the table ----
+
+    public string RowName => Title;
+
+    /// <summary>The state first: the row's switch is inside it, and a screen reader reads the row on its own.</summary>
+    public string? RowHelp => Sentences(CompactMeta.Length == 0 ? StatusText : null, SpokenText);
+
+    /// <summary>Its title is cut off where the column is narrow: the whole of it, what it does, and what speaks for or against it.</summary>
+    public string TitleTip { get; }
+
+    public string RiskText { get; }
+    public string RiskTip { get; }
+    public bool IsRisky => Tweak.EffectiveRisk == Risk.Expert;
+
+    /// <summary>"Restart" or "Sign-out"; empty when it works at once.</summary>
+    public string NeedsText { get; }
+
+    /// <summary>The number that is set now, for a tweak whose value can be chosen.</summary>
+    public string? ValueText { get; }
+
+    public IReadOnlyList<Badge> RowBadges { get; }
+
+    /// <summary>It works against the profile's goal: a word in the place of the rating, with the reason as its tooltip.</summary>
+    public bool IsAgainst => AgainstNote is not null;
 
     public TweakStatus Status_ { get; }
     public TweakDefinition Tweak => Status_.Tweak;

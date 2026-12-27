@@ -5,6 +5,7 @@ using System.Windows.Input;
 using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
 using Optimizer.App.Views;
+using TableRow = Optimizer.App.Views.TableRow;
 using Optimizer.Core.Search;
 using Optimizer.Core.Tweaks;
 using Page = Optimizer.App.ViewModels.Page;
@@ -42,8 +43,8 @@ public sealed class KeyboardTests(RealWindow real)
 
     private static IEnumerable<T> Shown<T>(DependencyObject under) => Headings.Under(under).OfType<T>();
 
-    private static ClickCard Card(MainWindow window, string tweak) =>
-        Shown<ClickCard>(View(window, Page.Tweaks)).Single(c => c.DataContext is TweakItemViewModel t && t.Tweak.Id == tweak);
+    private static TableRow Card(MainWindow window, string tweak) =>
+        Shown<TableRow>(View(window, Page.Tweaks)).Single(c => c.DataContext is TweakItemViewModel t && t.Tweak.Id == tweak);
 
     /// <summary>The row's card has the focus and Enter opens it: the explanation takes the focus.</summary>
     private static async Task OpenDetails(MainWindow window, string tweak)
@@ -422,7 +423,7 @@ public sealed class KeyboardTests(RealWindow real)
         {
             list.ScrollToTop();
             await Settle();
-            var card = Shown<ClickCard>(view).Where(c => c.DataContext is TweakItemViewModel).ElementAt(row);
+            var card = Shown<TableRow>(view).Where(c => c.DataContext is TweakItemViewModel).ElementAt(row);
             first = (TweakItemViewModel)card.DataContext;
             card.Focus();
             await Press(Key.F, ModifierKeys.Control);
@@ -528,11 +529,38 @@ public sealed class KeyboardTests(RealWindow real)
             var button = Shown<Wpf.Ui.Controls.Button>(window.Area.WorkBanner).Single();
             button.Focus();
             await Press(Key.Down, ModifierKeys.Control);
-            Assert.Same(Headings.First(View(window, Page.Tweaks)), Focus);
+            // The first group's row, whose title is the heading.
+            Assert.True(((TableRow)Focus!).IsAncestorOf(Headings.First(View(window, Page.Tweaks))!));
             button.Focus();
             await Press(Key.Up, ModifierKeys.Control);
             Assert.Same(window.Area.PlaceTitle, Focus);
         }
+    });
+
+    /// <summary>
+    /// The groups of a table are headings of the page: Ctrl with an arrow key goes from one to the next, from any row, and the
+    /// row takes the focus, so the arrow keys go on from there. Up from the first comes the place's name.
+    /// </summary>
+    [Fact]
+    public void CtrlDownGoesThroughTheGroupsOfATable() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        string? Group() => ((Focus as TableRow)?.DataContext as TweakGroupRow)?.Key;
+        var groups = fixture.Vm.TweakRows.OfType<TweakGroupRow>().Select(g => g.Key).ToList();
+        Assert.True(groups.Count > 1);
+        var seen = new List<string?>();
+        foreach (var _ in groups)
+        {
+            await Press(Key.Down, ModifierKeys.Control);
+            seen.Add(Group());
+        }
+        Assert.Equal(groups, seen);
+        await Press(Key.Down);
+        Assert.IsType<TweakItemViewModel>(((TableRow)Focus!).DataContext);
+        await Press(Key.Up, ModifierKeys.Control);
+        Assert.Equal(groups[^1], Group());
+        foreach (var _ in groups) await Press(Key.Up, ModifierKeys.Control);
+        Assert.Same(window.PageStart, Focus);
     });
 
     // ---- arrow keys in the navigation and in a row of tabs ----

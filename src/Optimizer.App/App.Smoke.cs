@@ -258,7 +258,7 @@ public partial class App
         vm.ShowIgnored = true;
         // Everything the page can list, the Expert tweaks too (for this run only, nothing is saved).
         vm.SetExpertModeForSession(true);
-        vm.TweakViewMode = TweakView.Everything;
+        vm.TweakViewMode = TweakView.All;
         foreach (var page in PageRegistry.All)
         {
             await StepAsync($"page {page.Id}", async () =>
@@ -412,7 +412,7 @@ public partial class App
             {
                 vm.OpenSearchResultCommand.Execute(new SearchResultItem(new SearchResult(SearchKind.Page, nameof(Page.Tweaks), $"Tweaks_Section{char.ToUpperInvariant(group[0])}{group[1..]}", "", "", 1, null), ""));
                 await Settled();
-                var heading = Descendants<ClickCard>(window).FirstOrDefault(c => c is { IsVisible: true, DataContext: TweakGroupRow row } && row.Key == group);
+                var heading = Descendants<TableRow>(window).FirstOrDefault(c => c is { IsVisible: true, DataContext: TweakGroupRow row } && row.Key == group);
                 if (heading is null || !heading.IsFocused) _smoke!.Error($"the heading is {(heading is null ? "not in view" : "without the focus")}");
             });
         vm.GlobalSearch = "";
@@ -438,7 +438,7 @@ public partial class App
             }
             // The headings of the rows a list has not built yet count too: a list builds only the rows in view.
             var inRows = Descendants<ItemsControl>((FrameworkElement)window.GetService(page.View)!).Where(l => l.IsVisible && Headings.GetInRows(l)).SelectMany(l => l.Items.Cast<object>())
-                .Select(row => row switch { TweakHeadingRow r => r.Title, AppRow r => r.GroupHeader, _ => null }).OfType<string>();
+                .Select(row => row switch { AppRow r => r.GroupHeader, _ => null }).OfType<string>();
             var expected = headings.Select(h => h.Text).Concat(inRows).Distinct().ToList();
             var reached = new List<string> { headings[0].Text };
             for (var from = Focus(); ; from = Focus())
@@ -610,13 +610,20 @@ public partial class App
             work.Step(2, 12, "2");
             await Settled();
         });
-        await StepAsync("Select mode", async () =>
+        await StepAsync("every view of the tweaks, sorted and with everything ticked", async () =>
         {
             vm.CurrentPage = Page.Tweaks;
-            vm.TweakSelectMode = true;
+            foreach (var view in Enum.GetValues<TweakView>())
+            {
+                vm.TweakViewMode = view;
+                await Settled();
+            }
+            vm.TweakViewMode = TweakView.All;
+            vm.TweakSort.By("impact", largestFirst: true);
             vm.PickAllTweaksCommand.Execute(null);
             await Settled();
-            vm.TweakSelectMode = false;
+            vm.ClearTweakPicksCommand.Execute(null);
+            vm.TweakSort.Clear();
         });
         var (width, height) = (window.Width, window.Height);
         await StepAsync("smallest window with details", async () =>

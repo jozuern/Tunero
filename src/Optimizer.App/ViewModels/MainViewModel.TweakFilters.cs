@@ -7,12 +7,12 @@ using Optimizer.Core.Tweaks;
 
 namespace Optimizer.App.ViewModels;
 
-/// <summary>One check box of the Tweaks page's filters: a state, or a tag of the rows.</summary>
+/// <summary>One check box of the Tweaks page's filters: a state the chips do not name, or a tag of the rows.</summary>
 public sealed partial class TweakFilterOption(string key, bool isState, Action changed) : ObservableObject
 {
     public string Key { get; } = key;
 
-    /// <summary>A state (applied, already set) or a tag (sign-out, can affect audio).</summary>
+    /// <summary>A state (already set, partly applied) or a tag (sign-out, can affect audio).</summary>
     public bool IsState { get; } = isState;
 
     /// <summary>The words without the count, for the line that names the filters in use.</summary>
@@ -50,13 +50,10 @@ public sealed record TweakTagMode(bool Hides, string Text)
 /// </summary>
 public sealed partial class MainViewModel
 {
-    internal static readonly string[] StateFilters = ["notApplied", "byApp", "gone", "outside", "partly"];
+    internal static readonly string[] StateFilters = ["gone", "outside", "partly"];
     internal static readonly string[] TagFilters = ["restart", "signOut", "preview", "undocumented", "moderate", "capture", "audio", "overlay", "usb"];
 
     private IReadOnlyList<TweakFilterOption>? _tweakFilters;
-
-    /// <summary>True while several boxes change at once (Clear filters): one refill follows.</summary>
-    private bool _changingFilters;
 
     private IReadOnlyList<TweakFilterOption> TweakFilters => _tweakFilters ??=
         [.. StateFilters.Select(k => new TweakFilterOption(k, true, TweakFiltersChanged)), .. TagFilters.Select(k => new TweakFilterOption(k, false, TweakFiltersChanged))];
@@ -86,22 +83,23 @@ public sealed partial class MainViewModel
 
     private bool _tweakTagsHide;
 
-    public bool HasTweakFilters => TweakFilters.Any(f => f.IsOn);
+    public bool HasTweakFilters => TweakFilters.Any(f => f.IsOn) || TweakImpactMin > 0;
 
-    /// <summary>"Filter", or "Filter (2)" with the number of ticked boxes.</summary>
-    public string TweakFilterText => TweakFilters.Count(f => f.IsOn) is > 0 and var n ? Loc.Instance.Format("TweakFilter_ButtonCount", n) : Loc.Instance["TweakFilter_Button"];
+    /// <summary>"Filter", or "Filter (2)" with how many are in use.</summary>
+    public string TweakFilterText => TweakFilters.Count(f => f.IsOn) + (TweakImpactMin > 0 ? 1 : 0) is > 0 and var n ? Loc.Instance.Format("TweakFilter_ButtonCount", n) : Loc.Instance["TweakFilter_Button"];
 
     /// <summary>What a screen reader says for the button: a picture of a filter does not say whether the filters are shown.</summary>
     public string TweakFilterName => $"{TweakFilterText}, {Loc.Instance[TweakFiltersOpen ? "TweakFilter_Open" : "TweakFilter_Closed"]}";
 
-    /// <summary>"Listed: Not applied. Left out: After a restart", also while the filters are closed; null without a filter.</summary>
+    /// <summary>"Only: Impact 2 or more; Partly applied. Hidden: After a restart", also while the filters are closed; null without a filter.</summary>
     public string? TweakFiltersActive
     {
         get
         {
             string Names(IEnumerable<TweakFilterOption> options) => string.Join(", ", options.Where(f => f.IsOn).Select(f => f.Name));
             var (states, tags) = (Names(TweakStateFilters), Names(TweakTagFilters));
-            var only = string.Join("; ", new[] { states, _tweakTagsHide ? "" : tags }.Where(x => x.Length > 0));
+            var impact = TweakImpactMin == 0 ? "" : Loc.Instance[TweakImpactMin == 5 ? "TweakImpact_Five" : "TweakImpact_AtLeast"].Replace("{0}", TweakImpactMin.ToString(System.Globalization.CultureInfo.CurrentCulture), StringComparison.Ordinal);
+            var only = string.Join("; ", new[] { impact, states, _tweakTagsHide ? "" : tags }.Where(x => x.Length > 0));
             var parts = new[]
             {
                 only.Length > 0 ? Loc.Instance.Format("TweakFilter_ActiveOnly", only) : "",
@@ -118,15 +116,12 @@ public sealed partial class MainViewModel
     private void ClearTweakFilters()
     {
         if (!HasTweakFilters) return;
-        _changingFilters = true;
-        foreach (var f in TweakFilters) f.IsOn = false;
-        _changingFilters = false;
-        TweakFiltersChanged();
+        ShowTweaksUnfiltered(TweakViewMode);
+        AnnounceTweakCount();
     }
 
     private void TweakFiltersChanged()
     {
-        if (_changingFilters) return;
         RefillTweaks();
         AnnounceTweakCount();
     }
@@ -142,8 +137,6 @@ public sealed partial class MainViewModel
         var (s, t) = (p.Status, p.Tweak);
         return key switch
         {
-            "notApplied" => s.State == TweakState.NotApplied,
-            "byApp" => s.HasBackup,
             "gone" => s.State == TweakState.RevertedByWindows,
             "outside" => IsSetOutside(s) && s.State != TweakState.Partial,
             "partly" => s.State == TweakState.Partial,
@@ -166,8 +159,6 @@ public sealed partial class MainViewModel
 
     private static string FilterName(string key, string lang) => key switch
     {
-        "notApplied" => Loc.Instance["Tweak_SwitchOff"],
-        "byApp" => Loc.Instance["TweakView_Changed"],
         "gone" => Labels.Current.Get(lang, "state.RevertedByWindows"),
         "outside" => Loc.Instance["Tweak_AlreadyOnShort"],
         "partly" => Labels.Current.Get(lang, "state.Partial"),

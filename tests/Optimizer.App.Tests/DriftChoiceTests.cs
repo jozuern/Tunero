@@ -449,7 +449,7 @@ public sealed class DriftChoiceTests : IDisposable
         Assert.Equal((true, true), (tasks.Xml.ContainsKey(task), services.Store.Get(ReapplyTask.TweakId)!.LeftAt is null));
     });
 
-    /// <summary>The heading of a group turns on what is off, and says how strong the best of it is: neither speaks of a change the user left.</summary>
+    /// <summary>"Turn on all" takes what is off, a group's heading says how strong the best of it is, and a tick applies it: none speaks of a change the user left.</summary>
     [Theory]
     [InlineData(false, 1)]
     [InlineData(true, 0)]
@@ -457,7 +457,9 @@ public sealed class DriftChoiceTests : IDisposable
     {
         var item = new TweakItemViewModel(new TweakStatus(TweakCatalog.Current.Get(Mouse)!, TweakState.RevertedByWindows, 2, [], null, false, [], true) { LeftAsIs = left }, "en", null!, null);
         var group = new TweakGroupRow("g", "g", Wpf.Ui.Controls.SymbolRegular.Apps24, "", [item]);
-        Assert.Equal((count, count > 0), (group.Applicable.Count, group.Best is not null));
+        Assert.Equal((count, count > 0, count > 0), (TweakBatch.Of(group.Items).Count, group.Best is not null, item.Pick.HasFlag(PickKind.TurnOn)));
+        // Its undo stays: the original values are still there.
+        Assert.True(item.Pick.HasFlag(PickKind.Undo));
     }
 
     // Where a left change shows.

@@ -73,18 +73,11 @@ public sealed record HwTile(string Caption, string Value, string Detail, SymbolR
     public override string ToString() => $"{Caption}: {Value}, {Detail}";
 }
 
-/// <summary>A line of text between the groups of the Tweaks page: what the groups below it have in common.</summary>
-public sealed record TweakHeadingRow(string Title, string Note)
-{
-    public override string ToString() => $"{Title}. {Note}";
-}
-
 /// <summary>
-/// Heading row of a group on the Tweaks page: recommended, on but working against the profile, or a category. A click
-/// opens or closes it; the rows of an open group follow it in the same list, so the list still builds only the cards
-/// in view.
+/// Heading of a group in the list of tweaks: recommended, on but working against the profile, or a section. A click opens or
+/// closes it; the rows of an open group follow it in the same list, so the list still builds only the rows in view.
 /// </summary>
-public sealed partial class TweakGroupRow(string key, string title, SymbolRegular icon, string summary, IReadOnlyList<TweakItemViewModel> items) : ObservableObject
+public sealed partial class TweakGroupRow(string key, string title, SymbolRegular icon, string summary, IReadOnlyList<TweakItemViewModel> items) : ObservableObject, IGroupRow
 {
     public string Key { get; } = key;
     public string Title { get; } = title;
@@ -92,31 +85,8 @@ public sealed partial class TweakGroupRow(string key, string title, SymbolRegula
     public string Summary { get; } = summary;
     public IReadOnlyList<TweakItemViewModel> Items { get; } = items;
 
-    /// <summary>
-    /// What "Apply" in the heading applies: the group's tweaks that are not applied yet and safe to apply together (safe, fully
-    /// reversible, not boot-critical, no anti-cheat concern, not a preview), with nothing blocking them.
-    /// </summary>
-    public IReadOnlyList<TweakItemViewModel> Applicable { get; } = ApplicableOf(items);
-
-    /// <summary>
-    /// Off, Safe risk and batch-safe, and nothing blocks it (missing admin rights block every row alike: the button is
-    /// then off with the rest of the page). Alternatives that exclude each other (the power plans) are left out: which
-    /// one to use is a choice, not something to turn on all at once. So is what the user left turned back.
-    /// </summary>
-    private static List<TweakItemViewModel> ApplicableOf(IReadOnlyList<TweakItemViewModel> items)
-    {
-        var candidates = items.Where(i => !i.IsOn && !i.Status_.LeftAsIs && i.CanToggle && i.Tweak.IsBatchSafe && i.Tweak.EffectiveRisk == Risk.Safe
-                                          && i.Status_.Blocks.All(b => b.ReasonKey == "block.notElevated")).ToList();
-        // Declared or by a shared target: of two tweaks on one setting the engine would block the second.
-        return candidates.Where(i => !candidates.Any(o => o != i && TargetOverlap.Conflict(i.Tweak, o.Tweak))).ToList();
-    }
-
-    /// <summary>False for the group of what the profile advises against: its heading offers no Apply.</summary>
-    public bool OffersApplyAll { get; init; } = true;
-
-    public bool CanApplyAll => OffersApplyAll && Applicable.Count > 0;
-
-    public string ApplyAllText => Loc.Instance.Format("Tweaks_GroupApply", Applicable.Count);
+    /// <summary>False for the group of what the profile advises against: its box ticks only the changes to undo.</summary>
+    public bool TicksToApply { get; init; } = true;
 
     /// <summary>False where a strong tweak is no invitation: what the profile advises against, ignored ones, and what this app cannot change.</summary>
     public bool ShowsBest { get; init; } = true;
@@ -135,43 +105,37 @@ public sealed partial class TweakGroupRow(string key, string title, SymbolRegula
     [NotifyPropertyChangedFor(nameof(Chevron))]
     private bool _isExpanded;
 
-    public SymbolRegular Chevron => IsExpanded ? SymbolRegular.ChevronUp20 : SymbolRegular.ChevronDown20;
+    public SymbolRegular Chevron => IsExpanded ? SymbolRegular.ChevronDown20 : SymbolRegular.ChevronRight20;
 
-    /// <summary>Select mode: the heading has a check box for its rows and says how many are picked, also while it is closed.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SummaryShown), nameof(AutomationName))]
-    private bool _showPick;
-
-    /// <summary>
-    /// The rows the heading's check box picks. In the group of what the profile advises against only the changes to undo, for
-    /// the reason it offers no Turn on.
-    /// </summary>
-    public IReadOnlyList<TweakItemViewModel> Pickable => field ??= Items.Where(i => i.Pick == PickKind.Undo || i.CanPick && OffersApplyAll).ToList();
+    /// <summary>The rows the heading's box ticks.</summary>
+    public IReadOnlyList<TweakItemViewModel> Pickable => field ??= Items.Where(i => i.CanPick && (TicksToApply || i.Pick.HasFlag(PickKind.Undo))).ToList();
 
     private int PickedCount => Items.Count(i => i.IsPicked);
 
     public bool CanPick => Pickable.Count > 0;
 
-    /// <summary>All picked, none, or some (null: the box shows a dash).</summary>
-    public bool? PickState => PickedCount == 0 ? false : Items.All(i => i.IsPicked || !i.CanPick) ? true : null;
+    /// <summary>All ticked, none, or some (null: the box shows a dash).</summary>
+    public bool? PickState => PickedCount == 0 ? false : Pickable.All(i => i.IsPicked) ? true : null;
 
-    public string SummaryShown => ShowPick && PickedCount > 0 ? Loc.Instance.Format("Tweaks_GroupPicked", Summary, PickedCount) : Summary;
+    public string SummaryShown => PickedCount > 0 ? Loc.Instance.Format("Tweaks_GroupPicked", Summary, PickedCount) : Summary;
 
-    /// <summary>What a screen reader says for the check box.</summary>
+    /// <summary>What a screen reader says for the box.</summary>
     public string PickLabel => Loc.Instance.Format("Tweaks_GroupPickName", Title);
 
-    /// <summary>A row was picked or cleared, here or through another group's alternative.</summary>
+    /// <summary>A row was ticked or cleared, here or through another group's alternative.</summary>
     public void PicksChanged()
     {
         OnPropertyChanged(nameof(PickState));
         OnPropertyChanged(nameof(SummaryShown));
-        OnPropertyChanged(nameof(AutomationName));
+        OnPropertyChanged(nameof(RowName));
     }
 
     /// <summary>What screen readers announce for the heading.</summary>
-    public string AutomationName => $"{Title}, {SummaryShown}";
+    public string RowName => $"{Title}, {SummaryShown}";
 
-    public override string ToString() => AutomationName;
+    public string? RowHelp => BestText;
+
+    public override string ToString() => RowName;
 }
 
 public sealed record ChangeRecordItem(string TweakId, string Title, string When, string Details, string StateText, string Status, bool CanUndo)

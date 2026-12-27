@@ -39,7 +39,8 @@ starts the exe names the paths, and the app writes with administrator rights.
 | `--search <text>` | types into the search box (Ctrl+F) before the screenshot; the results popup is saved to `<file>-search.png` |
 | `--scroll end` or `--scroll <pixels>` | scrolls the page to the end, or down by that many pixels, before the screenshot (for example Settings > About) |
 | `--select <id>` | opens a finding or tweak in the details pane (e.g. `A.rebar`) |
-| `--tweak-view <view>`, `--tweak-filters <keys>` | the view of the Tweaks page (`DifferentFromDefault`, `SetOutside`, `Applicable` and the other names of `TweakView`), and its filters opened with these boxes ticked (`restart,preview`; `open` ticks none) |
+| `--tweak-view <view>`, `--tweak-filters <keys>` | the view of the Tweaks page (`Recommended`, `DifferentFromDefault`, `NotForThisPc` and the other names of `TweakView`), and its filters opened with these boxes ticked (`restart,preview`; `open` ticks none) |
+| `--tweak-sort <column>` | the Tweaks page sorted by a column: `name`, `impact`, `affects`, `risk`, `needs` or `state` |
 | `--steps` | with `--select`: opens a result at its steps, as "Show steps" on its row does |
 | `--symptom <id>` | chooses a symptom on the Overview, as the search does (ids in `Data/symptoms.json`) |
 | `--results-demo` | with `--screenshot`: the real checks on a sample PC with an old BIOS, slow memory, Resizable BAR, Secure Boot, TPM and virtualization off, for pictures of the Overview with results (nothing on this PC is changed) |
@@ -48,7 +49,7 @@ starts the exe names the paths, and the app writes with administrator rights.
 | `--list-search <text>` | with `--screenshot --page Tweaks`, `Startup` or `Services`: that text in the list's own search box, for example to see the link to matches the filters hide |
 | `--category <key>` | opens that category group on the Tweaks page before the screenshot (a section such as `privacy`, or a catalog category such as `Browser`); `--select` opens the group of the selected tweak |
 | `--impact <0-5>` | the Tweaks page's impact filter: only tweaks rated at least that high for the profile |
-| `--pick <ids or all>` | Tweaks page in Select mode with these tweaks picked (comma-separated ids; `all` as Select all shown); nothing is applied |
+| `--pick <ids or all>` | Tweaks page with these tweaks ticked and the bar for them (comma-separated ids; `all` as Ctrl+A); nothing is applied |
 | `--open-game <name>` | Games page: opens the row of the first game whose name starts like this; `first` opens the first row, `facts` the last one (precompiled shaders and Xbox mode) |
 | `--bench-demo` | Measure page: the benchmark's card with a finished comparison of a made-up game (nothing is recorded, read or written) |
 | `--play-demo` | Measure page: "What limits my game?" with the result of a made-up recording (nothing is recorded, read or written) |

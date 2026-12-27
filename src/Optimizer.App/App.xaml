@@ -1231,15 +1231,6 @@
                 </DataTemplate.Triggers>
             </DataTemplate>
 
-            <!-- Select mode of the Tweaks page: a check box in front of every row, off with its reason as the tooltip where the
-                 row cannot be picked. Up by 6: the 20 px box is centered in 32 px and stands beside the title -->
-            <DataTemplate x:Key="TweakPickBox">
-                <Border Margin="0,-6,8,0" VerticalAlignment="Top" Visibility="{Binding ShowPick, Converter={StaticResource BoolToVisibility}}">
-                    <CheckBox Style="{StaticResource RowCheckBox}" Margin="0" IsChecked="{Binding IsPicked}" IsEnabled="{Binding CanPick}"
-                              AutomationProperties.Name="{Binding PickLabel}" ToolTip="{Binding PickNote}" ToolTipService.ShowOnDisabled="True" />
-                </Border>
-            </DataTemplate>
-
             <!-- For a row without a switch: this app changed the setting while it still could -->
             <DataTemplate x:Key="TweakUndoButton">
                 <ui:Button Content="{s:Tr Tweak_Undo}" AutomationProperties.Name="{Binding UndoLabel}" IsEnabled="{Binding CanChange, Source={x:Static s:ChangeGate.Instance}}"
@@ -1314,7 +1305,6 @@
                                 Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                     <ui:CardControl.Header>
                         <DockPanel>
-                            <ContentPresenter DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource TweakPickBox}" />
                             <StackPanel>
                                 <!-- The switch shows on and off; an icon in front of the title marks only rows that need attention
                                      (no longer in place, partly applied). No icon column: an empty one looked like a missing icon. -->

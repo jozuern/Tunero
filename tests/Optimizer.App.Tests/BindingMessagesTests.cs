@@ -11,7 +11,7 @@ public sealed class BindingMessagesTests
 
     [Theory]
     [InlineData("SwitchText", "TweakGroupRow", false)]     // the tweak rows have it: a container changes from one to the other
-    [InlineData("CanApplyAll", "TweakItemViewModel", false)]
+    [InlineData("SummaryShown", "TweakItemViewModel", false)]
     [InlineData("InstallLabel", "AppsListFoot", false)]
     [InlineData("SwitchTxt", "TweakGroupRow", true)]       // no row of the list has it: a typing error
     [InlineData("SwitchText", "FindingItemViewModel", true)]

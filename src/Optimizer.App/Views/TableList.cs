@@ -18,6 +18,7 @@ namespace Optimizer.App.Views;
 /// <list type="bullet">
 /// <item>Space ticks the row, Shift with an arrow key or a click ticks everything in between, Ctrl+A every row.</item>
 /// <item>Enter or a click opens the row; on a group's heading they open and close the group, as Left and Right do.</item>
+/// <item>Ctrl with an arrow key goes to the next group, as to the next heading of any page (<see cref="Headings"/>).</item>
 /// </list>
 /// The rows are plain items of the page (<see cref="IPickRow"/> where they have a box, <see cref="IGroupRow"/> for headings);
 /// the look is in App.xaml.
@@ -103,7 +104,8 @@ public class TableList : ListBox
 
     /// <summary>
     /// Every column's width and whether it shows, as resources of the list: "Impact" and "ImpactShown" for the column Impact.
-    /// The heads and the rows, which are built and recycled while the list scrolls, take both from there.
+    /// The heads and the rows, which are built and recycled while the list scrolls, take both from there. "ImpactHidden" is for
+    /// what stands in the name's column instead while the column has no room.
     /// </summary>
     private void LayOutColumns(double width)
     {
@@ -113,6 +115,7 @@ public class TableList : ListBox
             if (Resources[column.Key + "Shown"] is Visibility now && now == Visibility.Visible == shown) continue;
             Resources[column.Key] = new GridLength(shown ? column.Width : 0);
             Resources[column.Key + "Shown"] = shown ? Visibility.Visible : Visibility.Collapsed;
+            Resources[column.Key + "Hidden"] = shown ? Visibility.Collapsed : Visibility.Visible;
         }
     }
 
@@ -284,6 +287,18 @@ public class TableList : ListBox
     {
         base.OnGotKeyboardFocus(e);
         if (ReferenceEquals(e.NewFocus, this) || e.NewFocus is ScrollContentPresenter) FocusRow(Math.Max(SelectedIndex, 0));
+    }
+
+    /// <summary>The row an element is in, and its list; null outside a table.</summary>
+    internal static (TableList List, TableRow Row)? RowOf(DependencyObject? element)
+    {
+        TableRow? row = null;
+        for (var e = element; e is Visual; e = VisualTreeHelper.GetParent(e))
+        {
+            row ??= e as TableRow;
+            if (e is TableList list) return row is null ? null : (list, row);
+        }
+        return null;
     }
 
     /// <summary>Scrolls to a row and gives it the focus (the list builds only the rows in view).</summary>

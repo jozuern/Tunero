@@ -32,6 +32,8 @@ public static class Headings
     {
         TextBlock? before = null, last = null;
         var passed = from is null;
+        // A table's row stands for the heading in it: down from it comes the next one, not its own.
+        var row = from as TableRow;
         foreach (var e in Under(view))
         {
             if (ReferenceEquals(e, from))
@@ -41,7 +43,7 @@ public static class Headings
                 continue;
             }
             if (e is not TextBlock t || !IsHeading(t)) continue;
-            if (passed && step > 0) return t;
+            if (passed && step > 0 && (row is null || !row.IsAncestorOf(t))) return t;
             before = t;
             last = t;
         }
@@ -49,9 +51,17 @@ public static class Headings
         return step > 0 ? null : from is null || !passed ? last : null;
     }
 
-    /// <summary>Focuses a heading or any other text of the page, in view; <paramref name="help"/> is read after it, else the text below it.</summary>
+    /// <summary>
+    /// Focuses a heading or any other text of the page, in view; <paramref name="help"/> is read after it, else the text below
+    /// it. In a table its row takes the focus, so that the arrow keys go on from there.
+    /// </summary>
     public static bool Focus(TextBlock text, string? help = null)
     {
+        if (TableList.RowOf(text) is { } at)
+        {
+            at.List.FocusRow(at.List.ItemContainerGenerator.IndexFromContainer(at.Row));
+            return at.Row.IsKeyboardFocused || ReferenceEquals(FocusManager.GetFocusedElement(FocusManager.GetFocusScope(at.Row)), at.Row);
+        }
         text.Focusable = true;
         KeyboardNavigation.SetIsTabStop(text, false);
         text.SetResourceReference(FrameworkElement.FocusVisualStyleProperty, "DefaultControlFocusVisualStyle");

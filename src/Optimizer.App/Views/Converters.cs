@@ -240,19 +240,15 @@ public static class ScrollChain
     }
 }
 
-/// <summary>Tweaks page list: a group heading, a tweak row, a row that leads to Windows Settings or a line of text, in one virtualized list.</summary>
+/// <summary>The rows of the table of tweaks: a group's heading or a tweak, in one virtualized list.</summary>
 public sealed class TweakListTemplateSelector : System.Windows.Controls.DataTemplateSelector
 {
     public DataTemplate? Group { get; set; }
     public DataTemplate? Tweak { get; set; }
-    public DataTemplate? InWindows { get; set; }
-    public DataTemplate? Heading { get; set; }
 
     public override DataTemplate? SelectTemplate(object? item, DependencyObject container) => item switch
     {
         ViewModels.TweakGroupRow => Group,
-        ViewModels.TweakHeadingRow => Heading,
-        ViewModels.TweakItemViewModel { OffersSettings: true } => InWindows,
         _ => Tweak,
     };
 }

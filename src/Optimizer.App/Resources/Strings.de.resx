@@ -2387,8 +2387,6 @@ Andere Versionen: {1}</value></data>
   <data name="Tweaks_GroupRecommended" xml:space="preserve"><value>Für diesen PC empfohlen</value></data>
   <data name="Tweaks_GroupAgainstOn" xml:space="preserve"><value>Angewendet, wirkt aber gegen dieses Profil</value></data>
   <data name="Tweaks_GroupGames" xml:space="preserve"><value>Kann in Spielen helfen</value></data>
-  <data name="Tweaks_RestTitle" xml:space="preserve"><value>Datenschutz, Komfort und Windows-Einstellungen</value></data>
-  <data name="Tweaks_RestNote" xml:space="preserve"><value>Dafür gibt es gute Gründe, aber Spiele laufen dadurch nicht schneller.</value></data>
   <data name="Tweaks_GroupWindows" xml:space="preserve"><value>In den Windows-Einstellungen ändern</value></data>
   <data name="Tweaks_GroupWindowsCount" xml:space="preserve"><value>Auf diesem PC kann Tunero sie nicht ändern: {0}</value></data>
   <data name="Tweaks_GroupAvoid" xml:space="preserve"><value>Nicht für dieses Profil</value></data>
@@ -2689,8 +2687,6 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Prio_ProgramFiles" xml:space="preserve"><value>Programme</value></data>
   <data name="Tweaks_GroupApply" xml:space="preserve"><value>{0} anwenden</value></data>
   <data name="Tweaks_GroupApplyTip" xml:space="preserve"><value>Wendet alle Tweaks dieser Gruppe an, die noch nicht angewendet sind und sich gefahrlos zusammen anwenden lassen: Risiko Sicher, vollständig umkehrbar, keine Vorschau. Alternativen, die sich gegenseitig ausschließen (etwa die Energiesparpläne), bleiben außen vor, die wählst du selbst. Vorher siehst du jede Änderung.</value></data>
-  <data name="Tweaks_GroupApplyTitle" xml:space="preserve"><value>Anwenden: {0}</value></data>
-  <data name="Tweaks_GroupApplyIntro" xml:space="preserve"><value>Die Tweaks dieser Gruppe, die noch nicht angewendet sind und sich gefahrlos zusammen anwenden lassen. Jeder lässt sich auf der Seite „Änderungen“ rückgängig machen.</value></data>
   <data name="Tweaks_ExpertHidden" xml:space="preserve"><value>Riskante Änderungen ausgeblendet: {0}.</value></data>
   <data name="Tweaks_ExpertLink" xml:space="preserve"><value>Riskante Änderungen in den Einstellungen erlauben</value></data>
   <data name="Vt_AddKey" xml:space="preserve"><value>Mit VirusTotal prüfen: Schlüssel in den Einstellungen eintragen</value></data>
@@ -2722,17 +2718,10 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="News_Title" xml:space="preserve"><value>Neu in {0}</value></data>
   <data name="News_Dismiss" xml:space="preserve"><value>Neuigkeiten schließen</value></data>
   <data name="News_Update" xml:space="preserve"><value>Was ist neu in {0}?</value></data>
-  <data name="TweakView_Label" xml:space="preserve"><value>Zeigen</value></data>
-  <data name="TweakView_Profile" xml:space="preserve"><value>Für dieses Profil relevant</value></data>
-  <data name="TweakView_ProfileGaming" xml:space="preserve"><value>Alle für einen Gaming-PC</value></data>
-  <data name="TweakView_Recommended" xml:space="preserve"><value>Für diesen PC empfohlen</value></data>
+  <data name="TweakView_Label" xml:space="preserve"><value>Was die Liste zeigt</value></data>
+  <data name="TweakView_Recommended" xml:space="preserve"><value>Empfohlen</value></data>
   <data name="TweakView_Changed" xml:space="preserve"><value>Von Tunero geändert</value></data>
-  <data name="TweakView_Different" xml:space="preserve"><value>Anders als im Windows-Standard</value></data>
-  <data name="TweakView_Outside" xml:space="preserve"><value>Schon außerhalb von Tunero gesetzt</value></data>
   <data name="TweakView_DifferentNote" xml:space="preserve"><value>Tunero vergleicht nur Einstellungen, deren Windows-Standard eine Quelle nennt. Nicht verglichen: {0}.</value></data>
-  <data name="TweakView_OutsideNote" xml:space="preserve"><value>Das hast du, Windows, eine Richtlinie oder ein anderes Programm gesetzt. Was ab Werk so ist, steht nicht hier.</value></data>
-  <data name="TweakView_Applicable" xml:space="preserve"><value>Alle, die zu diesem PC passen</value></data>
-  <data name="TweakView_Everything" xml:space="preserve"><value>Alle, auch die nicht passenden</value></data>
   <data name="TweakImpact_Label" xml:space="preserve"><value>Wirkung</value></data>
   <data name="TweakImpact_Any" xml:space="preserve"><value>Jede Wirkung</value></data>
   <data name="TweakImpact_AtLeast" xml:space="preserve"><value>Wirkung ab {0}</value></data>
@@ -2750,16 +2739,12 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="TweakFilter_ActiveOnly" xml:space="preserve"><value>Nur: {0}</value></data>
   <data name="TweakFilter_ActiveHide" xml:space="preserve"><value>Ausgeblendet: {0}</value></data>
   <data name="TweakFilter_Clear" xml:space="preserve"><value>Filter löschen</value></data>
-  <data name="Tweaks_Select" xml:space="preserve"><value>Auswählen</value></data>
-  <data name="Tweaks_SelectTip" xml:space="preserve"><value>Mehrere Tweaks mit Kontrollkästchen auswählen und dann zusammen anwenden oder rückgängig machen.</value></data>
-  <data name="Tweaks_SelectEnd" xml:space="preserve"><value>Auswahl beenden</value></data>
-  <data name="Tweaks_SelectEndTip" xml:space="preserve"><value>Blendet die Kontrollkästchen aus und hebt die Auswahl auf. Es wird nichts geändert.</value></data>
   <data name="Tweaks_Picked" xml:space="preserve"><value>Ausgewählt: {0}</value></data>
   <data name="Tweaks_GroupPicked" xml:space="preserve"><value>{0}, {1} ausgewählt</value></data>
   <data name="Tweaks_GroupPickName" xml:space="preserve"><value>Alle auswählen in {0}</value></data>
-  <data name="Tweaks_PickedTurnOn" xml:space="preserve"><value>Anwenden ({0})</value></data>
-  <data name="Tweaks_PickedUndo" xml:space="preserve"><value>Rückgängig ({0})</value></data>
-  <data name="Tweaks_PickedDefault" xml:space="preserve"><value>Auf Windows-Standard zurücksetzen ({0})</value></data>
+  <data name="Tweaks_PickedTurnOn" xml:space="preserve"><value>{0} anwenden</value></data>
+  <data name="Tweaks_PickedUndo" xml:space="preserve"><value>{0} rückgängig machen</value></data>
+  <data name="Tweaks_PickedDefault" xml:space="preserve"><value>{0} auf Windows-Standard</value></data>
   <data name="Tweaks_PickedDefaultTitle" xml:space="preserve"><value>Ausgewählte Einstellungen auf den Windows-Standard setzen</value></data>
   <data name="Tweaks_PickedDefaultIntro" xml:space="preserve"><value>Schreibt für die ausgewählten Einstellungen die Werte, mit denen Windows ausgeliefert wird. Tunero sichert vorher die aktuellen Werte, und jede Änderung lässt sich auf der Seite „Änderungen“ rückgängig machen.</value></data>
   <data name="Tweaks_PickedTurnOnTip" xml:space="preserve"><value>Eine Bestätigung zeigt jede Änderung, bevor etwas angewendet wird.</value></data>
@@ -2767,14 +2752,9 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Tweaks_PickedTurnOnIntro" xml:space="preserve"><value>Die ausgewählten Tweaks, die noch nicht angewendet sind. Jeder lässt sich auf der Seite „Änderungen“ rückgängig machen.</value></data>
   <data name="Tweaks_PickedUndoTitle" xml:space="preserve"><value>Ausgewählte Änderungen rückgängig machen</value></data>
   <data name="Tweaks_PickAll" xml:space="preserve"><value>Alle angezeigten auswählen</value></data>
-  <data name="Tweaks_PickAllTip" xml:space="preserve"><value>Wählt alle Tweaks in der Liste aus, die sich auswählen lassen, auch in zugeklappten Gruppen. Ausgenommen sind Tweaks, die nicht zu diesem Profil gehören. Von Alternativen wie den Energiesparplänen wird nur die erste gewählt.</value></data>
+  <data name="Tweaks_PickAllTip" xml:space="preserve"><value>Wählt alle Tweaks in der Liste aus, auch in zugeklappten Gruppen (Strg+A). Ausgenommen ist, wovon dein Profil abrät, und von Alternativen wie den Energiesparplänen wird nur eine genommen.</value></data>
   <data name="Tweaks_PickNone" xml:space="preserve"><value>Auswahl aufheben</value></data>
-  <data name="Tweaks_PickAlone" xml:space="preserve"><value>Wende diesen Tweak mit seinem Schalter an: Er braucht eine eigene Bestätigung.</value></data>
-  <data name="Tweaks_PickAlreadySet" xml:space="preserve"><value>Schon außerhalb von Tunero gesetzt: nichts anzuwenden oder rückgängig zu machen.</value></data>
-  <data name="Tweaks_PickPartly" xml:space="preserve"><value>Teilweise außerhalb von Tunero gesetzt: Wende den Tweak in den Details an.</value></data>
   <data name="Tweaks_PickLocked" xml:space="preserve"><value>Lässt sich auf diesem PC nicht ändern.</value></data>
-  <data name="Tweaks_PickDefaultAlone" xml:space="preserve"><value>Setz das in den Details zurück: Es braucht eine eigene Bestätigung.</value></data>
-  <data name="Tweaks_PickNoDefault" xml:space="preserve"><value>Keine Quelle nennt für jeden Wert den Windows-Standard, deshalb setzt Tunero ihn hier nicht.</value></data>
   <data name="Work_UndoPicked" xml:space="preserve"><value>Die ausgewählten Änderungen werden rückgängig gemacht</value></data>
   <data name="Meta_Affects" xml:space="preserve"><value>Betrifft: {0}</value></data>
   <data name="Result_ViewChanges" xml:space="preserve"><value>Änderungen ansehen</value></data>
@@ -2967,8 +2947,6 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Debloat_UnreviewedMeta" xml:space="preserve"><value>Nicht geprüft, Version {0}</value></data>
   <data name="Debloat_UnreviewedConfirm" xml:space="preserve"><value>{0} steht nicht auf der geprüften Liste, niemand hat also geprüft, was die App tut oder wer sie braucht. Tunero entfernt sie für alle Benutzer, samt ihren Daten in jedem Konto (bei einer Linux-Distribution von WSL: alle ihre Dateien), und kann das nicht rückgängig machen. Bei Bedarf installierst du sie neu aus dem Microsoft Store oder vom Hersteller.</value></data>
   <data name="Tweaks_CountByApp" xml:space="preserve"><value>{0} von Tunero geändert</value></data>
-  <data name="Tweaks_CountAlreadySet" xml:space="preserve"><value>{0} schon gesetzt</value></data>
-  <data name="Tweaks_CountRecommended" xml:space="preserve"><value>{0} für diesen PC empfohlen</value></data>
   <data name="Net_TweaksLink" xml:space="preserve"><value>Netzwerk-Tweaks</value></data>
   <data name="Net_Related" xml:space="preserve"><value>Verwandte Einstellungen</value></data>
   <data name="Net_GameSearch" xml:space="preserve"><value>Spiele suchen</value></data>
@@ -3698,7 +3676,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Default_ChangeSummary" xml:space="preserve"><value>Setzt diese Werte so zurück, wie Windows sie ausliefert, damit die Einstellung wieder wie bei einem frischen Windows funktioniert. Tunero sichert die aktuellen Werte vorher.</value></data>
   <data name="Default_ChangeTitle" xml:space="preserve"><value>Windows-Standard: {0}</value></data>
   <data name="Tweaks_HintMore" xml:space="preserve">
-    <value>Klick eine Zeile an, um zu sehen, was sie ändert und ob du es rückgängig machen kannst. Dann legst du den Schalter um.</value>
+    <value>Klick eine Zeile an, um zu sehen, was sie ändert und ob du es rückgängig machen kannst. Dann legst du den Schalter um. Willst du mehrere zusammen ändern, hake sie an: Die Knöpfe dafür erscheinen unter der Liste.</value>
   </data>
   <data name="Games_HintMore" xml:space="preserve">
     <value>Tunero liest die Liste aus den Launchern auf diesem PC, etwa Steam, Epic Games und der Xbox-App. Ein Spiel startet es dabei nie. Öffne eine Zeile, um zu sehen, wie Windows und der Grafiktreiber mit dem Spiel umgehen. Etwas ändern musst du nur, wo eine Warnung steht.</value>
@@ -3869,4 +3847,23 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Tile_Chosen" xml:space="preserve"><value>Gerade geöffnet</value></data>
   <data name="Table_Picked" xml:space="preserve"><value>Ausgewählt</value></data>
   <data name="Table_NotPicked" xml:space="preserve"><value>Nicht ausgewählt</value></data>
+  <data name="TweakView_All" xml:space="preserve"><value>Alle</value></data>
+  <data name="TweakView_NotSet" xml:space="preserve"><value>Nicht gesetzt</value></data>
+  <data name="TweakView_DifferentFromDefault" xml:space="preserve"><value>Anders als Windows-Standard</value></data>
+  <data name="TweakView_NotForThisPc" xml:space="preserve"><value>Nicht für diesen PC</value></data>
+  <data name="Tweaks_HeadName" xml:space="preserve"><value>Tweak</value></data>
+  <data name="Tweaks_HeadImpact" xml:space="preserve"><value>Wirkung</value></data>
+  <data name="Tweaks_HeadImpactGames" xml:space="preserve"><value>In Spielen</value></data>
+  <data name="Tweaks_HeadAffects" xml:space="preserve"><value>Betrifft</value></data>
+  <data name="Tweaks_HeadRisk" xml:space="preserve"><value>Risiko</value></data>
+  <data name="Tweaks_HeadNeeds" xml:space="preserve"><value>Braucht</value></data>
+  <data name="Tweaks_HeadState" xml:space="preserve"><value>Zustand</value></data>
+  <data name="Tweaks_NeedsRestart" xml:space="preserve"><value>Neustart</value></data>
+  <data name="Tweaks_NeedsSignOut" xml:space="preserve"><value>Abmelden</value></data>
+  <data name="Tweaks_Against" xml:space="preserve"><value>Negativ</value></data>
+  <data name="Tweaks_InSettings" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="Tweaks_PickedAlone" xml:space="preserve"><value>Beim Anwenden nicht dabei: {0}. Sie brauchen eine eigene Bestätigung, nutz dafür ihren Schalter.</value></data>
+  <data name="Tweaks_PickedSet" xml:space="preserve"><value>Schon gesetzt: {0}.</value></data>
+  <data name="Tweaks_PickedBlocked" xml:space="preserve"><value>Auf diesem PC nicht anwendbar: {0}. Warum, steht in den Details.</value></data>
+  <data name="Badge_TipSafe" xml:space="preserve"><value>Geringes Risiko: Uns ist keine Nebenwirkung bekannt, vor der wir warnen müssten. Was sich ändert, steht in den Details.</value></data>
 </root>

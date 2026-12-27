@@ -42,7 +42,7 @@ internal static class RowFocus
     public static bool Restore(DependencyObject scope, Mark mark)
     {
         var target = Find(scope, e => mark.IsPart(e) && e.Focusable && e.IsVisible && KeyOf(e.DataContext) == mark.Key)
-            ?? Find(scope, e => e is ClickCard && e.IsVisible && KeyOf(e.DataContext) == mark.Key);
+            ?? Find(scope, e => e is ClickCard or TableRow && e.IsVisible && KeyOf(e.DataContext) == mark.Key);
         if (target is null) return false;
         target.BringIntoView();
         return target.Focus();
@@ -149,6 +149,12 @@ internal static class RowFocus
         if (Panel(list) is { } panel) panel.BringIndexIntoViewPublic(index);
         list.UpdateLayout();
         if (list.ItemContainerGenerator.ContainerFromIndex(index) is not FrameworkElement row) return;
+        // A table's row takes the focus itself.
+        if (list is TableList table && (mark is not { } part || part.IsPart(row)))
+        {
+            table.FocusRow(index);
+            return;
+        }
         bool Usable(FrameworkElement e) => e.Focusable && e.IsVisible && e.IsEnabled;
         // The same part of the row first: after Undo its button is gone, and the box beside it is the place to go on.
         var target = mark is not { } was ? null

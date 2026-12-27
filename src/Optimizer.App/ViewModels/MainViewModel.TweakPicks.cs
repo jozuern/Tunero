@@ -6,16 +6,14 @@ using Optimizer.Core.Tweaks;
 namespace Optimizer.App.ViewModels;
 
 /// <summary>
-/// Select mode of the Tweaks page: a check box on each row, then one confirmation for all picked rows that can be turned on
-/// together (the batch of Apply recommended) and one for all picked changes of this app to undo, or, in the views of settings
-/// made outside this app, one to set the picked ones back to how Windows ships them. Picks are kept by tweak id,
-/// so a search, a filter or the rebuild after a scan keeps them; a run clears the ones it handled.
+/// The ticked rows of the list and the bar under it: one confirmation for all that can be applied together (the batch of Apply
+/// recommended), one for all changes of this app to undo, one to set the ticked settings back to how Windows ships them. Any
+/// row this app can write can be ticked, also one that is set already: a script or a setup takes that one too. Ticks are kept
+/// by tweak id, so a search, a filter or the rebuild after a scan keeps them; a run clears the ones it handled.
 /// </summary>
 public sealed partial class MainViewModel
 {
-    private readonly Dictionary<string, (TweakDefinition Tweak, PickKind Kind)> _picks = new(StringComparer.Ordinal);
-
-    [ObservableProperty] private bool _tweakSelectMode;
+    private readonly Dictionary<string, TweakItemViewModel> _picks = new(StringComparer.Ordinal);
 
     [ObservableProperty] private int _pickedOnCount;
     [ObservableProperty] private int _pickedUndoCount;
@@ -23,7 +21,7 @@ public sealed partial class MainViewModel
 
     public bool HasPicks => _picks.Count > 0;
 
-    /// <summary>"3 selected" (hidden picks included: a search does not drop them).</summary>
+    /// <summary>"Selected: 3" (hidden ones included: a search does not drop them).</summary>
     public string TweaksPickedText => Loc.Instance.Format("Tweaks_Picked", _picks.Count);
 
     public string TurnOnPickedText => Loc.Instance.Format("Tweaks_PickedTurnOn", PickedOnCount);
@@ -32,40 +30,54 @@ public sealed partial class MainViewModel
 
     public string UndoPickedText => Loc.Instance.Format("Tweaks_PickedUndo", PickedUndoCount);
 
-    /// <summary>The button of the mode: Select, or while it is on, End selection (which drops the picks, as its tooltip says).</summary>
-    public string TweakSelectText => Loc.Instance[TweakSelectMode ? "Tweaks_SelectEnd" : "Tweaks_Select"];
-
-    public string TweakSelectTip => Loc.Instance[TweakSelectMode ? "Tweaks_SelectEndTip" : "Tweaks_SelectTip"];
-
-    public Wpf.Ui.Controls.SymbolRegular TweakSelectSymbol => TweakSelectMode ? Wpf.Ui.Controls.SymbolRegular.Dismiss20 : Wpf.Ui.Controls.SymbolRegular.MultiselectLtr20;
-
-    [RelayCommand]
-    private void ToggleTweakSelectMode() => TweakSelectMode = !TweakSelectMode;
-
-    partial void OnTweakSelectModeChanged(bool value)
+    /// <summary>
+    /// Why Apply counts fewer than are ticked: some need their own confirmation, some are set already, some cannot be applied
+    /// here (a script for another PC takes them); null when each has something to do.
+    /// </summary>
+    public string? PickedNote
     {
-        if (!value) _picks.Clear();
-        foreach (var group in _tweakGroups) group.ShowPick = value;
-        foreach (var row in Tweaks)
+        get
         {
-            row.ShowPick = value;
-            if (!value) row.IsPicked = false;
+            var alone = _picks.Values.Count(r => r.Pick.HasFlag(PickKind.Alone));
+            var set = _picks.Values.Count(r => r.Pick == PickKind.None && r.IsOn);
+            var blocked = _picks.Values.Count(r => r.Pick == PickKind.None && !r.IsOn);
+            var parts = new[]
+            {
+                alone > 0 ? Loc.Instance.Format("Tweaks_PickedAlone", alone) : null,
+                set > 0 ? Loc.Instance.Format("Tweaks_PickedSet", set) : null,
+                blocked > 0 ? Loc.Instance.Format("Tweaks_PickedBlocked", blocked) : null,
+            };
+            return parts.OfType<string>().ToList() is { Count: > 0 } said ? string.Join(" ", said) : null;
         }
-        UpdatePicks();
     }
 
-    /// <summary>A rebuilt row takes its pick back; a pick whose row can no longer be picked (now on outside this app) is dropped.</summary>
-    private void ShowPick(TweakItemViewModel row)
+    /// <summary>Several rows get or lose their tick: the bar and the headings follow once, after the last one.</summary>
+    private bool _picking;
+
+    /// <summary>A row takes its tick back; one that can no longer be ticked loses it.</summary>
+    private void TakePick(TweakItemViewModel row)
     {
-        row.ShowPick = TweakSelectMode;
-        if (_picks.TryGetValue(row.Tweak.Id, out var picked))
+        var id = row.Tweak.Id;
+        if (_picks.ContainsKey(id))
         {
-            // Picked to be set back in one view, it is not picked to be applied in another.
-            if (row.CanPick && (picked.Kind == PickKind.Default) == (row.Pick == PickKind.Default)) _picks[row.Tweak.Id] = (row.Tweak, row.Pick);
-            else _picks.Remove(row.Tweak.Id);
+            if (row.CanPick) _picks[id] = row;
+            else _picks.Remove(id);
         }
-        row.IsPicked = _picks.ContainsKey(row.Tweak.Id);
+        row.PickChanged = null;
+        row.IsPicked = _picks.ContainsKey(id);
         row.PickChanged = OnRowPicked;
+    }
+
+    /// <summary>The ticked rows the list does not show right now: after a scan they too are what the PC says now, or gone.</summary>
+    private void RefreshPicks()
+    {
+        if (_picks.Count == 0) return;
+        var inPlan = PlanTweakIds();
+        foreach (var id in _picks.Keys.ToList())
+        {
+            if (_state.Profiled.FirstOrDefault(p => p.Tweak.Id == id) is { } p && !HiddenAsExpert(p, ExpertMode)) TweakRow(p, Loc.Instance.Language, OffersIgnore(p, inPlan));
+            else _picks.Remove(id);
+        }
     }
 
     private void OnRowPicked(TweakItemViewModel row)
@@ -77,88 +89,114 @@ public sealed partial class MainViewModel
         }
         else
         {
-            _picks[id] = (row.Tweak, row.Pick);
-            // Alternatives that exclude each other (the power plans): picking one drops the others, as one switch would.
-            foreach (var other in Tweaks.Where(o => o.IsPicked && o != row && Conflict(o.Tweak, row.Tweak)).ToList()) other.IsPicked = false;
-            foreach (var key in _picks.Where(p => p.Key != id && Conflict(p.Value.Tweak, row.Tweak)).Select(p => p.Key).ToList()) _picks.Remove(key);
+            _picks[id] = row;
+            // Alternatives that exclude each other (the power plans): ticking one drops the others, as one switch would.
+            if (!_picking)
+                foreach (var other in _picks.Values.Where(o => o != row && TargetOverlap.Conflict(o.Tweak, row.Tweak)).ToList()) Drop(other);
         }
-        UpdatePicks();
+        if (!_picking) UpdatePicks();
     }
 
-    // Declared or by a shared target: the engine would block the second one anyway.
-    private static bool Conflict(TweakDefinition a, TweakDefinition b) => TargetOverlap.Conflict(a, b);
+    private void Drop(TweakItemViewModel row)
+    {
+        _picks.Remove(row.Tweak.Id);
+        row.PickChanged = null;
+        row.IsPicked = false;
+        row.PickChanged = OnRowPicked;
+    }
 
     private void UpdatePicks()
     {
-        PickedOnCount = _picks.Values.Count(p => p.Kind == PickKind.TurnOn);
-        PickedUndoCount = _picks.Values.Count(p => p.Kind == PickKind.Undo);
-        PickedDefaultCount = _picks.Values.Count(p => p.Kind == PickKind.Default);
+        PickedOnCount = Picked(PickKind.TurnOn).Count;
+        PickedUndoCount = Picked(PickKind.Undo).Count;
+        PickedDefaultCount = Picked(PickKind.Default).Count;
         OnPropertyChanged(nameof(HasPicks));
         OnPropertyChanged(nameof(TweaksPickedText));
         OnPropertyChanged(nameof(TurnOnPickedText));
         OnPropertyChanged(nameof(UndoPickedText));
         OnPropertyChanged(nameof(SetBackPickedText));
-        // With the rebuild after a language switch the button's text too
-        OnPropertyChanged(nameof(TweakSelectText));
-        OnPropertyChanged(nameof(TweakSelectTip));
-        OnPropertyChanged(nameof(TweakSelectSymbol));
+        OnPropertyChanged(nameof(PickedNote));
+        OnPropertyChanged(nameof(AllPickState));
         foreach (var group in _tweakGroups) group.PicksChanged();
     }
 
+    /// <summary>The box in the table's head: every row the heads of the groups can tick is ticked, none is, or some are (null).</summary>
+    public bool? AllPickState => _picks.Count == 0 ? false : _tweakGroups.SelectMany(g => g.Pickable).All(r => r.IsPicked) ? true : null;
+
+    /// <summary>The box in the table's head: ticks what is left, or clears everything when nothing is left to tick.</summary>
+    [RelayCommand]
+    private void ToggleAllPicks()
+    {
+        if (!AddPicks(_tweakGroups.SelectMany(g => g.Pickable))) ClearTweakPicks();
+        _system.Say(TweaksPickedText);
+    }
+
     /// <summary>
-    /// Picks every listed row that can be picked (closed groups too), skipping alternatives to one already picked and what
-    /// the profile advises against (its own group): Select all then Apply would have applied those too.
+    /// Ctrl+A: every row of the list, in closed groups too, skipping alternatives to one already ticked and what the profile
+    /// advises against (<see cref="TweakGroupRow.Pickable"/>): everything ticked and applied would have applied those too.
     /// </summary>
     [RelayCommand]
     private void PickAllTweaks()
     {
-        var avoid = _tweakGroups.FirstOrDefault(g => g.Key == AvoidGroup)?.Items ?? [];
-        AddPicks(Tweaks.Where(r => !avoid.Contains(r)));
+        AddPicks(_tweakGroups.SelectMany(g => g.Pickable));
+        _system.Say(TweaksPickedText);
     }
 
     /// <summary>
-    /// The check box of a group: picks the rest of its rows, or clears them when there is nothing left to pick (all are, or
-    /// what is left are alternatives to picked ones).
+    /// The box of a group: ticks the rest of its rows, or clears them when there is nothing left to tick (all are, or what is
+    /// left are alternatives to ticked ones).
     /// </summary>
     [RelayCommand]
     private void PickTweakGroup(object? row)
     {
         if (row is not TweakGroupRow group) return;
         if (!AddPicks(group.Pickable))
-            foreach (var item in group.Items.Where(i => i.IsPicked).ToList()) item.IsPicked = false;
-        // Also without a change: the click has already turned the box itself over.
-        group.PicksChanged();
+        {
+            foreach (var item in group.Items.Where(i => i.IsPicked).ToList()) Drop(item);
+            UpdatePicks();
+        }
+        _system.Say(TweaksPickedText);
     }
 
-    /// <summary>Picks the rows that can be picked, skipping alternatives to one already picked; false when none was left.</summary>
+    /// <summary>
+    /// Ticks the rows that can be ticked; false when none was left. Of alternatives the one in effect, else the first: the
+    /// power plan in use must not change because everything was ticked and applied.
+    /// </summary>
     private bool AddPicks(IEnumerable<TweakItemViewModel> rows)
     {
         var before = _picks.Count;
-        foreach (var row in rows.Where(r => r.CanPick && !r.IsPicked).ToList())
-            if (!_picks.Values.Any(p => Conflict(p.Tweak, row.Tweak))) row.IsPicked = true;
+        _picking = true;
+        try
+        {
+            foreach (var row in rows.Where(r => r.CanPick && !r.IsPicked).OrderByDescending(r => r.IsOn).ToList())
+                if (!_picks.Values.Any(p => TargetOverlap.Conflict(p.Tweak, row.Tweak))) row.IsPicked = true;
+        }
+        finally
+        {
+            _picking = false;
+        }
+        UpdatePicks();
         return _picks.Count > before;
     }
 
     [RelayCommand]
     private void ClearTweakPicks()
     {
-        _picks.Clear();
-        foreach (var row in Tweaks) row.IsPicked = false;
+        foreach (var row in _picks.Values.ToList()) Drop(row);
         UpdatePicks();
     }
 
     [RelayCommand(CanExecute = nameof(CanChange))]
     private Task TurnOnPickedAsync() => Runner.InTurnAsync(async () =>
     {
-        var tweaks = Picked(PickKind.TurnOn);
-        var results = await Runner.ApplyBatchAsync(tweaks, Loc.Instance["Tweaks_PickedTurnOnTitle"], Loc.Instance["Tweaks_PickedTurnOnIntro"]);
-        Unpick(results.Select(r => r.Tweak));
+        var results = await Runner.ApplyBatchAsync(Picked(PickKind.TurnOn), Loc.Instance["Tweaks_PickedTurnOnTitle"], Loc.Instance["Tweaks_PickedTurnOnIntro"]);
+        Unpick(results.Select(r => r.Tweak.Id));
     });
 
     [RelayCommand(CanExecute = nameof(CanChange))]
-    private Task UndoPickedAsync() => Runner.InTurnAsync(async () => Unpick(await Runner.UndoBatchAsync(Picked(PickKind.Undo))));
+    private Task UndoPickedAsync() => Runner.InTurnAsync(async () => Unpick((await Runner.UndoBatchAsync(Picked(PickKind.Undo))).Select(t => t.Id)));
 
-    /// <summary>The Windows defaults of the picked settings, as one batch: each is a change of its own on the Changes page.</summary>
+    /// <summary>The Windows defaults of the ticked settings, as one batch: each is a change of its own on the Changes page.</summary>
     [RelayCommand(CanExecute = nameof(CanChange))]
     private Task SetBackPickedAsync() => Runner.InTurnAsync(async () =>
     {
@@ -166,16 +204,16 @@ public sealed partial class MainViewModel
         var changes = picked.Select(WindowsDefaults.Build).OfType<TweakDefinition>().ToList();
         var results = await Runner.ApplyBatchAsync(changes, Loc.Instance["Tweaks_PickedDefaultTitle"], Loc.Instance["Tweaks_PickedDefaultIntro"]);
         var handled = results.Select(r => r.Tweak.Id).ToHashSet(StringComparer.Ordinal);
-        Unpick(picked.Where(t => handled.Contains(WindowsDefaults.IdFor(t.Id))));
+        Unpick(picked.Where(t => handled.Contains(WindowsDefaults.IdFor(t.Id))).Select(t => t.Id));
     });
 
-    private List<TweakDefinition> Picked(PickKind kind) => _picks.Values.Where(p => p.Kind == kind).Select(p => p.Tweak).ToList();
+    private List<TweakDefinition> Picked(PickKind kind) => _picks.Values.Where(r => r.Pick.HasFlag(kind)).Select(r => r.Tweak).ToList();
 
-    /// <summary>What a run handled leaves the selection (the rows are rebuilt after the change anyway).</summary>
-    private void Unpick(IEnumerable<TweakDefinition> handled)
+    /// <summary>What a run handled loses its tick.</summary>
+    private void Unpick(IEnumerable<string> handled)
     {
-        foreach (var t in handled) _picks.Remove(t.Id);
-        foreach (var row in Tweaks) row.IsPicked = _picks.ContainsKey(row.Tweak.Id);
+        foreach (var id in handled.ToList())
+            if (_picks.TryGetValue(id, out var row)) Drop(row);
         UpdatePicks();
     }
 }

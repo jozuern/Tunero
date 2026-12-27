@@ -2387,8 +2387,6 @@ Other versions: {1}</value></data>
   <data name="Tweaks_GroupRecommended" xml:space="preserve"><value>Recommended for this PC</value></data>
   <data name="Tweaks_GroupAgainstOn" xml:space="preserve"><value>Applied, but works against this profile</value></data>
   <data name="Tweaks_GroupGames" xml:space="preserve"><value>Can help in games</value></data>
-  <data name="Tweaks_RestTitle" xml:space="preserve"><value>Privacy, comfort and Windows settings</value></data>
-  <data name="Tweaks_RestNote" xml:space="preserve"><value>There are good reasons to change them, but they do not make games faster.</value></data>
   <data name="Tweaks_GroupWindows" xml:space="preserve"><value>Change these in Windows Settings</value></data>
   <data name="Tweaks_GroupWindowsCount" xml:space="preserve"><value>Tunero cannot change these on this PC: {0}</value></data>
   <data name="Tweaks_GroupAvoid" xml:space="preserve"><value>Not for this profile</value></data>
@@ -2689,8 +2687,6 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Prio_ProgramFiles" xml:space="preserve"><value>Programs</value></data>
   <data name="Tweaks_GroupApply" xml:space="preserve"><value>Apply {0}</value></data>
   <data name="Tweaks_GroupApplyTip" xml:space="preserve"><value>Applies the tweaks of this group that are not applied yet and safe to apply together: Safe risk, fully reversible, not a preview. Alternatives that exclude each other, such as the power plans, are left out for you to choose. You see every change first.</value></data>
-  <data name="Tweaks_GroupApplyTitle" xml:space="preserve"><value>Apply: {0}</value></data>
-  <data name="Tweaks_GroupApplyIntro" xml:space="preserve"><value>The tweaks of this group that are not applied yet and safe to apply together. Each one can be undone on the Changes page.</value></data>
   <data name="Tweaks_ExpertHidden" xml:space="preserve"><value>Risky changes hidden: {0}.</value></data>
   <data name="Tweaks_ExpertLink" xml:space="preserve"><value>Allow risky changes in Settings</value></data>
   <data name="Vt_AddKey" xml:space="preserve"><value>Check with VirusTotal: add a key in Settings</value></data>
@@ -2722,17 +2718,10 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="News_Title" xml:space="preserve"><value>New in {0}</value></data>
   <data name="News_Dismiss" xml:space="preserve"><value>Close what's new</value></data>
   <data name="News_Update" xml:space="preserve"><value>What's new in {0}</value></data>
-  <data name="TweakView_Label" xml:space="preserve"><value>Show</value></data>
-  <data name="TweakView_Profile" xml:space="preserve"><value>Relevant to this profile</value></data>
-  <data name="TweakView_ProfileGaming" xml:space="preserve"><value>All for a gaming PC</value></data>
-  <data name="TweakView_Recommended" xml:space="preserve"><value>Recommended for this PC</value></data>
+  <data name="TweakView_Label" xml:space="preserve"><value>What the list shows</value></data>
+  <data name="TweakView_Recommended" xml:space="preserve"><value>Recommended</value></data>
   <data name="TweakView_Changed" xml:space="preserve"><value>Changed by Tunero</value></data>
-  <data name="TweakView_Different" xml:space="preserve"><value>Different from Windows' default</value></data>
-  <data name="TweakView_Outside" xml:space="preserve"><value>Already set outside Tunero</value></data>
   <data name="TweakView_DifferentNote" xml:space="preserve"><value>Tunero compares only settings whose Windows default a source states. Not compared: {0}.</value></data>
-  <data name="TweakView_OutsideNote" xml:space="preserve"><value>You, Windows, a policy or another program set these. What Windows ships this way is left out.</value></data>
-  <data name="TweakView_Applicable" xml:space="preserve"><value>All that apply to this PC</value></data>
-  <data name="TweakView_Everything" xml:space="preserve"><value>All, also those that do not apply</value></data>
   <data name="TweakImpact_Label" xml:space="preserve"><value>Impact</value></data>
   <data name="TweakImpact_Any" xml:space="preserve"><value>Any impact</value></data>
   <data name="TweakImpact_AtLeast" xml:space="preserve"><value>Impact {0} or more</value></data>
@@ -2750,16 +2739,12 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="TweakFilter_ActiveOnly" xml:space="preserve"><value>Only: {0}</value></data>
   <data name="TweakFilter_ActiveHide" xml:space="preserve"><value>Hidden: {0}</value></data>
   <data name="TweakFilter_Clear" xml:space="preserve"><value>Clear filters</value></data>
-  <data name="Tweaks_Select" xml:space="preserve"><value>Select</value></data>
-  <data name="Tweaks_SelectTip" xml:space="preserve"><value>Pick several tweaks with check boxes, then apply or undo them together.</value></data>
-  <data name="Tweaks_SelectEnd" xml:space="preserve"><value>End selection</value></data>
-  <data name="Tweaks_SelectEndTip" xml:space="preserve"><value>Hides the check boxes and clears the selection. Nothing is changed.</value></data>
   <data name="Tweaks_Picked" xml:space="preserve"><value>Selected: {0}</value></data>
   <data name="Tweaks_GroupPicked" xml:space="preserve"><value>{0}, {1} selected</value></data>
   <data name="Tweaks_GroupPickName" xml:space="preserve"><value>Select all in {0}</value></data>
-  <data name="Tweaks_PickedTurnOn" xml:space="preserve"><value>Apply ({0})</value></data>
-  <data name="Tweaks_PickedUndo" xml:space="preserve"><value>Undo ({0})</value></data>
-  <data name="Tweaks_PickedDefault" xml:space="preserve"><value>Set back to Windows default ({0})</value></data>
+  <data name="Tweaks_PickedTurnOn" xml:space="preserve"><value>Apply {0}</value></data>
+  <data name="Tweaks_PickedUndo" xml:space="preserve"><value>Undo {0}</value></data>
+  <data name="Tweaks_PickedDefault" xml:space="preserve"><value>Set {0} to Windows default</value></data>
   <data name="Tweaks_PickedDefaultTitle" xml:space="preserve"><value>Set the selected settings back to the Windows default</value></data>
   <data name="Tweaks_PickedDefaultIntro" xml:space="preserve"><value>Writes the values Windows ships with for the settings you selected. Tunero backs up the current values first, and each one can be undone on the Changes page.</value></data>
   <data name="Tweaks_PickedTurnOnTip" xml:space="preserve"><value>One confirmation lists every change before anything is applied.</value></data>
@@ -2767,14 +2752,9 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Tweaks_PickedTurnOnIntro" xml:space="preserve"><value>The tweaks you selected that are not applied yet. Each one can be undone on the Changes page.</value></data>
   <data name="Tweaks_PickedUndoTitle" xml:space="preserve"><value>Undo the selected changes</value></data>
   <data name="Tweaks_PickAll" xml:space="preserve"><value>Select all shown</value></data>
-  <data name="Tweaks_PickAllTip" xml:space="preserve"><value>Selects every listed tweak that can be picked, also in closed groups, except those not for this profile. Of alternatives such as the power plans, only the first.</value></data>
+  <data name="Tweaks_PickAllTip" xml:space="preserve"><value>Selects every listed tweak, also in closed groups (Ctrl+A). Left out is what your profile advises against, and of alternatives such as the power plans only one is taken.</value></data>
   <data name="Tweaks_PickNone" xml:space="preserve"><value>Clear selection</value></data>
-  <data name="Tweaks_PickAlone" xml:space="preserve"><value>Apply this one with its switch: it needs its own confirmation.</value></data>
-  <data name="Tweaks_PickAlreadySet" xml:space="preserve"><value>Already set outside Tunero: nothing to apply or undo.</value></data>
-  <data name="Tweaks_PickPartly" xml:space="preserve"><value>Partly set outside Tunero: apply it in its details.</value></data>
   <data name="Tweaks_PickLocked" xml:space="preserve"><value>Cannot be changed on this PC.</value></data>
-  <data name="Tweaks_PickDefaultAlone" xml:space="preserve"><value>Set this one back in its details: it needs its own confirmation.</value></data>
-  <data name="Tweaks_PickNoDefault" xml:space="preserve"><value>No source states the Windows default of every value, so Tunero does not set it back.</value></data>
   <data name="Work_UndoPicked" xml:space="preserve"><value>Undoing the selected changes</value></data>
   <data name="Meta_Affects" xml:space="preserve"><value>Affects: {0}</value></data>
   <data name="Result_ViewChanges" xml:space="preserve"><value>View changes</value></data>
@@ -2967,8 +2947,6 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Debloat_UnreviewedMeta" xml:space="preserve"><value>Not reviewed, version {0}</value></data>
   <data name="Debloat_UnreviewedConfirm" xml:space="preserve"><value>{0} is not on the reviewed list, so nobody checked what it does or what needs it. It is removed for all users together with its data in every account (for a Linux distribution of WSL: all its files), and Tunero cannot undo that; reinstall it from the Microsoft Store or its maker if you need it again.</value></data>
   <data name="Tweaks_CountByApp" xml:space="preserve"><value>{0} changed by Tunero</value></data>
-  <data name="Tweaks_CountAlreadySet" xml:space="preserve"><value>{0} already set</value></data>
-  <data name="Tweaks_CountRecommended" xml:space="preserve"><value>{0} recommended for this PC</value></data>
   <data name="Net_TweaksLink" xml:space="preserve"><value>Network tweaks</value></data>
   <data name="Net_Related" xml:space="preserve"><value>Related settings</value></data>
   <data name="Net_GameSearch" xml:space="preserve"><value>Search games</value></data>
@@ -3698,7 +3676,7 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Default_ChangeSummary" xml:space="preserve"><value>Sets these values back to how Windows ships them, so the setting works as on a fresh Windows again. Tunero backs up the current values first.</value></data>
   <data name="Default_ChangeTitle" xml:space="preserve"><value>Windows default: {0}</value></data>
   <data name="Tweaks_HintMore" xml:space="preserve">
-    <value>Click a row to see what it changes and whether it can be undone, then use its switch.</value>
+    <value>Click a row to see what it changes and whether it can be undone, then use its switch. Tick several rows to change them together: the buttons for them appear under the list.</value>
   </data>
   <data name="Games_HintMore" xml:space="preserve">
     <value>Tunero reads the list from the launchers on this PC, such as Steam, Epic Games and the Xbox app. It never starts a game. Open a row to see how Windows and the graphics driver treat the game. You only need to change something where a row shows a warning.</value>
@@ -3869,4 +3847,23 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Tile_Chosen" xml:space="preserve"><value>Open now</value></data>
   <data name="Table_Picked" xml:space="preserve"><value>Selected</value></data>
   <data name="Table_NotPicked" xml:space="preserve"><value>Not selected</value></data>
+  <data name="TweakView_All" xml:space="preserve"><value>All</value></data>
+  <data name="TweakView_NotSet" xml:space="preserve"><value>Not set</value></data>
+  <data name="TweakView_DifferentFromDefault" xml:space="preserve"><value>Differs from Windows</value></data>
+  <data name="TweakView_NotForThisPc" xml:space="preserve"><value>Not for this PC</value></data>
+  <data name="Tweaks_HeadName" xml:space="preserve"><value>Tweak</value></data>
+  <data name="Tweaks_HeadImpact" xml:space="preserve"><value>Impact</value></data>
+  <data name="Tweaks_HeadImpactGames" xml:space="preserve"><value>Impact in games</value></data>
+  <data name="Tweaks_HeadAffects" xml:space="preserve"><value>Affects</value></data>
+  <data name="Tweaks_HeadRisk" xml:space="preserve"><value>Risk</value></data>
+  <data name="Tweaks_HeadNeeds" xml:space="preserve"><value>Needs</value></data>
+  <data name="Tweaks_HeadState" xml:space="preserve"><value>State</value></data>
+  <data name="Tweaks_NeedsRestart" xml:space="preserve"><value>Restart</value></data>
+  <data name="Tweaks_NeedsSignOut" xml:space="preserve"><value>Sign-out</value></data>
+  <data name="Tweaks_Against" xml:space="preserve"><value>Negative</value></data>
+  <data name="Tweaks_InSettings" xml:space="preserve"><value>Windows Settings</value></data>
+  <data name="Tweaks_PickedAlone" xml:space="preserve"><value>Not part of Apply: {0}. They need their own confirmation, so use their switch.</value></data>
+  <data name="Tweaks_PickedSet" xml:space="preserve"><value>Already set: {0}.</value></data>
+  <data name="Tweaks_PickedBlocked" xml:space="preserve"><value>Cannot be applied on this PC: {0}. Their details say why.</value></data>
+  <data name="Badge_TipSafe" xml:space="preserve"><value>Low risk: we know of no side effect worth a warning, and the details name what changes.</value></data>
 </root>

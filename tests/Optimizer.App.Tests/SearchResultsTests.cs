@@ -299,7 +299,6 @@ public sealed class SearchResultsTests : IDisposable
         using var window = new WindowFixture(mouse, "gpu.gameMode");
         Loc.Instance.SetLanguage("en");
         await window.Vm.ScanAsync();
-        window.Vm.TweakViewMode = TweakView.Applicable;
         foreach (var words in new[] { "turn off mouse acceleration", @"HKEY_CURRENT_USER\Control Panel\Mouse\MouseSpeed" })
         {
             window.Vm.TweakSearch = words;

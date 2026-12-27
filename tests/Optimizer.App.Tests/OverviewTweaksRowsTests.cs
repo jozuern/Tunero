@@ -156,19 +156,20 @@ public sealed class OverviewTweaksRowsTests
     }
 
     /// <summary>
-    /// Each view of the Tweaks page reads back as itself, and only Everything lists what does not apply: "Show passed
-    /// checks" on the Overview is no part of it (it once added those tweaks under "For this profile").
+    /// Each tweak is in exactly one of "All" and "Not for this PC", and the narrow views list only what belongs to this PC:
+    /// no tweak can be missing from the page without a word.
     /// </summary>
     [Fact]
-    public void EachTweakViewStandsForItsOwnFilters()
+    public void EveryTweakIsInOneOfTheTwoWideViews()
     {
-        foreach (var view in Enum.GetValues<TweakView>())
+        foreach (var p in new[] { Profiled(TweakCatalog.Current.Tweaks[0], hasBackup: false), Profiled(TweakCatalog.Current.Tweaks[0], hasBackup: true, recommended: true) })
         {
-            var flags = TweakViewFlags.For(view);
-            Assert.Equal(view, flags.View);
-            Assert.Equal(view == TweakView.Everything, flags.ShowAll);
+            Assert.True(MainViewModel.IsInView(TweakView.All, p, here: true));
+            Assert.False(MainViewModel.IsInView(TweakView.NotForThisPc, p, here: true));
+            foreach (var view in Enum.GetValues<TweakView>()) Assert.Equal(view == TweakView.NotForThisPc, MainViewModel.IsInView(view, p, here: false));
+            // Off or on: one of the two says so.
+            Assert.Equal(!p.Status.IsOn, MainViewModel.IsInView(TweakView.NotSet, p, here: true));
         }
-        Assert.Equal(TweakView.Applicable, default(TweakViewFlags).View);
     }
 
     private static ProfiledTweak Profiled(TweakDefinition tweak, bool hasBackup, bool recommended = false) =>

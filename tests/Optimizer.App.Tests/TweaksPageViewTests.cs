@@ -50,8 +50,8 @@ public sealed class TweaksPageViewTests : IDisposable
     private TweakFilterOption Filter(string key) => Vm.TweakStateFilters.Concat(Vm.TweakTagFilters).Single(f => f.Key == key);
 
     /// <summary>
-    /// In a gaming profile what can help in games stands before the sections, open, with a line between them; the group
-    /// names its strongest tweak that is not set yet. Without the games there is no line.
+    /// In a gaming profile what can help in games stands before the sections, open, and the head of the impact column says that
+    /// the numbers are about games.
     /// </summary>
     [Fact]
     public void WhatCanHelpInGamesComesFirst() => SingleThread.Run(async () =>
@@ -61,11 +61,8 @@ public sealed class TweaksPageViewTests : IDisposable
         Assert.Equal("windows", groups[^1].Key);
         var games = groups.Single(g => g.Items.Any(i => i.Tweak.Id == Mouse));
         Assert.Equal(("games", true), (games.Key, games.IsExpanded));
-        var heading = Vm.TweakRows.OfType<TweakHeadingRow>().Single();
-        Assert.True(Vm.TweakRows.IndexOf(heading) > Vm.TweakRows.IndexOf(games.Items[^1]));
-        Assert.Equal("desktop", ((TweakGroupRow)Vm.TweakRows[Vm.TweakRows.IndexOf(heading) + 1]).Key);
-        Vm.TweakSearch = Row(Extensions).Title;
-        Assert.Empty(Vm.TweakRows.OfType<TweakHeadingRow>());
+        Assert.Equal("desktop", ((TweakGroupRow)Vm.TweakRows[Vm.TweakRows.IndexOf(games.Items[^1]) + 1]).Key);
+        Assert.Equal(Loc.Instance["Tweaks_HeadImpactGames"], Vm.TweakImpactHead);
     });
 
     /// <summary>
@@ -91,7 +88,7 @@ public sealed class TweaksPageViewTests : IDisposable
 
         Vm.ShowHiddenTweakMatchesCommand.Execute(null);
         Assert.Equal([Extensions], Listed);
-        Assert.Equal((TweakView.Applicable, 0, false, title), (Vm.TweakViewMode, Vm.TweakImpactMin, Vm.HasTweakFilters, Vm.TweakSearch));
+        Assert.Equal((TweakView.All, 0, false, title), (Vm.TweakViewMode, Vm.TweakImpactMin, Vm.HasTweakFilters, Vm.TweakSearch));
         Assert.Null(Vm.HiddenTweakMatches);
 
         // The view stays when only another filter hides the match.
@@ -103,7 +100,7 @@ public sealed class TweaksPageViewTests : IDisposable
         Assert.Null(Vm.HiddenTweakMatches);
     });
 
-    /// <summary>What Windows keeps from working here is listed closed at the end, counted nowhere, and opens Windows Settings from the row and the details.</summary>
+    /// <summary>What Windows keeps from working here is listed closed at the end, is never counted as set, and opens Windows Settings from the row and the details.</summary>
     [Fact]
     public void WhatTuneroCannotChangeLeadsToWindowsSettings() => SingleThread.Run(async () =>
     {
@@ -113,7 +110,8 @@ public sealed class TweaksPageViewTests : IDisposable
         var row = Assert.Single(group.Items);
         Assert.Equal((Consumer, true, false), (row.Tweak.Id, row.OffersSettings, row.ShowSwitch));
         Assert.Null(group.Best);
-        Assert.StartsWith(Loc.Instance.Format("Tweaks_Summary", 4), Vm.TweaksSummary, StringComparison.Ordinal);
+        Assert.Equal(Loc.Instance.Format("Tweaks_GroupWindowsCount", 1), group.Summary);
+        Assert.Equal(Loc.Instance.Format("Tweaks_Summary", 5), Vm.TweaksSummary);
         Vm.OpenWindowsSettingsCommand.Execute(row);
         // Any other row has no page to open, and a tag of another kind of row is not a tweak at all.
         Vm.OpenWindowsSettingsCommand.Execute(Row(Mouse));
@@ -137,12 +135,12 @@ public sealed class TweaksPageViewTests : IDisposable
         _window.Scan.BaseFacts.Set("os.edition", "Core");
         await Vm.ScanAsync();
 
-        foreach (var view in new[] { TweakView.Changed, TweakView.Applicable })
+        foreach (var view in new[] { TweakView.Changed, TweakView.All })
         {
             Vm.TweakViewMode = view;
             Assert.Contains(Consumer, Listed);
-            Assert.StartsWith(view == TweakView.Changed ? Loc.Instance.Format("Tweaks_SummaryShown", 1, 5) : Loc.Instance.Format("Tweaks_Summary", 5), Vm.TweaksSummary, StringComparison.Ordinal);
-            Assert.Contains(Loc.Instance.Format("Tweaks_CountByApp", 1), Vm.TweaksSummary, StringComparison.Ordinal);
+            Assert.Equal(view == TweakView.Changed ? Loc.Instance.Format("Tweaks_SummaryShown", 1, 5) : Loc.Instance.Format("Tweaks_Summary", 5), Vm.TweaksSummary);
+            Assert.Equal(1, Vm.TweakChips.All.Single(c => c.Key == nameof(TweakView.Changed)).Count);
             Assert.DoesNotContain(Groups, g => g.Key == "windows");
         }
         Vm.TweakViewMode = TweakView.Changed;
@@ -158,31 +156,33 @@ public sealed class TweaksPageViewTests : IDisposable
         await _window.Settled();
         Assert.False(_window.App.Services.Store.Exists(Consumer));
         Assert.Empty(Listed);
-        Vm.TweakViewMode = TweakView.Applicable;
+        Vm.TweakViewMode = TweakView.All;
         Assert.Equal([Consumer], Groups.Single(g => g.Key == "windows").Items.Select(i => i.Tweak.Id));
         Assert.False(Row(Consumer).OffersUndo);
     });
 
-    /// <summary>A setting made outside Tunero is listed in both views, and several go back to the Windows default in one batch.</summary>
+    /// <summary>A setting made outside Tunero has a filter and stands among what differs from Windows; ticked, it goes back to the Windows default.</summary>
     [Fact]
     public void SettingsMadeOutsideGoBackToTheWindowsDefault() => SingleThread.Run(async () =>
     {
         await Vm.ScanAsync();
-        Vm.TweakViewMode = TweakView.SetOutside;
+        Filter("outside").IsOn = true;
         Assert.Equal([Mouse], Listed);
-        Assert.Equal(Loc.Instance["TweakView_OutsideNote"], Vm.TweakViewNote);
+        Assert.Null(Vm.TweakViewNote);
+        Vm.ClearTweakFiltersCommand.Execute(null);
         Vm.TweakViewMode = TweakView.DifferentFromDefault;
         Assert.Contains(Mouse, Listed);
         Assert.DoesNotContain(Extensions, Listed);
 
-        Vm.TweakSelectMode = true;
+        Assert.NotNull(Vm.TweakViewNote);
+
         Row(Mouse).IsPicked = true;
         Assert.Equal((0, 0, 1), (Vm.PickedOnCount, Vm.PickedUndoCount, Vm.PickedDefaultCount));
-        // Picked to be set back: another view, where the same box would apply or undo, does not take it over.
-        Vm.TweakViewMode = TweakView.Applicable;
-        Assert.False(Vm.HasPicks);
+        // The tick is the row's, whatever the list shows.
+        Vm.TweakViewMode = TweakView.Recommended;
+        Assert.True(Vm.HasPicks);
         Vm.TweakViewMode = TweakView.DifferentFromDefault;
-        Row(Mouse).IsPicked = true;
+        Assert.True(Row(Mouse).IsPicked);
 
         await Vm.SetBackPickedCommand.ExecuteAsync(null);
         await _window.Settled();
@@ -192,7 +192,7 @@ public sealed class TweaksPageViewTests : IDisposable
         Assert.DoesNotContain(Mouse, Listed);
     });
 
-    /// <summary>A tweak with only some of its values set is not "already set" in the line above the list or in its group: the filter lists it as partly applied.</summary>
+    /// <summary>A tweak with only some of its values set does not count as set in its group: the filter lists it as partly applied, and "Not set" too.</summary>
     [Fact]
     public void APartlyAppliedTweakIsNotCountedAsSet() => SingleThread.Run(async () =>
     {
@@ -200,7 +200,7 @@ public sealed class TweaksPageViewTests : IDisposable
         await Vm.ScanAsync();
         Assert.Contains("(1)", Filter("partly").Text, StringComparison.Ordinal);
         Assert.Contains("(1)", Filter("outside").Text, StringComparison.Ordinal);
-        Assert.Contains(Loc.Instance.Format("Tweaks_CountAlreadySet", 1), Vm.TweaksSummary, StringComparison.Ordinal);
+        Assert.Contains(Row(GameMode), Vm.Tweaks.Where(t => MainViewModel.IsInView(TweakView.NotSet, new ProfiledTweak(t.Status_, 0, true, false, null), here: true)));
         var group = Groups.Single(g => g.Items.Any(i => i.Tweak.Id == GameMode));
         Assert.Equal(Loc.Instance.Format("Tweaks_GroupCount", group.Items.Count, group.Items.Count(i => i.Tweak.Id == Mouse)), group.Summary);
     });
@@ -210,7 +210,6 @@ public sealed class TweaksPageViewTests : IDisposable
     public void FiltersNarrowTheList() => SingleThread.Run(async () =>
     {
         await Vm.ScanAsync();
-        Assert.False(Filter("byApp").IsShown);
         Assert.Contains("(1)", Filter("outside").Text, StringComparison.Ordinal);
         Assert.Null(Vm.TweakFiltersActive);
 
@@ -232,6 +231,112 @@ public sealed class TweaksPageViewTests : IDisposable
         Vm.ShowTweakCommand.Execute(Menu);
         Assert.False(Vm.HasTweakFilters);
         Assert.Equal(Menu, (Vm.SelectedItem as TweakItemViewModel)?.Tweak.Id);
+    });
+
+    /// <summary>
+    /// Every chip says how many tweaks it leaves, with the search and the filters in use; a chip without any is off, except the
+    /// one that is chosen.
+    /// </summary>
+    [Fact]
+    public void TheChipsCountWhatTheyLeave() => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        int? Count(TweakView view) => Vm.TweakChips.All.Single(c => c.Key == view.ToString()).Count;
+        foreach (var view in Enum.GetValues<TweakView>())
+        {
+            Vm.TweakViewMode = view;
+            Assert.Equal(Listed.Length, Count(view));
+        }
+        Vm.TweakViewMode = TweakView.All;
+        Assert.Equal(5, Count(TweakView.All));
+        Vm.TweakSearch = Row(Extensions).Title;
+        Assert.Equal((1, 1, 0), (Count(TweakView.All), Count(TweakView.NotSet), Count(TweakView.Changed)));
+        Vm.TweakSearch = "";
+        Filter("outside").IsOn = true;
+        Assert.Equal((1, 0, 1), (Count(TweakView.All), Count(TweakView.NotSet), Count(TweakView.DifferentFromDefault)));
+    });
+
+    /// <summary>A click on a column's head sorts the whole list without its groups, the second turns it around, the third brings the groups back.</summary>
+    [Fact]
+    public void AColumnSortsTheWholeList() => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        var rows = Vm.Tweaks.ToList();
+        Vm.TweakSort.By("name");
+        Assert.False(Vm.TweaksGrouped);
+        Assert.Equal(rows.Select(r => r.Title).Order(StringComparer.CurrentCultureIgnoreCase), Vm.TweakRows.Cast<TweakItemViewModel>().Select(r => r.Title));
+        Vm.TweakSort.By("name");
+        Assert.Equal(rows.Select(r => r.Title).OrderDescending(StringComparer.CurrentCultureIgnoreCase), Vm.TweakRows.Cast<TweakItemViewModel>().Select(r => r.Title));
+        Vm.TweakSort.By("name");
+        Assert.True(Vm.TweaksGrouped);
+        Assert.IsType<TweakGroupRow>(Vm.TweakRows[0]);
+
+        Vm.TweakSort.By("impact", largestFirst: true);
+        var impact = Vm.TweakRows.Cast<TweakItemViewModel>().Select(r => MainViewModel.TweakSortValue(r, "impact") as double? ?? -1).ToList();
+        Assert.Equal(impact.OrderDescending(), impact);
+        // The filters keep the order; a link to a group needs the groups.
+        Vm.TweakViewMode = TweakView.NotSet;
+        Assert.DoesNotContain(Vm.TweakRows, r => r is TweakGroupRow);
+        foreach (var column in new[] { "affects", "risk", "needs", "state" }) foreach (var row in Vm.Tweaks) _ = MainViewModel.TweakSortValue(row, column);
+        Assert.Throws<ArgumentOutOfRangeException>(() => MainViewModel.TweakSortValue(rows[0], "color"));
+        Assert.Equal("desktop", Vm.OpenTweakGroup("desktop"));
+        Assert.True(Vm.TweaksGrouped);
+    });
+
+    /// <summary>
+    /// The rows stay the same objects while the search and the filters change (each key press built over two hundred of them),
+    /// and a scan makes new ones, which take over the ticks.
+    /// </summary>
+    [Fact]
+    public void RowsAreBuiltOncePerScan() => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        var row = Row(Extensions);
+        row.IsPicked = true;
+        Vm.TweakSearch = "x";
+        Vm.TweakSearch = "";
+        Assert.Same(row, Row(Extensions));
+        await Vm.ScanAsync();
+        Assert.NotSame(row, Row(Extensions));
+        Assert.True(Row(Extensions).IsPicked);
+        Assert.Equal(1, Vm.PickedOnCount);
+        row.IsPicked = false;
+        Assert.True(Vm.HasPicks);
+    });
+
+    /// <summary>
+    /// The bar under the list: everything ticked with the box in the head or Ctrl+A, each command only with what it can do, a
+    /// note for the rest, and what a run handled loses its tick.
+    /// </summary>
+    [Fact]
+    public void TheBarWorksOnWhatIsTicked() => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        Assert.Equal((false, false), (Vm.HasPicks, Vm.AllPickState));
+        Vm.PickAllTweaksCommand.Execute(null);
+        // What only Windows Settings can change here has no tick.
+        Assert.Equal(4, Vm.Tweaks.Count(t => t.IsPicked));
+        Assert.True(Vm.AllPickState);
+        Assert.Equal((3, 0), (Vm.PickedOnCount, Vm.PickedUndoCount));
+        Assert.Null(Vm.PickedNote);
+
+        Row(Mouse).IsPicked = false;
+        Assert.Null(Vm.AllPickState);
+        await Vm.TurnOnPickedCommand.ExecuteAsync(null);
+        await _window.Settled();
+        Assert.False(Vm.HasPicks);
+        Assert.Equal(3, Vm.Tweaks.Count(t => t.Status_.HasBackup));
+
+        Vm.ToggleAllPicksCommand.Execute(null);
+        Assert.Equal((0, 3), (Vm.PickedOnCount, Vm.PickedUndoCount));
+        Vm.ToggleAllPicksCommand.Execute(null);
+        Assert.False(Vm.HasPicks);
+        Vm.PickAllTweaksCommand.Execute(null);
+        await Vm.UndoPickedCommand.ExecuteAsync(null);
+        await _window.Settled();
+        Assert.Equal(0, Vm.Tweaks.Count(t => t.Status_.HasBackup));
+        // The one that was set before is still ticked: undoing had nothing to do with it.
+        Assert.Equal([Mouse], Vm.Tweaks.Where(t => t.IsPicked).Select(t => t.Tweak.Id));
     });
 
     /// <summary>The details copy paths without the invisible breaks they are shown with, and a script for the values and their undo.</summary>
@@ -270,19 +375,19 @@ public sealed class TweaksPageViewTests : IDisposable
     });
 
     [Theory]
-    [InlineData(new[] { "notApplied" }, new string[0], false, true)]
+    [InlineData(new[] { "partly" }, new string[0], false, true)]
     [InlineData(new[] { "outside" }, new string[0], false, false)]
-    [InlineData(new[] { "outside", "notApplied" }, new[] { "signOut" }, false, true)]
+    [InlineData(new[] { "outside", "partly" }, new[] { "signOut" }, false, true)]
     [InlineData(new string[0], new[] { "audio" }, false, false)]
     [InlineData(new string[0], new[] { "audio", "signOut" }, false, true)]
     [InlineData(new string[0], new[] { "audio", "signOut" }, true, false)]
     [InlineData(new string[0], new[] { "audio" }, true, true)]
     public void SeveralFiltersWorkTogether(string[] states, string[] tags, bool hide, bool listed)
     {
-        // Off, takes effect after sign-out, and has nothing to do with sound.
+        // Partly in place, takes effect after sign-out, and has nothing to do with sound.
         var tweak = TweakCatalog.Current.Get(Menu)!;
         Assert.True(tweak.SignOut && !tweak.Touches.Contains(Touched.Audio));
-        var p = new ProfiledTweak(new TweakStatus(tweak, TweakState.NotApplied, 0, [], null, false, [], false), 0, true, false, null);
+        var p = new ProfiledTweak(new TweakStatus(tweak, TweakState.Partial, 0, [], null, false, [], false), 0, true, false, null);
         Assert.Equal(listed, MainViewModel.PassesFilters(p, states, tags, hide));
     }
 

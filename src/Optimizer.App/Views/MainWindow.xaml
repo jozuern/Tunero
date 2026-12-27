@@ -219,6 +219,11 @@
                     <!-- The note under the state uses the pane's full width, not the column beside the close button -->
                     <ui:TextBlock DockPanel.Dock="Top" Style="{StaticResource Caption}" DataContext="{Binding SelectedItem}" Text="{Binding Note}" TextWrapping="Wrap" Margin="0,0,24,8"
                                   Visibility="{Binding Note, Converter={StaticResource NullToVisibility}, FallbackValue=Collapsed}" />
+                    <!-- What speaks for a tweak on this PC, and what against it: the table has no room for either -->
+                    <ui:TextBlock DockPanel.Dock="Top" Style="{StaticResource Caption}" DataContext="{Binding SelectedItem}" Text="{Binding RecommendedText, FallbackValue={x:Null}}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,0,24,8"
+                                  Visibility="{Binding RecommendedText, Converter={StaticResource NullToVisibility}, FallbackValue=Collapsed}" />
+                    <ui:TextBlock DockPanel.Dock="Top" Style="{StaticResource Caption}" DataContext="{Binding SelectedItem}" Text="{Binding AgainstNote, FallbackValue={x:Null}}" Foreground="{DynamicResource SystemFillColorCautionBrush}" Margin="0,0,24,8"
+                                  Visibility="{Binding AgainstNote, Converter={StaticResource NullToVisibility}, FallbackValue=Collapsed}" />
                     <!-- A scan result kept on purpose (a game library on a hard disk) or a recommendation that does not fit this
                          PC (clipboard history next to another clipboard manager): ignored, or back again -->
                     <WrapPanel DockPanel.Dock="Top" Margin="0,0,24,8" DataContext="{Binding SelectedItem}">

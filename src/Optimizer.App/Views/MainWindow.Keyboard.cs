@@ -147,8 +147,8 @@ public partial class MainWindow
 
     private bool FocusTitle() => PageStart is { } title && Headings.Focus(title, help: _vm.ShowsSections ? _vm.CurrentSection.Name : null);
 
-    /// <summary>Text boxes, lists and drop-downs have their own use for Ctrl with an arrow key.</summary>
-    private static bool UsesArrows(DependencyObject? focused) => focused is TextBoxBase and not ReadingBox or System.Windows.Controls.PasswordBox or ComboBox or Selector or ListBoxItem or System.Windows.Controls.MenuItem or Slider or System.Windows.Controls.TreeViewItem;
+    /// <summary>Text boxes, lists and drop-downs have their own use for Ctrl with an arrow key; a table's groups are headings of the page.</summary>
+    private static bool UsesArrows(DependencyObject? focused) => focused is not TableRow && focused is TextBoxBase and not ReadingBox or System.Windows.Controls.PasswordBox or ComboBox or Selector or ListBoxItem or System.Windows.Controls.MenuItem or Slider or System.Windows.Controls.TreeViewItem;
 
     /// <summary>The next or previous heading of the page, or of the explanation while the focus is in the details.</summary>
     internal bool GoToSection(int step)
