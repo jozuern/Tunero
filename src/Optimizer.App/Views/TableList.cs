@@ -105,7 +105,8 @@ public class TableList : ListBox
     /// <summary>
     /// Every column's width and whether it shows, as resources of the list: "Impact" and "ImpactShown" for the column Impact.
     /// The heads and the rows, which are built and recycled while the list scrolls, take both from there. "ImpactHidden" is for
-    /// what stands in the name's column instead while the column has no room.
+    /// what stands in the name's column instead while the column has no room, and "ImpactSpan" for what takes that room over (one
+    /// column with it, two without).
     /// </summary>
     private void LayOutColumns(double width)
     {
@@ -116,6 +117,7 @@ public class TableList : ListBox
             Resources[column.Key] = new GridLength(shown ? column.Width : 0);
             Resources[column.Key + "Shown"] = shown ? Visibility.Visible : Visibility.Collapsed;
             Resources[column.Key + "Hidden"] = shown ? Visibility.Collapsed : Visibility.Visible;
+            Resources[column.Key + "Span"] = shown ? 1 : 2;
         }
     }
 
@@ -323,6 +325,7 @@ public sealed class TableColumn
     /// <summary>The name of its two resources: the width, and with "Shown" behind it the visibility.</summary>
     public string Key { get; set; } = "";
 
+    /// <summary>0 for a part of another column that gives way in a narrow list, as the tags behind a name do.</summary>
     public double Width { get; set; }
 
     /// <summary>The narrowest list that has room for it.</summary>

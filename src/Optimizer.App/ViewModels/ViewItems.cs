@@ -214,7 +214,7 @@ public sealed partial class RecommendationLine(string title, string reason, int 
 
     /// <summary>The line's rating mark (the impact for the profile) and its words for screen readers and the tooltip.</summary>
     public int Rating { get; } = impact;
-    public string ImpactText { get; } = Loc.Instance.Format("Impact_Short", impact);
+    public string ImpactText { get; } = ImpactNames.InWords(impact, tweak?.Impact.Basis == "disputed");
     public bool IsDisputed { get; } = tweak?.Impact.Basis == "disputed";
     public TweakDefinition? Tweak { get; } = tweak;
 

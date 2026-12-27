@@ -4,7 +4,7 @@
 
   // 01-power.json
   "power.balancedPlan": {
-    "title": { "en": "Go back to the normal Windows power plan", "de": "Wieder den normalen Energieplan von Windows nutzen" },
+    "title": { "en": "Go back to the normal Windows power plan", "de": "Wieder den normalen Energiesparplan von Windows nutzen" },
     "notice": { "en": "Full speed when there is work to do, otherwise less power, heat and fan noise.", "de": "Volles Tempo, wenn es etwas zu tun gibt, sonst weniger Strom, Wärme und Lüftergeräusch." }
   },
   "power.gamingPlan": {
@@ -12,7 +12,7 @@
     "notice": { "en": "Some games may run a little more evenly. The PC uses more power and gets warmer, even when idle.", "de": "Manche Spiele laufen vielleicht etwas gleichmäßiger. Der PC braucht auch in Ruhe mehr Strom und wird wärmer." }
   },
   "power.ultimatePlan": {
-    "title": { "en": "Use the strongest power plan of Windows", "de": "Den stärksten Energieplan von Windows nutzen" },
+    "title": { "en": "Use the strongest power plan of Windows", "de": "Den stärksten Energiesparplan von Windows nutzen" },
     "notice": { "en": "A gain in games is not proven. The PC uses more power and gets warmer and louder.", "de": "Ein Vorteil in Spielen ist nicht belegt. Der PC braucht mehr Strom, wird wärmer und lauter." }
   },
   "power.turboRestore": {

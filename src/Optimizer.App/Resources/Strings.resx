@@ -2672,8 +2672,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Prio_ProgramFiles" xml:space="preserve"><value>Programs</value></data>
   <data name="Tweaks_GroupApply" xml:space="preserve"><value>Apply {0}</value></data>
   <data name="Tweaks_GroupApplyTip" xml:space="preserve"><value>Applies the tweaks of this group that are not applied yet and safe to apply together: Safe risk, fully reversible, not a preview. Alternatives that exclude each other, such as the power plans, are left out for you to choose. You see every change first.</value></data>
-  <data name="Tweaks_ExpertHidden" xml:space="preserve"><value>Risky changes hidden: {0}.</value></data>
-  <data name="Tweaks_ExpertLink" xml:space="preserve"><value>Allow risky changes in Settings</value></data>
+  <data name="Tweaks_ExpertHidden" xml:space="preserve"><value>Risky changes hidden: {0} (allow them)</value></data>
   <data name="Vt_AddKey" xml:space="preserve"><value>Check with VirusTotal: add a key in Settings</value></data>
   <data name="Startup_Enabled" xml:space="preserve"><value>On</value></data>
   <data name="Startup_Disabled" xml:space="preserve"><value>Off</value></data>
@@ -4000,4 +3999,10 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Import_PowerHint" xml:space="preserve"><value>They go into the power plan that is active on this PC.</value></data>
   <data name="Import_PowerValue" xml:space="preserve"><value>{0} (now: {1})</value></data>
   <data name="PowerPlan_DefaultUnknown" xml:space="preserve"><value>Default not known</value></data>
+  <data name="Impact_Words" xml:space="preserve"><value>Impact: {0} ({1} of 5)</value></data>
+  <data name="Impact_WordsNone" xml:space="preserve"><value>Impact: none</value></data>
+  <data name="Value_Hint" xml:space="preserve"><value>Possible: {0}. Tunero suggests {1}.</value></data>
+  <data name="Value_HintRange" xml:space="preserve"><value>Possible: {0}.</value></data>
+  <data name="Value_Less" xml:space="preserve"><value>Less</value></data>
+  <data name="Value_More" xml:space="preserve"><value>More</value></data>
 </root>

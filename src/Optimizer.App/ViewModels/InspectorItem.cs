@@ -119,6 +119,9 @@ public abstract class InspectorItem : ObservableObject
 
     public bool HasAction => ActionText is not null;
 
+    /// <summary>The details pane shows the button of the action; false where the row's own controls (<see cref="Editor"/>) have it.</summary>
+    public virtual bool ShowsAction => HasAction;
+
     /// <summary>Tags (Moderate risk, Restart, Preview): on the row and under the title in the details.</summary>
     public IReadOnlyList<Badge> Badges { get; protected init; } = [];
 

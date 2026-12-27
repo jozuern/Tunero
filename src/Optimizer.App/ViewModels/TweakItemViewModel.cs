@@ -151,6 +151,9 @@ public sealed class TweakItemViewModel : InspectorItem, IPickRow
         var adminNote = status.Blocks.Any(b => b.ReasonKey == "block.notElevated") ? ChangeRunner.BlockText(status.Blocks.First(b => b.ReasonKey == "block.notElevated"), lang) : null;
         ActionNote = Action is RowAction.Undo or RowAction.None ? null : BlockText ?? adminNote;
 
+        // A number the organization set stays; everywhere else one can be chosen, also over one that another program set.
+        if (t.Value is { } own && owner is not null && canChange && !status.HeldByPolicy) Editor = new OwnNumber(this, own, owner, lang);
+
         // Built when the row is opened: the document reads the current values from the system.
         var heading = Title;
         MarkdownFactory = () => Document(page, heading, t, engine, labels, lang, ValuesFirst);
@@ -175,7 +178,7 @@ public sealed class TweakItemViewModel : InspectorItem, IPickRow
         // A usage profile rates every tweak for its one goal: "Affects: everyday use" on every row said nothing per row.
         // The goal stays in the mark's tooltip and in the details.
         var effects = catalogView ? string.Join(", ", status.Effects.Select(e => labels.Get(lang, $"effect.{e}"))) : "";
-        return (Loc.Instance.Format("Impact_Short", impact),
+        return (ImpactNames.InWords(impact, status.Tweak.Impact.Basis == "disputed"),
             Loc.Instance.Format("Impact_TooltipGoal", labels.Get(lang, $"effect.{goal}"), impact) + reason, effects);
     }
 
@@ -326,6 +329,12 @@ public sealed class TweakItemViewModel : InspectorItem, IPickRow
 
     /// <summary>It works against the profile's goal: a word in the place of the rating, with the reason as its tooltip.</summary>
     public bool IsAgainst => AgainstNote is not null;
+
+    /// <summary>The field for a number of one's own; null for a tweak that takes none.</summary>
+    public override object? Editor { get; }
+
+    /// <summary>Beside the field for a number, whose Apply sets the number in it, a second Apply would set another one.</summary>
+    public override bool ShowsAction => HasAction && (Editor is null || Action is not (RowAction.Apply or RowAction.ApplyAgain));
 
     public TweakStatus Status_ { get; }
     public TweakDefinition Tweak => Status_.Tweak;

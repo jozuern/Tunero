@@ -2672,8 +2672,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Prio_ProgramFiles" xml:space="preserve"><value>Programme</value></data>
   <data name="Tweaks_GroupApply" xml:space="preserve"><value>{0} anwenden</value></data>
   <data name="Tweaks_GroupApplyTip" xml:space="preserve"><value>Wendet alle Tweaks dieser Gruppe an, die noch nicht angewendet sind und sich gefahrlos zusammen anwenden lassen: Risiko Sicher, vollständig umkehrbar, keine Vorschau. Alternativen, die sich gegenseitig ausschließen (etwa die Energiesparpläne), bleiben außen vor, die wählst du selbst. Vorher siehst du jede Änderung.</value></data>
-  <data name="Tweaks_ExpertHidden" xml:space="preserve"><value>Riskante Änderungen ausgeblendet: {0}.</value></data>
-  <data name="Tweaks_ExpertLink" xml:space="preserve"><value>Riskante Änderungen in den Einstellungen erlauben</value></data>
+  <data name="Tweaks_ExpertHidden" xml:space="preserve"><value>Riskante Änderungen ausgeblendet: {0} (erlauben)</value></data>
   <data name="Vt_AddKey" xml:space="preserve"><value>Mit VirusTotal prüfen: Schlüssel in den Einstellungen eintragen</value></data>
   <data name="Startup_Enabled" xml:space="preserve"><value>Ein</value></data>
   <data name="Startup_Disabled" xml:space="preserve"><value>Aus</value></data>
@@ -3780,7 +3779,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Startup_TasksLink" xml:space="preserve"><value>Alle Aufgaben zeigen</value></data>
   <data name="Table_SortedUp" xml:space="preserve"><value>aufsteigend sortiert</value></data>
   <data name="Table_SortedDown" xml:space="preserve"><value>absteigend sortiert</value></data>
-  <data name="Impact_None" xml:space="preserve"><value>Keiner</value></data>
+  <data name="Impact_None" xml:space="preserve"><value>Keine</value></data>
   <data name="Impact_Small" xml:space="preserve"><value>Klein</value></data>
   <data name="Impact_Noticeable" xml:space="preserve"><value>Spürbar</value></data>
   <data name="Impact_Large" xml:space="preserve"><value>Groß</value></data>
@@ -3947,9 +3946,9 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Delays_DocFile" xml:space="preserve"><value>Datei</value></data>
   <data name="Delays_DocSource" xml:space="preserve"><value>Woher die Grenzwerte stammen</value></data>
   <data name="Delays_DocSourceText" xml:space="preserve"><value>Microsofts Anleitung für Treiberentwickler: {0}</value></data>
-  <data name="Section_PowerPlan" xml:space="preserve"><value>Energieplan</value></data>
-  <data name="PowerPlan_Hint" xml:space="preserve"><value>Jede Einstellung des aktiven Energieplans, auch die, die Windows verbirgt, und welche davon geändert wurden.</value></data>
-  <data name="PowerPlan_HintMore" xml:space="preserve"><value>Ein Energieplan legt zum Beispiel fest, wie der Prozessor auf Last reagiert, wann ein Laufwerk ruht und wann der PC in den Energiesparmodus wechselt. Namen und Beschreibungen kommen von Windows. Wenn dich an deinem PC nichts stört, gibt es hier nichts zu tun. Jede Änderung lässt sich rückgängig machen.</value></data>
+  <data name="Section_PowerPlan" xml:space="preserve"><value>Energiesparplan</value></data>
+  <data name="PowerPlan_Hint" xml:space="preserve"><value>Jede Einstellung des aktiven Energiesparplans, auch die, die Windows verbirgt, und welche davon geändert wurden.</value></data>
+  <data name="PowerPlan_HintMore" xml:space="preserve"><value>Ein Energiesparplan legt zum Beispiel fest, wie der Prozessor auf Last reagiert, wann ein Laufwerk ruht und wann der PC in den Energiesparmodus wechselt. Namen und Beschreibungen kommen von Windows. Wenn dich an deinem PC nichts stört, gibt es hier nichts zu tun. Jede Änderung lässt sich rückgängig machen.</value></data>
   <data name="PowerPlan_Active" xml:space="preserve"><value>Aktiver Plan: {0}</value></data>
   <data name="PowerPlan_MadeBy" xml:space="preserve"><value>Tunero hat diesen Plan angelegt.</value></data>
   <data name="PowerPlan_DefaultsFrom" xml:space="preserve"><value>Er ist aus dem Windows-Plan „{0}“ entstanden, deshalb gelten hier dessen Standardwerte.</value></data>
@@ -3957,8 +3956,8 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="PowerPlan_Choose" xml:space="preserve"><value>Anderen Plan wählen</value></data>
   <data name="PowerPlan_PlansSearch" xml:space="preserve"><value>energiesparplan</value></data>
   <data name="PowerPlan_Search" xml:space="preserve"><value>Einstellungen suchen</value></data>
-  <data name="PowerPlan_Loading" xml:space="preserve"><value>Tunero liest die Einstellungen des Energieplans.</value></data>
-  <data name="PowerPlan_None" xml:space="preserve"><value>Tunero konnte den aktiven Energieplan auf diesem PC nicht lesen.</value></data>
+  <data name="PowerPlan_Loading" xml:space="preserve"><value>Tunero liest die Einstellungen des Energiesparplans.</value></data>
+  <data name="PowerPlan_None" xml:space="preserve"><value>Tunero konnte den aktiven Energiesparplan auf diesem PC nicht lesen.</value></data>
   <data name="PowerPlan_Filters" xml:space="preserve"><value>Anzeigen</value></data>
   <data name="PowerPlan_All" xml:space="preserve"><value>Alle</value></data>
   <data name="PowerPlan_Mine" xml:space="preserve"><value>Von mir geändert</value></data>
@@ -3989,15 +3988,21 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="PowerPlan_RangeSteps" xml:space="preserve"><value>{0} in Schritten von {1}</value></data>
   <data name="PowerPlan_NotInRange" xml:space="preserve"><value>Gib eine ganze Zahl von {0} bis {1} ein.</value></data>
   <data name="PowerPlan_NotInSteps" xml:space="preserve"><value>Gib eine ganze Zahl von {0} bis {1} in Schritten von {2} ein.</value></data>
-  <data name="PowerPlan_OtherPlan" xml:space="preserve"><value>Jetzt ist ein anderer Energieplan aktiv. Die Liste zeigt seine Werte; wähle den Wert noch einmal.</value></data>
+  <data name="PowerPlan_OtherPlan" xml:space="preserve"><value>Jetzt ist ein anderer Energiesparplan aktiv. Die Liste zeigt seine Werte; wähle den Wert noch einmal.</value></data>
   <data name="PowerPlan_DocNoText" xml:space="preserve"><value>Windows hat zu dieser Einstellung keine Beschreibung.</value></data>
   <data name="PowerPlan_DocValues" xml:space="preserve"><value>Mögliche Werte</value></data>
   <data name="PowerPlan_DocIds" xml:space="preserve"><value>Kennungen für powercfg</value></data>
   <data name="PowerPlan_DocGroup" xml:space="preserve"><value>Gruppe</value></data>
-  <data name="Changes_ExportPower" xml:space="preserve"><value>Einstellungen des Energieplans</value></data>
-  <data name="Changes_ExportPowerHint" xml:space="preserve"><value>Einstellungen des Energieplans: die, die du einzeln mit Tunero geändert hast, nicht die eines Tweaks. Auf dem anderen PC gelten sie für den Plan, der dort aktiv ist.</value></data>
-  <data name="Import_Power" xml:space="preserve"><value>Einstellungen des Energieplans</value></data>
-  <data name="Import_PowerHint" xml:space="preserve"><value>Sie gelten für den Energieplan, der auf diesem PC aktiv ist.</value></data>
+  <data name="Changes_ExportPower" xml:space="preserve"><value>Einstellungen des Energiesparplans</value></data>
+  <data name="Changes_ExportPowerHint" xml:space="preserve"><value>Einstellungen des Energiesparplans: die, die du einzeln mit Tunero geändert hast, nicht die eines Tweaks. Auf dem anderen PC gelten sie für den Plan, der dort aktiv ist.</value></data>
+  <data name="Import_Power" xml:space="preserve"><value>Einstellungen des Energiesparplans</value></data>
+  <data name="Import_PowerHint" xml:space="preserve"><value>Sie gelten für den Energiesparplan, der auf diesem PC aktiv ist.</value></data>
   <data name="Import_PowerValue" xml:space="preserve"><value>{0} (jetzt: {1})</value></data>
   <data name="PowerPlan_DefaultUnknown" xml:space="preserve"><value>Standard nicht bekannt</value></data>
+  <data name="Impact_Words" xml:space="preserve"><value>Wirkung: {0} ({1} von 5)</value></data>
+  <data name="Impact_WordsNone" xml:space="preserve"><value>Wirkung: keine</value></data>
+  <data name="Value_Hint" xml:space="preserve"><value>Möglich: {0}. Tunero schlägt {1} vor.</value></data>
+  <data name="Value_HintRange" xml:space="preserve"><value>Möglich: {0}.</value></data>
+  <data name="Value_Less" xml:space="preserve"><value>Weniger</value></data>
+  <data name="Value_More" xml:space="preserve"><value>Mehr</value></data>
 </root>

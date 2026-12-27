@@ -36,13 +36,16 @@
                     <ColumnDefinition Width="{DynamicResource State}" />
                 </Grid.ColumnDefinitions>
                 <v:PickBox IsChecked="{Binding PickState, Mode=OneWay}" IsEnabled="{Binding CanPick}" AutomationProperties.Name="{Binding PickLabel}" />
-                <DockPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                <!-- In a narrow list the name of the group goes over the column of the impact: its rows have theirs -->
+                <DockPanel Grid.Column="1" Grid.ColumnSpan="{DynamicResource TagsSpan}" VerticalAlignment="Center" Margin="0,0,12,0">
                     <ui:SymbolIcon Symbol="{Binding Chevron}" FontSize="16" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                     <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="20" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level2" />
                 </DockPanel>
                 <!-- Whether a closed group is worth opening: the rating of its strongest tweak that is not set yet -->
-                <v:RatingMark Grid.Column="2" Value="{Binding Best, Mode=OneWay}" ToolTip="{Binding BestText}" AutomationProperties.Name="{Binding BestText}" Visibility="{DynamicResource ImpactShown}" />
+                <Border Grid.Column="2" Visibility="{DynamicResource TagsShown}">
+                    <v:RatingMark Value="{Binding Best, Mode=OneWay}" ToolTip="{Binding BestText}" AutomationProperties.Name="{Binding BestText}" />
+                </Border>
                 <TextBlock Grid.Column="3" Grid.ColumnSpan="4" Style="{StaticResource Cell}" HorizontalAlignment="Right" Margin="0,0,4,0" Text="{Binding SummaryShown}" ToolTip="{Binding SummaryShown}" />
             </Grid>
         </DataTemplate>
@@ -73,8 +76,11 @@
                             <TextBlock Text="{Binding RiskText}" FontSize="12" Foreground="{DynamicResource SystemFillColorCautionBrush}" VerticalAlignment="Center" Margin="8,0,0,0" ToolTip="{Binding RiskTip}"
                                        Visibility="{Binding IsRisky, Converter={StaticResource BoolToVisibility}}" />
                         </Border>
-                        <v:ItemList ItemsSource="{Binding RowBadges}" ItemTemplate="{StaticResource BadgeTag}" ItemsPanel="{StaticResource InLine}" Focusable="False" Margin="8,0,0,0"
-                                    Visibility="{Binding RowBadges.Count, Converter={StaticResource CountToVisibility}}" />
+                        <!-- Beside the details or in a small window the name needs the room: the details have the tags -->
+                        <Border Visibility="{DynamicResource TagsShown}">
+                            <v:ItemList ItemsSource="{Binding RowBadges}" ItemTemplate="{StaticResource BadgeTag}" ItemsPanel="{StaticResource InLine}" Focusable="False" Margin="8,0,0,0"
+                                        Visibility="{Binding RowBadges.Count, Converter={StaticResource CountToVisibility}}" />
+                        </Border>
                     </StackPanel>
                 </v:NameCell>
                 <Grid Grid.Column="2" Visibility="{DynamicResource ImpactShown}" ToolTip="{Binding ImpactTooltip}" Background="Transparent">
@@ -218,10 +224,10 @@
                 </Grid.ColumnDefinitions>
                 <WrapPanel VerticalAlignment="Center">
                     <ui:HyperlinkButton Content="{Binding TweaksProfileLink}" Padding="4,2" Margin="-5,0,12,0" ToolTip="{l:Tr Profile_Hint}" Command="{Binding OpenOverviewCommand}" VerticalAlignment="Center" />
-                    <WrapPanel Visibility="{Binding TweaksExpertLink, Converter={StaticResource NullToVisibility}}" VerticalAlignment="Center">
-                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding TweaksExpertLink}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                        <ui:HyperlinkButton Padding="4,2" Content="{l:Tr Tweaks_ExpertLink}" Command="{Binding OpenSettingsCommand}" VerticalAlignment="Center" />
-                    </WrapPanel>
+                    <ui:HyperlinkButton Padding="4,2" Margin="-5,0,12,0" Command="{Binding OpenSettingsCommand}" VerticalAlignment="Center"
+                                        Visibility="{Binding TweaksExpertLink, Converter={StaticResource NullToVisibility}}" AutomationProperties.Name="{Binding TweaksExpertLink}">
+                        <TextBlock Text="{Binding TweaksExpertLink}" TextWrapping="Wrap" />
+                    </ui:HyperlinkButton>
                     <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding TweakViewNote}" VerticalAlignment="Center" Visibility="{Binding TweakViewNote, Converter={StaticResource NullToVisibility}}" />
                 </WrapPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
@@ -250,6 +256,7 @@
                 <v:TableColumn Key="Risk" Width="92" From="760" />
                 <v:TableColumn Key="Needs" Width="96" From="840" />
                 <v:TableColumn Key="State" Width="160" />
+                <v:TableColumn Key="Tags" From="700" />
             </v:TableList.Columns>
             <v:TableList.Head>
                 <Grid>

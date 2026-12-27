@@ -20,7 +20,7 @@ public sealed class TweakSetsPageTests : IDisposable
     private const string Ads = "privacy.suggestionsOff", Id = "privacy.advertisingIdOff", Tailored = "privacy.tailoredExperiencesOff", Speech = "privacy.onlineSpeechOff",
         GameMode = "gpu.gameMode", Extensions = "explorer.fileExtensions";
 
-    private readonly WindowFixture _window = new(Ads, Id, Tailored, Speech, GameMode, Extensions);
+    private readonly WindowFixture _window = new(Ads, Id, Tailored, Speech, GameMode, Extensions, "security.vbsOff");
 
     public TweakSetsPageTests() => _window.Settings.FullView = false;
 
@@ -118,6 +118,8 @@ public sealed class TweakSetsPageTests : IDisposable
         Assert.Equal((Page.Tweaks, false, false, TweakSet.Privacy), (Vm.CurrentPage, Vm.ShowsTweakTable, Vm.IsBeyondView, Vm.OpenSet?.Id));
         Assert.Same(Vm.SetMoreRows[0].Tweak, Vm.SelectedItem);
         Assert.Contains("6", Vm.MoreInFullView);
+        // The full view hides a risky one until the switch in Settings allows it: it is not promised here.
+        Assert.DoesNotContain("7", Vm.MoreInFullView);
 
         Vm.ShowTweakCommand.Execute(Extensions);
         Assert.Equal((true, true, true), (Vm.ShowsTweakTable, Vm.IsBeyondView, Vm.CanCloseTweakTable));

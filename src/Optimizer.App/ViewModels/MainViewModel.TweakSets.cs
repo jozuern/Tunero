@@ -171,5 +171,5 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>How many settings of this PC the table has: "All 214 settings of this PC".</summary>
-    private int TweaksOfThisPc => _state.Profiled.Count(p => !IsDnsServer(p.Tweak) && BelongsHere(p));
+    private int TweaksOfThisPc => _state.Profiled.Count(p => !IsDnsServer(p.Tweak) && BelongsHere(p) && !HiddenAsExpert(p, AllowRisky));
 }

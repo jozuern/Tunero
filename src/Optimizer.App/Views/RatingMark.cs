@@ -65,7 +65,7 @@ public sealed class RatingMark : StackPanel
     {
         Orientation = Orientation.Horizontal;
         VerticalAlignment = VerticalAlignment.Center;
-        // Screen readers get the words from the row (AutomationProperties.Name, "Impact 2 of 5"); the parts are drawing.
+        // Screen readers get the words from the row (AutomationProperties.Name, "Impact: Noticeable (2 of 5)"); the parts are drawing.
         _word.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
         for (var i = 0; i < _bars.Length; i++)
         {

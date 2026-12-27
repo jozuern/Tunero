@@ -208,7 +208,7 @@
                                                v:ThemeBrush.Key="{Binding StatusBrushKey}" />
                                 <ui:TextBlock FontTypography="BodyStrong" Text="{Binding StatusText}" VerticalAlignment="Center" />
                                 <!-- The rows show the rating mark alone; here it stands next to its words, so the pane explains it.
-                                     The words name the number, so the bars go without the numeral ("Impact 1 of 5", not "1 Impact 1 of 5"). -->
+                                     The words name the number, so the bars go without the word ("Impact: Small (1 of 5)"). -->
                                 <v:RatingMark Value="{Binding Rating}" Disputed="{Binding IsDisputed}" KeepsPlace="False" ShowsWord="False" Margin="16,0,0,0" ToolTip="{Binding ImpactTooltip}"
                                               AutomationProperties.Name="{Binding ImpactText}" />
                                 <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding ImpactText}" Margin="12,0,0,0" VerticalAlignment="Center"
@@ -235,6 +235,9 @@
                                 <DataTemplate DataType="{x:Type vm:PowerSettingRow}">
                                     <v:PowerSettingView />
                                 </DataTemplate>
+                                <DataTemplate DataType="{x:Type vm:OwnNumber}">
+                                    <v:OwnNumberView />
+                                </DataTemplate>
                             </ContentControl.Resources>
                         </ContentControl>
                     </ScrollViewer>
@@ -249,7 +252,7 @@
                                    Command="{Binding DataContext.StopIgnoringCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
                     </WrapPanel>
                     <StackPanel DockPanel.Dock="Top" Margin="0,4,24,16" DataContext="{Binding SelectedItem}"
-                                Visibility="{Binding HasAction, Converter={StaticResource BoolToVisibility}}">
+                                Visibility="{Binding ShowsAction, Converter={StaticResource BoolToVisibility}}">
                         <!-- Filled only where it changes something; a button that leads to a place is a plain one, as on the row -->
                         <ui:Button Content="{Binding ActionText}" HorizontalAlignment="Left" MinWidth="120" IsEnabled="{Binding ActionEnabled}"
                                    Command="{Binding DataContext.RunActionCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">

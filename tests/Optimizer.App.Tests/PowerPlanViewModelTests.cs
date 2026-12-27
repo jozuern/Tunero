@@ -69,8 +69,8 @@ public sealed class PowerPlanViewModelTests : IDisposable
         var page = await Open(hidden: false);
         Assert.Equal(["Sleep", "Sleep after"], page.Rows.Select(r => r.RowName));
         page.ShowHidden = true;
-        Assert.Equal([Labels.Current.Get("en", "powerPlan.noGroup"), "Require a password on wakeup", "Processor power management", "Processor performance boost mode",
-            "Processor performance time check interval", "Threshold without stated values", "Sleep", "Sleep after"], page.Rows.Select(r => r.RowName));
+        Assert.Equal(["Processor power management", "Processor performance boost mode", "Processor performance time check interval", "Threshold without stated values",
+            "Sleep", "Sleep after", Labels.Current.Get("en", "powerPlan.noGroup"), "Require a password on wakeup"], page.Rows.Select(r => r.RowName));
         Assert.Equal("Enabled", Row(page, FakePowerSettings.Boost).MainsText);
         Assert.Equal("Aggressive", Row(page, FakePowerSettings.Boost).DefaultText);
         Assert.Equal("15 Milliseconds", Row(page, FakePowerSettings.CheckTime).MainsText);

@@ -132,7 +132,8 @@ public static class PowerSettings
                         new PowerValue(power.ReadDc(id, g.Id, s.Id), battery, reader.SetByPolicy(s.Id, battery: true)),
                         writers.GetValueOrDefault((g.Id, s.Id)) ?? [], Cautions.Where(c => c.Setting == s.Id).ToList());
                 }).ToList()))
-            .Where(g => g.Settings.Count > 0).ToList();
+            // powercfg starts with the settings outside every group: hidden and rarely of use, they come last here.
+            .Where(g => g.Settings.Count > 0).OrderBy(g => g.Id == PowerProbe.NoSubgroup).ToList();
         var name = power.Schemes().FirstOrDefault(s => s.Id == id).Name ?? "";
         return new PowerPlan(id, name, type, MadeBy(catalog, name), groups);
     }

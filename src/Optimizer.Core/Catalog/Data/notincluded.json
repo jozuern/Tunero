@@ -325,7 +325,7 @@
     {
       "id": "liveProcessRules",
       "doc": "Live process rules",
-      "title": { "en": "Live process rules (ProBalance, power plan per game)", "de": "Prozessregeln zur Laufzeit (ProBalance, Energieplan pro Spiel)" },
+      "title": { "en": "Live process rules (ProBalance, power plan per game)", "de": "Prozessregeln zur Laufzeit (ProBalance, Energiesparplan pro Spiel)" },
       "reason": {
         "en": "They need a program that watches everything in the background, and Tunero leaves nothing running. Use the start priorities under Startup, which Windows applies itself.",
         "de": "Sie brauchen ein Programm, das im Hintergrund alles überwacht, und Tunero lässt nichts laufen. Nutze die Startprioritäten unter Autostart, die Windows selbst anwendet."

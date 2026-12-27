@@ -39,8 +39,8 @@ public class PowerSettingsTests
         var plan = Read(fx, "de");
         Assert.Equal(("Balanced", FakePower.Balanced, null), (plan.Name, plan.Type, plan.MadeBy));
         Assert.Equal(["de"], fx.PowerSettings.Languages);
-        // The settings outside every group come first, under a name of our own: Windows has none.
-        Assert.Equal(Labels.Current.Get("de", "powerPlan.noGroup"), plan.Groups[0].Name);
+        // The settings outside every group come last, under a name of our own: Windows has none.
+        Assert.Equal(Labels.Current.Get("de", "powerPlan.noGroup"), plan.Groups[^1].Name);
         Assert.Equal(5, plan.Settings.Count());
 
         var boost = plan.Find(FakePowerSettings.Processor, FakePowerSettings.Boost)!;

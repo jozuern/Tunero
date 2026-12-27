@@ -8,6 +8,10 @@ public static class ImpactNames
 {
     public static string Of(int rating, bool disputed = false) => Loc.Instance[KeyOf(rating, disputed)];
 
+    /// <summary>The word with its number, where the impact stands in a line of text: "Impact: Small (1 of 5)".</summary>
+    public static string InWords(int rating, bool disputed = false) =>
+        rating <= 0 ? Loc.Instance["Impact_WordsNone"] : Loc.Instance.Format("Impact_Words", Of(rating, disputed), rating);
+
     internal static string KeyOf(int rating, bool disputed = false) => rating switch
     {
         <= 0 => "Impact_None",

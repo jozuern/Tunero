@@ -44,7 +44,7 @@ public sealed class FindingItemViewModel : InspectorItem
         // A rating of 0 says nothing the row does not say already, and next to "worth a look" it read as "not important".
         var rated = finding.Impact is > 0 && !finding.Critical && finding.Status is not (FindingStatus.Unsupported or FindingStatus.Unknown);
         Impact = rated ? Math.Clamp(finding.Impact!.Value, 0, 5) : null;
-        ImpactText = Impact is { } i ? Loc.Instance.Format("Impact_Short", i) : "";
+        ImpactText = Impact is { } i ? ImpactNames.InWords(i) : "";
         ImpactTooltip = Impact is { } j ? Loc.Instance.Format("Impact_TooltipGoal", labels.Get(lang, $"effect.{goal}"), j) : "";
         CriticalText = finding.Critical ? Loc.Instance["Impact_Critical"] : null;
         // "No FPS effect" and "Needed to start games" are not things a finding affects: they stand without "Affects:".
