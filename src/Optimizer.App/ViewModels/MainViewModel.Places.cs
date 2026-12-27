@@ -65,6 +65,8 @@ public sealed partial class MainViewModel
         _tableWanted = false;
         TweakTableChanged();
         Changes.ViewChanged();
+        Tools.ViewSwitched();
+        Games.ViewSwitched();
         // Risky changes are offered in the full view only.
         if (AllowRisky)
         {
@@ -219,12 +221,20 @@ public sealed partial class MainViewModel
 
     private bool _goingBack;
 
-    private bool CanGoBack() => _way.Count > 0;
+    private bool CanGoBack() => _way.Count > 0 || LeavesList;
+
+    /// <summary>A symptom's list that was opened from its tile: the first step back is to the tiles.</summary>
+    private bool LeavesList => CurrentPage == Page.Symptoms && Symptoms.FromTile;
 
     /// <summary>Alt+Left, the back button of the mouse and the one in the title bar: the section that was open before.</summary>
     [RelayCommand(CanExecute = nameof(CanGoBack))]
     private void GoBack()
     {
+        if (LeavesList)
+        {
+            Symptoms.Close();
+            return;
+        }
         var to = _way[^1];
         _way.RemoveAt(_way.Count - 1);
         _goingBack = true;

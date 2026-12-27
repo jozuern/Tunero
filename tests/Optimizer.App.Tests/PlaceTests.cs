@@ -302,7 +302,7 @@ public sealed class PlaceWindowTests(RealWindow real)
         fix.Focus();
         fix.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, fix));
         await Settle();
-        Assert.Equal((Page.Tools, Place.Fix), (fixture.Vm.CurrentPage, Marked(window)));
+        Assert.Equal((Page.Symptoms, Place.Fix), (fixture.Vm.CurrentPage, Marked(window)));
         Assert.Same(fix, Keyboard.FocusedElement);
         Assert.True(window.Area.PlaceTitle.IsVisible);
         Assert.Equal(PlaceRegistry.Of(Place.Fix).Name, window.Area.PlaceTitle.Text);

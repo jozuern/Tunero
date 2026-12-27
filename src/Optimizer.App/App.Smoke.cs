@@ -282,6 +282,13 @@ public partial class App
                     await SmokeViewAsync(window, page);
                 });
             }
+            if (page.Id == Page.Symptoms)
+                foreach (var symptom in vm.Symptoms.Groups.SelectMany(g => g.Tiles).Select(t => t.Id).ToList())
+                    await StepAsync($"symptom {symptom}", async () =>
+                    {
+                        vm.OpenSymptoms(symptom);
+                        await SmokeViewAsync(window, page);
+                    });
             foreach (var (kind, row) in RowsOfEachKind(vm, page.Id))
                 await StepAsync($"page {page.Id}, details of {kind}", async () =>
                 {
@@ -320,9 +327,9 @@ public partial class App
     {
         IEnumerable<InspectorItem?> rows = page switch
         {
-            Page.Overview => vm.Findings.Cast<InspectorItem?>().Concat(vm.IgnoredItems).Append(vm.GameAccess),
+            Page.Overview => vm.Findings.Cast<InspectorItem?>().Concat(vm.IgnoredItems),
             Page.Tweaks => vm.Tweaks,
-            Page.Games => vm.Games.DeviceTweaks.Concat(vm.Games.GpuTweaks),
+            Page.Games => vm.Games.DeviceTweaks.Concat(vm.Games.GpuTweaks).Append<InspectorItem?>(vm.GameAccess),
             Page.Tools => vm.Network.DnsOptions,
             Page.Health => vm.Health.AllRows,
             Page.Startup => vm.Startup.Tables.SelectMany(OneOfEachKind),

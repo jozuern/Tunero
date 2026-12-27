@@ -9,7 +9,8 @@ namespace Optimizer.App.Tests;
 /// <summary>
 /// What people type and the first result they get, one line per query: the words of players, of helpers and of people
 /// with an old PC, with typing errors, compounds, plurals and missing umlauts. A new keyword or entry that pushes one of
-/// them down shows here.
+/// them down shows here. A complaint ("no sound") leads to its list on "What do you notice?", which has the repair and what
+/// comes before it; the words for the repair itself ("restart sound") lead to its card.
 /// </summary>
 [Collection(nameof(ChangeGateCollection))]
 public sealed class SearchQueryTests : IDisposable
@@ -58,11 +59,18 @@ public sealed class SearchQueryTests : IDisposable
         en | my screen is stuck at 60hz | F1.refresh
         en | input lag | inputDelay
         en | high ping | highPing
-        en | no sound | Quick_AudioRestart
-        en | sound not working | Quick_AudioRestart
-        en | no internet | Net_Check
-        en | wifi not working | Net_Check
-        en | internet not working | Net_Check
+        en | no sound | noSound
+        en | sound not working | noSound
+        en | no internet | noInternet
+        en | wifi not working | noInternet
+        en | internet not working | noInternet
+        en | restart sound | Quick_AudioRestart
+        en | connection check | Net_Check
+        en | restart explorer | Quick_Explorer
+        en | repair windows update | Repair_Title
+        en | print queue | printer
+        en | what do you notice | Section_Symptoms
+        en | will my games start | gameWontStart
         en | slow wifi | F25.wifiBand
         en | driver update | Drv_Title
         en | nvidia driver update | Drv_Title
@@ -121,14 +129,14 @@ public sealed class SearchQueryTests : IDisposable
         en | black screen | crashes
         en | blue screen | crashes
         en | pc crashes | crashes
-        en | bluetooth not working | Quick_BluetoothRestart
-        en | taskbar frozen | Quick_Explorer
+        en | bluetooth not working | bluetooth
+        en | taskbar frozen | desktopStuck
         en | wrong clock | Quick_TimeSync
         en | text size | Settings_TextSize
         en | make text bigger | Settings_TextSize
         en | dark mode | personalize.darkMode
         en | update all apps | Apps_UpdateAll
-        en | windows update stuck | Repair_Title
+        en | windows update stuck | updateFails
         en | right click menu | explorer.classicContextMenu
         en | turn off mouse acceleration | input.mouseAccelOff
         en | disable game bar | gpu.gameDvrOff
@@ -167,7 +175,7 @@ public sealed class SearchQueryTests : IDisposable
         en | take ownership | not:takeOwnership
         en | undervolt | not:undervoltPresets
         en | registry cleaner | not:registryCleaning
-        en | blutooth | Quick_BluetoothRestart
+        en | blutooth | bluetooth
         en | telemtry | privacy.telemetryOff
         en | defender | not:securityOff
         en | defender exclusions | P.exclusions
@@ -198,13 +206,20 @@ public sealed class SearchQueryTests : IDisposable
         de | monitor läuft nur mit 60 hz | F1.refresh
         de | eingabeverzögerung | inputDelay
         de | hoher ping | highPing
-        de | kein ton | Quick_AudioRestart
-        de | ton geht nicht | Quick_AudioRestart
-        de | kopfhörer kein ton | Quick_AudioRestart
-        de | kein internet | Net_Check
-        de | internet geht nicht | Net_Check
+        de | kein ton | noSound
+        de | ton geht nicht | noSound
+        de | kopfhörer kein ton | noSound
+        de | kein internet | noInternet
+        de | internet geht nicht | noInternet
         de | keine internetverbindung | Net_Check
-        de | wlan geht nicht | Net_Check
+        de | wlan geht nicht | noInternet
+        de | ton neu starten | Quick_AudioRestart
+        de | verbindung prüfen | Net_Check
+        de | explorer neu starten | Quick_Explorer
+        de | windows update reparieren | Repair_Title
+        de | drucker druckt nicht | printer
+        de | was stört dich | Section_Symptoms
+        de | starten meine spiele | Access_Title
         de | wlan langsam | F25.wifiBand
         de | langsames wlan | F25.wifiBand
         de | treiber aktualisieren | Drv_Title
@@ -263,15 +278,15 @@ public sealed class SearchQueryTests : IDisposable
         de | schwarzer bildschirm | crashes
         de | bluescreen | crashes
         de | pc stürzt ab | crashes
-        de | bluetooth geht nicht | Quick_BluetoothRestart
-        de | taskleiste hängt | Quick_Explorer
+        de | bluetooth geht nicht | bluetooth
+        de | taskleiste hängt | desktopStuck
         de | uhr geht falsch | Quick_TimeSync
         de | textgröße | Settings_TextSize
         de | schrift größer | Settings_TextSize
         de | text größer machen | Settings_TextSize
         de | dunkelmodus | personalize.darkMode
         de | alle programme aktualisieren | Apps_UpdateAll
-        de | windows update hängt | Repair_Title
+        de | windows update hängt | updateFails
         de | rechtsklick menü | explorer.classicContextMenu
         de | mausbeschleunigung ausschalten | input.mouseAccelOff
         de | game bar deaktivieren | gpu.gameDvrOff
@@ -303,10 +318,10 @@ public sealed class SearchQueryTests : IDisposable
         de | auslagerungsdatei aus | not:pageFileOff
         de | sperrbildschirm aus | not:lockScreenOff
         de | hosts datei telemetrie | not:hostsTelemetry
-        de | blutooth | Quick_BluetoothRestart
+        de | blutooth | bluetooth
         de | mausbeschleungung | input.mouseAccelOff
         de | defender | not:securityOff
-        de | bildschirm flackert | gpu.mpoOff
+        de | bildschirm flackert | pictureFlickers
         de | spiele stürzen ab | crashes
         de | teams startet automatisch | Nav_Startup
         de | wie warm ist meine cpu | Sensors_Live

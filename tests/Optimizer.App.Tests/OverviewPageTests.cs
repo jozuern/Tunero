@@ -910,16 +910,16 @@ public sealed class OverviewPageTests : IDisposable
     /// </summary>
     [Theory]
     [InlineData("OverviewPage", 3)]
-    [InlineData("SymptomsView", 2)]
+    [InlineData("SymptomsPage", 6)]
     public void EveryListOfRowsKeepsTheFocus(string view, int count)
     {
         XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
         var lists = View(view).Descendants().Where(e => e.Name.LocalName == nameof(ItemList) && RowOf((string?)e.Attribute("ItemsSource")) is { } row
-            && (row.IsSubclassOf(typeof(InspectorItem)) || row == typeof(RecommendationLine) || row == typeof(TodoRow) || row == typeof(SymptomStepRow))).ToList();
+            && (row.IsSubclassOf(typeof(InspectorItem)) || row == typeof(RecommendationLine) || row == typeof(TodoRow) || row == typeof(SymptomStepRow) || row == typeof(SymptomResultRow) || row == typeof(SymptomChangeRow))).ToList();
         Assert.Equal(count, lists.Count);
         var kept = string.Concat(File.ReadLines(Path.Combine(RepoPaths.App, "Views", view + ".xaml.cs")).Where(l => l.Contains("RowFocus.Keep(", StringComparison.Ordinal)));
         Assert.All(lists, l => Assert.Matches($@"\b{(string?)l.Attribute(x + "Name") ?? "a name"}\b", kept));
-        Assert.Equal("symptom:Services", RowFocus.KeyOf(new SymptomStepRow(Wpf.Ui.Controls.SymbolRegular.Apps24, "Services", null, null!)));
+        Assert.Equal("symptom:closeApps", RowFocus.KeyOf(new SymptomStepRow("closeApps", Wpf.Ui.Controls.SymbolRegular.Apps24, "Close programs", null)));
     }
 
     /// <summary>

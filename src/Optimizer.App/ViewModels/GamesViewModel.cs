@@ -15,8 +15,14 @@ using Optimizer.Core.Tweaks;
 
 namespace Optimizer.App.ViewModels;
 
+/// <summary>The first row of the page: the settings for games, whether games start, the test and the head of the list. The page builds it from the window's data.</summary>
+public sealed class GamesTopRow
+{
+    public override string ToString() => Loc.Instance["Nav_Games"];
+}
+
 /// <summary>
-/// Games: is each installed game set up well (tab Games, a row per game), and the graphics driver's settings for all of them
+/// Games: whether games start and run well here, what helps them, and is each installed one set up well (tab Games), and the graphics driver's settings for all of them
 /// with the device interrupts (tab Graphics driver).
 /// </summary>
 public sealed partial class GamesViewModel(IPageHost owner, AppServices services, IDialogs dialogs) : PageViewModel(owner)
@@ -44,12 +50,20 @@ public sealed partial class GamesViewModel(IPageHost owner, AppServices services
 
     internal string BenchFolder { get; init; } = BenchmarkStore.DefaultFolder;
 
-    /// <summary>The games in view as <see cref="GameRow"/>, those with a warning first, then one <see cref="GameFeaturesRow"/>.</summary>
+    /// <summary>
+    /// What stands above the games (<see cref="GamesTopRow"/>), the games in view as <see cref="GameRow"/>, those with a warning
+    /// first, then one <see cref="GameFeaturesRow"/>. One list, so the page scrolls as a whole and still builds only the rows in view.
+    /// </summary>
     public ObservableCollection<object> Rows { get; } = [];
+
+    /// <summary>The set of settings for games on the Tweaks page, on the card that leads there.</summary>
+    public string SetTitle => TweakSet.Find(TweakSet.Games)!.TitleIn(Lang);
+    public string SetText => TweakSet.Find(TweakSet.Games)!.TextIn(Lang);
 
     /// <summary>Every game's row, also the ones the search hides.</summary>
     internal IReadOnlyList<GameRow> Games { get; private set; } = [];
 
+    private readonly GamesTopRow _top = new();
     private GameFeaturesRow? _features;
 
     /// <summary>Added since the last scan, which does not know them yet.</summary>
@@ -67,6 +81,9 @@ public sealed partial class GamesViewModel(IPageHost owner, AppServices services
     [ObservableProperty] private string _gameSearch = "";
     [ObservableProperty] private bool _gameSearchVisible;
     [ObservableProperty] private bool _gamesNoMatch;
+
+    /// <summary>The guided test; the window gives it, because it needs the benchmark of the page Measure.</summary>
+    public BeforeAfterViewModel? BeforeAfter { get; internal set; }
 
     /// <summary>The row the page scrolls to and gives the focus: a game that was just added.</summary>
     [ObservableProperty] private GameRow? _shownRow;
@@ -103,8 +120,21 @@ public sealed partial class GamesViewModel(IPageHost owner, AppServices services
         if (WasLoaded) BuildRows();
     }
 
+    /// <summary>The simple or the full view was chosen.</summary>
+    internal void ViewSwitched()
+    {
+        if (!WasLoaded) return;
+        BuildAccess();
+        BeforeAfter?.Refresh();
+    }
+
     private void BuildRows()
     {
+        // In the language of this moment.
+        OnPropertyChanged(nameof(SetTitle));
+        OnPropertyChanged(nameof(SetText));
+        BuildAccess();
+        BeforeAfter?.Refresh();
         BuildGames();
         var lang = Lang;
         DeviceTweaks.Clear();
@@ -161,7 +191,7 @@ public sealed partial class GamesViewModel(IPageHost owner, AppServices services
         var shown = Games.Where(g => q.Length == 0 || g.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase)).ToList<object>();
         GamesNoMatch = Games.Count > 0 && shown.Count == 0;
         // Changed in place: an open row stays open and keeps the focus.
-        ActivityList.Sync(Rows, [.. shown, _features]);
+        ActivityList.Sync(Rows, [_top, .. shown, _features]);
     }
 
     internal static string? SummaryOf(int games, int warnings) => games switch
@@ -196,8 +226,9 @@ public sealed partial class GamesViewModel(IPageHost owner, AppServices services
     private string? WarningOf(InstalledGame game)
     {
         if (Owner.Profile is not { } p) return null;
-        if (SignatureOf(CatalogData.Current.Games.Get(game.CatalogId)) is { } antiCheat
-            && antiCheat.Required.Where(part => GameAccessCheck.PartState(p.Firmware, part) == TriState.No).Select(part => $"@part.{part}").ToList() is { Count: > 0 } missing)
+        var known = CatalogData.Current.Games.Get(game.CatalogId);
+        if (SignatureOf(known) is { } antiCheat
+            && antiCheat.Required.Union(known!.Needs).Where(part => GameAccessCheck.PartState(p.Firmware, part) == TriState.No).Select(part => $"@part.{part}").ToList() is { Count: > 0 } missing)
             return Loc.Instance.Format("Games_WarnAntiCheat", antiCheat.Name, Labels.Current.Value(Lang, Labels.PartList(missing)));
         if (GpuPreferences.Matter(p) && GpuPreferences.Readable(game) && GpuPreferences.Of(services.Context.Registry, game) == GpuChoice.PowerSaving)
             return Loc.Instance["Games_WarnPowerSaving"];
@@ -316,7 +347,7 @@ public sealed partial class GamesViewModel(IPageHost owner, AppServices services
 
     internal void Remove(GameRow row)
     {
-        var at = Rows.IndexOf(row);
+        var at = Rows.OfType<GameRow>().ToList().IndexOf(row);
         Settings.AddedGames = [.. Settings.AddedGames.Where(p => !string.Equals(p, row.Game.Executable, StringComparison.OrdinalIgnoreCase))];
         SaveSettings();
         BuildGames();

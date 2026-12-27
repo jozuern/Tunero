@@ -24,8 +24,6 @@
   <data name="Scan_StillReadingDetails" xml:space="preserve"><value>Dieser Teil des PCs hat noch nicht geantwortet. Das Ergebnis erscheint hier von selbst, du musst nicht neu scannen.</value></data>
   <data name="Scan_LateAnnounce" xml:space="preserve"><value>Jetzt gelesen: {0}. {1}</value></data>
   <data name="Scan_Again" xml:space="preserve"><value>Erneut scannen</value></data>
-  <data name="Dash_GameAccess" xml:space="preserve"><value>Spielzugang</value></data>
-  <data name="Dash_GameAccessHint" xml:space="preserve"><value>Sicherheitsfunktionen, die strenge Anti-Cheats von Spielen wie Valorant, FACEIT oder Call of Duty vor dem Spielstart prüfen. Fehlt eine, starten diese Spiele womöglich nicht.</value></data>
   <data name="Advisor_Title" xml:space="preserve"><value>Das änderst du selbst</value></data>
   <data name="Advisor_Hint" xml:space="preserve"><value>Tunero findet diese Probleme, beheben kannst du sie in Windows, im BIOS oder an der Hardware. Bei jedem stehen die Schritte dabei.</value></data>
   <data name="Hw_Title" xml:space="preserve"><value>Systeminfo</value></data>
@@ -1040,9 +1038,6 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Mit den Apps werd
   </data>
   <data name="Tools_Title" xml:space="preserve">
     <value>Problem lösen</value>
-  </data>
-  <data name="Tools_Hint" xml:space="preserve">
-    <value>Hilfe, wenn etwas nicht mehr geht. Ein PC, der gut läuft, braucht nichts davon.</value>
   </data>
   <data name="Tools_TabNetwork" xml:space="preserve">
     <value>Netzwerk</value>
@@ -2929,22 +2924,15 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Bios_TitleOne" xml:space="preserve"><value>Für deinen nächsten Besuch im BIOS: 1 Einstellung</value></data>
   <data name="Bios_TitleLater" xml:space="preserve"><value>Bevor du im BIOS etwas änderst</value></data>
   <data name="Bios_Hint" xml:space="preserve"><value>Alles, was die Ergebnisse auf dieser Seite dort brauchen, auf einmal. Kopiere die Liste oder fotografiere sie: Im BIOS siehst du Tunero nicht.</value></data>
-  <data name="Bios_OptionalTitle" xml:space="preserve"><value>{0} (optional)</value></data>
   <data name="Bios_Copy" xml:space="preserve"><value>Liste kopieren</value></data>
   <data name="Bios_Copied" xml:space="preserve"><value>Liste kopiert.</value></data>
-  <data name="Symptom_Title" xml:space="preserve"><value>Stört dich etwas am PC?</value></data>
-  <data name="Symptom_Hint" xml:space="preserve"><value>Wähle, was passt. Du bekommst die Prüfungen, Tests und Einstellungen, die damit zu tun haben. Die Ursache kennt Tunero damit noch nicht.</value></data>
-  <data name="Symptom_None" xml:space="preserve"><value>Wähle, was dir auffällt</value></data>
-  <data name="Symptom_Results" xml:space="preserve"><value>Ergebnisse auf diesem PC, die damit zu tun haben: {0}</value></data>
-  <data name="Symptom_ResultsOne" xml:space="preserve"><value>Ein Ergebnis auf diesem PC hat damit zu tun</value></data>
-  <data name="Symptom_NoResults" xml:space="preserve"><value>Die Prüfungen dazu haben auf diesem PC nichts gefunden</value></data>
-  <data name="Symptom_NoResultsRead" xml:space="preserve"><value>Die Prüfungen dazu, die Tunero auslesen konnte, haben auf diesem PC nichts gefunden</value></data>
-  <data name="Symptom_NoneRead" xml:space="preserve"><value>Die Prüfungen dazu konnte Tunero auf diesem PC nicht auslesen</value></data>
-  <data name="Symptom_NoneYet" xml:space="preserve"><value>Die Ergebnisse dazu werden noch gelesen</value></data>
-  <data name="Symptom_NoResultsYet" xml:space="preserve"><value>Die Prüfungen dazu haben auf diesem PC bisher nichts gefunden</value></data>
+  <data name="Symptom_NoResults" xml:space="preserve"><value>Die Prüfungen dazu haben auf diesem PC nichts gefunden.</value></data>
+  <data name="Symptom_NoResultsRead" xml:space="preserve"><value>Die Prüfungen dazu, die Tunero auslesen konnte, haben auf diesem PC nichts gefunden.</value></data>
+  <data name="Symptom_NoneRead" xml:space="preserve"><value>Die Prüfungen dazu konnte Tunero auf diesem PC nicht auslesen.</value></data>
+  <data name="Symptom_NoneYet" xml:space="preserve"><value>Die Ergebnisse dazu werden noch gelesen.</value></data>
+  <data name="Symptom_NoResultsYet" xml:space="preserve"><value>Die Prüfungen dazu haben auf diesem PC bisher nichts gefunden.</value></data>
   <data name="Symptom_Passed" xml:space="preserve"><value>Prüfungen ohne Befund: {0}</value></data>
   <data name="Symptom_Unread" xml:space="preserve"><value>Nicht prüfbar: {0}</value></data>
-  <data name="Symptom_Steps" xml:space="preserve"><value>Messen, öffnen oder ändern</value></data>
   <data name="Symptom_MoreTweaks" xml:space="preserve"><value>Weitere Tweaks: {0}</value></data>
   <data name="Symptom_LaptopOnly" xml:space="preserve"><value>Das gibt es nur für Laptops.</value></data>
   <data name="Debloat_RowReinstall" xml:space="preserve"><value>Lässt sich aus dem Microsoft Store wieder installieren.</value></data>
@@ -4158,4 +4146,205 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Start_MakerHelp" xml:space="preserve"><value>Einen Blick wert: Windows kennt den Hersteller dieser Programme nicht. Das ist bei vielen kleinen Tools so.</value></data>
   <data name="Start_NothingStarts" xml:space="preserve"><value>Kein Programm startet von selbst, wenn du dich anmeldest.</value></data>
   <data name="Start_Empty" xml:space="preserve"><value>Hier wurde nichts gefunden.</value></data>
+  <data name="Section_Symptoms" xml:space="preserve"><value>Was stört dich?</value></data>
+  <data name="Section_SymptomsHint" xml:space="preserve"><value>Wähle, was dich stört. Tunero zeigt dir, was helfen kann.</value></data>
+  <data name="Symptom_Back" xml:space="preserve"><value>Alle Probleme</value></data>
+  <data name="Symptom_Honest" xml:space="preserve"><value>Die Ursache kennt Tunero nicht. Geh von oben nach unten vor und hör auf, sobald es weg ist.</value></data>
+  <data name="Symptom_TileFound" xml:space="preserve"><value>Auf diesem PC gefunden: {0}</value></data>
+  <data name="Symptom_Found" xml:space="preserve"><value>Auf diesem PC schon gefunden</value></data>
+  <data name="Symptom_FoundHint" xml:space="preserve"><value>Das hat der letzte Scan gefunden. Fang hier an.</value></data>
+  <data name="Symptom_First" xml:space="preserve"><value>Das zuerst</value></data>
+  <data name="Symptom_FirstHint" xml:space="preserve"><value>Das kostet nichts und geht gleich.</value></data>
+  <data name="Symptom_Change" xml:space="preserve"><value>Das kann Tunero ändern</value></data>
+  <data name="Symptom_ChangeHint" xml:space="preserve"><value>Hake an, was du willst. Du kannst alles wieder rückgängig machen.</value></data>
+  <data name="Symptom_Measure" xml:space="preserve"><value>Messen oder genauer hinsehen</value></data>
+  <data name="Symptom_MeasureHint" xml:space="preserve"><value>Wenn es noch da ist: Finde mehr darüber heraus.</value></data>
+  <data name="Symptom_Later" xml:space="preserve"><value>Kostet Zeit oder Geld</value></data>
+  <data name="Symptom_LaterHint" xml:space="preserve"><value>Erst, wenn alles darüber nicht geholfen hat.</value></data>
+  <data name="Symptom_PartName" xml:space="preserve"><value>{0}. {1}</value></data>
+  <data name="Symptom_Open" xml:space="preserve"><value>Öffnen</value></data>
+  <data name="Symptom_ButtonName" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Symptom_Look" xml:space="preserve"><value>Erst ansehen</value></data>
+  <data name="Symptom_Alone" xml:space="preserve"><value>Hier fragt Tunero noch einmal nach, bevor es etwas ändert.</value></data>
+  <data name="Symptom_ApplyOne" xml:space="preserve"><value>1 Einstellung ändern</value></data>
+  <data name="Symptom_ApplyMany" xml:space="preserve"><value>{0} Einstellungen ändern</value></data>
+  <data name="Symptom_ApplyNone" xml:space="preserve"><value>Einstellungen ändern</value></data>
+  <data name="Symptom_ApplyIntro" xml:space="preserve"><value>Was du für dieses Problem angehakt hast.</value></data>
+  <data name="Symptom_On" xml:space="preserve"><value>Geändert</value></data>
+  <data name="Symptom_OnRestart" xml:space="preserve"><value>Geändert. Es wirkt nach einem Neustart.</value></data>
+  <data name="Symptom_OnSignOut" xml:space="preserve"><value>Geändert. Es wirkt, wenn du dich ab- und wieder anmeldest.</value></data>
+  <data name="Symptom_RepairDone" xml:space="preserve"><value>Erledigt. Ist es noch da, mach mit dem nächsten Schritt weiter.</value></data>
+  <data name="Quick_PrintRestart" xml:space="preserve"><value>Druckwarteschlange neu starten</value></data>
+  <data name="Quick_PrintRestartHint" xml:space="preserve"><value>Startet den Dienst Druckwarteschlange neu. Hilft, wenn Druckaufträge warten und nichts herauskommt. Die wartenden Aufträge bleiben in der Warteschlange.</value></data>
+  <data name="Quick_PrintRestartAction" xml:space="preserve"><value>Neu starten</value></data>
+  <data name="Quick_PrintRestartDone" xml:space="preserve"><value>Druckwarteschlange neu gestartet.</value></data>
+  <data name="Quick_ExplorerPlain" xml:space="preserve"><value>Taskleiste und Startmenü neu starten</value></data>
+  <data name="Quick_ExplorerPlainHint" xml:space="preserve"><value>Hilft, wenn die Taskleiste oder das Startmenü hängt.</value></data>
+  <data name="Quick_ExplorerEffect" xml:space="preserve"><value>Dauert ein paar Sekunden. Offene Ordner schließen sich und kommen wieder, laufendes Kopieren darin bricht ab. Andere Programme laufen weiter.</value></data>
+  <data name="Quick_IconCachePlain" xml:space="preserve"><value>Falsche oder leere Symbole reparieren</value></data>
+  <data name="Quick_IconCachePlainHint" xml:space="preserve"><value>Hilft, wenn Symbole auf dem Desktop oder in der Taskleiste leer oder falsch sind.</value></data>
+  <data name="Quick_IconCacheEffect" xml:space="preserve"><value>Dauert ein paar Sekunden. Offene Ordner schließen sich und kommen wieder, laufendes Kopieren darin bricht ab. Andere Programme laufen weiter.</value></data>
+  <data name="Quick_AudioRestartPlain" xml:space="preserve"><value>Ton neu starten</value></data>
+  <data name="Quick_AudioRestartPlainHint" xml:space="preserve"><value>Hilft, wenn nach einem Wechsel der Kopfhörer oder Lautsprecher kein Ton mehr kommt.</value></data>
+  <data name="Quick_AudioRestartEffect" xml:space="preserve"><value>Dauert ein paar Sekunden. Programme bleiben offen, aber eines, das gerade Ton abspielt, braucht vielleicht einen Neustart.</value></data>
+  <data name="Quick_PrintRestartPlain" xml:space="preserve"><value>Drucken neu starten</value></data>
+  <data name="Quick_PrintRestartPlainHint" xml:space="preserve"><value>Hilft, wenn Druckaufträge warten und nichts herauskommt.</value></data>
+  <data name="Quick_PrintRestartEffect" xml:space="preserve"><value>Dauert ein paar Sekunden. Programme bleiben offen, und wartende Druckaufträge bleiben erhalten.</value></data>
+  <data name="Quick_BluetoothRestartPlainHint" xml:space="preserve"><value>Hilft, wenn Kopfhörer oder Controller sich nicht mehr verbinden.</value></data>
+  <data name="Quick_BluetoothRestartEffect" xml:space="preserve"><value>Dauert ein paar Sekunden. Programme bleiben offen; verbundene Geräte können kurz ausfallen.</value></data>
+  <data name="Quick_SearchRestartPlain" xml:space="preserve"><value>Suche neu starten</value></data>
+  <data name="Quick_SearchRestartPlainHint" xml:space="preserve"><value>Hilft, wenn die Suche nichts findet oder hängt.</value></data>
+  <data name="Quick_SearchRestartEffect" xml:space="preserve"><value>Dauert ein paar Sekunden. Programme bleiben offen.</value></data>
+  <data name="Quick_GraphicsRestartPlain" xml:space="preserve"><value>Bildausgabe neu starten</value></data>
+  <data name="Quick_GraphicsRestartPlainHint" xml:space="preserve"><value>Hilft, wenn das Bild schwarz wurde oder Windows meldet, dass der Grafiktreiber nicht mehr reagiert.</value></data>
+  <data name="Quick_GraphicsRestartEffect" xml:space="preserve"><value>Dauert ein paar Sekunden, und der Bildschirm wird dunkel. Spiele und Videoprogramme können abstürzen: Schließe sie vorher.</value></data>
+  <data name="Quick_TimeSyncPlain" xml:space="preserve"><value>Uhrzeit korrigieren</value></data>
+  <data name="Quick_TimeSyncPlainHint" xml:space="preserve"><value>Mit einer falschen Uhrzeit können Anmeldungen und Websites scheitern.</value></data>
+  <data name="Quick_TimeSyncEffect" xml:space="preserve"><value>Dauert ein paar Sekunden. Programme bleiben offen.</value></data>
+  <data name="Quick_PerfCountersPlain" xml:space="preserve"><value>Fehlende Werte im Task-Manager reparieren</value></data>
+  <data name="Quick_PerfCountersEffect" xml:space="preserve"><value>Dauert einen Moment. Programme bleiben offen.</value></data>
+  <data name="Quick_DiskScanPlain" xml:space="preserve"><value>Laufwerk auf Fehler prüfen</value></data>
+  <data name="Quick_DiskScanPlainHint" xml:space="preserve"><value>Sucht Fehler auf dem Laufwerk, auf dem Windows ist.</value></data>
+  <data name="Quick_RecoveryEnablePlain" xml:space="preserve"><value>Reparaturwerkzeuge von Windows einschalten</value></data>
+  <data name="Quick_RecoveryEnablePlainHint" xml:space="preserve"><value>Windows braucht sie, wenn es nicht mehr startet, und um den PC zurückzusetzen.</value></data>
+  <data name="Quick_RecoveryEnableEffect" xml:space="preserve"><value>Dauert einen Moment. Programme bleiben offen.</value></data>
+  <data name="Quick_DefenderUpdatePlain" xml:space="preserve"><value>Virenschutz aktualisieren</value></data>
+  <data name="Quick_DefenderUpdatePlainHint" xml:space="preserve"><value>Lädt, was Microsoft Defender braucht, um neueste Schadprogramme zu erkennen.</value></data>
+  <data name="Quick_DefenderUpdateEffect" xml:space="preserve"><value>Wie lange es dauert, hängt von deiner Internetverbindung ab. Programme bleiben offen.</value></data>
+  <data name="Quick_WingetSourceResetPlain" xml:space="preserve"><value>Liste der installierbaren Apps reparieren</value></data>
+  <data name="Quick_WingetSourceResetEffect" xml:space="preserve"><value>Dauert einen Moment. Programme bleiben offen.</value></data>
+  <data name="Quick_AdvancedStartupPlain" xml:space="preserve"><value>Ins Reparaturmenü neu starten</value></data>
+  <data name="Quick_AdvancedStartupPlainHint" xml:space="preserve"><value>Für den abgesicherten Modus und die Reparaturwerkzeuge von Windows.</value></data>
+  <data name="Quick_AdvancedStartupEffect" xml:space="preserve"><value>Der PC startet sofort neu und schließt alle Programme. Speichere vorher deine Arbeit.</value></data>
+  <data name="Quick_BiosRestartPlainHint" xml:space="preserve"><value>Öffnet die Einstellungen des Mainboards. Du musst keine Taste im richtigen Moment drücken.</value></data>
+  <data name="Quick_BiosRestartEffect" xml:space="preserve"><value>Der PC startet sofort neu und schließt alle Programme. Speichere vorher deine Arbeit.</value></data>
+  <data name="Quick_DnsPlain" xml:space="preserve"><value>Adressen von Websites neu nachschlagen</value></data>
+  <data name="Quick_DnsPlainHint" xml:space="preserve"><value>Hilft, wenn eine Website oder ein Spielserver umgezogen ist und sich nicht mehr öffnet.</value></data>
+  <data name="Quick_DnsEffect" xml:space="preserve"><value>Dauert einen Moment. Programme bleiben offen.</value></data>
+  <data name="Quick_IpRenewPlain" xml:space="preserve"><value>Neue Adresse vom Router holen</value></data>
+  <data name="Quick_IpRenewPlainHint" xml:space="preserve"><value>Hilft, wenn das Internet nach einem Neustart des Routers wegbleibt.</value></data>
+  <data name="Quick_IpRenewEffect" xml:space="preserve"><value>Die Verbindung ist ein paar Sekunden weg. Programme bleiben offen, aber Downloads und Onlinespiele verlieren sie.</value></data>
+  <data name="Quick_WinsockPlain" xml:space="preserve"><value>Netzwerkteile von Windows zurücksetzen</value></data>
+  <data name="Quick_WinsockPlainHint" xml:space="preserve"><value>Hilft, wenn ein Netzwerkzusatz die Verbindung stört, zum Beispiel der eines VPNs.</value></data>
+  <data name="Quick_WinsockEffect" xml:space="preserve"><value>Dauert einen Moment. Danach braucht der PC einen Neustart, und manche VPN- oder Sicherheitsprogramme musst du vielleicht neu installieren.</value></data>
+  <data name="Quick_TcpIpResetPlain" xml:space="preserve"><value>Interneteinstellungen von Windows zurücksetzen</value></data>
+  <data name="Quick_TcpIpResetPlainHint" xml:space="preserve"><value>Hilft, wenn eine neue Adresse vom Router nicht gereicht hat.</value></data>
+  <data name="Quick_TcpIpResetEffect" xml:space="preserve"><value>Dauert einen Moment. Danach braucht der PC einen Neustart, und eine feste IP-Adresse musst du vielleicht neu eintragen.</value></data>
+  <data name="Health_SystemFilesPlain" xml:space="preserve"><value>Beschädigte Dateien von Windows reparieren</value></data>
+  <data name="Health_SystemFilesPlainHint" xml:space="preserve"><value>Windows prüft seine eigenen Dateien und ersetzt beschädigte.</value></data>
+  <data name="Repair_TitlePlain" xml:space="preserve"><value>Windows-Updates reparieren</value></data>
+  <data name="Repair_TitlePlainHint" xml:space="preserve"><value>Hilft, wenn Updates immer wieder fehlschlagen. Windows lädt sie danach neu herunter.</value></data>
+  <data name="Repair_TitleEffect" xml:space="preserve"><value>Dauert einen Moment. Starte danach den PC neu. Programme bleiben offen.</value></data>
+  <data name="Symptom_MadeOne" xml:space="preserve"><value>1 Einstellung ist für dieses Problem geändert. Hat es nicht geholfen, mach sie rückgängig.</value></data>
+  <data name="Symptom_MadeMany" xml:space="preserve"><value>{0} Einstellungen sind für dieses Problem geändert. Hat es nicht geholfen, mach sie rückgängig.</value></data>
+  <data name="Access_Title" xml:space="preserve"><value>Starten meine Spiele?</value></data>
+  <data name="Access_Hint" xml:space="preserve"><value>Was Valorant, FACEIT und ähnliche Spiele vor dem Start prüfen.</value></data>
+  <data name="Symptom_UndoAll" xml:space="preserve"><value>Diese rückgängig machen</value></data>
+  <data name="Quick_DiskScanEffect" xml:space="preserve"><value>Kann mehrere Minuten dauern. Du kannst währenddessen weiterarbeiten.</value></data>
+  <data name="Health_SystemFilesEffect" xml:space="preserve"><value>Kann mehrere Minuten dauern, bei laufenden Windows-Updates auch länger. Du kannst währenddessen weiterarbeiten.</value></data>
+  <data name="Quick_DnsPlainAction" xml:space="preserve"><value>Neu nachschlagen</value></data>
+  <data name="Quick_IpRenewPlainAction" xml:space="preserve"><value>Adresse holen</value></data>
+  <data name="Quick_TimeSyncPlainAction" xml:space="preserve"><value>Korrigieren</value></data>
+  <data name="Quick_IconCachePlainAction" xml:space="preserve"><value>Reparieren</value></data>
+  <data name="Quick_PerfCountersPlainAction" xml:space="preserve"><value>Reparieren</value></data>
+  <data name="Quick_WingetSourceResetPlainAction" xml:space="preserve"><value>Reparieren</value></data>
+  <data name="Health_SfcPlain" xml:space="preserve"><value>Prüfen und reparieren</value></data>
+  <data name="Health_DismRestorePlain" xml:space="preserve"><value>Mit neuen Dateien reparieren</value></data>
+  <data name="Health_SystemFilesPlainMore" xml:space="preserve"><value>Windows prüft seine eigenen Dateien und ersetzt beschädigte. Wenn es meldet, dass es nicht alles reparieren konnte, repariere mit neuen Dateien und prüfe danach noch einmal.</value></data>
+  <data name="Quick_GroupReset" xml:space="preserve"><value>Etwas zurücksetzen</value></data>
+  <data name="Quick_GroupResetHint" xml:space="preserve"><value>Diese ersetzen Einstellungen, die ein Programm oder du vielleicht gemacht haben. Probier zuerst die darüber.</value></data>
+  <data name="Quick_GroupMenu" xml:space="preserve"><value>In ein Menü neu starten</value></data>
+  <data name="Quick_MoreRepairs" xml:space="preserve"><value>Es gibt noch {0} weitere Reparaturen. Sie setzen etwas zurück und stehen deshalb in der vollständigen Ansicht.</value></data>
+  <data name="Quick_PerfCountersPlainHint" xml:space="preserve"><value>Hilft, wenn der Task-Manager oder ein Benchmark keine Werte zeigt.</value></data>
+  <data name="Quick_WingetSourceResetPlainHint" xml:space="preserve"><value>Hilft, wenn Tunero die Liste der Updates und neuen Apps nicht laden kann. Selbst hinzugefügte Quellen werden entfernt.</value></data>
+  <data name="Access_Scanning" xml:space="preserve"><value>Die Antwort steht hier, sobald der Scan fertig ist.</value></data>
+  <data name="Access_AllReady" xml:space="preserve"><value>Dieser PC erfüllt, was sie alle verlangen.</value></data>
+  <data name="Access_Unsure" xml:space="preserve"><value>Windows hat nicht alles gemeldet, deshalb ist nicht jede Antwort sicher.</value></data>
+  <data name="Access_ForGames" xml:space="preserve"><value>Für {0}</value></data>
+  <data name="Access_ForFaceit" xml:space="preserve"><value>Für Matches auf FACEIT</value></data>
+  <data name="Access_OnThisPc" xml:space="preserve"><value>Auf diesem PC</value></data>
+  <data name="Access_WindowsOld" xml:space="preserve"><value>Nicht bereit, braucht ein neueres Windows</value></data>
+  <data name="Access_GameNeeds" xml:space="preserve"><value>Nicht bereit für {0}, es fehlt: {1}</value></data>
+  <data name="Access_ShowHow" xml:space="preserve"><value>So geht es</value></data>
+  <data name="Access_ButtonName" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Access_Limit" xml:space="preserve"><value>Geprüft werden Secure Boot, TPM 2.0, Virtualisierung und die Windows-Version. Ein Spiel kann trotzdem aus anderen Gründen nicht starten.</value></data>
+  <data name="Access_Details" xml:space="preserve"><value>Alle Werte und Schritte</value></data>
+  <data name="Access_Source" xml:space="preserve"><value>Quelle: {0}, gelesen am {1}</value></data>
+  <data name="Games_ListTitle" xml:space="preserve"><value>Deine Spiele</value></data>
+  <data name="Access_StepsOne" xml:space="preserve"><value>Bei einem von diesen {0} fehlt auf diesem PC noch ein Schritt.</value></data>
+  <data name="Access_Steps" xml:space="preserve"><value>Bei {1} von diesen {0} fehlt auf diesem PC noch ein Schritt.</value></data>
+  <data name="Access_PawnIo" xml:space="preserve"><value>Nicht bereit, startet nicht neben dem Treiber PawnIO {0}</value></data>
+  <data name="Access_Sometimes" xml:space="preserve"><value>Manche Spiele, Modi oder Konten verlangen außerdem: {0}</value></data>
+  <data name="Access_StackNote" xml:space="preserve"><value>Das ist ein Schutz von Windows: Schalte ihn nur aus, um eins dieser Spiele zu spielen. Den Schalter findest du in Windows-Sicherheit unter Gerätesicherheit, Details zur Kernisolierung. Danach startest du neu.</value></data>
+  <data name="Access_BoardBios" xml:space="preserve"><value>Manche Mainboards dieses Herstellers sind gesperrt, bis ihr BIOS aktualisiert ist.</value></data>
+  <data name="Trial_Title" xml:space="preserve"><value>Vorher und nachher</value></data>
+  <data name="Trial_Hint" xml:space="preserve"><value>Finde heraus, ob eine Änderung dein Spiel schneller macht.</value></data>
+  <data name="Trial_About" xml:space="preserve"><value>Tunero misst dein Spiel, ändert, was du auswählst, misst noch einmal und vergleicht. Danach lässt du es so oder nimmst es zurück. Das dauert etwa 10 Minuten.</value></data>
+  <data name="Trial_Start" xml:space="preserve"><value>Test starten</value></data>
+  <data name="Trial_Setup" xml:space="preserve"><value>Was willst du testen?</value></data>
+  <data name="Trial_SetupText" xml:space="preserve"><value>Starte zuerst dein Spiel und geh an eine Stelle, die du jedes Mal gleich spielen kannst.</value></data>
+  <data name="Trial_NotRunning" xml:space="preserve"><value>Dieses Spiel läuft nicht. Starte es und versuch es dann noch einmal.</value></data>
+  <data name="Trial_NoGame" xml:space="preserve"><value>Tunero sieht kein laufendes Spiel. Starte eines, dann erscheint es hier.</value></data>
+  <data name="Trial_What" xml:space="preserve"><value>Was Tunero ändert</value></data>
+  <data name="Trial_WhatHint" xml:space="preserve"><value>Diese brauchen keinen Neustart des PCs und können sich in den FPS zeigen.</value></data>
+  <data name="Trial_On" xml:space="preserve"><value>Etwas einschalten</value></data>
+  <data name="Trial_Off" xml:space="preserve"><value>Etwas wieder ausschalten, das Tunero eingeschaltet hat</value></data>
+  <data name="Trial_Nothing" xml:space="preserve"><value>Hier gibt es keine Änderung mehr, die dieser Test beurteilen kann. Für einen neuen Treiber oder eine Einstellung im Spiel nimm den Benchmark.</value></data>
+  <data name="Trial_More" xml:space="preserve"><value>Weitere in der vollständigen Ansicht: {0}. Bisher zeigt nichts, dass sie Spielen helfen.</value></data>
+  <data name="Trial_Runs" xml:space="preserve"><value>Tunero misst dann dreimal {0} Sekunden lang. Spiel jedes Mal dieselbe Stelle auf dieselbe Weise.</value></data>
+  <data name="Trial_Measure" xml:space="preserve"><value>Jetzt messen</value></data>
+  <data name="Trial_ByHand" xml:space="preserve"><value>Einen Treiber oder eine Einstellung im Spiel testen</value></data>
+  <data name="Trial_Before" xml:space="preserve"><value>Messung vor der Änderung</value></data>
+  <data name="Trial_Run" xml:space="preserve"><value>Durchlauf {0} von {1}</value></data>
+  <data name="Trial_GoBack" xml:space="preserve"><value>Geh jetzt zurück ins Spiel. Der erste Durchlauf startet in {0} s.</value></data>
+  <data name="Trial_GoBackTones" xml:space="preserve"><value>Geh jetzt zurück ins Spiel. Der erste Durchlauf startet in {0} s. Ein Ton: Ein Durchlauf beginnt. Zwei Töne: Komm zurück.</value></data>
+  <data name="Trial_Next" xml:space="preserve"><value>Bleib im Spiel. Der nächste Durchlauf startet in {0} s.</value></data>
+  <data name="Trial_Stop" xml:space="preserve"><value>Test abbrechen</value></data>
+  <data name="Trial_Again" xml:space="preserve"><value>Noch einmal versuchen</value></data>
+  <data name="Trial_ChangeOn" xml:space="preserve"><value>Jetzt einschalten</value></data>
+  <data name="Trial_ChangeOff" xml:space="preserve"><value>Jetzt ausschalten</value></data>
+  <data name="Trial_Measured" xml:space="preserve"><value>Vor der Änderung lief dein Spiel im Schnitt mit {0}.</value></data>
+  <data name="Trial_WillOn" xml:space="preserve"><value>Tunero schaltet ein</value></data>
+  <data name="Trial_WillOff" xml:space="preserve"><value>Tunero schaltet wieder aus</value></data>
+  <data name="Trial_DoOn" xml:space="preserve"><value>Einschalten</value></data>
+  <data name="Trial_DoOff" xml:space="preserve"><value>Ausschalten</value></data>
+  <data name="Trial_ApplyIntro" xml:space="preserve"><value>Für den Test. Danach entscheidest du, ob es so bleibt.</value></data>
+  <data name="Trial_ApplyBack" xml:space="preserve"><value>Schaltet wieder ein, was der Test ausgeschaltet hat.</value></data>
+  <data name="Trial_NotChanged" xml:space="preserve"><value>Es wurde noch nichts geändert, also gibt es nichts zu vergleichen.</value></data>
+  <data name="Trial_After" xml:space="preserve"><value>Nach der Änderung messen</value></data>
+  <data name="Trial_ReadyText" xml:space="preserve"><value>Starte das Spiel neu, denn manche Einstellungen liest es nur beim Start. Geh dann an dieselbe Stelle wie vorher.</value></data>
+  <data name="Trial_IsOn" xml:space="preserve"><value>Für den Test eingeschaltet</value></data>
+  <data name="Trial_IsOff" xml:space="preserve"><value>Für den Test ausgeschaltet</value></data>
+  <data name="Trial_MeasureAgain" xml:space="preserve"><value>Noch einmal messen</value></data>
+  <data name="Trial_Result" xml:space="preserve"><value>Das Ergebnis</value></data>
+  <data name="Trial_Faster" xml:space="preserve"><value>{0} % schneller</value></data>
+  <data name="Trial_Slower" xml:space="preserve"><value>{0} % langsamer</value></data>
+  <data name="Trial_Hardly" xml:space="preserve"><value>Kaum ein Unterschied</value></data>
+  <data name="Trial_NotClear" xml:space="preserve"><value>Kein klarer Unterschied</value></data>
+  <data name="Trial_Open" xml:space="preserve"><value>Keine klare Antwort</value></data>
+  <data name="Trial_Better" xml:space="preserve"><value>Der echte Gewinn liegt sehr wahrscheinlich zwischen {1} % und {2} %.</value></data>
+  <data name="Trial_Worse" xml:space="preserve"><value>Der echte Verlust liegt sehr wahrscheinlich zwischen {1} % und {2} %.</value></data>
+  <data name="Trial_BetterSmall" xml:space="preserve"><value>Das Spiel ist {0} % schneller. Das ist ein echter Unterschied, aber zu klein, um ihn zu merken.</value></data>
+  <data name="Trial_WorseSmall" xml:space="preserve"><value>Das Spiel ist {0} % langsamer. Das ist ein echter Unterschied, aber zu klein, um ihn zu merken.</value></data>
+  <data name="Trial_LowBetter" xml:space="preserve"><value>In den langsamsten Momenten (1-%-Low) ist es {0} % schneller, sehr wahrscheinlich zwischen {1} % und {2} %.</value></data>
+  <data name="Trial_LowWorse" xml:space="preserve"><value>In den langsamsten Momenten (1-%-Low) ist es {0} % langsamer, sehr wahrscheinlich zwischen {1} % und {2} %.</value></data>
+  <data name="Trial_LowBetterSmall" xml:space="preserve"><value>In den langsamsten Momenten (1-%-Low) ist es {0} % schneller, zu wenig, um es zu merken.</value></data>
+  <data name="Trial_LowWorseSmall" xml:space="preserve"><value>In den langsamsten Momenten (1-%-Low) ist es {0} % langsamer, zu wenig, um es zu merken.</value></data>
+  <data name="Trial_Keep" xml:space="preserve"><value>So lassen</value></data>
+  <data name="Trial_TakeBack" xml:space="preserve"><value>Zurücknehmen</value></data>
+  <data name="Trial_Proof" xml:space="preserve"><value>Alle Durchläufe und wie sicher das ist</value></data>
+  <data name="Trial_OpenBench" xml:space="preserve"><value>Im Benchmark öffnen</value></data>
+  <data name="Trial_Stopped" xml:space="preserve"><value>Du hast den Test abgebrochen</value></data>
+  <data name="Trial_StoppedOn" xml:space="preserve"><value>Es gibt kein Ergebnis. Was der Test eingeschaltet hat, ist noch an. Willst du es behalten?</value></data>
+  <data name="Trial_StoppedOff" xml:space="preserve"><value>Es gibt kein Ergebnis. Was der Test ausgeschaltet hat, ist noch aus. Willst du es so lassen?</value></data>
+  <data name="Trial_Ended" xml:space="preserve"><value>Der Test ist vorbei</value></data>
+  <data name="Trial_StoppedClean" xml:space="preserve"><value>Du hast ihn abgebrochen. Es ist nichts geändert.</value></data>
+  <data name="Trial_RunsGone" xml:space="preserve"><value>Die Durchläufe von vor der Änderung wurden gelöscht, also gibt es nichts zum Vergleichen.</value></data>
+  <data name="Trial_KeptOn" xml:space="preserve"><value>Das bleibt an. Du kannst es jederzeit unter „Änderungen“ rückgängig machen.</value></data>
+  <data name="Trial_KeptOff" xml:space="preserve"><value>Das bleibt aus. Du kannst es jederzeit unter „Windows anpassen“ wieder einschalten.</value></data>
+  <data name="Trial_TakenBack" xml:space="preserve"><value>Alles ist wieder so wie vor dem Test.</value></data>
+  <data name="Trial_SomeLeft" xml:space="preserve"><value>Das ließ sich nicht zurücknehmen. Du findest es unter „Änderungen“.</value></data>
+  <data name="Trial_New" xml:space="preserve"><value>Neuer Test</value></data>
+  <data name="Trial_Admin" xml:space="preserve"><value>Zum Messen braucht Tunero Administratorrechte. Starte es als Administrator.</value></data>
+  <data name="Symptom_ChangeHintNoBox" xml:space="preserve"><value>Du kannst alles wieder rückgängig machen.</value></data>
 </root>

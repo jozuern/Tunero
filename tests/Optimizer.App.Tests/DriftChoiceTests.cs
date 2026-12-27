@@ -529,8 +529,8 @@ public sealed class DriftChoiceTests : IDisposable
         var fix = Test("a", preview: true);
         _window.Scan.Findings = _ => [new Finding { Id = "F7.nvidiaGlobal", Kind = FindingKind.Finding, Status = FindingStatus.Problem, Impact = impact, Fix = fix }];
         await TurnedBack(fix);
-        Vm.SelectedSymptom = Vm.SymptomChoices.Single(c => c.Id == "lowFrameRate");
-        FindingItemViewModel[] Rows() => [Assert.Single(Vm.Findings), Assert.Single(Vm.Symptom!.Results)];
+        Vm.OpenSymptoms("lowFrameRate");
+        FindingItemViewModel[] Rows() => [Assert.Single(Vm.Findings), Assert.Single(Vm.Symptoms.Guide!.Results).Row];
         // Not one to apply together with others: the problem has a row of its own with this fix.
         Assert.Equal(TodoKind.Decision, Vm.Todos.Single(r => r.Result?.Finding.Id == "F7.nvidiaGlobal").Kind);
         Assert.All(Rows(), r => Assert.Equal(fix.Id, r.Fix?.Id));

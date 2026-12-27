@@ -122,7 +122,7 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             (SearchKind.Page, "Storage", "Section_Storage", "Storage_PageHint", ["disk space", "large files", "treemap", "windirstat", "wiztree", "hard drive", "what uses space", "folder size", "downloads", "videos", "photos", "speicherplatz", "große dateien", "was belegt platz", "ordnergröße", "platz", "fotos", "largest files", "biggest files", "what takes up space", "größte dateien", "was braucht platz"]),
             (SearchKind.Page, "Apps", "Section_GetApps", "Apps_Hint", ["install apps", "install programs", "download programs", "ninite", "winget", "apps installieren", "programme installieren", "programme herunterladen"]),
             (SearchKind.Page, "Health", "Place_ThisPc", "Health_Hint", ["health", "zustand", "pc health", "health check", "temperatures", "check hardware", "pc zustand", "temperaturen", "hardware prüfen"]),
-            (SearchKind.Page, "Tools", "Place_Fix", "Tools_Hint", ["tools", "repair", "repair pc", "fixes", "troubleshoot", "reparieren", "pc reparieren", "reparatur", "problembehandlung", "werkzeuge"]),
+            (SearchKind.Page, "Symptoms", "Place_Fix", "Section_SymptomsHint", ["tools", "repair", "repair pc", "fixes", "troubleshoot", "reparieren", "pc reparieren", "reparatur", "problembehandlung", "werkzeuge"]),
             (SearchKind.Page, "Services", "Section_Services", "Svc_Hint", ["services", "disable services", "services.msc", "background processes", "services at start", "dienste beim start", "dienste", "dienste deaktivieren", "hintergrundprozesse"]),
             (SearchKind.Page, "Services", "Section_Tasks", "Section_TasksHint", ["scheduled tasks", "task scheduler", "taskschd.msc", "tasks at sign-in", "aufgaben bei der anmeldung", "geplante aufgaben", "aufgabenplanung"]),
             (SearchKind.Page, "InstallMedia", "Nav_InstallMedia", "Media_Intro", ["iso", "usb stick", "bootable usb", "install media", "windows install media", "install medium", "installation media", "reinstall windows", "clean install", "media creation tool", "usb-stick", "installationsmedium", "windows neu installieren", "neuinstallation", "windows iso", "create windows usb", "windows stick", "bootable usb stick", "boot stick", "fresh install", "format pc", "rufus", "tiny11", "unattend", "autounattend", "local account", "without microsoft account", "unsupported pc", "bootstick", "bootfähiger usb stick", "windows neu aufsetzen", "pc neu aufsetzen", "formatieren", "lokales konto", "ohne microsoft konto", "nicht unterstützter pc"]),
@@ -131,6 +131,7 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             (SearchKind.Page, "Settings", "Nav_Settings", "Settings_Hint", ["settings", "options", "tunero settings", "einstellungen", "optionen"]),
             (SearchKind.Page, "Cleanup", "Place_Space", "Cleanup_Hint", ["free up space", "platz schaffen"]),
             (SearchKind.Page, "Debloat", "Place_Apps", "Debloat_PageHint", ["programs", "software", "programme"]),
+            (SearchKind.Page, "Symptoms", "Section_Symptoms", "Section_SymptomsHint", ["problem", "problems", "help", "something does not work", "symptom", "symptoms", "probleme", "hilfe", "etwas geht nicht", "symptome"]),
             (SearchKind.Page, "Tools", "Section_Repairs", "Section_RepairsHint", ["repairs", "fixes and repair"]),
             (SearchKind.Page, "Tools", "Section_Network", "Section_NetworkHint", ["network", "internet", "netzwerk"]),
             (SearchKind.Page, "Tweaks", "Section_Tweaks", "Tweaks_Hint", ["windows settings", "windows-einstellungen"]),
@@ -159,6 +160,7 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             (SearchKind.Tool, "Tools", "Quick_IpRenew", null, ["ipconfig renew", "ip address", "ip-adresse", "no internet", "internet", "no wifi", "wifi", "no connection", "internet connection", "internetverbindung", "kein internet", "kein wlan", "wlan", "keine verbindung"]),
             (SearchKind.Tool, "Tools", "Quick_TcpIpReset", null, ["netsh int ip reset", "network reset", "internet repair", "internet reparieren"]),
             (SearchKind.Tool, "Tools", "Quick_AudioRestart", "Quick_AudioRestartHint", ["sound", "no sound", "audio", "audiosrv", "kein ton", "ton weg", "lautsprecher", "kopfhörer", "sound gone", "headset", "speakers", "microphone", "ton", "mikrofon"]),
+            (SearchKind.Tool, "Tools", "Quick_PrintRestart", "Quick_PrintRestartHint", ["printer", "print spooler", "spooler", "print queue", "print job stuck", "drucker", "druckerwarteschlange", "druckauftrag hängt", "drucker druckt nicht"]),
             (SearchKind.Tool, "Tools", "Quick_BluetoothRestart", "Quick_BluetoothRestartHint", ["bluetooth", "restart bluetooth", "headset", "controller", "bluetooth neu starten", "kopfhörer", "bluetooth not working", "bluetooth headset", "controller does not connect", "bluetooth geht nicht", "controller verbindet sich nicht"]),
             (SearchKind.Tool, "Tools", "Quick_SearchRestart", "Quick_SearchRestartHint", ["windows search", "search broken", "wsearch", "windows-suche", "suche hängt", "suche findet nichts", "windows search not working", "start menu search", "windows suche geht nicht"]),
             (SearchKind.Tool, "Tools", "Quick_GraphicsRestart", "Quick_GraphicsRestartHint", ["black screen", "display driver", "restart graphics driver", "schwarzer bildschirm", "grafiktreiber neu starten", "driver crash", "display driver stopped", "win ctrl shift b", "bild schwarz", "treiber abgestürzt"]),
@@ -194,6 +196,8 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
                 "kein internet", "internet geht nicht", "keine verbindung", "netzwerkdiagnose", "wlan", "verbindung bricht ab", "problembehandlung netzwerk", "no internet connection", "keine internetverbindung"]),
             (SearchKind.Tool, "Tools", "Net_DnsServers", "Net_DnsHint", ["dns", "cloudflare", "1.1.1.1", "quad9", "google dns", "adguard", "graphics & dns", "grafik & dns", "ipv6", "change dns", "dns ändern"]),
             (SearchKind.Tool, "Tools", "Net_Benchmark", "Net_BenchmarkHint", ["dns speed", "dns test", "namebench"]),
+            (SearchKind.Tool, "Games", "Access_Title", "Access_Hint", ["anti-cheat", "anti cheat", "anticheat", "vanguard", "faceit", "easy anti-cheat", "eac", "battleye", "schummelschutz", "spiel startet nicht", "game does not start"]),
+            (SearchKind.Tool, "Games", "Trial_Title", "Trial_Hint", ["before after", "does it help", "compare fps", "fps test", "test a tweak", "faster or slower", "vorher nachher", "bringt das was", "hilft das", "fps vergleichen", "fps-test", "tweak testen"]),
             (SearchKind.Tool, "Games", "Games_Profile", "Games_ProfileHint", ["nvidia profile", "per game", "v-sync", "vsync", "frame limit", "pro spiel", "bildratenbegrenzung"]),
             (SearchKind.Tool, "Cleanup", "Cleanup_ComponentTitle", "Cleanup_ComponentHint", ["winsxs", "component store", "komponentenspeicher", "dism", "startcomponentcleanup", "old updates", "alte updates"]),
             (SearchKind.Tool, "Debloat", "Debloat_OneDriveTitle", null, ["onedrive", "uninstall onedrive", "remove onedrive", "onedrive entfernen"]),
@@ -243,9 +247,9 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
         });
     }
 
-    /// <summary>"Games stutter": opens the Overview with what has to do with it.</summary>
+    /// <summary>"Games stutter": opens its list on the page of the symptoms. The words on its tile find it too.</summary>
     private static IEnumerable<SearchItem> SymptomItems(CatalogData catalog, string language) =>
-        catalog.Symptoms.Symptoms.Select(s => new SearchItem(SearchKind.Symptom, "Overview", s.Id, s.Title[language], s.Sentence[language], s.Keywords));
+        catalog.Symptoms.Symptoms.Select(s => new SearchItem(SearchKind.Symptom, "Symptoms", s.Id, s.Title[language], s.Sentence[language], [.. s.Keywords, .. s.ExampleWords]));
 
     /// <summary>What Windows switches itself: opens its page of Windows Settings.</summary>
     private static IEnumerable<SearchItem> WindowsItems(CatalogData catalog, string language) =>

@@ -9,11 +9,20 @@ namespace Optimizer.Core.Findings;
 /// <param name="Setting">Its name in findings.json and bios.json ("xmp", "secureBoot"); "update" is a new BIOS version.</param>
 /// <param name="Path">Where this board has it, with the value to choose; empty where no source names it.</param>
 /// <param name="Unchecked">The path comes from another series of the maker.</param>
-/// <param name="Optional">Only notes ask for it, no problem.</param>
+/// <param name="Optional">Only notes ask for it, no problem, and no game needs it (<see cref="ForGames"/>).</param>
 /// <param name="Results">The results that ask for it, by <see cref="Finding.Key"/>.</param>
 /// <param name="LookKey">The label that says what to look for where the path is not known.</param>
 public sealed record BiosVisitLine(string Setting, string Path, bool Unchecked, bool Optional, IReadOnlyList<string> Results, string LookKey)
 {
+    /// <summary>
+    /// Only a note about game access asks for it: some games do not start without it. That was called "optional" here while
+    /// the same page said that a game needs it.
+    /// </summary>
+    public bool ForGames { get; init; }
+
+    /// <summary>What stands in brackets behind the title: whether it can be left out; null when a problem asks for it.</summary>
+    public string? NoteKey => ForGames ? "bios.forGames" : Optional ? "bios.optional" : null;
+
     /// <summary>The path already ends in the value ("SVM Mode = Enabled").</summary>
     public bool PathNamesValue => Path.Contains(" = ", StringComparison.Ordinal);
 
@@ -69,8 +78,10 @@ public sealed record BiosVisit(IReadOnlyList<BiosVisitLine> Lines, IReadOnlyList
                 continue;
             }
             var menu = MenuOf(setting, asked, profile, catalog);
-            lines.Add(new BiosVisitLine(setting, menu?.Path ?? "", menu is { Verified: false }, asked.All(f => f.Status != FindingStatus.Problem),
-                asked.Select(f => f.Key).ToList(), LookKey(setting, asked)));
+            var onlyNotes = asked.All(f => f.Status != FindingStatus.Problem);
+            var forGames = onlyNotes && asked.Any(f => f.Kind == FindingKind.GameAccess);
+            lines.Add(new BiosVisitLine(setting, menu?.Path ?? "", menu is { Verified: false }, onlyNotes && !forGames,
+                asked.Select(f => f.Key).ToList(), LookKey(setting, asked)) { ForGames = forGames });
         }
         return new BiosVisit(lines, later);
     }
@@ -108,7 +119,7 @@ public sealed record BiosVisit(IReadOnlyList<BiosVisitLine> Lines, IReadOnlyList
         var number = 0;
         foreach (var line in Lines)
         {
-            sb.Append(++number).Append(". ").Append(line.Title(labels, lang)).AppendLine(line.Optional ? $" ({labels.Get(lang, "bios.optional")})" : "");
+            sb.Append(++number).Append(". ").Append(line.Title(labels, lang)).AppendLine(line.NoteKey is { } note ? $" ({labels.Get(lang, note)})" : "");
             if (line.Path.Length > 0) sb.Append("   ").AppendLine(line.Path);
             if (line.Value(labels, lang) is { Length: > 0 } value) sb.Append("   ").AppendLine(value);
             if (line.Unchecked) sb.Append("   ").AppendLine(labels.Get(lang, "bios.unchecked"));

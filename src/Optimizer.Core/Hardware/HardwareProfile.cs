@@ -394,6 +394,12 @@ public sealed record FirmwareInfo(
     /// virtual machine and when nothing proves either (<see cref="Probes.IommuProbe"/>).
     /// </summary>
     public TriState Iommu { get; init; }
+
+    /// <summary>
+    /// Whether Windows' Kernel-mode Hardware-enforced Stack Protection runs, which keeps BattlEye's driver from starting.
+    /// Unknown when Win32_DeviceGuard could not be read.
+    /// </summary>
+    public TriState StackProtection { get; init; }
 }
 
 // ---------------- Power ----------------

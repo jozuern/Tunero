@@ -298,7 +298,16 @@ public sealed class AntiCheatSignature
 
     /// <summary>Boards the anti-cheat restricts until their BIOS is updated.</summary>
     public BoardFirmwareRule? BoardFirmware { get; init; }
+
+    /// <summary>The oldest Windows build its maker supports; 0 where no page of theirs names one.</summary>
+    public int MinBuild { get; init; }
+
+    /// <summary>Windows features that keep it from starting while they are on: stackProtection.</summary>
+    public List<string> BlockedBy { get; init; } = [];
     public List<string> Sources { get; init; } = [];
+
+    /// <summary>When the sources were last read ("2026-12-27").</summary>
+    public string Checked { get; init; } = "";
 }
 
 public sealed class BoardFirmwareRule

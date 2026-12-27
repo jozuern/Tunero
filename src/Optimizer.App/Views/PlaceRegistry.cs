@@ -53,6 +53,7 @@ public static class PlaceRegistry
             [new("Nav_Dashboard", Page.Overview, null, Simple)]),
         new(Place.Fix, "Place_Fix", SymbolRegular.Wrench24, Simple, Footer: false, LineBefore: false, null,
         [
+            new("Section_Symptoms", Page.Symptoms, null, Simple, "Section_SymptomsHint"),
             new("Section_Repairs", Page.Tools, ToolsViewModel.TabFixes, Simple, "Section_RepairsHint"),
             new("Section_Network", Page.Tools, ToolsViewModel.TabNetwork, Full, "Section_NetworkHint"),
         ]),

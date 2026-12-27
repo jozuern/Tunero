@@ -33,14 +33,14 @@ public sealed class GameAccessCheck : IFindingCheck
     /// </summary>
     public static Fact Readiness(FirmwareInfo? fw, AntiCheatSignature a)
     {
-        List<string> In(IEnumerable<string> parts, TriState state) => [.. parts.Where(x => PartState(fw, x) == state).Select(x => $"@part.{x}")];
-        var (missing, unknown) = (In(a.Required, TriState.No), In(a.Required, TriState.Unknown));
-        var more = In(a.Sometimes, TriState.No);
+        static string Names(IEnumerable<string> parts) => Docs.Labels.PartList([.. parts.Select(x => $"@part.{x}")]);
+        var r = Games.AntiCheatReadiness.OfParts(fw, a);
         var values = new List<string>();
-        if (missing.Count > 0) values.Add(Docs.Labels.Compose("accessMissing", Docs.Labels.PartList(missing)));
-        else if (unknown.Count == 0) values.Add(more.Count == 0 ? "@accessReady" : Docs.Labels.Compose("accessReadyMore", Docs.Labels.PartList(more)));
-        unknown.AddRange(In(a.Sometimes, TriState.Unknown));
-        if (unknown.Count > 0) values.Add(Docs.Labels.Compose("accessNotReported", Docs.Labels.PartList(unknown)));
+        if (r.Missing.Count > 0) values.Add(Docs.Labels.Compose("accessMissing", Names(r.Missing)));
+        if (r.TurnOff.Count > 0) values.Add(Docs.Labels.Compose("accessBlocked", Names(r.TurnOff)));
+        if (r.State == Games.ReadinessState.Ready) values.Add(r.SometimesMissing.Count == 0 ? "@accessReady" : Docs.Labels.Compose("accessReadyMore", Names(r.SometimesMissing)));
+        List<string> unknown = [.. r.Unread, .. r.SometimesUnread];
+        if (unknown.Count > 0) values.Add(Docs.Labels.Compose("accessNotReported", Names(unknown)));
         return new Fact($"fact.antiCheat.{a.Id}", Docs.Labels.List(values));
     }
 
@@ -68,6 +68,8 @@ public sealed class GameAccessCheck : IFindingCheck
             "hvci" => fw.VbsStatus < 0 ? TriState.Unknown : fw.HvciRunning ? TriState.Yes : TriState.No,
             "vbs" => fw.VbsStatus switch { 2 => TriState.Yes, < 0 => TriState.Unknown, _ => TriState.No },
             "iommu" => fw.Iommu,
+            // No requirement: it has to be off for some.
+            "stackProtection" => fw.StackProtection,
             _ => TriState.Unknown,
         };
     }
@@ -76,7 +78,7 @@ public sealed class GameAccessCheck : IFindingCheck
     /// An installed anti-cheat that restricts boards of this maker until the BIOS is updated, and a BIOS from before the
     /// makers fixed it. The maker's own list names the models, so this is only a hint. Not for laptops: the lists are about boards.
     /// </summary>
-    private static bool BoardFirmwareOutdated(HardwareProfile p, AntiCheatSignature sig, CatalogData c) =>
+    internal static bool BoardFirmwareOutdated(HardwareProfile p, AntiCheatSignature sig, CatalogData c) =>
         !p.IsLaptop && sig.BoardFirmware is { } rule && p.Firmware?.BiosDate < rule.Before &&
         c.Bios.NormalizeVendor(p.Firmware.BoardManufacturer) is { } vendor && rule.Vendors.Contains(vendor);
 

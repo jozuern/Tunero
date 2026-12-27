@@ -702,7 +702,8 @@
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <ui:SymbolIcon x:Name="Picture" Symbol="{TemplateBinding Symbol}" FontSize="24" Margin="0,0,16,0" VerticalAlignment="Top" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <!-- The title beside the picture, also in a tile that a longer one in its row makes taller -->
+                                    <StackPanel Grid.Column="1" Margin="0,2,0,0" VerticalAlignment="Top">
                                         <ui:TextBlock FontTypography="BodyStrong" Text="{TemplateBinding Title}" TextWrapping="Wrap" />
                                         <ui:TextBlock x:Name="Line" Style="{StaticResource Caption}" Text="{TemplateBinding Text}" Margin="0,4,0,0" />
                                         <ui:TextBlock x:Name="FactText" FontTypography="Caption" Text="{TemplateBinding Fact}" TextWrapping="Wrap" Margin="0,8,0,0" />

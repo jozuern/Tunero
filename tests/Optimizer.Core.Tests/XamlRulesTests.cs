@@ -52,6 +52,17 @@ public partial class XamlRulesTests
     }
 
     /// <summary>
+    /// The card's own class has no style of its own type, so without a named one WPF finds no template and draws nothing: the
+    /// first card of a page was simply missing.
+    /// </summary>
+    [Fact]
+    public void ACardThatIsPressedNamesItsStyle() =>
+        Assert.Empty(from page in AppXaml()
+                     from card in page.Doc.Descendants().Where(e => e.Name.LocalName == "ClickCard")
+                     where card.Attribute("Style") is null && !card.Elements().Any(e => e.Name.LocalName == "ClickCard.Style")
+                     select $"{page.Relative}:{((IXmlLineInfo)card).LineNumber}");
+
+    /// <summary>
     /// The two dialogs that size themselves to their content: whatever can get long (the names and values of a batch, the
     /// notes, a list of folders) is in one scroll viewer, and that viewer in the row that takes what is left. Undo all with
     /// twenty changes cut off their names and showed none of the values, with the buttons still in reach. The confirmation's
@@ -361,6 +372,7 @@ public partial class XamlRulesTests
         {
             ["Views/ConfirmWindow.xaml"] = (1, "a value that already is what the change writes, so it reads as no change"),
             ["Views/PerformancePage.xaml"] = (3, "the placeholders of the two game pickers, and the rows of programs that ended"),
+            ["Views/BeforeAfterView.xaml"] = (1, "the placeholder of the game picker, as on the Performance page"),
             ["Views/MainWindow.xaml"] = (1, "the version under the navigation"),
             ["Views/InstallMediaPage.xaml"] = (1, "the icon of a stage that has not started"),
             ["Views/StartupParts.xaml"] = (1, "the lock icon of a service that cannot be changed"),

@@ -77,6 +77,23 @@ public class QuickFixTests
         }
     }
 
+    /// <summary>What sets something back is not among the first things to try, and no plain restart of a service counts as such.</summary>
+    [Fact]
+    public void OnlyWhatSetsSomethingBackIsMarkedAsAReset()
+    {
+        Assert.Equal(["PerfCounters", "TcpIpReset", "WingetSourceReset", "Winsock"], QuickFixes.All.Where(f => f.Resets).Select(f => f.Id).Order());
+        Assert.All(QuickFixes.All.Where(f => f.Id.EndsWith("Restart", StringComparison.Ordinal)), f => Assert.False(f.Resets));
+    }
+
+    /// <summary>Jobs that wait for the printer survive the repair: one step, and nothing in the spool folder is deleted.</summary>
+    [Fact]
+    public void ThePrintQueueRepairIsOneStep()
+    {
+        var runner = new FakeProcesses();
+        Assert.True(QuickFixes.Run(runner, QuickFixes.Get("PrintRestart")).Ok);
+        Assert.StartsWith("powershell.exe", Assert.Single(runner.Calls), StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public void IdsAreUniqueAndSourcesAreLinks()
     {

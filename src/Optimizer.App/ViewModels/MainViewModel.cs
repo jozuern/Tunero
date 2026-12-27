@@ -73,6 +73,8 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             Measure = (exe, title) => MeasureGameAsync(exe, title).Forget("measure a game"),
             FindLimit = (exe, title) => FindLimitAsync(exe, title).Forget("what limits a game"),
             OpenPriority = OpenPriorityRule,
+            OpenSettings = OpenWindowsSettings,
+            OpenAccess = ShowGameAccess,
         };
         Network = new NetworkViewModel(this, services)
         {
@@ -107,6 +109,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         InstallMedia = new InstallMediaViewModel(this, dialogs, system.MediaCatalog, system.MediaBuild,
             system.Media(new MediaWindow(() => _state.Usage.Id, () => _settings.Theme, path => ShowInExplorerCommand.Execute(path))), system.CleanMediaLeftovers);
         Changes = new ChangesViewModel(this, services, dialogs, system);
+        Symptoms = new SymptomsViewModel(this, system.Say);
         Health = new HealthViewModel(this) { Results = HealthRows, History = () => services.History.Read(), ScanFailed = () => ScanFailed };
         Performance = new PerformanceViewModel(this, dialogs, OpenPriorityRule)
         {
@@ -128,6 +131,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             States = () => _state.TweakStates, OpenInTable = EditSetup,
             OpenTable = () => CurrentPage = Page.Tweaks, OpenPage = () => CurrentPage = Page.Setups,
         };
+        Games.BeforeAfter = new BeforeAfterViewModel(this, Performance.Benchmark, () => OpenCard("Bench_Title"));
         Pages = Views.PageRegistry.All.SelectMany(p => p.ViewModels(this)).Distinct().ToList();
         WatchTabs();
         _virusTotalConfigured = !string.IsNullOrEmpty(settings.VirusTotalKey);
@@ -263,6 +267,9 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
 
     /// <summary>Every setting of the active power plan: Windows tweaks, Power plan.</summary>
     public PowerPlanViewModel PowerPlan { get; }
+
+    /// <summary>"What do you notice?", the first part of Fix a problem.</summary>
+    public SymptomsViewModel Symptoms { get; }
 
     [ObservableProperty] private Page _currentPage = Page.Overview;
     [ObservableProperty] private bool _isScanning;

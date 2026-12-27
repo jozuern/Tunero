@@ -210,6 +210,24 @@ public sealed class SearchResultsTests : IDisposable
         Assert.Equal("F30.batteryWear", Assert.IsType<FindingItemViewModel>(Vm.SelectedItem).Finding.Id);
     });
 
+    /// <summary>Whether games with an anti-cheat start is no part of the Overview: the hit names Games and opens it with the details.</summary>
+    [Fact]
+    public void GameAccessOpensOnGames() => SingleThread.Run(async () =>
+    {
+        Loc.Instance.SetLanguage("en");
+        _window.Scan.Findings = _ => [new Finding { Id = "G.access", Kind = FindingKind.GameAccess, Status = FindingStatus.Ok }];
+        await Vm.ScanAsync();
+        Vm.GlobalSearch = "secure boot";
+        await Vm.SearchDone;
+        var hit = Vm.SearchResults.First(r => r.Result.ItemId == "G.access");
+        Assert.Equal(Loc.Instance["Nav_Games"], hit.Where);
+        Vm.OpenSearchResultCommand.Execute(hit);
+        Assert.Equal(Page.Games, Vm.CurrentPage);
+        Assert.Equal("G.access", Assert.IsType<FindingItemViewModel>(Vm.SelectedItem).Finding.Id);
+        await Vm.ScanAsync();
+        Assert.Equal("G.access", Assert.IsType<FindingItemViewModel>(Vm.SelectedItem).Finding.Id);
+    });
+
     /// <summary>
     /// The filter of the Tweaks page searches on the window's thread. After a language switch it built the whole index there;
     /// the index is built again in the background, as at the start.

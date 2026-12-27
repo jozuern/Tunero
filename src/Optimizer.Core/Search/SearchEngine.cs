@@ -490,7 +490,8 @@ public sealed partial class SearchEngine
             if (!FindingId().IsMatch(id)) continue;
             var page = DocStore.GetOrEnglish(id, lang);
             if (page is null) continue;
-            yield return new SearchItem(SearchKind.Finding, "Overview", id,
+            // Whether games with an anti-cheat start is said on their page, the one result that has no place on the Overview.
+            yield return new SearchItem(SearchKind.Finding, id == Findings.Checks.GameAccessCheck.Id ? "Games" : "Overview", id,
                 Placeholder().Replace(page.Title, "").Trim(), Summary(page), [id, .. SearchWords.Current.For(id)]) { Phrases = SearchWords.Current.For(id) };
         }
     }

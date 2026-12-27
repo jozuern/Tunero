@@ -88,6 +88,21 @@ public class BiosVisitTests
         Assert.True(BiosVisit.For([F("A.virtualization", "off", FindingStatus.Info)], Pc(), C).Lines.Single().Optional);
     }
 
+    /// <summary>
+    /// The list called TPM 2.0 "optional" while the page about game access said that a game needs it. A note from there says
+    /// "needed for some games", in the copied list too; an installed anti-cheat that requires it makes it a problem without brackets.
+    /// </summary>
+    [Fact]
+    public void WhatAGameNeedsIsNotCalledOptional()
+    {
+        var note = F("G.access", "baseline", FindingStatus.Info, "missing_tpm2");
+        var visit = BiosVisit.For([note, F("A.virtualization", "off", FindingStatus.Info)], Pc(), C);
+        Assert.Equal([("tpm", "bios.forGames"), ("virtualization", "bios.optional")], visit.Lines.Select(l => (l.Setting, l.NoteKey!)));
+        var text = visit.Text(CommonParams.For(Pc(), C), Labels.Current, "de");
+        Assert.Contains("(für manche Spiele nötig)", text, StringComparison.Ordinal);
+        Assert.Null(BiosVisit.For([F("G.access", null, FindingStatus.Problem, "missing_tpm2")], Pc(), C).Lines.Single().NoteKey);
+    }
+
     [Fact]
     public void OnlyWhatIsOffAndOpenIsListed()
     {

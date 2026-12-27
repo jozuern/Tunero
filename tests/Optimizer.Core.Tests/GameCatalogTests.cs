@@ -23,6 +23,7 @@ public class GameCatalogTests
             Need(System.Text.RegularExpressions.Regex.IsMatch(g.Id, "^[a-z0-9]+$"), "id");
             Need(g.Name.Length > 0 && g.ExeEvidence.Length > 0, "name or exeEvidence missing");
             Need(antiCheats.Contains(g.AntiCheat), $"unknown antiCheat {g.AntiCheat}");
+            Need(g.Needs.All(Findings.Checks.GameAccessCheck.Parts.Contains), "needs an unknown part");
             Need(g.AntiCheat is "none" or "unknown" || g.AntiCheatName is not null, "antiCheatName missing");
             Need(g.Processes.Count > 0, "no processes");
             Need(!g.ExeVerified || g.Exe.Count > 0, "exeVerified without a path");

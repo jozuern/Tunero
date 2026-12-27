@@ -14,6 +14,7 @@ using Optimizer.Core.Logging;
 using Optimizer.Core.Platform;
 using Optimizer.Core.Startup;
 using Optimizer.Core.Tools;
+using SymbolRegular = Wpf.Ui.Controls.SymbolRegular;
 
 namespace Optimizer.App.ViewModels;
 
@@ -95,12 +96,19 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
         PriorityChoices = BuildPriorityChoices();
         NewPriority = PriorityChoices.FirstOrDefault(o => o.Key == key) ?? PriorityChoices[0];
         // Only for another language: a reload would drop the report of a repair, and of one that still runs.
-        if (_quickFixLanguage is { } shown && shown != Loc.Instance.Language)
-            QuickFixRows = QuickFixes.All.Select(f => new QuickFixRow(f) { Output = QuickFixRows.FirstOrDefault(r => r.Fix.Id == f.Id)?.Output }).ToList();
+        if (_quickFixLanguage is { } shown && shown != Loc.Instance.Language) RebuildRepairs();
         _quickFixLanguage = Loc.Instance.Language;
     }
 
     private string? _quickFixLanguage;
+
+    /// <summary>The repairs in the words of the language and the view. A report stays in the card that ran the repair.</summary>
+    internal void RebuildRepairs()
+    {
+        var full = Owner.FullView;
+        (ExplorerRow, IconCacheRow, SystemFilesRow, UpdateRepairRow) = (new(ExplorerKey, full), new(IconCacheKey, full), new(SystemFilesKey, full), new(UpdateRepairKey, full));
+        QuickFixRows = QuickFixes.All.Select(f => new QuickFixRow(f, full) { Output = QuickFixRows.FirstOrDefault(r => r.Fix.Id == f.Id)?.Output }).ToList();
+    }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddPriorityRuleCommand))]
@@ -187,21 +195,67 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
     }
 
     /// <summary>Repairs that run documented Windows commands (restart a service or device, renew network state, rebuild a cache).</summary>
-    [ObservableProperty] private IReadOnlyList<QuickFixRow> _quickFixRows = QuickFixes.All.Select(f => new QuickFixRow(f)).ToList();
+    [ObservableProperty] private IReadOnlyList<QuickFixRow> _quickFixRows = QuickFixes.All.Select(f => new QuickFixRow(f, owner.FullView)).ToList();
 
-    // The page shows the quick fixes in three groups: network (a tab of its own), restart a part of Windows, repair Windows.
-    // Each group keeps the order of QuickFixes.All, which lists the network fixes in the order to try them.
+    // The repairs with code or a card of their own, by the title keys of their cards.
+    private const string ExplorerKey = "Quick_Explorer", IconCacheKey = "Quick_IconCache", SystemFilesKey = "Health_SystemFiles", UpdateRepairKey = "Repair_Title";
+
+    internal RepairRow ExplorerRow { get; private set; } = new(ExplorerKey, owner.FullView);
+    internal RepairRow IconCacheRow { get; private set; } = new(IconCacheKey, owner.FullView);
+    public RepairRow SystemFilesRow { get; private set; } = new(SystemFilesKey, owner.FullView);
+    public RepairRow UpdateRepairRow { get; private set; } = new(UpdateRepairKey, owner.FullView);
+
+    /// <summary>In which order to use the buttons for the system files.</summary>
+    public string SystemFilesHint => Loc.Instance[Owner.FullView ? "Health_SystemFilesHint" : "Health_SystemFilesPlainMore"];
+    public string SfcText => Loc.Instance[Owner.FullView ? "Health_Sfc" : "Health_SfcPlain"];
+    public string RestoreText => Loc.Instance[Owner.FullView ? "Health_DismRestore" : "Health_DismRestorePlain"];
+
+    // The page shows the repairs in groups, from the mildest to the ones that ask for the most: start a part of Windows again,
+    // repair Windows, set something back, restart into a menu. Those of the network have a tab of their own, in the order to try them.
     internal static readonly string[] NetworkFixes = ["Dns", "IpRenew", "Winsock", "TcpIpReset"];
-    private static readonly string[] RestartFixes = ["AudioRestart", "BluetoothRestart", "SearchRestart", "GraphicsRestart"];
 
-    public IEnumerable<QuickFixRow> QuickNetworkRows => QuickFixRows.Where(r => NetworkFixes.Contains(r.Fix.Id));
-    public IEnumerable<QuickFixRow> QuickRestartRows => QuickFixRows.Where(r => RestartFixes.Contains(r.Fix.Id));
-    public IEnumerable<QuickFixRow> QuickRepairRows => QuickFixRows.Where(r => !NetworkFixes.Contains(r.Fix.Id) && !RestartFixes.Contains(r.Fix.Id))
-        .Where(r => !r.Fix.NeedsUefi || Bios.IsUefi != false);
+    public IReadOnlyList<RepairRow> QuickRestartRows => [ExplorerRow, Fix("AudioRestart"), Fix("PrintRestart"), Fix("BluetoothRestart"), Fix("SearchRestart"), IconCacheRow, Fix("GraphicsRestart")];
+    public IReadOnlyList<RepairRow> QuickRepairRows => [Fix("TimeSync"), Fix("DefenderUpdate"), Fix("RecoveryEnable"), Fix("DiskScan")];
+    public IReadOnlyList<RepairRow> QuickResetRows => [Fix("PerfCounters"), Fix("WingetSourceReset")];
+    public IEnumerable<QuickFixRow> QuickMenuRows => new[] { Fix("AdvancedStartup"), Fix(QuickFixes.BiosRestart) }.Where(r => !r.Fix.NeedsUefi || Bios.IsUefi != false);
+    public IEnumerable<QuickFixRow> QuickNetworkRows => NetworkFixes.Select(Fix);
+
+    private QuickFixRow Fix(string id) => QuickFixRows.Single(r => r.Fix.Id == id);
+
+    /// <summary>A link or the search led to a repair that the simple view leaves out: it shows them until the view is changed.</summary>
+    private bool _resetsWanted;
+
+    /// <summary>The repairs that set something back show: in the full view, and once somebody was led to one of them.</summary>
+    public bool ShowsResets => Owner.FullView || _resetsWanted;
+
+    /// <summary>How many repairs the simple view leaves out here; null when it leaves out none.</summary>
+    public string? MoreRepairsText => ShowsResets ? null : Loc.Instance.Format("Quick_MoreRepairs", QuickResetRows.Count + 1);
+
+    /// <summary>Before the page is asked for a card by the title key of its entry in the search.</summary>
+    internal void Reveal(string? titleKey)
+    {
+        if (ShowsResets || titleKey != UpdateRepairKey && QuickResetRows.All(r => r.Key != titleKey)) return;
+        _resetsWanted = true;
+        NotifyResets();
+    }
+
+    /// <summary>The simple and the full view have other words and another number of repairs.</summary>
+    internal void ViewSwitched()
+    {
+        _resetsWanted = false;
+        RebuildRepairs();
+        NotifyResets();
+    }
+
+    private void NotifyResets()
+    {
+        OnPropertyChanged(nameof(ShowsResets));
+        OnPropertyChanged(nameof(MoreRepairsText));
+    }
 
     /// <summary>What the last scan says about the BIOS, for the restart into it.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(QuickRepairRows))]
+    [NotifyPropertyChangedFor(nameof(QuickMenuRows))]
     private BiosFacts _bios = BiosFacts.Unknown;
 
     /// <summary>The restart into the BIOS, for the Overview and a result's details: the same question and outcome as here.</summary>
@@ -219,6 +273,14 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
         OnPropertyChanged(nameof(QuickNetworkRows));
         OnPropertyChanged(nameof(QuickRestartRows));
         OnPropertyChanged(nameof(QuickRepairRows));
+        OnPropertyChanged(nameof(QuickResetRows));
+        OnPropertyChanged(nameof(QuickMenuRows));
+        OnPropertyChanged(nameof(SystemFilesRow));
+        OnPropertyChanged(nameof(SystemFilesHint));
+        OnPropertyChanged(nameof(SfcText));
+        OnPropertyChanged(nameof(RestoreText));
+        OnPropertyChanged(nameof(UpdateRepairRow));
+        OnPropertyChanged(nameof(MoreRepairsText));
     }
 
     /// <summary>The Windows features and their states (WMI, or DISM through the context); tests give their own list.</summary>
@@ -339,43 +401,46 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
         });
     }
 
-    [RelayCommand]
-    private async Task RestartExplorerAsync()
+    /// <summary>False when it did not run (refused, or its question answered with no) or failed; so is the icon cache's.</summary>
+    private async Task<bool> ExplorerAgainAsync()
     {
-        if (RefusedAsBusy()) return;
-        if (!dialogs.Ask(Loc.Instance["Quick_ExplorerTitle"], Loc.Instance["Quick_ExplorerText"], Loc.Instance["Quick_Explorer"])) return;
-        await RunWorkAsync("restart explorer", () => RestartExplorerCoreAsync(OtherFixes.Explorer, null, Loc.Instance["Quick_ExplorerRestarted"]));
+        if (RefusedAsBusy()) return false;
+        if (!dialogs.Ask(Loc.Instance["Quick_ExplorerTitle"], Loc.Instance["Quick_ExplorerText"], Loc.Instance["Quick_Explorer"])) return false;
+        var worked = false;
+        await RunWorkAsync("restart explorer", async () => worked = await RestartExplorerCoreAsync(OtherFixes.Explorer, null, Loc.Instance["Quick_ExplorerRestarted"]));
+        return worked;
     }
 
     /// <summary>
     /// Rebuilds the icon cache: Explorer ends, the signed-in user's icon cache files are deleted (Explorer's
     /// iconcache_*.db, which Windows 10 and 11 use, and the older IconCache.db), Explorer starts again and builds new ones.
     /// </summary>
-    [RelayCommand]
-    private async Task ResetIconCacheAsync()
+    private async Task<bool> IconsAgainAsync()
     {
         if (services.ProfilePath is not { Length: > 0 } profile)
         {
             Owner.ShowResult(Loc.Instance["Quick_IconCacheNoProfile"], Wpf.Ui.Controls.InfoBarSeverity.Warning);
-            return;
+            return false;
         }
-        if (RefusedAsBusy()) return;
-        if (!dialogs.Ask(Loc.Instance["Quick_IconCache"], Loc.Instance["Quick_IconCacheConfirm"], Loc.Instance["Quick_IconCacheAction"])) return;
+        if (RefusedAsBusy()) return false;
+        if (!dialogs.Ask(Loc.Instance["Quick_IconCache"], Loc.Instance["Quick_IconCacheConfirm"], Loc.Instance["Quick_IconCacheAction"])) return false;
         var local = Path.Combine(profile, "AppData", "Local");
-        await RunWorkAsync("reset icon cache", () => RestartExplorerCoreAsync(OtherFixes.IconCache, () =>
+        var worked = false;
+        await RunWorkAsync("reset icon cache", async () => worked = await RestartExplorerCoreAsync(OtherFixes.IconCache, () =>
         {
             // The user's own folder: each file is deleted only through a handle that resolves to that very file (no link
             // swapped in). One still open in another program stays and is named in the result, the others go.
             var (_, skipped) = IconCache.Delete(local);
             return skipped == 0 ? null : (Loc.Instance["Quick_IconCacheDone"] + " " + Loc.Instance.Format("Quick_IconCacheSkipped", skipped), Wpf.Ui.Controls.InfoBarSeverity.Warning);
         }, Loc.Instance["Quick_IconCacheDone"]));
+        return worked;
     }
 
     /// <param name="whileStopped">
     /// Runs after Explorer ended and before it starts again; an exception is shown and Explorer still starts. What it
     /// returns, if anything, replaces <paramref name="done"/> as the result.
     /// </param>
-    private async Task RestartExplorerCoreAsync(string fix, Func<(string Text, Wpf.Ui.Controls.InfoBarSeverity Severity)?>? whileStopped, string done)
+    private async Task<bool> RestartExplorerCoreAsync(string fix, Func<(string Text, Wpf.Ui.Controls.InfoBarSeverity Severity)?>? whileStopped, string done)
     {
         // Only Explorer of this session: the elevated taskkill would otherwise end it for every signed-in user, and it is
         // started again only for this one.
@@ -403,10 +468,11 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
         else if (failure is not null) Owner.ShowResult(Loc.Instance.Format("Result_Error", failure), Wpf.Ui.Controls.InfoBarSeverity.Error);
         else if (result is { } r) Owner.ShowResult(r.Text, r.Severity);
         else Owner.ShowResult(done, Wpf.Ui.Controls.InfoBarSeverity.Success);
+        return failure is null && path != DeElevatedLauncher.Path.Failed;
     }
 
     [RelayCommand]
-    private Task RunQuickFixAsync(QuickFixRow row) => RunFixAsync(row);
+    private Task RunQuickFixAsync(RepairRow row) => RunRepairAsync(row.Key);
 
     /// <summary>False when it did not run (refused, or its question answered with no) or failed.</summary>
     private async Task<bool> RunFixAsync(QuickFixRow row)
@@ -439,7 +505,21 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
     }
 
     /// <summary>A repair by its id, for the connection check on the tab Network: the same question and outcome as from its card.</summary>
-    internal Task<bool> RunFixAsync(string id) => RunFixAsync(QuickFixRows.Single(r => r.Fix.Id == id));
+    internal Task<bool> RunFixAsync(string id) => RunFixAsync(Fix(id));
+
+    /// <summary>The start of the title key of a repair with a card like all others.</summary>
+    private const string FixKey = "Quick_";
+
+    /// <summary>Whether a card is a repair, by its title key; the two with a card of their own are not quick fixes.</summary>
+    internal static bool IsRepair(string titleKey) => titleKey.StartsWith(FixKey, StringComparison.Ordinal) || titleKey is SystemFilesKey or UpdateRepairKey;
+
+    /// <summary>A repair by the title key of its card, for a symptom's list: the same question and outcome as from the card.</summary>
+    internal Task<bool> RunRepairAsync(string titleKey) => titleKey switch
+    {
+        ExplorerKey => ExplorerAgainAsync(),
+        IconCacheKey => IconsAgainAsync(),
+        _ => RunFixAsync(titleKey[FixKey.Length..]),
+    };
 
     /// <summary>
     /// The outcome of a quick fix goes to the result bar at the bottom of the window: the cards sit high up on a long
@@ -472,27 +552,59 @@ public sealed record PriorityRow(PriorityRule Rule, string CpuText, string? IoTe
     public string RemoveLabel => Loc.Instance.Format("Prio_RemoveName", Exe);
 }
 
-/// <summary>A quick fix card; title and hint come from the string resources in the current language.</summary>
-public sealed partial class QuickFixRow(QuickFix fix) : ObservableObject
+/// <summary>A repair on its card, in the words of the view (<see cref="RepairText"/>).</summary>
+/// <param name="key">The title key of its card, which the search and the lists of the symptoms know it by.</param>
+/// <param name="full">The technical words of the full view instead of the everyday ones.</param>
+public partial class RepairRow(string key, bool full) : ObservableObject
 {
-    public QuickFix Fix { get; } = fix;
-    public string Title => Loc.Instance[$"Quick_{Fix.Id}"];
-    public string Hint => Loc.Instance[$"Quick_{Fix.Id}Hint"];
+    public string Key { get; } = key;
+    public string Title { get; } = RepairText.Title(key, full);
+    public string Hint { get; } = RepairText.Hint(key, full);
 
     /// <summary>The button names what it does ("Renew", "Restart") instead of a generic "Run".</summary>
-    public string ActionText => Loc.Instance[$"Quick_{Fix.Id}Action"];
+    public string ActionText { get; } = RepairText.Action(key, full);
 
-    public bool NeedsRestart => Fix.NeedsRestart;
+    /// <summary>How long it takes and what it does to open programs.</summary>
+    public string EffectText { get; } = RepairText.Effect(key) ?? "";
+
+    public virtual bool NeedsRestart => false;
 
     /// <summary>Restarts the PC right away (Advanced startup): its own tag, not "Restart needed".</summary>
-    public bool RestartsNow => Fix.RestartsNow;
+    public virtual bool RestartsNow => false;
 
-    /// <summary>Can take several minutes (chkdsk /scan): the card shows the clock line.</summary>
-    public bool TakesMinutes => Fix.TakesMinutes;
+    public SymbolRegular Icon => Key switch
+    {
+        "Quick_Explorer" => SymbolRegular.WindowApps24,
+        "Quick_AudioRestart" => SymbolRegular.Speaker224,
+        "Quick_PrintRestart" => SymbolRegular.Print24,
+        "Quick_BluetoothRestart" => SymbolRegular.Bluetooth24,
+        "Quick_SearchRestart" => SymbolRegular.Search24,
+        "Quick_IconCache" => SymbolRegular.ImageMultiple24,
+        "Quick_GraphicsRestart" => SymbolRegular.Desktop24,
+        "Quick_TimeSync" => SymbolRegular.Clock24,
+        "Quick_DefenderUpdate" => SymbolRegular.ShieldCheckmark24,
+        "Quick_DiskScan" => SymbolRegular.Storage24,
+        "Quick_PerfCounters" => SymbolRegular.Gauge24,
+        "Quick_WingetSourceReset" => SymbolRegular.AppsList24,
+        "Quick_AdvancedStartup" => SymbolRegular.Power24,
+        "Quick_BiosRestart" => SymbolRegular.DeveloperBoard24,
+        "Quick_Dns" => SymbolRegular.GlobeSearch24,
+        "Quick_IpRenew" => SymbolRegular.Router24,
+        "Quick_Winsock" or "Quick_TcpIpReset" => SymbolRegular.PlugConnected24,
+        _ => SymbolRegular.Wrench24,
+    };
 
     /// <summary>The last lines of the tool's report (chkdsk, reagentc), shown in the card that ran it.</summary>
     [ObservableProperty] private string? _output;
 
     // What screen readers announce for this item in a list.
     public override string ToString() => Title;
+}
+
+/// <summary>A repair that is a documented command of Windows (<see cref="QuickFixes"/>).</summary>
+public sealed class QuickFixRow(QuickFix fix, bool full = true) : RepairRow($"Quick_{fix.Id}", full)
+{
+    public QuickFix Fix { get; } = fix;
+    public override bool NeedsRestart => Fix.NeedsRestart;
+    public override bool RestartsNow => Fix.RestartsNow;
 }

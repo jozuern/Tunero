@@ -25,6 +25,12 @@ public partial class GamesPage : UserControl
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => RowFocus.Show(GameList, row));
     }
 
+    /// <summary>Scrolled out of view, the parts above the games stay built: what was typed or chosen in them would go with them, and the search leads to them.</summary>
+    private void GameList_CleanUpVirtualizedItem(object sender, CleanUpVirtualizedItemEventArgs e)
+    {
+        if (e.Value is GamesTopRow) e.Cancel = true;
+    }
+
     /// <summary>The Undo button went with the change it undid: the focus goes to the choice beside it, if it was on the button.</summary>
     private void Undo_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
     {

@@ -190,7 +190,7 @@ public sealed partial class MainViewModel
                 OpenFinding(page, r.ItemId);
                 return;
             case SearchKind.Symptom:
-                ShowSymptom(r.ItemId);
+                OpenSymptoms(r.ItemId);
                 return;
             case SearchKind.Page when TweakGroupOf(r) is { } group:
                 RevealTweakGroup(group);
@@ -238,6 +238,7 @@ public sealed partial class MainViewModel
             default:
                 // A tool or setting: the tab that holds it (the item id is its title's string key).
                 if (tabs?.TabOf(r.ItemId ?? "") is { } tab) tabs.Set(this, tab);
+                if (page == Page.Tools) Tools.Reveal(r.ItemId);
                 break;
         }
         CurrentPage = page;

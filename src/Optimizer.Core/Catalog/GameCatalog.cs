@@ -65,6 +65,9 @@ public sealed class KnownGame
     public string AntiCheat { get; init; } = "unknown";
     public string? AntiCheatName { get; init; }
 
+    /// <summary>What this game itself does not start without, where its anti-cheat leaves that to each game: parts as in anticheat.json.</summary>
+    public List<string> Needs { get; init; } = [];
+
     /// <summary>Supports NVIDIA Reflex; null: not in NVIDIA's list and no other source.</summary>
     public bool? Reflex { get; init; }
     public List<GameTip> Tips { get; init; } = [];

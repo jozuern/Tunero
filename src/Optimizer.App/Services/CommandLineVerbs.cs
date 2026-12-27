@@ -110,7 +110,7 @@ internal static class CommandLineVerbs
         "--scan-hangs", "--screenshot", "--script-shot", "--scroll", "--search", "--select", "--select-program", "--sensors", "--setup-shot", "--setups-demo", "--shot-scale",
         "--shot-scanning", "--smoke", "--splash-shot", "--steps", "--storage-compare", "--storage-out", "--storage-reader", "--storage-scan",
         "--storage-select", "--storage-since", "--storage-tab", "--storage-type", "--switch-theme", "--symptom", "--tab-order",
-        "--text-size", "--theme", "--tweak-filters", "--tweak-sort", "--tweak-view", "--update-shot", "--view", "--width", "--work-area", "--work-demo",
+        "--text-size", "--theme", "--trial-demo", "--tweak-filters", "--tweak-sort", "--tweak-view", "--update-shot", "--view", "--width", "--work-area", "--work-demo",
     ];
 
     /// <summary>

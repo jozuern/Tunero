@@ -367,10 +367,13 @@ public partial class MainWindow
         return true;
     }
 
-    /// <summary>The visible text or control of the page that stands for this result. One in a folded card opens it.</summary>
+    /// <summary>The visible text or control of the page that stands for this result. One in a folded card opens it, and a long list goes to its row.</summary>
     private FrameworkElement? PlaceOnPage(SearchResult wanted)
     {
         var shown = Headings.Under(ShownPage).OfType<FrameworkElement>().ToList();
+        // A list builds only the rows in view. A row is announced by what it is called, so that finds the one to build.
+        if (!shown.Exists(e => IsPlaceOf(e, wanted)) && shown.OfType<ItemsControl>().Any(l => l is not ComboBox && RowFocus.Build(l, i => i.ToString() == wanted.Title)))
+            shown = Headings.Under(ShownPage).OfType<FrameworkElement>().ToList();
         if ((shown.Find(e => IsKeyOf(e, wanted)) ?? shown.Find(e => e is TextBlock t && t.Text == wanted.Title) ?? shown.Find(e => e is Control { Focusable: true, IsEnabled: true } && IsNamed(e, wanted))) is { } place) return place;
         if (shown.OfType<Expander>().FirstOrDefault(e => e is { IsExpanded: false, IsEnabled: true, Content: DependencyObject content } && InTree(content).Any(c => IsPlaceOf(c, wanted))) is { } folded) folded.IsExpanded = true;
         return null;

@@ -90,7 +90,7 @@ public static class PageRegistry
             FollowsScan = false, RereadsAfter = StaleParts.Programs,
             // The search names a card by its string key and a tweak by its id.
             Tabs = new(GamesViewModel.TabCount, vm => vm.GamesTab, (vm, tab) => vm.GamesTab = tab,
-                [("Net_", GamesViewModel.TabDriver), ("nvidia.", GamesViewModel.TabDriver), ("device.", GamesViewModel.TabDriver), ("Games_", GamesViewModel.TabGames)]),
+                [("Net_", GamesViewModel.TabDriver), ("nvidia.", GamesViewModel.TabDriver), ("device.", GamesViewModel.TabDriver), ("Games_", GamesViewModel.TabGames), ("Access_", GamesViewModel.TabGames), ("Trial_", GamesViewModel.TabGames)]),
             // Graphics & DNS up to 1.x: its graphics part is the second tab, its DNS part is on Tools.
             Aliases = ["Network"],
         },
@@ -248,6 +248,12 @@ public static class PageRegistry
         {
             ViewModels = vm => [vm.Setups], Load = vm => vm.Setups.EnsureLoadedAsync(), Reload = vm => vm.Setups.ReloadCommand, Preload = null, BuildAhead = 18,
             FollowsScan = true, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
+        },
+        new(Page.Symptoms, typeof(SymptomsPage))
+        {
+            // The window hands the rows over after every scan (MainViewModel.BuildSymptoms). Second in the navigation, so built first.
+            ViewModels = NoData, Load = null, Reload = null, Preload = null, BuildAhead = 0,
+            FollowsScan = false, RereadsAfter = Everything, Tabs = null, Aliases = [],
         },
     ];
 

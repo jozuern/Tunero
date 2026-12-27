@@ -178,6 +178,17 @@ internal static class RowFocus
         if (list.ItemContainerGenerator.ContainerFromItem(item) is FrameworkElement row) row.BringIntoView(new Rect(0, 0, row.ActualWidth, list.ActualHeight));
     }
 
+    /// <summary>Scrolls to an item the list has not built because it is out of view. False: there is none.</summary>
+    internal static bool Build(ItemsControl list, Func<object, bool> wanted)
+    {
+        if (Panel(list) is not { } panel) return false;
+        var index = list.Items.Cast<object>().ToList().FindIndex(i => wanted(i));
+        if (index < 0 || list.ItemContainerGenerator.ContainerFromIndex(index) is not null) return false;
+        panel.BringIndexIntoViewPublic(index);
+        list.UpdateLayout();
+        return true;
+    }
+
     private static VirtualizingPanel? Panel(DependencyObject root)
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
@@ -194,7 +205,9 @@ internal static class RowFocus
         InspectorItem i => i.Key,
         RecommendationLine { Tweak: { } t } => "plan:" + t.Id,
         TodoRow t => t.Key,
-        SymptomStepRow s => "symptom:" + s.Title,
+        SymptomResultRow s => s.Row.Key,
+        SymptomStepRow s => "symptom:" + s.Id,
+        SymptomChangeRow s => "symptom:" + s.Tweak.Id,
         TweakSetRow s => s.Tweak.Key,
         TweakGroupRow g => "group:" + g.Key,
         StartLine l => "start:" + l.Key,

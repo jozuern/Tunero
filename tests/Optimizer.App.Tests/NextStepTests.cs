@@ -277,10 +277,10 @@ public sealed class NextStepTests : IDisposable
         await Scan(Result("A.xmp"));
         Assert.False(Vm.BiosVisit!.CanRestart);
         Assert.Null(Row("A.xmp").ActionText);
-        Assert.DoesNotContain(Vm.Tools.QuickRepairRows, r => r.Fix.Id == QuickFixes.BiosRestart);
+        Assert.DoesNotContain(Vm.Tools.QuickMenuRows, r => r.Fix.Id == QuickFixes.BiosRestart);
         _window.Scan.Hardware = p => Board(p);
         await Scan(Result("A.xmp"));
-        Assert.Contains(Vm.Tools.QuickRepairRows, r => r.Fix.Id == QuickFixes.BiosRestart);
+        Assert.Contains(Vm.Tools.QuickMenuRows, r => r.Fix.Id == QuickFixes.BiosRestart);
     });
 
     // The makers' programs

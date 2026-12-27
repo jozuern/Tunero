@@ -174,7 +174,7 @@ public sealed class ToolsViewModelTests : IDisposable
         try
         {
             await page.RepairUpdateCommand.ExecuteAsync(null);
-            await page.RestartExplorerCommand.ExecuteAsync(null);
+            await page.RunQuickFixCommand.ExecuteAsync(page.QuickRestartRows.Single(r => r.Key == "Quick_Explorer"));
             await page.RunQuickFixCommand.ExecuteAsync(winsock);
         }
         finally

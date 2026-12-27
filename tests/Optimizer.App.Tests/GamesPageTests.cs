@@ -112,8 +112,10 @@ public sealed class GamesPageTests : IDisposable
         Assert.Equal("Minecraft Launcher", page.Games[3].Meta);
         Assert.Equal("4 games. One of them shows a warning.", page.Summary);
         Assert.Contains("Gone", page.LeftOut);
+        // Between the parts that stand above the games and what is new in Windows for games.
+        Assert.IsType<GamesTopRow>(page.Rows[0]);
         Assert.IsType<GameFeaturesRow>(page.Rows[^1]);
-        Assert.Equal(5, page.Rows.Count);
+        Assert.Equal(6, page.Rows.Count);
         // A closed row has built nothing of its details.
         Assert.All(page.Games, g => Assert.Null(g.Details));
     });
@@ -162,7 +164,7 @@ public sealed class GamesPageTests : IDisposable
         Assert.True(page.Games[5].IsExpanded);
         Assert.Equal(1, page.Games.Count(g => g.Details is not null));
         page.GameSearch = "game 00";
-        Assert.Equal(10, page.Rows.Count); // 001 to 009 and the last row
+        Assert.Equal(9, page.Rows.OfType<GameRow>().Count());
         page.GameSearch = "nothing";
         Assert.True(page.GamesNoMatch);
     });

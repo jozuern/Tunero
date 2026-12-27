@@ -32,6 +32,9 @@ public sealed record GameProcess(string Exe, string Title, string? Path = null)
     /// <summary>"not running" in the UI language for an installed game that is not started; empty for a running program.</summary>
     public string Status { get; init; } = "";
 
+    /// <summary>A game of the scan or of the catalog, not just any program with a window.</summary>
+    public bool IsGame { get; init; }
+
     // The list shows both: the name to find the game, the exe name to tell two of the same name apart.
     public override string ToString() =>
         (string.Equals(Title, Exe, StringComparison.OrdinalIgnoreCase) ? Exe : $"{Title} ({Exe})") + (Status.Length > 0 ? $", {Status}" : "");
@@ -94,7 +97,7 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
     // What the window, the PC and the clock are asked for; tests give their own.
 
     /// <summary>Where the runs are saved per game; tests use a temp folder.</summary>
-    internal string BenchFolder { get; init; } = BenchmarkStore.DefaultFolder;
+    internal string BenchFolder { get; set; } = BenchmarkStore.DefaultFolder;
 
     /// <summary>Stops the trace session at once, for the end of the app.</summary>
     internal Action StopSession { get; init; } = PresentMon.StopSession;
@@ -504,15 +507,101 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
         return await PresentMon.CaptureAsync(processes ?? _owner.Services.Context.Processes, exe, request, Optimizer.Core.Platform.DataPaths.Captures, ct);
     }
 
-    /// <summary>Records one run of the picked game into the set of a side.</summary>
+    /// <summary>How a run or several at one go ended; the status says why one failed.</summary>
+    internal enum RunEnd { Recorded, Stopped, Failed }
+
+    /// <summary>One run of the picked game into the set of a side.</summary>
     private async Task RunAsync(bool before, int delay)
     {
         if (SelectedProcess is not { } game || !CanPickGame) return;
         _keyTime?.Cancel();
         IsCapturing = true;
         _captureCancel = new CancellationTokenSource();
+        RunEnd end;
+        try
+        {
+            end = await RecordAsync(game, before, delay, last: true, _captureCancel.Token);
+        }
+        finally
+        {
+            _captureCancel.Dispose();
+            _captureCancel = null;
+            IsCapturing = false;
+        }
+        if (IsArmed)
+        {
+            // What went wrong stays on screen; the key works all the same.
+            if (end == RunEnd.Recorded && _benchmarkStatusText?.Key == "Bench_Done") SetStatus("Bench_DoneKey", KeyName(_key));
+            StartKeyTime();
+        }
+        SayEnd(before);
+    }
+
+    // ---------------- Several runs at one go ----------------
+
+    /// <summary>Between two runs of a series: the game is in front already, so this is only a breath.</summary>
+    internal const int NextRunDelay = 5;
+
+    /// <summary>The number of the run of a series, from 1; 0 for a run on its own.</summary>
+    private int _seriesRun;
+
+    /// <summary>
+    /// For the guided test (<see cref="BeforeAfterViewModel"/>): the game and the set of each side as the test left them, whatever
+    /// was picked on the card meanwhile. Null starts a new set. False when a set is gone or something records.
+    /// </summary>
+    internal async Task<bool> TakeSidesAsync(string game, string title, int? before, int? after)
+    {
+        await PickAsync(game, title);
+        if (!CanPickGame || !SameProgram(game, SelectedProcess)) return false;
+        if (before is not null && _saved?.Set(before) is null || after is not null && _saved?.Set(after) is null) return false;
+        _newSetNote = null;
+        Select(before, after);
+        if (_saved is { Sets.Count: > 0 }) Save();
+        ShowRuns();
+        return true;
+    }
+
+    /// <summary>The set of a side as it is now.</summary>
+    internal RunSet? SetOf(bool before) => before ? Before : After;
+
+    /// <summary>
+    /// Records runs one after the other into the set of a side, with one way into the game: a tone at the start of each, two
+    /// after the last. Stop ends all of it, and what was recorded until then stays in the set.
+    /// </summary>
+    /// <param name="starting">Before each run.</param>
+    internal async Task<RunEnd> RunSeriesAsync(bool before, int runs, Action starting)
+    {
+        if (SelectedProcess is not { } game || !CanPickGame) return RunEnd.Failed;
+        Disarm();
+        IsCapturing = true;
+        _captureCancel = new CancellationTokenSource();
+        try
+        {
+            for (_seriesRun = 1; _seriesRun <= runs; _seriesRun++)
+            {
+                starting();
+                var delay = _seriesRun > 1 ? NextRunDelay : StartAfter is > 0 and var seconds ? seconds : 10;
+                var end = await RecordAsync(game, before, delay, last: _seriesRun == runs, _captureCancel.Token);
+                if (end != RunEnd.Recorded) return end;
+            }
+            return RunEnd.Recorded;
+        }
+        finally
+        {
+            _seriesRun = 0;
+            _captureCancel.Dispose();
+            _captureCancel = null;
+            IsCapturing = false;
+        }
+    }
+
+    /// <summary>Records one run of a game into the set of a side; the status says how it went.</summary>
+    /// <param name="last">Two tones at its end: the reader comes back from the game.</param>
+    private async Task<RunEnd> RecordAsync(string game, bool before, int delay, bool last, CancellationToken stop)
+    {
         using var watching = new CancellationTokenSource();
-        bool recorded = false, kept = false;
+        var recorded = false;
+        var end = RunEnd.Failed;
         try
         {
             var program = await RunningProgramAsync(game);
@@ -523,7 +612,7 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
             ShowCountdown(delay);
             Say(BenchmarkStatus);
             var watch = WatchAsync(request, game, started.Task, () => recorded = true, watching.Token);
-            var stats = await (CaptureRun ?? CaptureWithPresentMonAsync)(request, _captureCancel.Token);
+            var stats = await (CaptureRun ?? CaptureWithPresentMonAsync)(request, stop);
             watching.Cancel();
             var behind = await watch;
             if (stats is null)
@@ -536,14 +625,15 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
                 await _owner.ScanInProgress;
                 _read = (conditions with { Memory = _owner.Profile?.Memory, System = _owner.Profile?.System }, _owner.Profile);
                 var context = MeasureContext.Of(_read.Value.Conditions, _owner.AppliedIds(), WrittenAt(program.Path));
-                kept = Add(game, before, new SavedRun(DateTime.UtcNow, stats with { BehindShare = behind }, context));
-                SetStatus(kept ? "Bench_Done" : "Bench_DoneNotSaved");
+                SetStatus(Add(game, before, new SavedRun(DateTime.UtcNow, stats with { BehindShare = behind }, context)) ? "Bench_Done" : "Bench_DoneNotSaved");
                 ShowRuns();
+                end = RunEnd.Recorded;
             }
         }
         catch (OperationCanceledException)
         {
             recorded = false;
+            end = RunEnd.Stopped;
             SetStatus("Bench_Stopped");
         }
         catch (TimeoutException)
@@ -562,19 +652,10 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
         finally
         {
             watching.Cancel();
-            _captureCancel.Dispose();
-            _captureCancel = null;
-            IsCapturing = false;
         }
-        // Whoever stopped the run is not in the game; everybody else waits for the end there.
-        if (recorded && PlaySound) PlayTones(2).Forget("benchmark tone");
-        if (IsArmed)
-        {
-            // What went wrong stays on screen; the key works all the same.
-            if (kept) SetStatus("Bench_DoneKey", KeyName(_key));
-            StartKeyTime();
-        }
-        SayEnd(before);
+        // Whoever stopped the run is not in the game; everybody else waits for the end there. One that failed is the last too.
+        if (recorded && PlaySound && (last || end == RunEnd.Failed)) PlayTones(2).Forget("benchmark tone");
+        return end;
     }
 
     /// <summary>The conditions of the last run, and the scan there was then: newer than that scan until the next one.</summary>
@@ -636,7 +717,9 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
 
     private void ShowCountdown(int left)
     {
-        if (left > DelayAfterKey || !IsArmed) SetStatus(PlaySound ? "Bench_GoBackTones" : "Bench_GoBack", left);
+        if (_seriesRun > 1) SetStatus("Trial_Next", left);
+        else if (_seriesRun == 1) SetStatus(PlaySound ? "Trial_GoBackTones" : "Trial_GoBack", left);
+        else if (left > DelayAfterKey || !IsArmed) SetStatus(PlaySound ? "Bench_GoBackTones" : "Bench_GoBack", left);
         else SetStatus("Bench_KeyPressed");
     }
 
@@ -682,6 +765,12 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
         {
             BenchmarkStatus, Loc.Instance.Format("Bench_SideDone", before ? "A" : "B", done), compared ? ComparisonText : BenchmarkStep, compared ? LowComparisonText : "",
         }.Where(t => t.Length > 0));
+        SayAtEnd(text);
+    }
+
+    /// <summary>Says how a run ended, and once more when Tunero is in front again.</summary>
+    internal void SayAtEnd(string text)
+    {
         Say(text);
         _unheard = ProgramInFront() is { } front && !SameProgram(front, Path.GetFileName(Environment.ProcessPath)) ? text : null;
     }
@@ -857,7 +946,7 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string?> _descriptions = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The programs with a window, from this PC's processes; tests give their own list.</summary>
-    internal Func<IReadOnlyList<GameProcess>>? ListWindows { get; init; }
+    internal Func<IReadOnlyList<GameProcess>>? ListWindows { get; set; }
 
     private IReadOnlyList<GameProcess> ProgramsWithAWindow()
     {
@@ -963,16 +1052,16 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
             var exe = Path.GetFileName(g.Executable) is { Length: > 0 } main && PresentMon.IsSafeProcessName(main) ? main : null;
             if (RunningAs(g, open) is { } window)
             {
-                if (seen.Add(exe ?? window.Exe)) running.Add(new GameProcess(exe ?? window.Exe, title ?? window.Title, window.Path));
+                if (seen.Add(exe ?? window.Exe)) running.Add(new GameProcess(exe ?? window.Exe, title ?? window.Title, window.Path) { IsGame = true });
                 seen.Add(window.Exe);
             }
             else if (exe is not null && !idle.Any(i => string.Equals(i.Exe, exe, StringComparison.OrdinalIgnoreCase)))
             {
-                idle.Add(new GameProcess(exe, title ?? exe) { Status = Loc.Instance["Bench_NotRunning"] });
+                idle.Add(new GameProcess(exe, title ?? exe) { Status = Loc.Instance["Bench_NotRunning"], IsGame = true });
             }
         }
         // A game no launcher lists (Roblox) is known by its file name.
-        var others = open.Where(w => seen.Add(w.Exe)).Select(w => CatalogData.Current.Games.OfProcess(w.Exe) is { } known ? w with { Title = known.Name } : w).ToList();
+        var others = open.Where(w => seen.Add(w.Exe)).Select(w => CatalogData.Current.Games.OfProcess(w.Exe) is { } known ? w with { Title = known.Name, IsGame = true } : w).ToList();
         var byName = StringComparer.CurrentCultureIgnoreCase;
         return [.. running.OrderBy(g => g.Title, byName), .. others.OrderBy(w => w.Title, byName), .. idle.Where(i => !seen.Contains(i.Exe)).OrderBy(g => g.Title, byName)];
     }
@@ -994,6 +1083,14 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
         if (windows.FirstOrDefault(w => SameProgram(w.Exe, exe)) is { } itself) return itself;
         var game = _owner.Profile?.Software?.Games.FirstOrDefault(g => g.HasProgram(exe));
         return (game is null ? null : RunningAs(game, windows)) ?? new GameProcess(exe, exe);
+    }
+
+    /// <summary>Developer aid (--trial-demo): the countdown of a series, standing still.</summary>
+    internal void ShowSeriesDemo()
+    {
+        IsCapturing = true;
+        _seriesRun = 1;
+        ShowCountdown(8);
     }
 
     /// <summary>Developer aid (--bench-demo): a finished comparison of a made-up game. Nothing is recorded, read or written.</summary>

@@ -81,6 +81,7 @@ internal sealed class FakePageHost : IPageHost, INotifyPropertyChanged
         }
     }
 
+
     public event PropertyChangedEventHandler? PropertyChanged;
     public HashSet<string> AppliedIds() => [];
     /// <summary>The last scan's device states; a test sets a new list for a new scan.</summary>

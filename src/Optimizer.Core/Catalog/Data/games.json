@@ -1,5 +1,5 @@
 {
-  "_comment": "Facts about the most played games. exe: paths relative to the install folder, with forward slashes, the usual one first. exeVerified false: the name is known, the folder or the current name is not confirmed, so the app searches for the names in processes. antiCheat unknown with an antiCheatName: another product than the ones in anticheat.json; without a name: no source found. reflex null: not in NVIDIA's list and no other source. Tips never change files; German menu names in them are translations and were not checked in the games. Chosen from Steam's most played list of 2026-12-22 (https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/) and the best known games of the other launchers.",
+  "_comment": "Facts about the most played games. exe: paths relative to the install folder, with forward slashes, the usual one first. exeVerified false: the name is known, the folder or the current name is not confirmed, so the app searches for the names in processes. antiCheat unknown with an antiCheatName: another product than the ones in anticheat.json; without a name: no source found. needs: what the game itself does not start without, by its maker's page in sources (parts of anticheat.json), where the anti-cheat leaves it to each game. reflex null: not in NVIDIA's list and no other source. Tips never change files; German menu names in them are translations and were not checked in the games. Chosen from Steam's most played list of 2026-12-22 (https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/) and the best known games of the other launchers.",
   "checked": "2026-12-23",
   "shaderDelivery": {
     "_comment": "Advanced Shader Delivery. windowsBuild: Windows 11 24H2. Intel: announced for October 2026 in source, no driver version confirmed on a page of Intel's. Whether a game has its shaders installed cannot be read in a documented way.",
@@ -462,6 +462,7 @@
       "processes": ["bf6.exe"],
       "antiCheat": "javelin",
       "antiCheatName": "EA Javelin Anticheat",
+      "needs": ["secureBoot"],
       "reflex": true,
       "tips": [
         {

@@ -117,6 +117,7 @@ public sealed partial class MainViewModel
             ?? (CurrentPage == Page.Changes ? ChangeRowOf(key) : CurrentPage == Page.DriverDelays ? Delays.RowOf(key) : CurrentPage == Page.PowerPlan ? PowerPlan.RowOf(key) : null)
             // A line of the tables of Startup keeps its details up to date itself, and closes them when it is gone.
             ?? (SelectedItem is StartDetails line && line.Key == key ? (InspectorItem)line : null)
+            ?? SymptomRowOf(key)
             ?? PassedRowOf(key);
     }
 

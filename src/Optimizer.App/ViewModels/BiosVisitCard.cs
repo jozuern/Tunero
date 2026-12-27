@@ -26,7 +26,7 @@ public sealed class BiosVisitCard
             var n => Loc.Instance.Format("Bios_Title", n),
         };
         Rows = visit.Lines.Select(l => new BiosVisitRow(
-            l.Optional ? Loc.Instance.Format("Bios_OptionalTitle", l.Title(labels, lang)) : l.Title(labels, lang),
+            l.NoteKey is { } note ? $"{l.Title(labels, lang)} ({labels.Get(lang, note)})" : l.Title(labels, lang),
             l.Path.Length > 0 ? l.Path : null,
             l.Value(labels, lang) is { Length: > 0 } value ? value : null,
             l.Unchecked ? labels.Get(lang, "bios.unchecked") : null)).ToList();

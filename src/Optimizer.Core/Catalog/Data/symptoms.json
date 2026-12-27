@@ -1,9 +1,571 @@
 {
-  "_comment": "What people come with (\"games stutter\") and what in the app has to do with it, in the order to show it: checks, tests and tools, tweaks, a page or group with more. A step belongs here only when its own page says that it can cause or ease the symptom; no entry names a cause. kind: check and tweak = the id, test and tool = the title key of the card (SearchIndex.PageEntries), page = its name, tweakGroup = a section or category of the Tweaks page. Left out: tweaks whose page calls the effect disputed, and the risky switch for VBS. laptopOnly: not on a desktop. effects: only the results of this check that have one of these effects. A test that asks to play belongs only to symptoms of games.",
+  "_comment": "What people come with (\"games stutter\") and what they and the app can do about it. groups: the headings of the page, in their order. advice: what the reader does without Tunero, each with the page it is from; settings = the page of Windows Settings it opens, page = the page of the app. A symptom has its group, an icon (SymbolRegular), examples (shown on its tile; the search finds it by each of them), a sentence and its steps. A step belongs here only when its own page or source says that it can cause or ease the symptom; no entry names a cause. kind: check and tweak = the id, test and tool = the title key of the card (SearchIndex.PageEntries), page = its name, tweakGroup = a section or category of the Tweaks page, advice = one of the list above, windows = an entry of windowssettings.json. part: where the step stands, first (free, now), change (a setting Tunero changes), measure (look closer) or later (costs time or money); without it the kind decides (SymptomStep.In). Checks have none: their results come first. Left out: tweaks whose page calls the effect disputed, and the risky switch for VBS. laptopOnly: not on a desktop. effects: only the results of this check that have one of these effects. A test that asks to play belongs only to symptoms of games.",
+  "groups": [
+    {"id": "slow", "title": {"en": "Slow, full or loud", "de": "Langsam, voll oder laut"}},
+    {"id": "crashes", "title": {"en": "Crashes and errors", "de": "Abstürze und Fehler"}},
+    {"id": "internet", "title": {"en": "Internet, Bluetooth and printer", "de": "Internet, Bluetooth und Drucker"}},
+    {"id": "picture", "title": {"en": "Sound and picture", "de": "Ton und Bild"}},
+    {"id": "annoying", "title": {"en": "Windows gets in the way", "de": "Windows stört"}},
+    {"id": "games", "title": {"en": "Games", "de": "Spiele"}}
+  ],
+  "advice": [
+    {
+      "id": "closeApps",
+      "title": {"en": "Close what you do not need right now", "de": "Schließ, was du gerade nicht brauchst"},
+      "text": {"en": "Every open program and browser tab takes memory and computing power away from the rest.", "de": "Jedes offene Programm und jeder Browser-Tab nimmt dem Rest Arbeitsspeicher und Rechenleistung weg."},
+      "source": "https://support.microsoft.com/en-us/windows/experience/performance-optimization/tips-to-improve-pc-performance-in-windows"
+    },
+    {
+      "id": "restart",
+      "title": {"en": "Restart the PC", "de": "Starte den PC neu"},
+      "text": {"en": "Choose Start, the power button, then Restart. Save your open files first.", "de": "Wähle Start, den Ein/Aus-Knopf und dann „Neu starten“. Speichere vorher deine offenen Dateien."},
+      "source": "https://support.microsoft.com/en-us/windows/experience/performance-optimization/tips-to-improve-pc-performance-in-windows"
+    },
+    {
+      "id": "virusScan",
+      "title": {"en": "Let Windows look for malware", "de": "Lass Windows nach Schadsoftware suchen"},
+      "text": {"en": "In Windows Security, choose Virus & threat protection, then Quick scan. Malware can slow a PC down.", "de": "Wähle in der Windows-Sicherheit „Viren- & Bedrohungsschutz“ und dann „Schnellüberprüfung“. Schadsoftware kann einen PC bremsen."},
+      "settings": "ms-settings:windowsdefender",
+      "source": "https://support.microsoft.com/en-us/windows/experience/performance-optimization/tips-to-improve-pc-performance-in-windows"
+    },
+    {
+      "id": "moveFiles",
+      "title": {"en": "Move big files to another drive", "de": "Verschieb große Dateien auf ein anderes Laufwerk"},
+      "text": {"en": "What you rarely need can go to an external drive or a USB drive. Then empty the Recycle Bin.", "de": "Was du selten brauchst, passt auf eine externe Festplatte oder einen USB-Stick. Leere danach den Papierkorb."},
+      "source": "https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/free-up-drive-space-in-windows"
+    },
+    {
+      "id": "airVents",
+      "title": {"en": "Give the PC free air", "de": "Sorg für freie Luft"},
+      "text": {"en": "Put a laptop on a firm, flat surface and keep every air vent free. Tunero cannot see dust or covered vents.", "de": "Stell einen Laptop auf eine feste, ebene Fläche und halte alle Lüftungsschlitze frei. Staub und verdeckte Schlitze sieht Tunero nicht."},
+      "source": "https://www.asus.com/support/faq/1015064/"
+    },
+    {
+      "id": "dust",
+      "title": {"en": "Have the dust removed", "de": "Lass den Staub entfernen"},
+      "text": {"en": "Dust can block the fans. Have a laptop cleaned by a service center: a strong blast of air can damage its fan.", "de": "Staub kann die Lüfter blockieren. Lass einen Laptop vom Kundendienst reinigen: Ein starker Luftstoß kann seinen Lüfter beschädigen."},
+      "source": "https://www.asus.com/support/faq/1003050/"
+    },
+    {
+      "id": "energySaver",
+      "title": {"en": "Turn on energy saver", "de": "Schalte den Energiesparmodus ein"},
+      "text": {"en": "The screen gets darker, and Windows uses less power.", "de": "Der Bildschirm wird dunkler, und Windows verbraucht weniger Strom."},
+      "settings": "ms-settings:batterysaver",
+      "source": "https://learn.microsoft.com/en-us/windows-hardware/design/component-guidelines/energy-saver"
+    },
+    {
+      "id": "brightness",
+      "title": {"en": "Make the screen darker", "de": "Stell den Bildschirm dunkler"},
+      "text": {"en": "A darker screen needs less power. The brightness is at the top of the display settings.", "de": "Ein dunklerer Bildschirm braucht weniger Strom. Die Helligkeit steht oben in den Bildschirmeinstellungen."},
+      "settings": "ms-settings:display",
+      "source": "https://support.microsoft.com/en-us/windows/experience/power-battery/battery-saving-tips-for-windows"
+    },
+    {
+      "id": "gameLatency",
+      "title": {"en": "Set the game up for quick reactions", "de": "Stell das Spiel auf schnelle Reaktion ein"},
+      "text": {"en": "In its graphics settings, turn on NVIDIA Reflex if it has it, and turn V-Sync off if a torn picture does not bother you.", "de": "Schalte in seinen Grafikeinstellungen NVIDIA Reflex ein, falls es das hat, und V-Sync aus, wenn dich ein zerrissenes Bild nicht stört."},
+      "source": "https://www.nvidia.com/en-us/geforce/guides/gfecnt/202010/system-latency-optimization-guide/"
+    },
+    {
+      "id": "networkCable",
+      "title": {"en": "Use a network cable", "de": "Nimm ein Netzwerkkabel"},
+      "text": {"en": "Connect the PC to the router with a cable instead of Wi-Fi, then play again.", "de": "Verbinde den PC mit einem Kabel statt über WLAN mit dem Router und spiel dann noch einmal."},
+      "source": "https://support.riotgames.com/en-us/riot/performance/troubleshoot-pc-connection"
+    },
+    {
+      "id": "pauseDownloads",
+      "title": {"en": "Pause downloads and streams", "de": "Halte Downloads und Streams an"},
+      "text": {"en": "On other devices at home too: they share the same connection.", "de": "Auch auf anderen Geräten zu Hause: Sie teilen sich dieselbe Verbindung."},
+      "source": "https://support.riotgames.com/en-us/riot/performance/troubleshoot-pc-connection"
+    },
+    {
+      "id": "restartRouter",
+      "title": {"en": "Restart the router", "de": "Starte den Router neu"},
+      "text": {"en": "Turn it off, wait at least 30 seconds and turn it on again.", "de": "Schalte ihn aus, warte mindestens 30 Sekunden und schalte ihn wieder ein."},
+      "source": "https://support.riotgames.com/en-us/riot/performance/troubleshoot-pc-connection"
+    },
+    {
+      "id": "wifiOn",
+      "title": {"en": "Check Wi-Fi, airplane mode or the cable", "de": "Prüf WLAN, Flugmodus oder das Kabel"},
+      "text": {"en": "Wi-Fi has to be on and airplane mode off. A network cable has to sit firmly in the PC and in the router.", "de": "WLAN muss an sein und der Flugmodus aus. Ein Netzwerkkabel muss am PC und am Router fest stecken."},
+      "settings": "ms-settings:network-status",
+      "source": "https://support.microsoft.com/en-us/windows/experience/connectivity-networking/fix-wi-fi-connection-issues-in-windows"
+    },
+    {
+      "id": "bluetoothReady",
+      "title": {"en": "Turn the device on and bring it close", "de": "Schalte das Gerät ein und bring es in die Nähe"},
+      "text": {"en": "It has to be charged and within reach of the PC.", "de": "Es muss geladen und in Reichweite des PCs sein."},
+      "source": "https://support.microsoft.com/en-us/windows/hardware/bluetooth/fix-bluetooth-problems-in-windows"
+    },
+    {
+      "id": "bluetoothToggle",
+      "title": {"en": "Turn Bluetooth off and on again", "de": "Schalte Bluetooth aus und wieder ein"},
+      "text": {"en": "Wait a few seconds in between. Airplane mode has to be off.", "de": "Warte dazwischen ein paar Sekunden. Der Flugmodus muss aus sein."},
+      "settings": "ms-settings:bluetooth",
+      "source": "https://support.microsoft.com/en-us/windows/hardware/bluetooth/fix-bluetooth-problems-in-windows"
+    },
+    {
+      "id": "bluetoothPair",
+      "title": {"en": "Remove the device and add it again", "de": "Entferne das Gerät und füg es neu hinzu"},
+      "text": {"en": "Do this when turning Bluetooth off and on did not help.", "de": "Mach das, wenn Aus- und Einschalten nicht geholfen hat."},
+      "settings": "ms-settings:bluetooth",
+      "source": "https://support.microsoft.com/en-us/windows/hardware/bluetooth/fix-bluetooth-problems-in-windows"
+    },
+    {
+      "id": "printerReady",
+      "title": {"en": "Turn the printer off and on again", "de": "Schalte den Drucker aus und wieder ein"},
+      "text": {"en": "Leave it off for at least a minute.", "de": "Lass ihn mindestens eine Minute lang aus."},
+      "source": "https://support.microsoft.com/en-us/windows/hardware/printer/fix-print-job-stuck-in-queue-errors-in-windows"
+    },
+    {
+      "id": "printQueue",
+      "title": {"en": "Cancel print jobs that are stuck", "de": "Brich hängende Druckaufträge ab"},
+      "text": {"en": "Choose your printer, then \"Open print queue\", and cancel every job there.", "de": "Wähle deinen Drucker, dann „Druckwarteschlange öffnen“, und brich dort jeden Auftrag ab."},
+      "settings": "ms-settings:printers",
+      "source": "https://support.microsoft.com/en-us/windows/hardware/printer/fix-print-job-stuck-in-queue-errors-in-windows"
+    },
+    {
+      "id": "soundOutput",
+      "title": {"en": "Choose the right speakers or headphones", "de": "Wähle die richtigen Lautsprecher oder Kopfhörer"},
+      "text": {"en": "Under Output, pick the device you want to hear.", "de": "Wähle unter „Ausgabe“ das Gerät, über das du hören willst."},
+      "settings": "ms-settings:sound",
+      "source": "https://support.microsoft.com/en-us/windows/hardware/audio/fix-sound-or-audio-problems-in-windows"
+    },
+    {
+      "id": "soundPlug",
+      "title": {"en": "Check plugs, power and volume", "de": "Prüf Stecker, Strom und Lautstärke"},
+      "text": {"en": "Look for loose cables, and check that nothing is muted.", "de": "Achte auf lose Kabel und darauf, dass nichts stummgeschaltet ist."},
+      "source": "https://support.microsoft.com/en-us/windows/hardware/audio/fix-sound-or-audio-problems-in-windows"
+    },
+    {
+      "id": "soundEnhancements",
+      "title": {"en": "Turn off audio enhancements", "de": "Schalte die Audioverbesserungen aus"},
+      "text": {"en": "Choose your device under Sound. \"Audio enhancements\" is in its advanced settings.", "de": "Wähle unter „Sound“ dein Gerät. „Audioverbesserungen“ steht dort bei den erweiterten Einstellungen."},
+      "settings": "ms-settings:sound",
+      "source": "https://support.microsoft.com/en-us/windows/hardware/audio/fix-sound-or-audio-problems-in-windows"
+    },
+    {
+      "id": "monitorCable",
+      "title": {"en": "Check the cable of the monitor", "de": "Prüf das Kabel des Monitors"},
+      "text": {"en": "It has to sit firmly at both ends. If you have another cable, try that one.", "de": "Es muss an beiden Enden fest stecken. Hast du ein anderes Kabel, probier das."},
+      "source": "https://support.microsoft.com/en-us/windows/hardware/display-graphics/troubleshooting-blank-screens-in-windows"
+    },
+    {
+      "id": "flickerTest",
+      "title": {"en": "Does Task Manager flicker too?", "de": "Flackert auch der Task-Manager?"},
+      "text": {"en": "Open it with Ctrl + Shift + Esc. If it flickers too, look at the graphics driver first; if not, at the program that flickers.", "de": "Öffne ihn mit Strg + Umschalt + Esc. Flackert er mit, sieh dir zuerst den Grafiktreiber an, sonst das Programm, das flackert."},
+      "source": "https://support.microsoft.com/en-us/windows/hardware/display-graphics/troubleshoot-screen-flickering-in-windows"
+    },
+    {
+      "id": "newHardware",
+      "title": {"en": "Unplug what you added last", "de": "Zieh ab, was du zuletzt angeschlossen hast"},
+      "text": {"en": "If you added a device or a part before it began, shut the PC down, remove it and try without it.", "de": "Hast du vorher ein Gerät oder Teil neu angeschlossen? Dann fahr den PC herunter, entferne es und probier es ohne."},
+      "source": "https://support.microsoft.com/en-us/windows/resolving-blue-screen-errors-in-windows-60b01860-58f2-be66-7516-5c45a66ae3c6"
+    },
+    {
+      "id": "updateWindows",
+      "title": {"en": "Install the latest Windows updates", "de": "Installiere die neuesten Windows-Updates"},
+      "text": {"en": "They often contain fixes.", "de": "Sie enthalten oft Fehlerbehebungen."},
+      "settings": "ms-settings:windowsupdate",
+      "source": "https://support.microsoft.com/en-us/windows/experience/performance-optimization/tips-to-improve-pc-performance-in-windows"
+    },
+    {
+      "id": "updateAgain",
+      "title": {"en": "Restart, then look for updates again", "de": "Starte neu und such dann noch einmal nach Updates"},
+      "text": {"en": "In Windows Update, choose \"Check for updates\".", "de": "Wähle in Windows Update „Nach Updates suchen“."},
+      "settings": "ms-settings:windowsupdate",
+      "source": "https://support.microsoft.com/en-us/windows/deployment/updates-lifecycle/troubleshoot-problems-updating-windows"
+    },
+    {
+      "id": "updateSpace",
+      "title": {"en": "Make sure 20 GB are free", "de": "Sorg für 20 GB freien Platz"},
+      "text": {"en": "Moving to a new Windows version needs that much room on the Windows drive.", "de": "So viel Platz braucht der Umstieg auf eine neue Windows-Version auf dem Windows-Laufwerk."},
+      "page": "Cleanup",
+      "source": "https://support.microsoft.com/en-us/windows/deployment/updates-lifecycle/troubleshoot-problems-updating-windows"
+    },
+    {
+      "id": "reinstall",
+      "title": {"en": "Reinstall Windows and keep everything", "de": "Installier Windows neu und behalte alles"},
+      "text": {"en": "The recovery settings can do that through Windows Update. Apps, files and settings stay.", "de": "In den Wiederherstellungseinstellungen geht das über Windows Update. Apps, Dateien und Einstellungen bleiben."},
+      "settings": "ms-settings:recovery",
+      "source": "https://support.microsoft.com/en-gb/windows/deployment/install-upgrade/fix-issues-by-reinstalling-the-current-version-of-windows"
+    }
+  ],
   "symptoms": [
     {
+      "id": "slowPc",
+      "group": "slow",
+      "icon": "HourglassHalf24",
+      "title": {"en": "The PC is slow", "de": "Der PC ist langsam"},
+      "examples": {"en": "hangs, freezes, programs open late", "de": "hängt, friert ein, Programme öffnen spät"},
+      "sentence": {
+        "en": "Programs open slowly, and windows react late or hang.",
+        "de": "Programme öffnen sich langsam, und Fenster reagieren spät oder hängen."
+      },
+      "keywords": ["pc slow", "slow", "pc hangs", "make pc faster", "pc langsam", "langsam", "pc hängt", "pc schneller machen", "laggy pc"],
+      "steps": [
+        {"kind": "check", "id": "A.systemHdd"},
+        {"kind": "check", "id": "F28.diskHealth"},
+        {"kind": "check", "id": "A.storageErrors"},
+        {"kind": "check", "id": "F13.lowRam"},
+        {"kind": "check", "id": "F17.lowDiskSpace"},
+        {"kind": "check", "id": "F11.backgroundCpu"},
+        {"kind": "check", "id": "F16.startupPrograms"},
+        {"kind": "check", "id": "F9.powerSaver"},
+        {"kind": "check", "id": "F6.turbo"},
+        {"kind": "check", "id": "F5.basicDisplay"},
+        {"kind": "check", "id": "F23.throttling"},
+        {"kind": "check", "id": "F18.trim"},
+        {"kind": "check", "id": "A.dualChannel"},
+        {"kind": "advice", "id": "closeApps"},
+        {"kind": "advice", "id": "restart"},
+        {"kind": "test", "id": "Slow_Title"},
+        {"kind": "page", "id": "Startup"},
+        {"kind": "tweak", "id": "memory.pagefileSystemManaged"},
+        {"kind": "tweak", "id": "visual.bestPerformance"},
+        {"kind": "tweak", "id": "background.edgeBoostOff"},
+        {"kind": "advice", "id": "virusScan", "part": "measure"}
+      ]
+    },
+    {
+      "id": "slowStart",
+      "group": "slow",
+      "icon": "Power24",
+      "title": {"en": "Windows starts slowly", "de": "Windows startet langsam"},
+      "examples": {"en": "long boot, long wait after sign-in", "de": "langes Hochfahren, langes Warten nach dem Anmelden"},
+      "sentence": {
+        "en": "It takes long until you can work after you switch the PC on.",
+        "de": "Nach dem Einschalten dauert es lange, bis du loslegen kannst."
+      },
+      "keywords": ["slow startup", "slow boot", "boot time", "windows starts slowly", "pc startet langsam", "windows startet langsam", "lange hochfahren", "takes forever to start", "takes long to boot", "braucht lange zum starten"],
+      "steps": [
+        {"kind": "check", "id": "A.systemHdd"},
+        {"kind": "check", "id": "F16.startupPrograms"},
+        {"kind": "check", "id": "F28.diskHealth"},
+        {"kind": "page", "id": "Startup"},
+        {"kind": "tweak", "id": "background.edgeBoostOff"},
+        {"kind": "tweak", "id": "chrome.backgroundOff"}
+      ]
+    },
+    {
+      "id": "driveFull",
+      "group": "slow",
+      "icon": "Storage24",
+      "title": {"en": "The drive is full", "de": "Das Laufwerk ist voll"},
+      "examples": {"en": "no space left, C: is full", "de": "kein Platz mehr, C: ist voll"},
+      "sentence": {
+        "en": "Windows warns about low space, or updates and downloads no longer fit.",
+        "de": "Windows warnt vor wenig Speicherplatz, oder Updates und Downloads passen nicht mehr."
+      },
+      "keywords": ["disk full", "drive full", "free up space", "no space left", "festplatte voll", "laufwerk voll", "speicher voll", "platz schaffen", "kein platz mehr", "c drive full", "laufwerk c voll"],
+      "steps": [
+        {"kind": "check", "id": "F17.lowDiskSpace"},
+        {"kind": "page", "id": "Cleanup"},
+        {"kind": "tool", "id": "Programs_Title", "part": "first"},
+        {"kind": "page", "id": "Storage", "part": "measure"},
+        {"kind": "tool", "id": "Storage_TabDuplicates"},
+        {"kind": "tool", "id": "Cleanup_ComponentTitle"},
+        {"kind": "tweak", "id": "storage.storageSenseOn"},
+        {"kind": "tweak", "id": "power.hibernateOff"},
+        {"kind": "tweak", "id": "storage.reservedStorageOff"},
+        {"kind": "advice", "id": "moveFiles", "part": "later"}
+      ]
+    },
+    {
+      "id": "loudOrHot",
+      "group": "slow",
+      "icon": "Temperature24",
+      "title": {"en": "The PC is loud or hot", "de": "Der PC ist laut oder heiß"},
+      "examples": {"en": "fans spin up, case gets hot", "de": "Lüfter drehen hoch, Gehäuse wird heiß"},
+      "sentence": {
+        "en": "The fans spin up often, or the case gets hot.",
+        "de": "Die Lüfter drehen oft hoch, oder das Gehäuse wird heiß."
+      },
+      "keywords": ["loud", "pc loud", "fan noise", "pc hot", "overheating", "pc laut", "lüfter laut", "pc heiß", "überhitzung", "fans spin up", "lüfter dreht hoch", "fan always on", "lüfter läuft ständig"],
+      "steps": [
+        {"kind": "check", "id": "F11.backgroundCpu"},
+        {"kind": "check", "id": "F23.throttling"},
+        {"kind": "advice", "id": "airVents"},
+        {"kind": "advice", "id": "closeApps"},
+        {"kind": "tool", "id": "Sensors_Live"},
+        {"kind": "test", "id": "Throttle_OwnName"},
+        {"kind": "tweak", "id": "power.balancedPlan"},
+        {"kind": "tweak", "id": "quiet.powerModeEfficiency"},
+        {"kind": "tweak", "id": "quiet.boostOff"},
+        {"kind": "advice", "id": "dust", "part": "later"}
+      ]
+    },
+    {
+      "id": "batteryEmptiesFast",
+      "group": "slow",
+      "icon": "BatteryWarning24",
+      "laptopOnly": true,
+      "title": {"en": "The battery empties fast", "de": "Der Akku ist schnell leer"},
+      "examples": {"en": "short battery life, always at the plug", "de": "kurze Akkulaufzeit, ständig am Netzteil"},
+      "sentence": {
+        "en": "The laptop runs for a shorter time on battery than it used to, or than you need.",
+        "de": "Der Laptop läuft im Akkubetrieb kürzer als früher oder kürzer, als du es brauchst."
+      },
+      "keywords": ["battery life", "battery drains", "battery drains fast", "battery empty fast", "akkulaufzeit", "akku schnell leer", "akku hält nicht lange"],
+      "steps": [
+        {"kind": "check", "id": "F30.batteryWear"},
+        {"kind": "check", "id": "F11.backgroundCpu"},
+        {"kind": "check", "id": "F16.startupPrograms"},
+        {"kind": "advice", "id": "energySaver"},
+        {"kind": "advice", "id": "brightness"},
+        {"kind": "advice", "id": "closeApps"},
+        {"kind": "tool", "id": "Health_Battery"},
+        {"kind": "tweak", "id": "battery.boostOffDc"},
+        {"kind": "tweak", "id": "power.balancedPlan"},
+        {"kind": "tweak", "id": "background.edgeBoostOff"},
+        {"kind": "tweak", "id": "battery.wifiPowerSavingDc"},
+        {"kind": "tweak", "id": "battery.pcieAspmMaxDc"}
+      ]
+    },
+    {
+      "id": "crashes",
+      "group": "crashes",
+      "icon": "ErrorCircle24",
+      "title": {"en": "Crashes, restarts or a black screen", "de": "Abstürze, Neustarts oder schwarzer Bildschirm"},
+      "examples": {"en": "blue screen, turns off by itself", "de": "Bluescreen, geht von selbst aus"},
+      "sentence": {
+        "en": "The PC shuts down or restarts by itself, shows a blue screen, or the picture goes black.",
+        "de": "Der PC geht von selbst aus oder startet neu, zeigt einen Bluescreen, oder das Bild wird schwarz."
+      },
+      "keywords": ["pc crashes", "crash", "blue screen", "black screen", "pc restarts by itself", "pc stürzt ab", "absturz", "bluescreen", "schwarzer bildschirm", "pc startet neu", "games crash", "spiel stürzt ab"],
+      "steps": [
+        {"kind": "check", "id": "A.unexpectedRestarts"},
+        {"kind": "check", "id": "A.hardwareErrors"},
+        {"kind": "check", "id": "A.gpuResets"},
+        {"kind": "check", "id": "A.knownFaults", "effects": ["stability"]},
+        {"kind": "check", "id": "A.ssdFirmware"},
+        {"kind": "check", "id": "A.storageErrors"},
+        {"kind": "check", "id": "A.raptorlake"},
+        {"kind": "check", "id": "F28.diskHealth"},
+        {"kind": "check", "id": "F23.throttling"},
+        {"kind": "check", "id": "A.mixedRam"},
+        {"kind": "check", "id": "F15.gpuDriverAge"},
+        {"kind": "check", "id": "A.biosAge"},
+        {"kind": "check", "id": "F14.overlays"},
+        {"kind": "advice", "id": "newHardware"},
+        {"kind": "advice", "id": "updateWindows"},
+        {"kind": "tool", "id": "Health_Days"},
+        {"kind": "test", "id": "Throttle_OwnName"},
+        {"kind": "tool", "id": "Quick_GraphicsRestart", "part": "first"},
+        {"kind": "tool", "id": "Health_SystemFiles", "part": "later"},
+        {"kind": "tool", "id": "Quick_DiskScan", "part": "later"},
+        {"kind": "tweak", "id": "memory.pagefileSystemManaged"},
+        {"kind": "tweak", "id": "gpu.mpoOff"},
+        {"kind": "tweak", "id": "system.bsodDetails"},
+        {"kind": "advice", "id": "reinstall", "part": "later"}
+      ]
+    },
+    {
+      "id": "desktopStuck",
+      "group": "crashes",
+      "icon": "WindowApps24",
+      "title": {"en": "The taskbar or Start menu hangs", "de": "Taskleiste oder Startmenü hängt"},
+      "examples": {"en": "frozen taskbar, blank icons, empty search", "de": "Taskleiste reagiert nicht, leere Symbole, leere Suche"},
+      "sentence": {
+        "en": "Clicks on the taskbar do nothing, icons are blank or wrong, or the search finds nothing.",
+        "de": "Klicks auf die Taskleiste bewirken nichts, Symbole sind leer oder falsch, oder die Suche findet nichts."
+      },
+      "keywords": ["taskbar frozen", "taskbar not working", "start menu does not open", "start menu not working", "blank icons", "wrong icons", "white icons", "search finds nothing", "taskleiste hängt", "taskleiste reagiert nicht", "startmenü öffnet nicht", "startmenü geht nicht", "weiße symbole", "leere symbole", "falsche symbole", "suche findet nichts"],
+      "steps": [
+        {"kind": "check", "id": "A.restartPending"},
+        {"kind": "check", "id": "F28.diskHealth"},
+        {"kind": "check", "id": "A.storageErrors"},
+        {"kind": "tool", "id": "Quick_Explorer", "part": "first"},
+        {"kind": "tool", "id": "Quick_SearchRestart", "part": "first"},
+        {"kind": "tool", "id": "Quick_IconCache", "part": "first"},
+        {"kind": "advice", "id": "restart"},
+        {"kind": "tool", "id": "Health_Days"},
+        {"kind": "tool", "id": "Health_SystemFiles", "part": "later"},
+        {"kind": "advice", "id": "reinstall", "part": "later"}
+      ]
+    },
+    {
+      "id": "updateFails",
+      "group": "crashes",
+      "icon": "ArrowSync24",
+      "title": {"en": "Windows updates fail", "de": "Windows-Updates schlagen fehl"},
+      "examples": {"en": "error code, stuck at a percentage", "de": "Fehlercode, bleibt bei einer Prozentzahl stehen"},
+      "sentence": {
+        "en": "An update stops with an error, or Windows offers the same one again and again.",
+        "de": "Ein Update bricht mit einem Fehler ab, oder Windows bietet immer wieder dasselbe an."
+      },
+      "keywords": ["update error", "update fails", "windows update error", "windows update stuck", "update stuck", "cannot update windows", "update schlägt fehl", "update fehler", "updatefehler", "windows update fehler", "update hängt", "windows lässt sich nicht aktualisieren"],
+      "steps": [
+        {"kind": "check", "id": "A.restartPending"},
+        {"kind": "check", "id": "F17.lowDiskSpace"},
+        {"kind": "check", "id": "P.updates"},
+        {"kind": "advice", "id": "updateAgain"},
+        {"kind": "advice", "id": "updateSpace"},
+        {"kind": "tool", "id": "Repair_Title", "part": "later"},
+        {"kind": "tool", "id": "Health_SystemFiles", "part": "later"},
+        {"kind": "advice", "id": "reinstall", "part": "later"}
+      ]
+    },
+    {
+      "id": "sinceChange",
+      "group": "crashes",
+      "icon": "History24",
+      "title": {"en": "Something broke after a change", "de": "Seit einer Änderung geht etwas nicht"},
+      "examples": {"en": "after an update, after a new program", "de": "nach einem Update, nach einem neuen Programm"},
+      "sentence": {
+        "en": "It still worked before an update, a new program or a setting you changed.",
+        "de": "Vor einem Update, einem neuen Programm oder einer geänderten Einstellung ging es noch."
+      },
+      "keywords": ["broken since update", "broken after update", "not working after update", "worked before", "since yesterday", "undo last change", "seit dem update", "seit einem update", "nach dem update kaputt", "nach update geht nicht", "ging vorher noch", "seit gestern"],
+      "steps": [
+        {"kind": "check", "id": "A.restartPending"},
+        {"kind": "check", "id": "A.problemDevices"},
+        {"kind": "page", "id": "Changes"},
+        {"kind": "windows", "id": "updateHistory"},
+        {"kind": "test", "id": "Culprit_Title"},
+        {"kind": "tool", "id": "Past_Title"},
+        {"kind": "tool", "id": "Changes_RestorePoints", "part": "later"},
+        {"kind": "advice", "id": "reinstall", "part": "later"}
+      ]
+    },
+    {
+      "id": "noInternet",
+      "group": "internet",
+      "icon": "WifiOff24",
+      "title": {"en": "No internet", "de": "Kein Internet"},
+      "examples": {"en": "websites do not load, connection drops", "de": "Seiten laden nicht, Verbindung bricht ab"},
+      "sentence": {
+        "en": "Websites do not open, or the connection keeps dropping.",
+        "de": "Websites öffnen sich nicht, oder die Verbindung bricht immer wieder ab."
+      },
+      "keywords": ["no internet", "internet not working", "internet down", "wifi not working", "wifi keeps disconnecting", "no connection", "kein internet", "internet geht nicht", "internet weg", "wlan geht nicht", "wlan bricht ab", "keine verbindung", "internet bricht ab"],
+      "steps": [
+        {"kind": "check", "id": "A.problemDevices", "device": "network"},
+        {"kind": "advice", "id": "wifiOn"},
+        {"kind": "advice", "id": "restartRouter"},
+        {"kind": "tool", "id": "Quick_IpRenew", "part": "first"},
+        {"kind": "tool", "id": "Quick_Dns", "part": "first"},
+        {"kind": "tool", "id": "Net_Check"},
+        {"kind": "tool", "id": "Quick_Winsock", "part": "later"},
+        {"kind": "tool", "id": "Quick_TcpIpReset", "part": "later"}
+      ]
+    },
+    {
+      "id": "bluetooth",
+      "group": "internet",
+      "icon": "BluetoothDisabled24",
+      "title": {"en": "Bluetooth does not connect", "de": "Bluetooth verbindet sich nicht"},
+      "examples": {"en": "headphones, mouse or controller not found", "de": "Kopfhörer, Maus oder Controller nicht gefunden"},
+      "sentence": {
+        "en": "Headphones, a mouse or a controller are not found, or lose the connection.",
+        "de": "Kopfhörer, Maus oder Controller werden nicht gefunden oder verlieren die Verbindung."
+      },
+      "keywords": ["bluetooth not working", "bluetooth disconnects", "headset does not connect", "controller does not connect", "bluetooth geht nicht", "bluetooth funktioniert nicht", "bluetooth bricht ab", "headset verbindet sich nicht", "controller verbindet sich nicht"],
+      "steps": [
+        {"kind": "check", "id": "A.problemDevices", "device": "bluetooth"},
+        {"kind": "advice", "id": "bluetoothReady"},
+        {"kind": "advice", "id": "bluetoothToggle"},
+        {"kind": "tool", "id": "Quick_BluetoothRestart", "part": "first"},
+        {"kind": "advice", "id": "bluetoothPair"},
+        {"kind": "tool", "id": "Drv_Title"}
+      ]
+    },
+    {
+      "id": "printer",
+      "group": "internet",
+      "icon": "Print24",
+      "title": {"en": "The printer does not print", "de": "Der Drucker druckt nicht"},
+      "examples": {"en": "job stuck in the queue, printer offline", "de": "Auftrag hängt in der Warteschlange, Drucker offline"},
+      "sentence": {
+        "en": "A print job waits and nothing comes out, or Windows shows the printer as offline.",
+        "de": "Ein Druckauftrag wartet und nichts kommt heraus, oder Windows zeigt den Drucker als offline an."
+      },
+      "keywords": ["printer not working", "printer offline", "print job stuck", "print queue", "cannot print", "drucker geht nicht", "drucker offline", "drucker druckt nicht", "druckauftrag hängt", "druckerwarteschlange", "druckwarteschlange", "kann nicht drucken"],
+      "steps": [
+        {"kind": "check", "id": "F21.leftovers"},
+        {"kind": "advice", "id": "printerReady"},
+        {"kind": "advice", "id": "printQueue"},
+        {"kind": "tool", "id": "Quick_PrintRestart", "part": "first"},
+        {"kind": "tool", "id": "Drv_Title"}
+      ]
+    },
+    {
+      "id": "noSound",
+      "group": "picture",
+      "icon": "SpeakerMute24",
+      "title": {"en": "No sound", "de": "Kein Ton"},
+      "examples": {"en": "speakers silent, headphones not recognized", "de": "Lautsprecher stumm, Kopfhörer nicht erkannt"},
+      "sentence": {
+        "en": "Speakers or headphones stay silent.",
+        "de": "Lautsprecher oder Kopfhörer bleiben stumm."
+      },
+      "keywords": ["no sound", "no audio", "sound not working", "sound gone", "headphones no sound", "speakers not working", "kein ton", "kein sound", "ton geht nicht", "ton weg", "kopfhörer kein ton", "lautsprecher gehen nicht"],
+      "steps": [
+        {"kind": "check", "id": "A.problemDevices", "device": "sound"},
+        {"kind": "check", "id": "F21.leftovers"},
+        {"kind": "advice", "id": "soundOutput"},
+        {"kind": "advice", "id": "soundPlug"},
+        {"kind": "tool", "id": "Quick_AudioRestart", "part": "first"},
+        {"kind": "advice", "id": "soundEnhancements"},
+        {"kind": "tool", "id": "Drv_Title"}
+      ]
+    },
+    {
+      "id": "pictureFlickers",
+      "group": "picture",
+      "icon": "DesktopPulse24",
+      "title": {"en": "The picture flickers", "de": "Das Bild flackert"},
+      "examples": {"en": "flashing screen, black for a moment", "de": "Bildschirm blitzt, Bild kurz weg"},
+      "sentence": {
+        "en": "The whole screen or a single window flickers, or goes black for a moment.",
+        "de": "Der ganze Bildschirm oder ein einzelnes Fenster flackert oder wird kurz schwarz."
+      },
+      "keywords": ["screen flickers", "flickering", "monitor flickers", "screen flashes", "bildschirm flackert", "monitor flackert", "flackern", "flimmern", "bild flackert"],
+      "steps": [
+        {"kind": "check", "id": "A.gpuResets"},
+        {"kind": "check", "id": "F20.vrr"},
+        {"kind": "check", "id": "F5.basicDisplay"},
+        {"kind": "check", "id": "F15.gpuDriverAge"},
+        {"kind": "advice", "id": "monitorCable"},
+        {"kind": "tool", "id": "Quick_GraphicsRestart", "part": "first"},
+        {"kind": "tweak", "id": "gpu.mpoOff"},
+        {"kind": "advice", "id": "flickerTest", "part": "measure"},
+        {"kind": "tool", "id": "Drv_Title"},
+        {"kind": "tool", "id": "Drv_CleanTitle", "part": "later"}
+      ]
+    },
+    {
+      "id": "tooManyPrompts",
+      "group": "annoying",
+      "icon": "Alert24",
+      "title": {"en": "Too many prompts from Windows", "de": "Zu viele Hinweise von Windows"},
+      "examples": {"en": "ads, tips, notifications, pop-ups", "de": "Werbung, Tipps, Benachrichtigungen, Pop-ups"},
+      "sentence": {
+        "en": "Tips, ads, notifications and restart requests keep interrupting you.",
+        "de": "Tipps, Werbung, Benachrichtigungen und Neustart-Aufforderungen unterbrechen dich ständig."
+      },
+      "keywords": ["popups", "ads", "notifications", "windows annoying", "nagging", "einblendungen", "werbung", "benachrichtigungen", "windows nervt"],
+      "steps": [
+        {"kind": "windows", "id": "doNotDisturb"},
+        {"kind": "tweak", "id": "privacy.suggestionsOff"},
+        {"kind": "tweak", "id": "focus.finishSetupOff"},
+        {"kind": "tweak", "id": "privacy.feedbackNotificationsOff"},
+        {"kind": "tweak", "id": "edge.setupPromptsOff"},
+        {"kind": "tweak", "id": "edge.promotionsOff"},
+        {"kind": "tweak", "id": "explorer.openWithPromptsOff"},
+        {"kind": "tweak", "id": "focus.updateNotificationsReduced"},
+        {"kind": "tweak", "id": "updates.restartWhenYouChoose"},
+        {"kind": "tweak", "id": "focus.toastsOff"},
+        {"kind": "tweak", "id": "background.widgetsOff"},
+        {"kind": "tweakGroup", "id": "background"}
+      ]
+    },
+    {
       "id": "gamesStutter",
+      "group": "games",
+      "icon": "Games24",
       "title": {"en": "Games stutter", "de": "Spiele ruckeln"},
+      "examples": {"en": "micro stutter, picture stops, uneven", "de": "Mikroruckler, Bild stockt, läuft ungleichmäßig"},
       "sentence": {
         "en": "The picture keeps stopping for a moment, even when the frame rate looks high.",
         "de": "Das Bild stockt immer wieder kurz, auch wenn die FPS hoch aussehen."
@@ -22,6 +584,8 @@
         {"kind": "check", "id": "A.knownFaults", "effects": ["stutter", "lows"]},
         {"kind": "check", "id": "F14.overlays"},
         {"kind": "check", "id": "F16.startupPrograms"},
+        {"kind": "advice", "id": "closeApps"},
+        {"kind": "advice", "id": "restart"},
         {"kind": "test", "id": "Play_Title"},
         {"kind": "test", "id": "Bench_Title"},
         {"kind": "test", "id": "Throttle_Title"},
@@ -32,7 +596,10 @@
     },
     {
       "id": "lowFrameRate",
+      "group": "games",
+      "icon": "Gauge24",
       "title": {"en": "Low frame rate in games", "de": "Zu wenig FPS in Spielen"},
+      "examples": {"en": "low FPS, game runs too slowly", "de": "wenig FPS, Spiel läuft zu langsam"},
       "sentence": {
         "en": "Games run slower than you would expect from this PC.",
         "de": "Spiele laufen langsamer, als du es von diesem PC erwartest."
@@ -60,6 +627,8 @@
         {"kind": "check", "id": "F15.gpuDriverAge"},
         {"kind": "check", "id": "A.knownFaults", "effects": ["fps", "lows"]},
         {"kind": "check", "id": "F31.memoryIntegrity"},
+        {"kind": "advice", "id": "closeApps"},
+        {"kind": "advice", "id": "restart"},
         {"kind": "test", "id": "Play_Title"},
         {"kind": "test", "id": "Bench_Title"},
         {"kind": "test", "id": "Throttle_Title"},
@@ -68,7 +637,10 @@
     },
     {
       "id": "inputDelay",
+      "group": "games",
+      "icon": "CursorClick24",
       "title": {"en": "Input delay", "de": "Eingabeverzögerung"},
+      "examples": {"en": "input lag, mouse feels heavy", "de": "Input-Lag, Maus fühlt sich schwammig an"},
       "sentence": {
         "en": "Mouse, keyboard or controller react with a noticeable delay in games.",
         "de": "Maus, Tastatur oder Controller reagieren in Spielen spürbar verzögert."
@@ -80,6 +652,7 @@
         {"kind": "check", "id": "F20.vrr"},
         {"kind": "check", "id": "F3.monitorOnIgpu"},
         {"kind": "check", "id": "F27.laptopPanel", "laptopOnly": true},
+        {"kind": "advice", "id": "gameLatency"},
         {"kind": "tweak", "id": "nvidia.lowLatencyOn"},
         {"kind": "tweak", "id": "gpu.windowedOptimizations"},
         {"kind": "tweakGroup", "id": "performance"}
@@ -87,7 +660,10 @@
     },
     {
       "id": "highPing",
+      "group": "games",
+      "icon": "GlobeClock24",
       "title": {"en": "High ping or lag spikes online", "de": "Hoher Ping oder Lags im Onlinespiel"},
+      "examples": {"en": "lag, packet loss, players jump", "de": "Lags, Paketverlust, Mitspieler springen"},
       "sentence": {
         "en": "In online games your actions arrive late, or players jump from one place to another.",
         "de": "In Onlinespielen kommen deine Aktionen verspätet an, oder Mitspieler springen von einer Stelle zur anderen."
@@ -96,167 +672,33 @@
       "steps": [
         {"kind": "check", "id": "F25.wifiBand"},
         {"kind": "check", "id": "F24.ethernetSpeed"},
+        {"kind": "advice", "id": "networkCable"},
+        {"kind": "advice", "id": "pauseDownloads"},
+        {"kind": "advice", "id": "restartRouter"},
         {"kind": "tweak", "id": "network.nicPowerSavingOff"},
-        {"kind": "tweakGroup", "id": "network"}
+        {"kind": "tweakGroup", "id": "network"},
+        {"kind": "tool", "id": "Net_Check"}
       ]
     },
     {
-      "id": "slowStart",
-      "title": {"en": "Windows starts slowly", "de": "Windows startet langsam"},
+      "id": "gameWontStart",
+      "group": "games",
+      "icon": "XboxControllerError24",
+      "title": {"en": "A game does not start", "de": "Ein Spiel startet nicht"},
+      "examples": {"en": "Vanguard or FACEIT error, closes at once", "de": "Fehler von Vanguard oder FACEIT, geht sofort zu"},
       "sentence": {
-        "en": "It takes long until you can work after you switch the PC on.",
-        "de": "Nach dem Einschalten dauert es lange, bis du loslegen kannst."
+        "en": "The game closes right away, or its cheat protection shows an error.",
+        "de": "Das Spiel schließt sich sofort, oder sein Schummelschutz meldet einen Fehler."
       },
-      "keywords": ["slow startup", "slow boot", "boot time", "windows starts slowly", "pc startet langsam", "windows startet langsam", "lange hochfahren", "takes forever to start", "takes long to boot", "braucht lange zum starten"],
+      "keywords": ["game does not start", "game not starting", "game closes", "vanguard error", "van 9001", "van 9003", "anti-cheat error", "secure boot error", "spiel startet nicht", "spiel geht nicht", "spiel schließt sich", "vanguard fehler", "anti-cheat fehler", "secure boot fehler"],
       "steps": [
-        {"kind": "check", "id": "A.systemHdd"},
-        {"kind": "check", "id": "F16.startupPrograms"},
-        {"kind": "check", "id": "F28.diskHealth"},
-        {"kind": "page", "id": "Startup"},
-        {"kind": "tweak", "id": "background.edgeBoostOff"},
-        {"kind": "tweak", "id": "chrome.backgroundOff"}
-      ]
-    },
-    {
-      "id": "slowPc",
-      "title": {"en": "The PC is slow in daily use", "de": "Der PC ist im Alltag langsam"},
-      "sentence": {
-        "en": "Programs open slowly, and windows react late or hang.",
-        "de": "Programme öffnen sich langsam, und Fenster reagieren spät oder hängen."
-      },
-      "keywords": ["pc slow", "slow", "pc hangs", "make pc faster", "pc langsam", "langsam", "pc hängt", "pc schneller machen", "laggy pc"],
-      "steps": [
-        {"kind": "check", "id": "A.systemHdd"},
-        {"kind": "check", "id": "F28.diskHealth"},
-        {"kind": "check", "id": "A.storageErrors"},
-        {"kind": "check", "id": "F13.lowRam"},
-        {"kind": "check", "id": "F17.lowDiskSpace"},
-        {"kind": "check", "id": "F11.backgroundCpu"},
-        {"kind": "check", "id": "F16.startupPrograms"},
-        {"kind": "check", "id": "F9.powerSaver"},
-        {"kind": "check", "id": "F6.turbo"},
-        {"kind": "check", "id": "F5.basicDisplay"},
-        {"kind": "check", "id": "F23.throttling"},
-        {"kind": "check", "id": "F18.trim"},
-        {"kind": "check", "id": "A.dualChannel"},
-        {"kind": "test", "id": "Slow_Title"},
-        {"kind": "page", "id": "Startup"},
-        {"kind": "tweak", "id": "memory.pagefileSystemManaged"},
-        {"kind": "tweak", "id": "visual.bestPerformance"},
-        {"kind": "tweak", "id": "background.edgeBoostOff"}
-      ]
-    },
-    {
-      "id": "loudOrHot",
-      "title": {"en": "The PC is loud or hot", "de": "Der PC ist laut oder heiß"},
-      "sentence": {
-        "en": "The fans spin up often, or the case gets hot. Tunero cannot see dust in the fans or covered air vents, for example on a blanket: look there first.",
-        "de": "Die Lüfter drehen oft hoch, oder das Gehäuse wird heiß. Staub in den Lüftern oder verdeckte Lüftungsschlitze, etwa wenn ein Laptop auf einer Decke steht, kann Tunero nicht sehen: Schau dort zuerst nach."
-      },
-      "keywords": ["loud", "pc loud", "fan noise", "pc hot", "overheating", "pc laut", "lüfter laut", "pc heiß", "überhitzung", "fans spin up", "lüfter dreht hoch", "fan always on", "lüfter läuft ständig"],
-      "steps": [
-        {"kind": "check", "id": "F11.backgroundCpu"},
-        {"kind": "check", "id": "F23.throttling"},
-        {"kind": "tool", "id": "Sensors_Live"},
-        {"kind": "test", "id": "Throttle_OwnName"},
-        {"kind": "tweak", "id": "power.balancedPlan"},
-        {"kind": "tweak", "id": "quiet.powerModeEfficiency"},
-        {"kind": "tweak", "id": "quiet.boostOff"}
-      ]
-    },
-    {
-      "id": "crashes",
-      "title": {"en": "Crashes, restarts or a black screen", "de": "Abstürze, Neustarts oder schwarzer Bildschirm"},
-      "sentence": {
-        "en": "The PC shuts down or restarts by itself, shows a blue screen, or the picture goes black.",
-        "de": "Der PC geht von selbst aus oder startet neu, zeigt einen Bluescreen, oder das Bild wird schwarz."
-      },
-      "keywords": ["pc crashes", "crash", "blue screen", "black screen", "pc restarts by itself", "pc stürzt ab", "absturz", "bluescreen", "schwarzer bildschirm", "pc startet neu", "games crash", "spiel stürzt ab"],
-      "steps": [
-        {"kind": "check", "id": "A.unexpectedRestarts"},
-        {"kind": "check", "id": "A.hardwareErrors"},
-        {"kind": "check", "id": "A.gpuResets"},
-        {"kind": "check", "id": "A.knownFaults", "effects": ["stability"]},
-        {"kind": "check", "id": "A.ssdFirmware"},
-        {"kind": "check", "id": "A.storageErrors"},
-        {"kind": "check", "id": "A.raptorlake"},
-        {"kind": "check", "id": "F28.diskHealth"},
-        {"kind": "check", "id": "F23.throttling"},
-        {"kind": "check", "id": "A.mixedRam"},
+        {"kind": "check", "id": "G.access"},
+        {"kind": "check", "id": "A.restartPending"},
         {"kind": "check", "id": "F15.gpuDriverAge"},
-        {"kind": "check", "id": "A.biosAge"},
-        {"kind": "check", "id": "F14.overlays"},
-        {"kind": "tool", "id": "Health_Days"},
-        {"kind": "test", "id": "Throttle_OwnName"},
-        {"kind": "tool", "id": "Quick_GraphicsRestart"},
-        {"kind": "tool", "id": "Health_SystemFiles"},
-        {"kind": "tool", "id": "Quick_DiskScan"},
-        {"kind": "tweak", "id": "memory.pagefileSystemManaged"},
-        {"kind": "tweak", "id": "gpu.mpoOff"},
-        {"kind": "tweak", "id": "system.bsodDetails"}
-      ]
-    },
-    {
-      "id": "driveFull",
-      "title": {"en": "The drive is full", "de": "Das Laufwerk ist voll"},
-      "sentence": {
-        "en": "Windows warns about low space, or updates and downloads no longer fit.",
-        "de": "Windows warnt vor wenig Speicherplatz, oder Updates und Downloads passen nicht mehr."
-      },
-      "keywords": ["disk full", "drive full", "free up space", "no space left", "festplatte voll", "laufwerk voll", "speicher voll", "platz schaffen", "kein platz mehr", "c drive full", "laufwerk c voll"],
-      "steps": [
-        {"kind": "check", "id": "F17.lowDiskSpace"},
-        {"kind": "page", "id": "Cleanup"},
-        {"kind": "page", "id": "Storage"},
-        {"kind": "tool", "id": "Storage_TabDuplicates"},
-        {"kind": "tool", "id": "Programs_Title"},
-        {"kind": "tool", "id": "Cleanup_ComponentTitle"},
-        {"kind": "tweak", "id": "storage.storageSenseOn"},
-        {"kind": "tweak", "id": "power.hibernateOff"},
-        {"kind": "tweak", "id": "storage.reservedStorageOff"}
-      ]
-    },
-    {
-      "id": "tooManyPrompts",
-      "title": {"en": "Too many prompts from Windows", "de": "Zu viele Hinweise von Windows"},
-      "sentence": {
-        "en": "Tips, ads, notifications and restart requests keep interrupting you.",
-        "de": "Tipps, Werbung, Benachrichtigungen und Neustart-Aufforderungen unterbrechen dich ständig."
-      },
-      "keywords": ["popups", "ads", "notifications", "windows annoying", "nagging", "einblendungen", "werbung", "benachrichtigungen", "windows nervt"],
-      "steps": [
-        {"kind": "tweak", "id": "privacy.suggestionsOff"},
-        {"kind": "tweak", "id": "focus.finishSetupOff"},
-        {"kind": "tweak", "id": "privacy.feedbackNotificationsOff"},
-        {"kind": "tweak", "id": "edge.setupPromptsOff"},
-        {"kind": "tweak", "id": "edge.promotionsOff"},
-        {"kind": "tweak", "id": "explorer.openWithPromptsOff"},
-        {"kind": "tweak", "id": "focus.updateNotificationsReduced"},
-        {"kind": "tweak", "id": "updates.restartWhenYouChoose"},
-        {"kind": "tweak", "id": "focus.toastsOff"},
-        {"kind": "tweak", "id": "background.widgetsOff"},
-        {"kind": "tweakGroup", "id": "background"}
-      ]
-    },
-    {
-      "id": "batteryEmptiesFast",
-      "laptopOnly": true,
-      "title": {"en": "The battery empties fast", "de": "Der Akku ist schnell leer"},
-      "sentence": {
-        "en": "The laptop runs for a shorter time on battery than it used to, or than you need.",
-        "de": "Der Laptop läuft im Akkubetrieb kürzer als früher oder kürzer, als du es brauchst."
-      },
-      "keywords": ["battery life", "battery drains", "battery drains fast", "battery empty fast", "akkulaufzeit", "akku schnell leer", "akku hält nicht lange"],
-      "steps": [
-        {"kind": "check", "id": "F30.batteryWear"},
-        {"kind": "check", "id": "F11.backgroundCpu"},
-        {"kind": "check", "id": "F16.startupPrograms"},
-        {"kind": "tool", "id": "Health_Battery"},
-        {"kind": "tweak", "id": "battery.boostOffDc"},
-        {"kind": "tweak", "id": "power.balancedPlan"},
-        {"kind": "tweak", "id": "background.edgeBoostOff"},
-        {"kind": "tweak", "id": "battery.wifiPowerSavingDc"},
-        {"kind": "tweak", "id": "battery.pcieAspmMaxDc"}
+        {"kind": "tool", "id": "Access_Title", "part": "first"},
+        {"kind": "advice", "id": "restart"},
+        {"kind": "tool", "id": "Drv_Title"},
+        {"kind": "tool", "id": "Health_SystemFiles", "part": "later"}
       ]
     }
   ]

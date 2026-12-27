@@ -39,11 +39,11 @@ public static class FirmwareProbe
         var deviceGuard = Timed("deviceguard", ReadDeviceGuard);
         if (previous is not null)
         {
-            var (vbsNow, hvciNow, credGuardNow, mbecNow, dmaNow) = deviceGuard.Result;
+            var (vbsNow, hvciNow, credGuardNow, mbecNow, dmaNow, stackNow) = deviceGuard.Result;
             return previous with
             {
                 SecureBoot = secureBoot, VbsStatus = vbsNow, HvciRunning = hvciNow, CredentialGuardRunning = credGuardNow,
-                MbecAvailable = mbecNow, DmaProtectionAvailable = dmaNow,
+                MbecAvailable = mbecNow, DmaProtectionAvailable = dmaNow, StackProtection = stackNow,
             };
         }
         var tpm = Timed("tpm", ReadTpm);
@@ -54,13 +54,14 @@ public static class FirmwareProbe
         Task.WaitAll(tpm, deviceGuard, bios, board, style, encryption);
 
         var (tpmPresent, tpmSpec, tpmReady, tpmMaker) = tpm.Result;
-        var (vbs, hvci, credGuard, mbec, dma) = deviceGuard.Result;
+        var (vbs, hvci, credGuard, mbec, dma, stack) = deviceGuard.Result;
         return new FirmwareInfo(isUefi, secureBoot, tpmPresent, tpmSpec, tpmReady, vbs, hvci, credGuard, mbec, dma,
             bios.Result.Str("Manufacturer"), bios.Result.Str("SMBIOSBIOSVersion"), bios.Result.Date("ReleaseDate"),
             board.Result.Str("Manufacturer"), board.Result.Str("Product"), style.Result)
         {
             TpmManufacturer = tpmMaker,
             SystemDriveEncryption = encryption.Result,
+            StackProtection = stack,
         };
     }
 
@@ -138,21 +139,24 @@ public static class FirmwareProbe
         }
     }
 
-    private static (int Vbs, bool Hvci, bool CredentialGuard, bool Mbec, bool Dma) ReadDeviceGuard()
+    private static (int Vbs, bool Hvci, bool CredentialGuard, bool Mbec, bool Dma, TriState StackProtection) ReadDeviceGuard()
     {
         try
         {
             var dg = Wmi.Query("SELECT * FROM Win32_DeviceGuard", @"root\Microsoft\Windows\DeviceGuard").FirstOrDefault();
-            if (dg is null) return (-1, false, false, false, false);
+            if (dg is null) return (-1, false, false, false, false, TriState.Unknown);
             var running = dg.IntArray("SecurityServicesRunning");
             var available = dg.IntArray("AvailableSecurityProperties");
-            // Running: 1 = Credential Guard, 2 = memory integrity (HVCI). Available: 3 = DMA protection (IOMMU),
-            // 7 = Mode Based Execution Control (Intel MBEC / AMD GMET).
-            return (dg.Int("VirtualizationBasedSecurityStatus") ?? -1, running.Contains(2), running.Contains(1), available.Contains(7), available.Contains(3));
+            // Running: 1 = Credential Guard, 2 = memory integrity (HVCI), 5 = Kernel-mode Hardware-enforced Stack Protection
+            // (6 = the same only as an audit, which blocks nothing). Available: 3 = DMA protection (IOMMU), 7 = Mode Based
+            // Execution Control (Intel MBEC / AMD GMET).
+            // https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity
+            return (dg.Int("VirtualizationBasedSecurityStatus") ?? -1, running.Contains(2), running.Contains(1), available.Contains(7), available.Contains(3),
+                running.Contains(5) ? TriState.Yes : TriState.No);
         }
         catch (Exception)
         {
-            return (-1, false, false, false, false);
+            return (-1, false, false, false, false, TriState.Unknown);
         }
     }
 

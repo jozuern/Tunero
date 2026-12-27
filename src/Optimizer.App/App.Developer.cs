@@ -59,7 +59,7 @@ public partial class App
             vm.SelectedItem = vm.Findings.Append(vm.GameAccess).FirstOrDefault(i => i?.Finding.Id == id) ?? vm.PassedResult(id);
         // The details at the steps, as the row's "Show steps" opens them.
         if (args.Has("--steps") && vm.SelectedItem is FindingItemViewModel result) vm.ShowSteps(result);
-        if (args.Value("--symptom") is { } symptom) vm.ShowSymptom(symptom);
+        if (args.Value("--symptom") is { } symptom) vm.OpenSymptoms(symptom);
         if (args.Value("--preview-drift") is { } drift) vm.PreviewDrift(drift);
         if (args.Value("--overview-demo") is { } overview) vm.PreviewOverview(overview);
         if (Enum.TryParse<CheckResult>(args.Value("--results"), ignoreCase: true, out var only)) vm.ShowChecks(only);
@@ -163,6 +163,13 @@ public partial class App
         {
             await vm.Performance.Loading;
             vm.Performance.Benchmark.ShowDemo();
+        }
+        // Developer aid: one step of "Before and after" on the Games page with a made-up game; nothing is recorded or changed.
+        if (args.Value("--trial-demo") is { } trial)
+        {
+            await vm.Performance.Loading;
+            vm.Games.BeforeAfter?.ShowDemo(trial);
+            await Task.Delay(800);
         }
         // Developer aid: "What limits my game" with the result of a made-up recording; nothing is recorded or saved.
         if (args.Has("--play-demo"))
