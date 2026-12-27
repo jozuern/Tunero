@@ -111,6 +111,24 @@ public sealed class StartPageViewTests(RealWindow real)
         System.Windows.Controls.TextBlock HeadText(string key) => Shown<System.Windows.Controls.TextBlock>(Shown<SortHead>(view).Single(h => h.Key == key)).First();
     }, [.. Enumerable.Range(1, 40).Select(i => Row(Entry(StartupKind.RunKey, $"Tool {i}"), Vendor))]);
 
+    /// <summary>A usual name with its tag can be read as a whole at the usual widths of the window: what the program does gives way first.</summary>
+    [Fact]
+    public void AUsualNameIsNotCutOff() => Open(full: true, async (window, _) =>
+    {
+        foreach (var width in new[] { 1300.0, 1440, 1600, 1920 })
+        {
+            window.Width = width;
+            await StandsStill(View(window));
+            foreach (var name in new[] { "Microsoft Edge Update", "NVIDIA GeForce Experience" })
+            {
+                var text = Shown<System.Windows.Controls.TextBlock>(RowOf(window, name)).First(t => t.Text == name);
+                var whole = new System.Windows.Controls.TextBlock { Text = name, FontSize = text.FontSize, FontFamily = text.FontFamily, FontWeight = text.FontWeight };
+                whole.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                Assert.True(text.ActualWidth >= whole.DesiredSize.Width - 1, $"{name} at {width}: {text.ActualWidth:0} of {whole.DesiredSize.Width:0}");
+            }
+        }
+    }, Row(Entry(StartupKind.RunKey, "Microsoft Edge Update"), Vendor, Known), Row(Entry(StartupKind.RunKey, "NVIDIA GeForce Experience"), Vendor, Known));
+
     /// <summary>The simple list has its left edge where the page has it, and nothing of a card is cut off on the right.</summary>
     [Fact]
     public void TheSimpleListFitsThePage() => Open(full: false, async (window, _) =>

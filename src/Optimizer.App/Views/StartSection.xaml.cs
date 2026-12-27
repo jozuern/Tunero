@@ -40,18 +40,18 @@ public partial class StartSection : Grid
 
     /// <summary>
     /// The columns of each table, by what somebody looks for there: a service's start type and the switch of a program stay
-    /// longest, what only an expert reads comes when there is room.
+    /// longest, what only an expert reads comes when there is room. The name's share is 1: enough for a usual name with its tag.
     /// </summary>
     private static Wide[] ColumnsOf(StartTable table) => table.Tab switch
     {
         StartupTab.SignIn =>
         [
-            new(StartColumn.About, 1.8, 860, IsStar: true), new(StartColumn.Publisher, 170, 1240), new(StartColumn.State, 80, 740), new(StartColumn.Start, 170, 1420),
+            new(StartColumn.About, 1.1, 860, IsStar: true), new(StartColumn.Publisher, 170, 1240), new(StartColumn.State, 80, 740), new(StartColumn.Start, 170, 1420),
             new(StartColumn.Impact, 118, 520), new(StartColumn.Signature, 110, 1120), new(StartColumn.On, 96, 0),
         ],
         StartupTab.Tasks =>
         [
-            new(StartColumn.About, 1.2, 1480, IsStar: true), new(StartColumn.Publisher, 170, 1040), new(StartColumn.Start, 0.8, 600, IsStar: true), new(StartColumn.Last, 136, 860),
+            new(StartColumn.About, 1.2, 1480, IsStar: true), new(StartColumn.Publisher, 170, 1040), new(StartColumn.Start, 0.6, 600, IsStar: true), new(StartColumn.Last, 136, 860),
             new(StartColumn.Next, 136, 960), new(StartColumn.Place, 0.6, 1220, IsStar: true), new(StartColumn.Signature, 110, 1340), new(StartColumn.On, 96, 0),
         ],
         StartupTab.Services =>

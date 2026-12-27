@@ -53,8 +53,15 @@ public partial class BeforeAfterView : UserControl
         _moveFocus = false;
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
-            if (test.IsClosed) StartButton.Focus();
-            else Headings.Focus(StepHeading, test.Spoken);
+            if (test.IsClosed)
+            {
+                StartButton.Focus();
+                return;
+            }
+            Headings.Focus(StepHeading, test.Spoken);
+            UpdateLayout();
+            // The focus only brings the heading to the lower edge: what the step asks for is under it.
+            BringIntoView(new Rect(0, -8, ActualWidth, Window.GetWindow(this)?.ActualHeight ?? ActualHeight));
         });
     }
 

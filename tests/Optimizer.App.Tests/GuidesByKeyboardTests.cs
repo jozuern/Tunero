@@ -77,6 +77,24 @@ public sealed class GuidesByKeyboardTests(RealWindow real)
         await Until(() => ReferenceEquals(Focus, test.StartButton), "the button that starts the test");
     });
 
+    /// <summary>A step comes into view with what is under its heading: its buttons are what goes on.</summary>
+    [Fact]
+    public void AStepOfTheTestIsInViewWithItsButtons() => Open(async (window, fixture) =>
+    {
+        window.Height = 720;
+        fixture.Vm.CurrentPage = Page.Games;
+        await Settle();
+        var page = View(window, Page.Games);
+        var test = Shown<BeforeAfterView>(page).Single();
+        test.StartButton.Focus();
+        await Press(Key.Enter);
+        await Until(() => ReferenceEquals(Focus, test.StepHeading), "the heading of the first step");
+        await Settle();
+        var close = Shown<Button>(test).Single(b => b.IsVisible && b.Command == fixture.Vm.Games.BeforeAfter!.CloseCommand);
+        Assert.InRange(test.StepHeading.TranslatePoint(new Point(), page).Y, 0, page.ActualHeight);
+        Assert.InRange(close.TranslatePoint(new Point(0, close.ActualHeight), page).Y, 0, page.ActualHeight);
+    });
+
     /// <summary>A list builds only the rows in view: a search result about the last row, below forty games, gets there all the same.</summary>
     [Fact]
     public void TheSearchReachesTheRowBelowManyGames() => Open(async (window, fixture) =>
