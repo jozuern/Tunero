@@ -118,6 +118,7 @@ public sealed partial class MainViewModel
             // A line of the tables of Startup keeps its details up to date itself, and closes them when it is gone.
             ?? (SelectedItem is StartDetails line && line.Key == key ? (InspectorItem)line : null)
             ?? SymptomRowOf(key)
+            ?? (SelectedItem is LeftOutDetails left && left.Key == key ? LeftOutDetails.Of(left.Id) : (InspectorItem?)null)
             ?? PassedRowOf(key);
     }
 

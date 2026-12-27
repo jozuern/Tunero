@@ -162,9 +162,8 @@ public sealed partial class MainViewModel
         SearchResultsOpen = false;
         if (r.Kind == SearchKind.NotIncluded)
         {
-            // Not in the app: the reason is the answer; the list of what is left out has the details.
-            if (r.Url is { } url) OpenLinkCommand.Execute(url);
-            else ShowResult(r.Snippet);
+            // Not in the app: the reason is the answer, beside the page that is open.
+            SelectedItem = LeftOutDetails.Of(r.ItemId);
             return;
         }
         if (r.Kind == SearchKind.WindowsSetting)

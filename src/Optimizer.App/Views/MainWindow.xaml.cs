@@ -708,7 +708,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     private void CopyDetails_Click(object sender, RoutedEventArgs e)
     {
         if (_vm.SelectedItem is not { } item) return;
-        var text = $"{item.Title}{Environment.NewLine}{Environment.NewLine}{DetailsViewer.PlainText}";
+        var text = $"{_vm.PaneName?.Text ?? item.Title}{Environment.NewLine}{Environment.NewLine}{DetailsViewer.PlainText}";
         if (ClipboardText.TryCopy(text)) _vm.ShowResult(Loc.Instance["Details_Copied"], InfoBarSeverity.Success);
         else _vm.ShowResult(Loc.Instance["Log_CopyFailed"], InfoBarSeverity.Warning);
     }

@@ -48,7 +48,7 @@ public sealed partial class MainViewModel
         }
         if (row is not FindingItemViewModel item || !item.CanIgnore) return;
         await AfterIgnoreChangedAsync(item.Finding, true);
-        ShowResult(Loc.Instance.Format("Findings_IgnoredResult", item.Title));
+        ShowResult(Loc.Instance.Format("Findings_IgnoredResult", NamesOf(item).Title));
     }
 
     [RelayCommand]
@@ -79,7 +79,7 @@ public sealed partial class MainViewModel
         }
         if (row is not FindingItemViewModel item) return;
         await AfterIgnoreChangedAsync(item.Finding, false);
-        ShowResult(Loc.Instance.Format("Findings_UnignoredResult", item.Title));
+        ShowResult(Loc.Instance.Format("Findings_UnignoredResult", NamesOf(item).Title));
     }
 
     /// <summary>The ignore button of a line in the Overview's plan or under "works against this profile".</summary>

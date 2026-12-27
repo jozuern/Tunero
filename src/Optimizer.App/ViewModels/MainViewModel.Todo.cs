@@ -179,7 +179,17 @@ public sealed partial class MainViewModel
         return string.Join("; ", names.Take(shown)) + (names.Count > shown ? " " + Loc.Instance.Format("Drift_More", names.Count - shown) : "");
     }
 
-    partial void OnSelectedItemChanged(InspectorItem? value) => MarkOpenTodo();
+    partial void OnSelectedItemChanged(InspectorItem? value)
+    {
+        OnPropertyChanged(nameof(PaneName));
+        MarkOpenTodo();
+    }
+
+    /// <summary>What the details pane calls the row it explains; null while it is closed.</summary>
+    public PaneName? PaneName => SelectedItem is { } item ? NamesOf(item) : null;
+
+    /// <summary>The names of a row in this view: a message about it calls it what its list and its details do.</summary>
+    private PaneName NamesOf(InspectorItem item) => PaneName.Of(item, FullView, Loc.Instance.Language);
 
     /// <summary>The details or the list under a row show what it is about: the row says so.</summary>
     private void MarkOpenTodo()

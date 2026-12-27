@@ -13,8 +13,14 @@ public partial class TweakTableView : UserControl
         InitializeComponent();
         DataContextChanged += (_, e) =>
         {
-            if (e.OldValue is MainViewModel old) old.TweakGroupWanted -= OnGroupWanted;
-            if (e.NewValue is MainViewModel now) now.TweakGroupWanted += OnGroupWanted;
+            if (e.OldValue is MainViewModel old)
+            {
+                old.TweakGroupWanted -= OnGroupWanted;
+                old.TweakWanted -= OnTweakWanted;
+            }
+            if (e.NewValue is not MainViewModel now) return;
+            now.TweakGroupWanted += OnGroupWanted;
+            now.TweakWanted += OnTweakWanted;
         };
     }
 
@@ -24,6 +30,14 @@ public partial class TweakTableView : UserControl
         if (Table.Items.OfType<TweakGroupRow>().FirstOrDefault(g => g.Key == key) is not { } group) return;
         RowFocus.ShowAtTop(Table, group);
         Table.FocusRow(Table.Items.IndexOf(group));
+    }, DispatcherPriority.ContextIdle);
+
+    /// <summary>The same for one tweak. The details that open beside the table make it narrower, so its rows are laid out again first.</summary>
+    private void OnTweakWanted(object? sender, TweakItemViewModel row) => Dispatcher.BeginInvoke(() =>
+    {
+        if (!Table.Items.Contains(row)) return;
+        Table.SelectedItem = row;
+        Table.ScrollIntoView(row);
     }, DispatcherPriority.ContextIdle);
 
     /// <summary>The link goes with the click: the focus moves to the search it belongs to.</summary>

@@ -749,7 +749,8 @@ The app is removed for all users and new accounts. Its own data on this PC, such
   <data name="Debloat_ConfirmSelected" xml:space="preserve"><value>{0}
 
 These apps are removed for all users and new accounts. Their own data on this PC, such as settings or notes kept in an app, is deleted with them. Apps the Microsoft Store offers can be installed again from there.</value></data>
-  <data name="Debloat_ConfirmSelectedNoStore" xml:space="preserve"><value>We did not find these in the Microsoft Store, so you may not be able to get them back: {0}</value></data>
+  <data name="Debloat_ConfirmSelectedNoStore" xml:space="preserve"><value>We did not find these in the Microsoft Store, so you may not be able to get them back:
+{0}</value></data>
   <data name="Debloat_Removing" xml:space="preserve"><value>Removing apps</value></data>
   <data name="Debloat_RemovedCount" xml:space="preserve"><value>Apps removed: {0}.</value></data>
   <data name="Debloat_RemovedSome" xml:space="preserve"><value>Apps removed: {0}. Not removed: {1}. The log has the reason.</value></data>
@@ -2406,7 +2407,10 @@ Other versions: {1}</value></data>
   <data name="Finish_OpenOverview" xml:space="preserve"><value>Open the Overview</value></data>
   <data name="Finish_Close" xml:space="preserve"><value>Close this list</value></data>
   <data name="Transfer_AppsTitle" xml:space="preserve"><value>Remove the apps from the file?</value></data>
-  <data name="Transfer_AppsText" xml:space="preserve"><value>Apps the file lists as removed that are on this PC ({0}): {1}. Their own data on this PC, such as settings or notes kept in an app, is deleted with them. Removing cannot be undone in Tunero; apps the Microsoft Store still offers can be installed from there again.</value></data>
+  <data name="Transfer_AppsText" xml:space="preserve"><value>Apps the file lists as removed that are on this PC ({0}):
+{1}
+
+Their own data on this PC, such as settings or notes kept in an app, is deleted with them. Removing cannot be undone in Tunero; apps the Microsoft Store still offers can be installed from there again.</value></data>
   <data name="Transfer_AppsRemoved" xml:space="preserve"><value>Apps removed: {0}.</value></data>
   <data name="Transfer_ProfileSet" xml:space="preserve"><value>Usage profile: {0}.</value></data>
   <data name="Transfer_InstallTitle" xml:space="preserve"><value>Install the apps from the file?</value></data>
@@ -2620,7 +2624,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Search_TweakGroupHint" xml:space="preserve"><value>A group of tweaks on the Tweaks page.</value></data>
   <data name="Intro_Text" xml:space="preserve"><value>The scan only reads: nothing changes until you confirm it, and changed settings can be undone on the Changes page.</value></data>
   <data name="Intro_Dismiss" xml:space="preserve"><value>Got it</value></data>
-  <data name="Moved_Text" xml:space="preserve"><value>Some pages have moved. The results of "Manual checks" are on the Overview now. "Graphics &amp; DNS" is split: the NVIDIA settings are on Games, the DNS servers on Tools under Network. Live readings, the benchmark and the throttle check are on Performance instead of Health.</value></data>
+  <data name="Moved_Text" xml:space="preserve"><value>The navigation is new and follows what you want to do. DNS and repairs are under "Fix a problem", "Remove apps" and "Install &amp; update" under "Apps", services and tasks under "Startup", the NVIDIA settings under "Games", Health and System info under "This PC". The search finds every page by its old name too.</value></data>
   <data name="News_Title" xml:space="preserve"><value>New in {0}</value></data>
   <data name="News_Dismiss" xml:space="preserve"><value>Close what's new</value></data>
   <data name="News_Update" xml:space="preserve"><value>What's new in {0}</value></data>
@@ -2678,8 +2682,10 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Programs_QuietHint" xml:space="preserve"><value>Uses the quiet uninstall the program offers (Windows Installer, or the vendor's own quiet command), which answers the uninstaller's questions with its defaults. Programs without one show their window.</value></data>
   <data name="Programs_BulkConfirmTitle" xml:space="preserve"><value>Uninstall programs?</value></data>
   <data name="Programs_BulkConfirmText" xml:space="preserve"><value>Programs to uninstall one after the other: {0}. Each uninstaller decides what is removed, including your settings for that program.</value></data>
-  <data name="Programs_BulkQuiet" xml:space="preserve"><value>Quietly, without questions: {0}</value></data>
-  <data name="Programs_BulkWindow" xml:space="preserve"><value>With the uninstaller's window: {0}</value></data>
+  <data name="Programs_BulkQuiet" xml:space="preserve"><value>Quietly, without questions:
+{0}</value></data>
+  <data name="Programs_BulkWindow" xml:space="preserve"><value>With the uninstaller's window:
+{0}</value></data>
   <data name="Programs_QueueProgress" xml:space="preserve"><value>Uninstalling {0} of {1}: {2}</value></data>
   <data name="Programs_QueueWaiting" xml:space="preserve"><value>Waiting until the program leaves the list. If its window is done or was closed, select Continue.</value></data>
   <data name="Programs_QueueContinue" xml:space="preserve"><value>Continue</value></data>
@@ -3621,7 +3627,7 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Section_NetworkHint" xml:space="preserve"><value>Find out where the connection breaks, choose DNS servers and tidy up network drives.</value></data>
   <data name="Programs_HintMore" xml:space="preserve"><value>The list is the one Windows keeps. Leave what you do not know: entries with Driver, Runtime or Redistributable in the name belong to devices or to other programs.</value></data>
   <data name="Section_StartProgramsHint" xml:space="preserve"><value>Programs that start when you sign in. The fewer there are, the sooner the PC is ready.</value></data>
-  <data name="Section_StartDriversHint" xml:space="preserve"><value>Drivers that load with Windows. Drivers from other makers mostly belong to a device or to a security program.</value></data>
+  <data name="Section_StartDriversHint" xml:space="preserve"><value>Drivers that load with Windows. Drivers from other vendors mostly belong to a device or to a security program.</value></data>
   <data name="Section_StartMoreHint" xml:space="preserve"><value>Other places where programs hook into Windows, Explorer and the sign-in. Most people never need this.</value></data>
   <data name="Section_TasksHint" xml:space="preserve"><value>What programs and Windows run by themselves, at set times or on events.</value></data>
   <data name="Prio_HintMore" xml:space="preserve"><value>Useful for a game that competes with busy background programs, or to keep a backup or download tool out of the way.</value></data>
@@ -4082,7 +4088,7 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Start_Filters" xml:space="preserve"><value>Filter the list</value></data>
   <data name="Start_GroupPrograms" xml:space="preserve"><value>Programs</value></data>
   <data name="Start_GroupWindows" xml:space="preserve"><value>Part of Windows</value></data>
-  <data name="Start_GroupOthers" xml:space="preserve"><value>From other makers</value></data>
+  <data name="Start_GroupOthers" xml:space="preserve"><value>From other vendors</value></data>
   <data name="Start_GroupMicrosoft" xml:space="preserve"><value>From Windows and Microsoft</value></data>
   <data name="Start_GroupOpen" xml:space="preserve"><value>open</value></data>
   <data name="Start_GroupClosed" xml:space="preserve"><value>closed</value></data>
@@ -4347,4 +4353,5 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Trial_New" xml:space="preserve"><value>New test</value></data>
   <data name="Trial_Admin" xml:space="preserve"><value>Measuring needs administrator rights. Start Tunero as administrator.</value></data>
   <data name="Symptom_ChangeHintNoBox" xml:space="preserve"><value>You can undo all of it.</value></data>
+  <data name="LeftOut_Sources" xml:space="preserve"><value>All reasons with their sources (opens GitHub, in English)</value></data>
 </root>

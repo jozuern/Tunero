@@ -65,14 +65,14 @@ public sealed partial class DebloatItem(Optimizer.Core.Debloat.DebloatItem item,
 /// </summary>
 internal static class AppRemoval
 {
-    /// <summary>"Camera (Microsoft.WindowsCamera), ...": with the package names, as Settings promises for every confirmation.</summary>
+    /// <summary>"Camera (Microsoft.WindowsCamera)", one in a line, so twenty of them can be read: with the package names, as Settings promises for every confirmation.</summary>
     public static string Names(IEnumerable<Optimizer.Core.Debloat.DebloatItem> apps, string lang) =>
-        string.Join(", ", apps.Select(a => $"{a.Entry.Label(lang)} ({a.Installed.Name})"));
+        string.Join("\n", apps.Select(a => $"{a.Entry.Label(lang)} ({a.Installed.Name})"));
 
     /// <summary>The question with the apps that may not come back named under it, when there are any.</summary>
     public static string WithoutStore(string question, IEnumerable<Optimizer.Core.Debloat.DebloatItem> apps, string lang) =>
         apps.Where(a => !a.Entry.CanReinstall).Select(a => a.Entry.Label(lang)).ToList() is { Count: > 0 } noStore
-            ? question + "\n\n" + Loc.Instance.Format("Debloat_ConfirmSelectedNoStore", string.Join(", ", noStore))
+            ? question + "\n\n" + Loc.Instance.Format("Debloat_ConfirmSelectedNoStore", string.Join("\n", noStore))
             : question;
 
     /// <summary>Removes the app, records it in the history when it went, and returns the error otherwise.</summary>

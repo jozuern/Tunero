@@ -48,6 +48,8 @@ The service name we use to detect Javelin is not confirmed yet, so this entry is
 :::
 
 **Easy Anti-Cheat** has no fixed requirements. Each game's developer can require Secure Boot, TPM or IOMMU for some modes, some accounts or all players [9]. On Windows Insider and Beta builds, games that use it through Epic Online Services require Secure Boot, TPM and memory integrity [10].
+
+**BattlEye** asks for none of these features, but one can stop it: with **Kernel-mode Hardware-enforced Stack Protection** on, Windows 11 refuses to load its driver, and the game reports "Driver Load Error (1275)". BattlEye's maker says to turn this one feature off under **Core isolation** in Windows Security and to restart [23]. It protects Windows against a kind of attack on drivers, so turn it off only if you play a game with BattlEye.
 ::: if pawnIo
 **PawnIO** is a driver that programs such as Fan Control and Tunero's sensors use. FACEIT refused to run beside it. Its developer says that version 2.1.0 should fix this, and closed the report as solved in February 2026 [17]. FACEIT can change that with any update.
 :::
@@ -177,3 +179,4 @@ Run the scan again. Each required item should show "Yes" or "Running", TPM shoul
 20. https://support.riotgames.com/en-us/riot/support-tools/enabling-iommu
 21. https://www.asus.com/support/faq/1014276/
 22. https://www.asus.com/support/faq/1040820/
+23. https://www.battleye.com/support/faq/

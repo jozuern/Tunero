@@ -62,6 +62,7 @@ public sealed partial class MainViewModel
     {
         OnPropertyChanged(nameof(FullView));
         OnPropertyChanged(nameof(SimpleView));
+        OnPropertyChanged(nameof(PaneName));
         _tableWanted = false;
         TweakTableChanged();
         Changes.ViewChanged();

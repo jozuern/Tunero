@@ -405,9 +405,10 @@ public sealed partial class MainViewModel
     /// <summary>
     /// Goes to a tweak and opens it in the details pane (the search, Details on the Overview). The filters that could hide it
     /// are cleared first: the check boxes, the impact filter (a tweak that works against the profile has no rating), the
-    /// narrow views and the search, and a tweak that does not apply here gets the view that lists it. A risky one that is
-    /// left out of the list still opens in the pane, so the click is never lost. In the simple view a tweak of a set opens
-    /// there, any other one in the table.
+    /// narrow views and the search, and a tweak that does not apply here gets the view that lists it. The list stays whole
+    /// and scrolls to the row in its group: with the tweak's name left in the search it looked as if there was nothing else.
+    /// A risky one that is left out of the list still opens in the pane, so the click is never lost. In the simple view a
+    /// tweak of a set opens there, any other one in the table.
     /// </summary>
     private void RevealTweak(string? tweakId)
     {
@@ -427,12 +428,19 @@ public sealed partial class MainViewModel
         }
         else
         {
-            ShowTweaksUnfiltered(BelongsHere(p) ? TweakView.All : TweakView.NotForThisPc, Runner.Title(p.Tweak));
+            ShowTweaksUnfiltered(BelongsHere(p) ? TweakView.All : TweakView.NotForThisPc, "");
             WantTweakTable(!FullView);
         }
         CurrentPage = Page.Tweaks;
-        SelectedItem = Tweaks.FirstOrDefault(t => t.Tweak.Id == p.Tweak.Id) ?? PaneRow(p);
+        var row = Tweaks.FirstOrDefault(t => t.Tweak.Id == p.Tweak.Id);
+        SelectedItem = row ?? PaneRow(p);
+        if (row is null || !ShowsTweakTable) return;
+        if (TweaksGrouped && _tweakGroups.FirstOrDefault(g => g.Items.Contains(row)) is { IsExpanded: false } closed) ToggleTweakGroup(closed);
+        TweakWanted?.Invoke(this, row);
     }
+
+    /// <summary>The search or another page leads to a tweak: its row comes into view, beside its details.</summary>
+    public event EventHandler<TweakItemViewModel>? TweakWanted;
 
     /// <summary>
     /// Goes to a group and opens it (ignored recommendations, Network). The search, the filters, the narrow views and the order

@@ -26,7 +26,7 @@ public sealed partial class MainViewModel
             { Status: FindingStatus.Unknown } => ("Step_DoneUnread", InfoBarSeverity.Warning),
             _ => ("Scan_Solved", InfoBarSeverity.Success),
         };
-        ShowResult(Loc.Instance.Format(key, item.Title), severity);
+        ShowResult(Loc.Instance.Format(key, NamesOf(item).Title), severity);
     }
 
     private bool CanMarkDone(InspectorItem? row) => CanChange;
@@ -46,7 +46,7 @@ public sealed partial class MainViewModel
             _state.ForgetDone(item.Finding);
             RebuildFindings();
         }
-        ShowResult(Loc.Instance.Format("Step_OnListAgain", item.Title));
+        ShowResult(Loc.Instance.Format("Step_OnListAgain", NamesOf(item).Title));
     }
 
     private void RecommendAgain(string tweakId, string title)

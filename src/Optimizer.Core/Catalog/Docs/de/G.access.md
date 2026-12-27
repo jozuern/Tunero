@@ -48,6 +48,8 @@ Den Dienstnamen, an dem wir Javelin erkennen, haben wir noch nicht bestätigt. D
 :::
 
 **Easy Anti-Cheat** hat keine festen Anforderungen. Der Entwickler jedes Spiels kann Secure Boot, TPM oder IOMMU für einzelne Modi, einzelne Konten oder alle Spieler verlangen [9]. Unter Windows-Insider- und Beta-Builds verlangen Spiele, die es über Epic Online Services nutzen, Secure Boot, TPM und Speicherintegrität [10].
+
+**BattlEye** verlangt keine dieser Funktionen, aber eine kann es aufhalten: Ist der **Hardware-erzwungene Stapelschutz im Kernelmodus** an, lädt Windows 11 den Treiber von BattlEye nicht, und das Spiel meldet „Driver Load Error (1275)“. Der Hersteller von BattlEye rät, diese eine Funktion in der Windows-Sicherheit unter **Kernisolierung** auszuschalten und neu zu starten [23]. Sie schützt Windows vor einer Art von Angriffen auf Treiber. Schalte sie deshalb nur aus, wenn du ein Spiel mit BattlEye spielst.
 ::: if pawnIo
 **PawnIO** ist ein Treiber, den Programme wie Fan Control und die Sensoren von Tunero nutzen. FACEIT lief nicht, wenn er geladen war. Laut Entwickler sollte das seit Version 2.1.0 behoben sein, im Februar 2026 hat er die Meldung als gelöst geschlossen [17]. FACEIT kann das mit jedem Update ändern.
 :::
@@ -177,3 +179,4 @@ Starte den Scan erneut. Jede geforderte Funktion sollte „Ja“ oder „Aktiv�
 20. https://support.riotgames.com/en-us/riot/support-tools/enabling-iommu
 21. https://www.asus.com/support/faq/1014276/
 22. https://www.asus.com/support/faq/1040820/
+23. https://www.battleye.com/support/faq/

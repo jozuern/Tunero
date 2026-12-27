@@ -604,7 +604,7 @@
         "en": "Games run slower than you would expect from this PC.",
         "de": "Spiele laufen langsamer, als du es von diesem PC erwartest."
       },
-      "keywords": ["low fps", "low frame rate", "more fps", "fps boost", "wenig fps", "zu wenig fps", "mehr fps", "niedrige fps"],
+      "keywords": ["low fps", "low frame rate", "more fps", "fps boost", "boost", "game boost", "game booster", "wenig fps", "zu wenig fps", "mehr fps", "niedrige fps"],
       "steps": [
         {"kind": "check", "id": "F3.monitorOnIgpu"},
         {"kind": "check", "id": "F5.basicDisplay"},

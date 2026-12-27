@@ -134,7 +134,7 @@ public sealed class ReportedResultsTests : IDisposable
         DebloatItem App(string name, AppxReinstall reinstall) =>
             new(new AppxEntry { Name = name, Title = name.Split('.')[1], Reinstall = reinstall }, new InstalledAppx(name, name + "_1", "1.0", false), null);
         DebloatItem[] apps = [App("Contoso.Notes", AppxReinstall.Store), App("Contoso.Radio", AppxReinstall.None)];
-        Assert.Equal("Notes (Contoso.Notes), Radio (Contoso.Radio)", AppRemoval.Names(apps, "en"));
+        Assert.Equal("Notes (Contoso.Notes)\nRadio (Contoso.Radio)", AppRemoval.Names(apps, "en"));
         Assert.Equal("Remove?\n\n" + Loc.Instance.Format("Debloat_ConfirmSelectedNoStore", "Radio"), AppRemoval.WithoutStore("Remove?", apps, "en"));
         Assert.Equal("Remove?", AppRemoval.WithoutStore("Remove?", apps[..1], "en"));
 

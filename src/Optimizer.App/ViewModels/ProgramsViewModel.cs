@@ -448,9 +448,9 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
         if (queue.Count == 0 || RefusedAsBusy()) return;
         var text = Loc.Instance.Format("Programs_BulkConfirmText", queue.Count) + RestorePointNote();
         if (queue.Where(p => p.Quiet).Select(p => p.Row.Name).ToList() is { Count: > 0 } quietNames)
-            text += "\n\n" + Loc.Instance.Format("Programs_BulkQuiet", string.Join(", ", quietNames));
+            text += "\n\n" + Loc.Instance.Format("Programs_BulkQuiet", string.Join("\n", quietNames));
         if (queue.Where(p => !p.Quiet).Select(p => p.Row.Name).ToList() is { Count: > 0 } windowNames)
-            text += "\n\n" + Loc.Instance.Format("Programs_BulkWindow", string.Join(", ", windowNames));
+            text += "\n\n" + Loc.Instance.Format("Programs_BulkWindow", string.Join("\n", windowNames));
         if (!dialogs.Ask(Loc.Instance["Programs_BulkConfirmTitle"], text, Loc.Instance["Programs_Uninstall"])) return;
 
         IsQueueRunning = true;

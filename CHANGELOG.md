@@ -4,21 +4,21 @@
 
 ### Added
 
-- **The Overview in one sentence:** what can be improved, what Tunero does for you, and your own steps with time and cost.
-- **Is something bothering you?** Pick stutter, noise or a slow PC and see what has to do with it.
-- **Games:** each installed game with its drive, graphics card and anti-cheat.
-- **Measure:** what limits your game and what slows Windows right now.
+- **Two views:** Simple shows the essentials in everyday words, Full every option. An update from 1.x starts in Full.
+- **Fix a problem:** pick what you notice, such as stutter or no sound, and see what helps.
+- **Games:** drive, graphics card and anti-cheat of each game. "Before and after" measures what a change brings.
+- **Your own values** for eight tweaks and setups to switch between, both also on the command line, and scripts of your changes.
+- **Power plan:** every setting, also hidden ones, each with undo. **Driver delays:** which drivers hold up the processor.
 - **This PC:** crashes, protection, drives and battery.
-- **Changes:** find the change behind a problem, and undo whole groups.
-- **An internet check,** moving to another PC, and a report without names.
-- **24 more tweaks.**
+- **24 more tweaks,** an internet check, and moving to another PC.
 
 ### Changed
 
-- **Two views:** Simple shows what most people need, Full every option. The switch is at the bottom of the navigation; an update from 1.x starts in Full.
-- **Navigation** by what you want to do, such as "Fix a problem" and "Free up space". The search finds the old names, and Alt+Left goes back.
-- **"Expert mode"** is now "Allow risky changes", in the full view.
-- **Changes that are no longer in place:** you decide for each one, and Tunero no longer blames Windows.
+- **The Overview** says in one sentence what needs you, with one list below.
+- **One window for every change,** from the question to the result with undo.
+- **Tweaks, startup, services and tasks** are tables: sort, filter, change several at once. Windows' own services can be changed too.
+- **Navigation** by what you want to do. The search finds the old names.
+- **"Expert mode"** is now "Allow risky changes".
 - **Ratings** follow new sources, down as well as up.
 - **The check for a new version at start** is on for new installations. Settings turns it off.
 
@@ -26,9 +26,8 @@
 
 - **Work PCs:** policies of your organization stay as they are.
 - **Laptops:** "Hibernation off" is no longer offered: an empty battery could cost you unsaved work.
-- **Secure Boot:** on a PC without UEFI, the steps say to convert the drive first.
+- **Startup files** of any size come back exactly as they were.
 - **Tweaks** no longer hangs at some window widths.
-- **Keyboard:** the arrow keys move between the pages and between the tabs.
 
 ## 1.8.5
 

@@ -194,6 +194,23 @@ public sealed class KeyboardTests(RealWindow real)
         }
     });
 
+    /// <summary>The way to a tweak far down the list opens its group and scrolls there, also in a table that was built just now and gets narrower as the details open.</summary>
+    [Fact]
+    public void AWayToATweakBringsItsRowIntoView() => Open(async (window, fixture) =>
+    {
+        fixture.Vm.FullView = true;
+        await fixture.Vm.ScanAsync();
+        var last = fixture.Vm.Tweaks[^1];
+        Assert.True(fixture.Vm.Tweaks.Count > 60);
+        fixture.Vm.ShowTweakCommand.Execute(last.Tweak.Id);
+        await Until(() => fixture.Vm.SelectedItem is not null, "the details");
+        await Settle();
+        var table = Shown<TableList>(View(window, Page.Tweaks)).Single();
+        var row = Assert.IsType<TableRow>(table.ItemContainerGenerator.ContainerFromItem(fixture.Vm.SelectedItem), exactMatch: false);
+        Assert.InRange(row.TranslatePoint(new System.Windows.Point(), table).Y, 0, table.ActualHeight - row.ActualHeight);
+        Assert.Equal("", fixture.Vm.TweakSearch);
+    }, [.. TweakCatalog.Current.Visible.Where(t => !t.Id.StartsWith("network.dns", StringComparison.Ordinal)).Select(t => t.Id).Take(150)]);
+
     // ---- the focus stays with whoever has it ----
 
     /// <summary>The list is built again while somebody types into its search: the open explanation is the same one and takes nothing.</summary>

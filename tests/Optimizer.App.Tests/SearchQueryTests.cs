@@ -158,6 +158,16 @@ public sealed class SearchQueryTests : IDisposable
         en | health | Place_ThisPc
         en | changes | Nav_Changes
         en | manual checks | Advisor_Title
+        en | graphics & dns | Net_DnsServers
+        en | remove apps | Section_WindowsApps
+        en | install & update | Section_GetApps
+        en | services & tasks | Section_Services
+        en | health | Place_ThisPc
+        en | system info | Section_Hardware
+        en | windows install media | Nav_InstallMedia
+        en | tools | Place_Fix
+        en | boost | lowFrameRate
+        en | game booster | lowFrameRate
         en | taskbar position | win:taskbarPosition
         en | copilot key | win:copilotKey
         en | night light | win:nightLight
@@ -195,7 +205,15 @@ public sealed class SearchQueryTests : IDisposable
         de | computer ist sehr langsam | slowPc
         de | pc schneller machen | slowPc
         de | mein laptop hängt ständig | slowPc
+        de | manuelle prüfungen | Advisor_Title
+        de | grafik & dns | Net_DnsServers
+        de | apps entfernen | Section_WindowsApps
+        de | installieren & aktualisieren | Section_GetApps
+        de | dienste & aufgaben | Section_Tasks
+        de | zustand | Place_ThisPc
+        de | tools | Place_Fix
         de | mehr fps | lowFrameRate
+        de | boost | lowFrameRate
         de | fps erhöhen | lowFrameRate
         de | ruckeln | gamesStutter
         de | spiel ruckelt | gamesStutter

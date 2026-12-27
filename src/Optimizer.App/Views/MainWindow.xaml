@@ -193,7 +193,10 @@
                         </StackPanel>
                         <!-- Title first, then the state, the action and the explanation (the document leaves out its own title) -->
                         <StackPanel Margin="0,4,8,0">
-                            <ui:TextBlock FontTypography="Subtitle" Text="{Binding Title}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+                            <ui:TextBlock x:Name="DetailsTitle" FontTypography="Subtitle" Text="{Binding DataContext.PaneName.Title, RelativeSource={RelativeSource AncestorType=Window}}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+                            <!-- The other of its two names: the exact one in the simple view, the everyday one in the full view -->
+                            <ui:TextBlock x:Name="DetailsOtherName" Style="{StaticResource Caption}" Text="{Binding DataContext.PaneName.Other, RelativeSource={RelativeSource AncestorType=Window}}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                          Visibility="{Binding DataContext.PaneName.Other, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NullToVisibility}}" />
                             <v:ItemList ItemsSource="{Binding Badges}" ItemTemplate="{StaticResource BadgeTag}" Focusable="False" Margin="0,6,0,0"
                                           Visibility="{Binding Badges.Count, Converter={StaticResource CountToVisibility}}">
                                 <v:ItemList.ItemsPanel>
@@ -218,6 +221,9 @@
                             </WrapPanel>
                         </StackPanel>
                     </DockPanel>
+                    <!-- The simple view says first what changes for the person in front of the PC -->
+                    <ui:TextBlock x:Name="DetailsNotice" DockPanel.Dock="Top" FontTypography="Body" Text="{Binding PaneName.Notice}" TextWrapping="Wrap" Margin="0,0,24,8"
+                                  Visibility="{Binding PaneName.Notice, Converter={StaticResource NullToVisibility}, FallbackValue=Collapsed}" />
                     <!-- The note under the state uses the pane's full width, not the column beside the close button -->
                     <ui:TextBlock DockPanel.Dock="Top" Style="{StaticResource Caption}" DataContext="{Binding SelectedItem}" Text="{Binding Note}" TextWrapping="Wrap" Margin="0,0,24,8"
                                   Visibility="{Binding Note, Converter={StaticResource NullToVisibility}, FallbackValue=Collapsed}" />
@@ -318,7 +324,7 @@
                         <ui:Button Content="{l:Tr Tweak_OpenRegedit}" Icon="{ui:SymbolIcon Open20}" Margin="0,0,0,4" Command="{Binding OpenRegistryKeyCommand}" CommandParameter="{Binding SelectedItem}"
                                    Visibility="{Binding SelectedItem.HasRegistryKey, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
                     </WrapPanel>
-                    <v:ReadingBox x:Name="DetailsViewer" AutomationProperties.Name="{Binding SelectedItem.Title}" DataObject.Copying="DetailsViewer_Copying" />
+                    <v:ReadingBox x:Name="DetailsViewer" AutomationProperties.Name="{Binding PaneName.Title}" DataObject.Copying="DetailsViewer_Copying" />
                 </DockPanel>
             </Border>
             <Thumb Grid.Column="1" Width="6" HorizontalAlignment="Left" Cursor="SizeWE" DragDelta="DetailsResize_DragDelta"

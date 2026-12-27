@@ -749,7 +749,8 @@ Die App wird für alle Benutzer und neue Konten entfernt. Mit der App werden ihr
   <data name="Debloat_ConfirmSelected" xml:space="preserve"><value>{0}
 
 Diese Apps werden für alle Benutzer und neue Konten entfernt. Mit den Apps werden ihre eigenen Daten auf diesem PC gelöscht, etwa Einstellungen oder Notizen. Apps, die es im Microsoft Store gibt, kannst du dort wieder installieren.</value></data>
-  <data name="Debloat_ConfirmSelectedNoStore" xml:space="preserve"><value>Im Microsoft Store haben wir diese Apps nicht gefunden, du kannst sie danach vielleicht nicht wieder installieren: {0}</value></data>
+  <data name="Debloat_ConfirmSelectedNoStore" xml:space="preserve"><value>Im Microsoft Store haben wir diese Apps nicht gefunden, du kannst sie danach vielleicht nicht wieder installieren:
+{0}</value></data>
   <data name="Debloat_Removing" xml:space="preserve"><value>Apps werden entfernt</value></data>
   <data name="Debloat_RemovedCount" xml:space="preserve"><value>Entfernte Apps: {0}.</value></data>
   <data name="Debloat_RemovedSome" xml:space="preserve"><value>Entfernte Apps: {0}. Nicht entfernt: {1}. Das Protokoll nennt den Grund.</value></data>
@@ -2406,7 +2407,10 @@ Andere Versionen: {1}</value></data>
   <data name="Finish_OpenOverview" xml:space="preserve"><value>Übersicht öffnen</value></data>
   <data name="Finish_Close" xml:space="preserve"><value>Liste schließen</value></data>
   <data name="Transfer_AppsTitle" xml:space="preserve"><value>Die Apps aus der Datei entfernen?</value></data>
-  <data name="Transfer_AppsText" xml:space="preserve"><value>Laut Datei entfernte Apps, die auf diesem PC installiert sind ({0}): {1}. Mit den Apps werden ihre eigenen Daten auf diesem PC gelöscht, etwa Einstellungen oder Notizen. Tunero kann das Entfernen nicht rückgängig machen; Apps, die es im Microsoft Store noch gibt, kannst du dort wieder installieren.</value></data>
+  <data name="Transfer_AppsText" xml:space="preserve"><value>Laut Datei entfernte Apps, die auf diesem PC installiert sind ({0}):
+{1}
+
+Mit den Apps werden ihre eigenen Daten auf diesem PC gelöscht, etwa Einstellungen oder Notizen. Tunero kann das Entfernen nicht rückgängig machen; Apps, die es im Microsoft Store noch gibt, kannst du dort wieder installieren.</value></data>
   <data name="Transfer_AppsRemoved" xml:space="preserve"><value>Entfernte Apps: {0}.</value></data>
   <data name="Transfer_ProfileSet" xml:space="preserve"><value>Nutzungsprofil: {0}.</value></data>
   <data name="Transfer_InstallTitle" xml:space="preserve"><value>Die Apps aus der Datei installieren?</value></data>
@@ -2620,7 +2624,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Search_TweakGroupHint" xml:space="preserve"><value>Eine Gruppe von Tweaks auf der Seite „Tweaks“.</value></data>
   <data name="Intro_Text" xml:space="preserve"><value>Der Scan liest nur: Nichts ändert sich, bevor du es bestätigst, und geänderte Einstellungen lassen sich auf der Seite „Änderungen“ rückgängig machen.</value></data>
   <data name="Intro_Dismiss" xml:space="preserve"><value>Verstanden</value></data>
-  <data name="Moved_Text" xml:space="preserve"><value>Einige Seiten sind umgezogen. Die Ergebnisse der Seite „Manuelle Prüfungen“ stehen jetzt auf der Übersicht. „Grafik &amp; DNS“ ist aufgeteilt: Die NVIDIA-Einstellungen findest du unter „Spiele“, die DNS-Server unter „Tools“ im Tab Netzwerk. Live-Messwerte, Benchmark und Throttling-Test stehen unter „Leistung“ statt unter „Zustand“.</value></data>
+  <data name="Moved_Text" xml:space="preserve"><value>Die Navigation ist neu und richtet sich danach, was du tun willst. DNS und Reparaturen stehen unter „Problem lösen“, „Apps entfernen“ und „Installieren &amp; aktualisieren“ unter „Apps“, Dienste und Aufgaben unter „Autostart“, die NVIDIA-Einstellungen unter „Spiele“, Zustand und Systeminfo unter „Dieser PC“. Die Suche findet jede Seite auch unter ihrem alten Namen.</value></data>
   <data name="News_Title" xml:space="preserve"><value>Neu in {0}</value></data>
   <data name="News_Dismiss" xml:space="preserve"><value>Neuigkeiten schließen</value></data>
   <data name="News_Update" xml:space="preserve"><value>Was ist neu in {0}?</value></data>
@@ -2678,8 +2682,10 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Programs_QuietHint" xml:space="preserve"><value>Nutzt die stille Deinstallation, wenn das Programm eine anbietet (über den Windows Installer oder einen eigenen Befehl des Herstellers). Fragen des Deinstallationsprogramms werden dann mit den Standardantworten beantwortet. Programme ohne stillen Modus zeigen ihr Fenster.</value></data>
   <data name="Programs_BulkConfirmTitle" xml:space="preserve"><value>Programme deinstallieren?</value></data>
   <data name="Programs_BulkConfirmText" xml:space="preserve"><value>Programme, die nacheinander deinstalliert werden: {0}. Jedes Deinstallationsprogramm entscheidet selbst, was entfernt wird, auch deine Einstellungen für das Programm.</value></data>
-  <data name="Programs_BulkQuiet" xml:space="preserve"><value>Ohne Rückfragen: {0}</value></data>
-  <data name="Programs_BulkWindow" xml:space="preserve"><value>Mit dem Fenster des Deinstallationsprogramms: {0}</value></data>
+  <data name="Programs_BulkQuiet" xml:space="preserve"><value>Ohne Rückfragen:
+{0}</value></data>
+  <data name="Programs_BulkWindow" xml:space="preserve"><value>Mit dem Fenster des Deinstallationsprogramms:
+{0}</value></data>
   <data name="Programs_QueueProgress" xml:space="preserve"><value>Deinstalliere {0} von {1}: {2}</value></data>
   <data name="Programs_QueueWaiting" xml:space="preserve"><value>Wartet, bis das Programm aus der Liste verschwindet. Ist sein Fenster fertig oder geschlossen, wähle Weiter.</value></data>
   <data name="Programs_QueueContinue" xml:space="preserve"><value>Weiter</value></data>
@@ -4347,4 +4353,5 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Trial_New" xml:space="preserve"><value>Neuer Test</value></data>
   <data name="Trial_Admin" xml:space="preserve"><value>Zum Messen braucht Tunero Administratorrechte. Starte es als Administrator.</value></data>
   <data name="Symptom_ChangeHintNoBox" xml:space="preserve"><value>Du kannst alles wieder rückgängig machen.</value></data>
+  <data name="LeftOut_Sources" xml:space="preserve"><value>Alle Gründe mit Quellen (öffnet GitHub, auf Englisch)</value></data>
 </root>

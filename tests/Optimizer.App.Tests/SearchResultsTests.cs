@@ -309,6 +309,47 @@ public sealed class SearchResultsTests : IDisposable
         Assert.False((await FindAsync("mausbeschleunigung", SearchKind.Tweak)).IsReason);
     });
 
+    /// <summary>A click shows the reason beside the open page, with the sources a link away, and a scan or another language leaves it there.</summary>
+    [Fact]
+    public void ALeftOutTweakOpensItsReasonInTheDetails() => SingleThread.Run(async () =>
+    {
+        Loc.Instance.SetLanguage("en");
+        await Vm.ScanAsync();
+        Vm.CurrentPage = Page.Tools;
+        await OpenAsync("disable uac", SearchKind.NotIncluded);
+        var entry = CatalogData.Current.NotIncluded.Entries.Single(e => e.Id == "uacOff");
+        var details = Assert.IsType<LeftOutDetails>(Vm.SelectedItem);
+        Assert.Equal((Page.Tools, entry.Title["en"], Loc.Instance["Search_NotIncluded"]), (Vm.CurrentPage, details.Title, details.StatusText));
+        var text = await details.MarkdownAsync();
+        Assert.StartsWith(entry.Reason["en"], text, StringComparison.Ordinal);
+        Assert.Contains($"]({CatalogData.Current.NotIncluded.Url})", text, StringComparison.Ordinal);
+        await Vm.ScanAsync();
+        Assert.Equal("uacOff", Assert.IsType<LeftOutDetails>(Vm.SelectedItem).Id);
+        Loc.Instance.SetLanguage("de");
+        Assert.Equal(entry.Title["de"], Assert.IsType<LeftOutDetails>(Vm.SelectedItem).Title);
+    });
+
+    /// <summary>The way to a tweak leaves the list whole: its group opens and its row comes into view. With its name in the search it looked as if there was nothing else.</summary>
+    [Fact]
+    public void ATweakOpensInTheWholeList() => SingleThread.Run(async () =>
+    {
+        Loc.Instance.SetLanguage("en");
+        const string mouse = "input.mouseAccelOff";
+        using var window = new WindowFixture(mouse, "gpu.gameMode", "explorer.fileExtensions");
+        var vm = window.Vm;
+        vm.FullView = true;
+        await vm.ScanAsync();
+        vm.TweakSearch = "nothing like this";
+        Assert.Empty(vm.Tweaks);
+        TweakItemViewModel? wanted = null;
+        vm.TweakWanted += (_, row) => wanted = row;
+        vm.OpenSearchResultCommand.Execute(new SearchResultItem(new SearchResult(SearchKind.Tweak, nameof(Page.Tweaks), mouse, "", "", 1, null), ""));
+        Assert.Equal((Page.Tweaks, "", mouse), (vm.CurrentPage, vm.TweakSearch, wanted?.Tweak.Id));
+        Assert.Same(wanted, vm.SelectedItem);
+        Assert.Contains(wanted, vm.TweakRows);
+        Assert.Equal(3, vm.Tweaks.Count);
+    });
+
     /// <summary>The box on the Tweaks page knows the same words as the search of the whole app; a whole title shows that one tweak.</summary>
     [Fact]
     public void TheBoxOnTheTweaksPageKnowsTheSameWords() => SingleThread.Run(async () =>
