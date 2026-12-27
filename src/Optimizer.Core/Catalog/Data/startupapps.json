@@ -60,6 +60,24 @@
       "_comment": "Only with the task name: nvcontainer.exe also runs driver services that should stay. Task names NvDriverUpdateCheckDaily and NVIDIA App SelfUpdate were read on a PC, NvDriverUpdateCheckDaily and NvProfileUpdater on ghacks.net; the others are not confirmed."
     },
     {
+      "id": "onedrive-update",
+      "name": "OneDrive updater",
+      "publisher": "^(?:Microsoft Corporation)$",
+      "file": "^(?:OneDriveStandaloneUpdater\\.exe)$",
+      "task": "(^|\\\\)OneDrive (Per-Machine )?Standalone Update Task",
+      "advice": "yourChoice",
+      "whatEn": "Keeps OneDrive up to date, also while it is not running.",
+      "whatDe": "Hält OneDrive aktuell, auch wenn es gerade nicht läuft.",
+      "offEn": "OneDrive then only updates itself while it is running.",
+      "offDe": "OneDrive aktualisiert sich dann nur, während es läuft.",
+      "evidence": "Signer read from the installed file with Get-AuthenticodeSignature",
+      "sources": [
+        "https://learn.microsoft.com/en-us/sharepoint/sync-client-update-process",
+        "https://www.coretechnologies.com/blog/miscellaneous/disable-onedrive-automatic-updates/"
+      ],
+      "_comment": "Only with the task name: OneDrive Reporting Task runs the same file, and what it sends is not documented."
+    },
+    {
       "id": "onedrive",
       "name": "OneDrive",
       "publisher": "^(?:Microsoft Corporation)$",
@@ -74,6 +92,23 @@
         "https://www.file.net/process/onedrive.exe.html",
         "https://support.microsoft.com/en-us/office/turn-off-disable-or-uninstall-onedrive-f32a17ce-3336-40fe-9c38-6efb09f944b0"
       ]
+    },
+    {
+      "id": "onedrive-launcher",
+      "name": "OneDrive",
+      "publisher": "^(?:Microsoft Corporation)$",
+      "file": "^(?:OneDriveLauncher\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Starts OneDrive, Microsoft's cloud storage, when you sign in.",
+      "whatDe": "Startet OneDrive, den Cloudspeicher von Microsoft, wenn du dich anmeldest.",
+      "offEn": "OneDrive may not start by itself. Files are then synced once you open it.",
+      "offDe": "OneDrive startet vielleicht nicht von selbst. Dateien werden dann erst abgeglichen, wenn du es öffnest.",
+      "evidence": "Signer read from the installed file with Get-AuthenticodeSignature",
+      "sources": [
+        "https://www.file.net/process/onedrivelauncher.exe.html",
+        "https://learn.microsoft.com/en-us/answers/questions/6079445/onedrive-startup-task-moderator-note-personally-id"
+      ],
+      "_comment": "The task OneDrive Startup Task. Microsoft does not document it, and OneDrive also has a Run value: so 'may not start'."
     },
     {
       "id": "google-drive",

@@ -549,7 +549,7 @@ public sealed partial class Labels
     /// </summary>
     public static string Compose(string key, params string[] parts) => "@" + key + PartSeparator + string.Join(PartSeparator, parts);
 
-    /// <summary>One part of <see cref="Compose"/> made of several values, each resolved on its own and joined with ", ".</summary>
+    /// <summary>One part of <see cref="Compose"/> made of several values, each resolved on its own and joined with ", ". By itself it is no value: <see cref="List"/>.</summary>
     public static string PartList(IEnumerable<string> items) => string.Join(PartItemSeparator, items);
 
     /// <summary>Several values in one fact, each resolved on its own and joined with ", ".</summary>

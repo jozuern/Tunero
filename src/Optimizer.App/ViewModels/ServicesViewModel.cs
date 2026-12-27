@@ -87,6 +87,12 @@ public sealed class ServicesViewModel : PageViewModel, IServiceStartPage, IStart
     /// <summary>The company a file names in its details; tests give their own.</summary>
     internal Func<string?, string?> ReadCompany { get; init; } = StartupScanner.FileCompany;
 
+    /// <summary>The accounts whose tasks need them in the title, by SID (<see cref="TaskTitles.Accounts"/>).</summary>
+    private IReadOnlyDictionary<string, string> _accounts = new Dictionary<string, string>();
+
+    /// <summary>"PC\Anna" for an account's SID; tests give their own.</summary>
+    internal Func<string, string?> AccountName { get; init; } = Optimizer.Core.Platform.ElevationInfo.AccountName;
+
     /// <summary>By file, for the services whose certificate does not say who made them.</summary>
     private Dictionary<string, string?> _companies = new(StringComparer.OrdinalIgnoreCase);
 
@@ -102,7 +108,11 @@ public sealed class ServicesViewModel : PageViewModel, IServiceStartPage, IStart
 
         if (ReadsAgain) _services.Context.Tasks.ForgetList();
         var scanner = new StartupScanner(_services.Context.Registry, _services.Context.Tasks, _services.ProfilePath);
-        var tasks = await Task.Run(() => TaskRow.List(_services.Context.Tasks, scanner));
+        (var tasks, _accounts) = await Task.Run(() =>
+        {
+            var list = TaskRow.List(_services.Context.Tasks, scanner);
+            return (list, TaskTitles.Accounts(list.Select(t => t.Path), AccountName));
+        });
         _taskRows = tasks;
         _services.Search.UpdateRuntime(Optimizer.Core.Search.SearchKind.ScheduledTask, tasks.Select(t => ("Services", t.Path, t.Path.TrimStart('\\'), t.Task.Command ?? "")));
         ShowTasks(checking: tasks.Any(t => !_taskChecks.ContainsKey(t.Path)), keepOrder: false);
@@ -196,7 +206,7 @@ public sealed class ServicesViewModel : PageViewModel, IServiceStartPage, IStart
     private void ShowTasks(bool checking, bool keepOrder)
     {
         var lang = Lang;
-        var names = TaskNames(_taskRows.Select(t => t.Path));
+        var names = TaskTitles.ForTasks(_taskRows.Select(t => t.Path), _accounts);
         TaskTable.Show(_taskRows.Select(t =>
         {
             var check = _taskChecks.GetValueOrDefault(t.Path);
@@ -211,26 +221,11 @@ public sealed class ServicesViewModel : PageViewModel, IServiceStartPage, IStart
                 Suspicious = check?.UserOwnClass == true,
             };
             var row = new StartupRow(entry, lang, _services, _runner, on => TaskSwitched(t.Path, on), Owner.ExpertMode) { OwnChange = OwnChange, Task = t };
-            row.ShowTaskName(names[t.Path]);
+            row.ShowTitle(names[t.Path]);
             row.IsNew = IsNew(entry.Key);
             if (check is not null) row.SetSignature(check.Signature, check.RunsScriptHost, lang, program: check.Program);
             return row;
         }), checking, keepOrder);
-    }
-
-    /// <summary>
-    /// The names of the tasks, whose folder has a column of its own: the last part of the path without an account's or an
-    /// install's id. Where two would be the same, the folder is part of the name, and then the ids too.
-    /// </summary>
-    internal static IReadOnlyDictionary<string, string> TaskNames(IEnumerable<string> paths)
-    {
-        var all = paths.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        Func<string, string>[] ways = [p => StartupRow.TaskTitle(p[(p.LastIndexOf('\\') + 1)..]), p => StartupRow.TaskTitle(p.TrimStart('\\')), p => p.TrimStart('\\')];
-        foreach (var way in ways)
-            foreach (var g in all.Where(p => !names.ContainsKey(p)).GroupBy(way, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() == 1 || way == ways[^1]).ToList())
-                foreach (var path in g) names[path] = g.Key;
-        return names;
     }
 
     IStartRow IStartPage.WithSignature(IStartRow row, SignatureInfo signature)

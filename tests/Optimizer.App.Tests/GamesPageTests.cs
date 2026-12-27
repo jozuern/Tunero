@@ -132,6 +132,10 @@ public sealed class GamesPageTests : IDisposable
         Assert.Equal(Loc.Instance["Games_WarnPowerSaving"], page.Games[0].Warning);
         Assert.Contains("Secure Boot", page.Games[1].Warning);
         Assert.Contains("Vanguard", page.Games[1].Warning);
+        // All that is missing is named, not only one thing.
+        _fx.Host.Profile = _fx.Host.Profile! with { Firmware = Firmware with { TpmPresent = TriState.No } };
+        page.Rebuild();
+        Assert.Contains("Secure Boot, TPM 2.0", page.Games.Single(g => g.Name == "VALORANT").Warning);
     });
 
     /// <summary>An empty list says why: the scan still runs, the programs are still being read or could not be, or there is no game.</summary>

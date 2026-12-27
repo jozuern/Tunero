@@ -386,7 +386,11 @@ public sealed class StartupViewModelTests : IDisposable
     [InlineData(@"Mozilla\Firefox Default Browser Agent 308046B0AF4A39CB", @"Mozilla\Firefox Default Browser Agent")]
     [InlineData("Mozilla-Firefox-308046B0AF4A39CB", "Mozilla-Firefox")]
     [InlineData("308046B0AF4A39CB", "308046B0AF4A39CB")]
-    [InlineData(@"OneDrive Reporting Task-S-1-5-21-1-2-3-1001", @"OneDrive Reporting Task-S-1-5-21-1-2-3-1001")]
+    [InlineData(@"OneDrive Reporting Task-S-1-5-21-1-2-3-1001", "OneDrive Reporting Task")]
+    [InlineData(@"Vendor\Sync_S-1-5-21-1-2-3-1001", @"Vendor\Sync")]
+    [InlineData("MicrosoftEdgeUpdateTaskMachineCore{7937F8DE-14CE-4C1E-978F-A95730469F86}", "MicrosoftEdgeUpdateTaskMachineCore")]
+    [InlineData("GoogleUpdaterTaskSystem148.0.7730.0{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8} (2)", "GoogleUpdaterTaskSystem148.0.7730.0 (2)")]
+    [InlineData("{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}", "{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}")]
     [InlineData(@"Vendor\Updater S-1-5-21-1-2-3-1001 (2)", @"Vendor\Updater (2)")]
     [InlineData(@"Vendor\Updater S-1-5-21-1-2-3-1001 copy", @"Vendor\Updater S-1-5-21-1-2-3-1001 copy")]
     [InlineData(@"S-1-5-21-1-2-3-1001", @"S-1-5-21-1-2-3-1001")]
@@ -397,7 +401,7 @@ public sealed class StartupViewModelTests : IDisposable
     [InlineData(@"TrafficMonitor\Autorun for Joshua", @"TrafficMonitor\Autorun for Joshua")]
     public void ATaskTitleLeavesOutTheAccountAndInstallId(string name, string expected)
     {
-        Assert.Equal(expected, StartupRow.TaskTitle(name));
+        Assert.Equal(expected, TaskTitles.Of(name));
         var row = Row(new StartupEntry(StartupKind.LogonTask, name, @"C:\Programs\x.exe", @"C:\Programs\x.exe", @"\" + name, Hive.Machine, true, $"task:{name}") { Target = @"\" + name }, Vendor);
         Assert.Equal((expected, name), (row.DisplayName, row.Name));
         // With Technical details the whole path, but no second line that only repeats the title.
@@ -443,7 +447,83 @@ public sealed class StartupViewModelTests : IDisposable
         Assert.Equal(("Mozilla-Firefox", One), (row.DisplayName, row.Name));
         Assert.Equal(row.Location + "\\" + One, row.LocationShown);
 
-        Assert.Equal([One, Other], StartupRow.SameTitles([One, Other, "Discord"]).Order());
+        var titles = TaskTitles.ForList([One, Other, "Discord"], new Dictionary<string, string>());
+        Assert.Equal([One, Other, "Discord"], new[] { One, Other, "Discord" }.Select(n => titles[n]));
+    }
+
+    /// <summary>The same task of two accounts is told apart by the account's name, as people know it, not by its SID. The one of an account that is gone stays without; two of those keep their SIDs.</summary>
+    [Fact]
+    public async Task TheSameTaskOfTwoAccountsNamesTheAccount()
+    {
+        const string Task = "OneDrive Startup Task-S-1-5-21-1-2-3-", Other = "OneDrive Reporting Task-S-1-5-21-1-2-3-";
+        foreach (var name in new[] { Task + "1001", Task + "1002", Task + "1003", "Alone-S-1-5-21-1-2-3-1001" })
+            App.Pc.Tasks.Listed.Add(new ScheduledTaskInfo(@"\" + name, true, null, @"C:\Nowhere\x.exe", null, true, false, null));
+        foreach (var name in new[] { Other + "1001", Other + "1002" })
+            App.Pc.Tasks.Listed.Add(new ScheduledTaskInfo(@"\" + name, true, null, @"C:\Nowhere\x.exe", null, false, false, null));
+        var asked = new List<string>();
+        string? NameOf(string sid)
+        {
+            lock (asked) asked.Add(sid);
+            return sid[^4..] switch { "1001" => @"PC\Anna", "1002" => @"PC\Ben", _ => null };
+        }
+
+        var startup = new StartupViewModel(App.Host, App.Services, App.Runner)
+        {
+            ReadEntries = s => s.ScheduledTasks(), VerifySignature = _ => Vendor, ReadBootTimes = () => BootTimes.NotReadable, AccountName = NameOf,
+        };
+        await startup.EnsureLoadedAsync();
+        Assert.Equal(["Alone", "OneDrive Startup Task", "OneDrive Startup Task (Anna)", "OneDrive Startup Task (Ben)"], startup.Programs.Lines.Select(l => l.Name).Order(StringComparer.Ordinal));
+        // The search shows the title, and opens the row by the whole name.
+        Assert.Equal(Task + "1001", startup.Programs.Named("OneDrive Startup Task (Anna)").Entry!.Name);
+        var hit = App.Services.Search.Search("startup task anna")[0];
+        Assert.Equal(("OneDrive Startup Task (Anna)", Task + "1001"), (hit.Title, hit.ItemId));
+        Assert.Equal(3, asked.Count);
+
+        var gone = TaskTitles.ForList([Task + "1001", Task + "1003", Task + "1004"], TaskTitles.Accounts([Task + "1001", Task + "1003", Task + "1004"], NameOf));
+        Assert.Equal(["OneDrive Startup Task (Anna)", Task + "1003", Task + "1004"], new[] { "1001", "1003", "1004" }.Select(id => gone[Task + id]));
+
+        var services = new ServicesViewModel(App.Host, App.Services, App.Runner) { ReadServices = () => [], VerifySignature = _ => Vendor, AccountName = NameOf };
+        await services.EnsureLoadedAsync();
+        Assert.Superset(new HashSet<string> { "Alone", "OneDrive Reporting Task (Anna)", "OneDrive Reporting Task (Ben)" }, services.TaskTable.Lines.Select(l => l.Name).ToHashSet());
+    }
+
+    /// <summary>
+    /// A task at sign-in that starts a program Tunero knows carries that program's name, in both views. Where another entry has
+    /// that name already, or two tasks would get the same one, they keep the names of the tasks.
+    /// </summary>
+    [Fact]
+    public async Task ATaskAtSignInIsNamedAfterItsProgram()
+    {
+        const string Edge = "MicrosoftEdgeUpdateTaskMachineCore{7937F8DE-14CE-4C1E-978F-A95730469F86}", OneDrive = "OneDrive Startup Task-S-1-5-21-1-2-3-1001";
+        App.Pc.Tasks.Listed.Add(new ScheduledTaskInfo(@"\" + Edge, true, null, @"C:\Programs\MicrosoftEdgeUpdate.exe", null, true, false, null));
+        App.Pc.Tasks.Listed.Add(new ScheduledTaskInfo(@"\" + OneDrive, true, null, @"C:\Programs\OneDriveLauncher.exe", null, true, false, null));
+        var others = new List<StartupEntry>();
+        var signature = new SignatureInfo(SignatureStatus.Signed, "Microsoft Corporation", Catalog: false, MicrosoftRoot: true);
+        async Task<StartupViewModel> Page()
+        {
+            var page = new StartupViewModel(App.Host, App.Services, App.Runner)
+            {
+                ReadEntries = s => [.. s.ScheduledTasks(), .. others], VerifySignature = _ => signature, ReadBootTimes = () => BootTimes.NotReadable, AccountName = _ => null,
+            };
+            await page.EnsureLoadedAsync();
+            return page;
+        }
+
+        var page = await Page();
+        Assert.Equal(["Microsoft Edge Update", "OneDrive"], page.Programs.Lines.Select(l => l.Name).Order(StringComparer.Ordinal));
+        var edge = page.Programs.Named("Microsoft Edge Update").Entry!;
+        Assert.Equal((Edge, @"\" + Edge), (edge.Name, edge.LocationShown));
+        // After a new read the names are there at once, before the signatures are checked again.
+        await page.ReloadCommand.ExecuteAsync(null);
+        Assert.Equal(["Microsoft Edge Update", "OneDrive"], page.Programs.Lines.Select(l => l.Name).Order(StringComparer.Ordinal));
+
+        others.Add(new StartupEntry(StartupKind.RunKey, "OneDrive", @"C:\Programs\OneDrive.exe", @"C:\Programs\OneDrive.exe", @"HKCU\Run", Hive.User, true, "run:OneDrive"));
+        Assert.Equal(["Microsoft Edge Update", "OneDrive", "OneDrive Startup Task"], (await Page()).Programs.Lines.Select(l => l.Name).Order(StringComparer.Ordinal));
+
+        // Signed by somebody else it is not that program.
+        others.Clear();
+        signature = Vendor;
+        Assert.Equal(["MicrosoftEdgeUpdateTaskMachineCore", "OneDrive Startup Task"], (await Page()).Programs.Lines.Select(l => l.Name).Order(StringComparer.Ordinal));
     }
 
     /// <summary>The list is in the order of the titles it shows: "Twinkle Tray" stands under T, not under its value's name "electron.app".</summary>
@@ -673,7 +753,8 @@ public sealed class StartupViewModelTests : IDisposable
 
     /// <summary>
     /// A task is named by the last part of its path, whose folder has a column of its own. Where two would be the same, the
-    /// folder is part of the name, and only where that is not enough the ids of the account and the install.
+    /// folder is part of the name, and only where that is not enough the ids of the account and the install (here of accounts
+    /// this PC does not know).
     /// </summary>
     [Fact]
     public async Task TasksWithTheSameNameAreToldApart()
@@ -682,7 +763,7 @@ public sealed class StartupViewModelTests : IDisposable
         const string c = "NvDriverUpdateCheckDaily_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}", d = @"Vendor\Updater", e = @"Other\Updater", f = @"Mozilla\Firefox Background Update";
         foreach (var name in new[] { a, b, c, d, e, f })
             App.Pc.Tasks.Listed.Add(new ScheduledTaskInfo(@"\" + name, true, null, @"C:\Nowhere\x.exe", null, false, false, null));
-        var services = new ServicesViewModel(App.Host, App.Services, App.Runner) { ReadServices = () => [], VerifySignature = _ => Vendor };
+        var services = new ServicesViewModel(App.Host, App.Services, App.Runner) { ReadServices = () => [], VerifySignature = _ => Vendor, AccountName = _ => null };
         await services.EnsureLoadedAsync();
         Assert.Equal(new[] { "Firefox Background Update", "NvDriverUpdateCheckDaily", @"Other\Updater", @"Vendor\Updater", a, b }.Order(StringComparer.CurrentCultureIgnoreCase),
             services.TaskTable.Lines.Select(l => l.Name).Order(StringComparer.CurrentCultureIgnoreCase));
@@ -691,7 +772,7 @@ public sealed class StartupViewModelTests : IDisposable
         // At sign-in they stand among the programs, by the same rule with their folder.
         foreach (var name in new[] { a, b, d })
             App.Pc.Tasks.Listed.Add(new ScheduledTaskInfo(@"\" + name + "x", true, null, @"C:\Nowhere\x.exe", null, true, false, null));
-        var startup = new StartupViewModel(App.Host, App.Services, App.Runner) { ReadEntries = s => s.ScheduledTasks(), VerifySignature = _ => Vendor, ReadBootTimes = () => BootTimes.NotReadable };
+        var startup = new StartupViewModel(App.Host, App.Services, App.Runner) { ReadEntries = s => s.ScheduledTasks(), VerifySignature = _ => Vendor, ReadBootTimes = () => BootTimes.NotReadable, AccountName = _ => null };
         await startup.EnsureLoadedAsync();
         Assert.Equal(3, startup.Programs.Lines.Select(l => l.Name).Distinct().Count());
     }

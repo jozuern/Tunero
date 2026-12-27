@@ -27,6 +27,7 @@
 - **Work PCs:** policies of your organization stay as they are.
 - **Laptops:** "Hibernation off" is no longer offered: an empty battery could cost you unsaved work.
 - **Startup files** of any size come back exactly as they were.
+- **Startup and tasks:** names without long ids, for example "Microsoft Edge Update".
 - **Tweaks** no longer hangs at some window widths.
 
 ## 1.8.5

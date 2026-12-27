@@ -229,7 +229,7 @@ public sealed partial class GamesViewModel(IPageHost owner, AppServices services
         var known = CatalogData.Current.Games.Get(game.CatalogId);
         if (SignatureOf(known) is { } antiCheat
             && antiCheat.Required.Union(known!.Needs).Where(part => GameAccessCheck.PartState(p.Firmware, part) == TriState.No).Select(part => $"@part.{part}").ToList() is { Count: > 0 } missing)
-            return Loc.Instance.Format("Games_WarnAntiCheat", antiCheat.Name, Labels.Current.Value(Lang, Labels.PartList(missing)));
+            return Loc.Instance.Format("Games_WarnAntiCheat", antiCheat.Name, Labels.Current.Value(Lang, Labels.List(missing)));
         if (GpuPreferences.Matter(p) && GpuPreferences.Readable(game) && GpuPreferences.Of(services.Context.Registry, game) == GpuChoice.PowerSaving)
             return Loc.Instance["Games_WarnPowerSaving"];
         return DiskOf(game)?.MediaType == DiskMedia.Hdd ? Loc.Instance["Games_WarnHdd"] : null;

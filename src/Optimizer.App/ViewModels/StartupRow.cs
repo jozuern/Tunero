@@ -39,7 +39,7 @@ public sealed partial class StartupRow : SwitchRow
         Tab = StartupViewModel.TabOf(entry);
         Icon = IconFile.Of(entry.ImagePath);
         IsOwnTask = entry.Kind == StartupKind.LogonTask && ReapplyTask.IsOwnTask(entry.Target ?? "");
-        _displayName = IsOwnTask ? Loc.Instance["Startup_OwnTaskName"] : HasTitle(entry.Kind) ? TaskTitle(entry.Name) : entry.Name;
+        _displayName = IsOwnTask ? Loc.Instance["Startup_OwnTaskName"] : HasTitle(entry.Kind) ? TaskTitles.Of(entry.Name) : entry.Name;
         // A task on Apps at sign-in names its trigger: next to the tab of the other tasks it would look misfiled.
         KindText = Tab == StartupTab.SignIn && entry.Kind == StartupKind.LogonTask ? SignInTaskText(entry)
             : Labels.Current.Get(lang, $"startupKind.{entry.Kind}");
@@ -77,58 +77,26 @@ public sealed partial class StartupRow : SwitchRow
     public bool IsOwnTask { get; }
 
     /// <summary>
-    /// The name on the card: a task's path without the account's SID and install id, an app's own name once its file is
-    /// read (<see cref="SetSignature"/>). <see cref="Name"/> stays the entry's real name for the search, the export and
+    /// The name on the card: a task's path without the account's SID and install id (<see cref="TaskTitles"/>), an app's own
+    /// name once its file is read (<see cref="SetSignature"/>). <see cref="Name"/> stays the entry's real name for the search, the export and
     /// the snapshot, and Technical details show it in the location line (<see cref="LocationShown"/>).
     /// </summary>
     [ObservableProperty, NotifyPropertyChangedFor(nameof(LocationShown))] private string _displayName;
 
-    /// <summary>
-    /// A task path's last words that only tell installs apart: the signed-in account's SID and a 16 digit install id
-    /// (Mozilla\Firefox Background Update S-1-5-21-...-1000 308046B0AF4A39CB) or a GUID after a dash or underscore
-    /// (NvDriverUpdateCheckDaily_{B2FE1952-...}), before the number of a second action. Only at the end, so a task that
-    /// merely has a SID inside its name keeps it. A Run value can have the install id too (Mozilla-Firefox-308046B0AF4A39CB).
-    /// </summary>
-    [GeneratedRegex(@"^(?<name>.+?)(?:\s+S-1-5-21(?:-\d+){4})?(?:[\s_-]+[0-9A-Fa-f]{16})?(?:(?<!\\)[-_]\{[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\})?(?<action>\s\(\d+\))?$",
-        RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 200)]
-    private static partial Regex TaskSuffix();
-
-    /// <summary>A folder of a task's path that is only the account's SID (SoftLanding\S-1-5-21-...-1000\Task), with something after it.</summary>
-    [GeneratedRegex(@"(?<=^|\\)S-1-5-21(?:-\d+){4}\\(?=.)", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 200)]
-    private static partial Regex AccountFolder();
-
     /// <summary>The kinds whose names can end with an id that only tells installs apart.</summary>
     internal static bool HasTitle(StartupKind kind) => kind is StartupKind.LogonTask or StartupKind.RunKey or StartupKind.StartupFolder;
 
-    /// <summary>A task's or sign-in entry's title on the card: its path or name without the account's SID and the install id or GUID at the end.</summary>
-    internal static string TaskTitle(string name)
+    /// <summary>The title that tells it apart in its list (<see cref="TaskTitles"/>).</summary>
+    internal void ShowTitle(string title)
     {
-        try
-        {
-            return AccountFolder().Replace(TaskSuffix().Match(name) is { Success: true } m ? m.Groups["name"].Value + m.Groups["action"].Value : name, "");
-        }
-        catch (RegexMatchTimeoutException)
-        {
-            return name;
-        }
+        if (!IsOwnTask) DisplayName = title;
     }
 
-    /// <summary>The entries of a list whose titles would be the same without what <see cref="TaskTitle"/> leaves out: they keep their whole names.</summary>
-    internal static HashSet<string> SameTitles(IEnumerable<string> names) =>
-        names.Distinct(StringComparer.OrdinalIgnoreCase).GroupBy(TaskTitle, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).SelectMany(g => g)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>Another task has the same title: the card shows the whole name.</summary>
-    internal void ShowFullName()
-    {
-        if (!IsOwnTask) DisplayName = Name;
-    }
-
-    /// <summary>On the table of the tasks, where the folder has a column of its own.</summary>
-    internal void ShowTaskName(string name)
-    {
-        if (!IsOwnTask) DisplayName = name;
-    }
+    /// <summary>
+    /// For a task at sign-in the name of the program it starts, where Tunero knows that program by its signature: task names are
+    /// written for their maker ("MicrosoftEdgeUpdateTaskMachineCore"). Null for everything else.
+    /// </summary>
+    internal string? ProgramName { get; private set; }
 
     /// <summary>Registered for 32-bit programs (WOW6432Node).</summary>
     internal bool IsFor32Bit => Location.Contains(@"\WOW6432Node\", StringComparison.OrdinalIgnoreCase);
@@ -334,7 +302,7 @@ public sealed partial class StartupRow : SwitchRow
     private string? _publisher;
 
     internal static string SearchWordsFor(StartupEntry e, string? publisher) =>
-        string.Join(" ", new[] { e.ImagePath is { } path ? Path.GetFileName(path) : TaskTitle(e.Name).Split('\\')[^1], publisher }.Where(w => !string.IsNullOrWhiteSpace(w)));
+        string.Join(" ", new[] { e.ImagePath is { } path ? Path.GetFileName(path) : TaskTitles.Of(e.Name).Split('\\')[^1], publisher }.Where(w => !string.IsNullOrWhiteSpace(w)));
 
     public string SearchTip => Loc.Instance.Format("Startup_SearchWebTip", SearchWords);
     public string SearchLabel => Loc.Instance.Format("Startup_SearchWebName", DisplayName);
@@ -347,6 +315,7 @@ public sealed partial class StartupRow : SwitchRow
         AboutText = null;
         Advice = null;
         IsUnknown = false;
+        ProgramName = program is { IsSigned: true } && Tab == StartupTab.SignIn && Entry.Kind == StartupKind.LogonTask ? program.Name : null;
         if (!IsProgram) return;
         // A Windows entry needs no search: its folder and signature say whose it is. A script host's name says nothing either.
         IsUnknown = program is null && !IsMicrosoft;

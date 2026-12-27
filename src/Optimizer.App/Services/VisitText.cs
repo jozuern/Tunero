@@ -88,7 +88,7 @@ internal static class VisitText
             VisitChange.LessMemory => (t.Format("Since_LessMemory", l.FromValue, l.ToValue), Page.Hardware),
             VisitChange.Solved => (Of("Since_Solved"), Page.Overview),
             VisitChange.LessFreeSpace => (t.Format("Since_LessFreeSpace", l.Name?.TrimEnd('\\'), ByteSize.Format((l.FromValue - l.ToValue) ?? 0), ByteSize.Format(l.ToValue ?? 0)), Page.Storage),
-            VisitChange.NewStartup => (t.Format(l.Names.Count == 1 ? "Since_NewStartupOne" : "Since_NewStartup", List([.. l.Names.Select(ViewModels.StartupRow.TaskTitle)], ", ")), Page.Startup),
+            VisitChange.NewStartup => (t.Format(l.Names.Count == 1 ? "Since_NewStartupOne" : "Since_NewStartup", List([.. l.Names.Select(TaskTitles.Of)], ", ")), Page.Startup),
             VisitChange.NewDisplay => (l.ToValue is null ? t.Format("Since_NewDisplay", l.Name, l.FromValue) : t.Format("Since_NewDisplayBelow", l.Name, l.FromValue, l.ToValue), Page.Hardware),
             VisitChange.GraphicsDriver => (t.Format("Since_GraphicsDriver", l.Name, l.From, l.To), Page.Hardware),
             VisitChange.Bios => (t.Format("Since_Bios", l.From, l.To), Page.Hardware),

@@ -89,6 +89,31 @@ public sealed class GameAccessRowsTests : IDisposable
         Assert.Equal(Tone.Neutral, Row(page, "faceit").Tone);
     });
 
+    /// <summary>Several parts at once are named one after the other, in both languages, and never by their key in the catalog.</summary>
+    [Fact]
+    public void SeveralPartsAreAllNamed() => SingleThread.Run(async () =>
+    {
+        var bare = Good with { VbsStatus = 0, HvciRunning = false, Iommu = TriState.No };
+        Assert.Equal("Some games, modes or accounts also ask for: virtualization-based security, IOMMU, memory integrity", Row(await PageAsync(bare), "faceit").Note);
+
+        var off = bare with { SecureBoot = TriState.No, TpmPresent = TriState.No, IsUefi = false };
+        var before = Loc.Instance.Language;
+        try
+        {
+            foreach (var lang in new[] { "en", "de" })
+            {
+                Loc.Instance.SetLanguage(lang);
+                var texts = new[] { await PageAsync(bare), await PageAsync(off) }.SelectMany(p => p.AccessRows).SelectMany(r => new[] { r.State, r.Note ?? "" }).ToList();
+                Assert.Contains(texts, t => t.Contains("TPM 2.0", StringComparison.Ordinal));
+                Assert.All(texts, t => Assert.DoesNotMatch(@"@|value\.|\p{C}", t));
+            }
+        }
+        finally
+        {
+            Loc.Instance.SetLanguage(before);
+        }
+    });
+
     /// <summary>A protection that keeps BattlEye out is one switch in Windows Security, not a visit to the BIOS.</summary>
     [Fact]
     public void WhatHasToBeOffLeadsToItsSwitch() => SingleThread.Run(async () =>

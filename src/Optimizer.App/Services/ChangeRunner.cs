@@ -188,8 +188,8 @@ public sealed partial class ChangeRunner(AppServices services, IDialogs dialogs,
         return WindowsDefaults.IsDefaultId(id) ? Loc.Instance.Format("Default_ChangeTitle", title) : title;
     }
 
-    /// <summary>The subject of a tweak: a name as it is, or for the settings of the power plan their label in the language.</summary>
-    public static string SubjectText(string subject, string lang) => Labels.Current.Subject(lang, subject);
+    /// <summary>The subject of a tweak: a name without the ids at its end (<see cref="TaskTitles"/>), or for the settings of the power plan their label in the language.</summary>
+    public static string SubjectText(string subject, string lang) => TaskTitles.Of(Labels.Current.Subject(lang, subject));
 
     /// <summary>
     /// A block reason as text. A conflict names the other change by id; the user sees its title instead (a fix built for

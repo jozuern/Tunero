@@ -147,6 +147,13 @@ public sealed partial class StartupViewModel : PageViewModel, IStartPage
     private sealed record Checked(SignatureInfo Signature, bool RunsScriptHost, StartupProgram? Program);
 
     private IReadOnlyList<Found>? _found;
+
+    /// <summary>The accounts whose tasks need them in the title, by SID (<see cref="TaskTitles.Accounts"/>).</summary>
+    private IReadOnlyDictionary<string, string> _accounts = new Dictionary<string, string>();
+
+    /// <summary>"PC\Anna" for an account's SID; tests give their own.</summary>
+    internal Func<string, string?> AccountName { get; init; } = Optimizer.Core.Platform.ElevationInfo.AccountName;
+
     private Dictionary<(string Key, string? File, string? Command), Checked> _checked = [];
 
     /// <summary>Every autostart entry of this PC; tests read only the places they filled.</summary>
@@ -176,7 +183,11 @@ public sealed partial class StartupViewModel : PageViewModel, IStartPage
     {
         if (ReadsAgain) _services.Context.Tasks.ForgetList();
         var scanner = new StartupScanner(_services.Context.Registry, _services.Context.Tasks, _services.ProfilePath);
-        _found = await Task.Run(() => Read(scanner));
+        (_found, _accounts) = await Task.Run(() =>
+        {
+            var found = Read(scanner);
+            return (found, TaskTitles.Accounts(found.Where(f => StartupRow.HasTitle(f.Entry.Kind)).Select(f => f.Entry.Name), AccountName));
+        });
         (_bootTimes, AppsComeBack) = await Task.Run(() => (ReadBootTimes(), RestartApps.IsOn(_services.Context.Registry)));
         await ShowBootTimesAsync();
         await ShowAsync(_found);
@@ -247,6 +258,7 @@ public sealed partial class StartupViewModel : PageViewModel, IStartPage
             else known = false;
             if (f.VirusTotal is { } result) row.ShowVirusTotal(result, lang);
         }
+        NamePrograms(rows);
         _all = rows;
         if (_compareAfterLoad && await Task.Run(() => StartupSnapshot.Load(SnapshotFile)) is { } snapshot) ShowComparison(StartupSnapshot.Compare(snapshot, rows.Select(r => r.Entry)));
         _wasOn = [.. rows.Where(r => r.IsAutomatic).Select(r => r.Entry.Key)];
@@ -265,10 +277,11 @@ public sealed partial class StartupViewModel : PageViewModel, IStartPage
         // Read again meanwhile (another language): those rows have their own check.
         if (_all != rows) return;
         for (var i = 0; i < rows.Count; i++) rows[i].SetSignature(checks[i].Signature, checks[i].RunsScriptHost, lang, found[i].Description, checks[i].Program);
+        NamePrograms(rows);
         _checked = rows.Zip(checks).GroupBy(x => CheckKey(x.First.Entry)).ToDictionary(g => g.Key, g => g.First().Second);
         // Services and drivers are not found one by one here; tasks that do not run at sign-in are on the page Services.
         _services.Search.UpdateRuntime(Optimizer.Core.Search.SearchKind.StartupEntry,
-            rows.Where(r => r.Tab is StartupTab.SignIn or StartupTab.Advanced).Select(r => ("Startup", r.Name, r.Name, r.MetaText)));
+            rows.Where(r => r.Tab is StartupTab.SignIn or StartupTab.Advanced).Select(r => ("Startup", r.Name, r.DisplayName, r.MetaText)));
         FillTables(checking: false, keepOrder: true);
     }
 
@@ -286,13 +299,22 @@ public sealed partial class StartupViewModel : PageViewModel, IStartPage
     }
 
     /// <summary>Rows that would carry the same name, and so the same button names for a screen reader: tasks, and entries listed for 64-bit and 32-bit programs.</summary>
-    private static void TellApart(IReadOnlyList<StartupRow> rows)
+    private void TellApart(IReadOnlyList<StartupRow> rows)
     {
         var titled = rows.Where(r => StartupRow.HasTitle(r.Entry.Kind)).ToList();
-        var same = StartupRow.SameTitles(titled.Select(r => r.Name));
-        foreach (var r in titled.Where(r => same.Contains(r.Name))) r.ShowFullName();
+        var titles = TaskTitles.ForList(titled.Select(r => r.Name), _accounts);
+        foreach (var r in titled) r.ShowTitle(titles[r.Name]);
         foreach (var g in rows.Where(r => r.Tab == StartupTab.Advanced).GroupBy(r => (r.Entry.Kind, r.Name.ToUpperInvariant())).Where(g => g.DistinctBy(r => r.IsFor32Bit).Count() > 1))
             foreach (var r in g) r.ShowBitness();
+    }
+
+    /// <summary>Tasks at sign-in take the name of the program they start (<see cref="StartupRow.ProgramName"/>), unless another row has it already.</summary>
+    private static void NamePrograms(IReadOnlyList<StartupRow> rows)
+    {
+        var listed = rows.Where(r => r.Tab == StartupTab.SignIn).ToList();
+        var names = listed.Select(r => r.ProgramName ?? r.DisplayName).GroupBy(n => n, StringComparer.CurrentCultureIgnoreCase).ToDictionary(g => g.Key, g => g.Count(), StringComparer.CurrentCultureIgnoreCase);
+        foreach (var r in listed)
+            if (r.ProgramName is { } name && names[name] == 1) r.ShowTitle(name);
     }
 
     private bool _watchingExpertMode;

@@ -130,5 +130,5 @@ public sealed partial class GamesViewModel
 
     private string Label(string key, IReadOnlyList<string> parts) => Labels.Current.Value(Lang, Labels.Compose(key, Labels.PartList([.. parts.Select(x => $"@part.{x}")])));
 
-    private string Parts(IReadOnlyList<string> parts) => Labels.Current.Value(Lang, Labels.PartList([.. parts.Select(x => $"@part.{x}")]));
+    private string Parts(IReadOnlyList<string> parts) => Labels.Current.Value(Lang, Labels.List(parts.Select(x => $"@part.{x}")));
 }
