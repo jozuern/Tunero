@@ -75,6 +75,9 @@ public sealed class PowerPlanViewModelTests : IDisposable
         Assert.Equal("Aggressive", Row(page, FakePowerSettings.Boost).DefaultText);
         Assert.Equal("15 Milliseconds", Row(page, FakePowerSettings.CheckTime).MainsText);
         Assert.Single(Row(page, FakePowerSettings.Boost).Badges);
+        // Over the boxes with the values stands how they compare with Windows'.
+        Assert.Equal((Loc.Instance["PowerPlan_Differs"], Loc.Instance["PowerPlan_ColDefault"], Loc.Instance["PowerPlan_DefaultUnknown"]),
+            (Row(page, FakePowerSettings.Boost).StatusText, Row(page, FakePowerSettings.CheckTime).StatusText, Row(page, FakePowerSettings.Password).StatusText));
         Assert.Contains(Labels.Current.Get("en", "value.plan.balanced"), page.PlanText, StringComparison.Ordinal);
     }
 

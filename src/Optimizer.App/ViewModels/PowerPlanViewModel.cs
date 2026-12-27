@@ -420,7 +420,10 @@ public sealed class PowerSettingRow : InspectorItem, ITableRow
 
     private string NowText => HasBattery ? Loc.Instance.Format("PowerPlan_NowBoth", MainsText, BatteryText) : Loc.Instance.Format("PowerPlan_Now", MainsText);
 
-    public override string StatusText => NowText;
+    /// <summary>The values stand in their boxes right under it: the line over them says how they compare with Windows'.</summary>
+    public override string StatusText => Loc.Instance[Differs ? "PowerPlan_Differs"
+        : Setting.Mains.Now is null || (HasBattery && Setting.Battery.Now is null) ? "PowerPlan_Unknown"
+        : Setting.Mains.Default is null || (HasBattery && Setting.Battery.Default is null) ? "PowerPlan_DefaultUnknown" : "PowerPlan_ColDefault"];
 
     /// <summary>The controls for the values, built for the row that is open.</summary>
     public IReadOnlyList<PowerSideEditor> Sides => _sides ??= [.. (HasBattery ? new[] { false, true } : [false]).Select(battery => new PowerSideEditor(_page, this, battery))];

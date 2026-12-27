@@ -3999,4 +3999,5 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Import_Power" xml:space="preserve"><value>Einstellungen des Energieplans</value></data>
   <data name="Import_PowerHint" xml:space="preserve"><value>Sie gelten für den Energieplan, der auf diesem PC aktiv ist.</value></data>
   <data name="Import_PowerValue" xml:space="preserve"><value>{0} (jetzt: {1})</value></data>
+  <data name="PowerPlan_DefaultUnknown" xml:space="preserve"><value>Standard nicht bekannt</value></data>
 </root>

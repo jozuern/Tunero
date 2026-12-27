@@ -101,6 +101,41 @@ public sealed class PowerPlanPageTests(RealWindow real)
         });
     }
 
+    /// <summary>A laptop has a value for the battery too: its column goes before the names have no room, as beside the details pane.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheColumnsLeaveRoomForTheNames(bool battery)
+    {
+        using var fixture = new WindowFixture("input.mouseAccelOff");
+        fixture.Scan.Hardware = p => p with { System = new Optimizer.Core.Hardware.SystemInfo("", "", [battery ? 10 : 3], battery, LidPresent: battery, HypervisorPresent: false) };
+        fixture.App.Pc.PowerSettings.Describes = true;
+        fixture.Settings.FullView = true;
+        real.Run(fixture, async window =>
+        {
+            var model = fixture.Vm.PowerPlan;
+            fixture.Vm.CurrentPage = Page.PowerPlan;
+            await Until(() => model.Rows.Count > 0, "the plan's settings");
+            var table = Shown<TableList>(View(window, Page.PowerPlan)).Single();
+            Visibility Column(string key) => (Visibility)table.Resources[key + "Shown"];
+            foreach (var width in new[] { 1700, 1300, 1040 })
+                foreach (var open in new[] { false, true })
+                {
+                    window.Width = width;
+                    fixture.Vm.SelectedItem = open ? model.Rows.OfType<PowerSettingRow>().First() : null;
+                    await Settle();
+                    double Taken(string key) => ((GridLength)table.Resources[key]).Value;
+                    var name = table.ActualWidth - 24 - new[] { "Mains", "Battery", "Default", "By" }.Sum(Taken);
+                    Assert.True(name >= 200, $"{width} px, details {open}: {name} px for the names of {table.ActualWidth}");
+                    if (!battery) Assert.Equal(Visibility.Collapsed, Column("Battery"));
+                }
+            (window.Width, fixture.Vm.SelectedItem) = (1700, null);
+            await Settle();
+            Assert.Equal(battery ? Visibility.Visible : Visibility.Collapsed, Column("Battery"));
+            Assert.Equal((Visibility.Visible, Visibility.Visible), (Column("Default"), Column("By")));
+        });
+    }
+
     [Fact]
     public void DriverDelaysShowsItsResultAndEveryControlHasAName()
     {
@@ -115,6 +150,11 @@ public sealed class PowerPlanPageTests(RealWindow real)
             fixture.Vm.Delays.ShowDemo();
             await Settle();
             Assert.Equal(fixture.Vm.Delays.Rows.Count, Shown<TableList>(view).Single().Items.Count);
+            // In a small window the card takes all of it: the drivers are further down then, and not gone.
+            (window.Width, window.Height) = (1040, 640);
+            fixture.Vm.Delays.OpenCommand.Execute(fixture.Vm.Delays.Rows[0]);
+            await Settle();
+            Assert.Equal(fixture.Vm.Delays.Rows.Count, Shown<TableRow>(view).Count(r => r.ActualHeight >= 36));
             Assert.Single(Shown<HeroCard>(view));
             foreach (var control in Shown<Control>(view).Where(c => c is Button or ListBox or ComboBox or CheckBox))
                 Assert.False(string.IsNullOrWhiteSpace(System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(control)?.GetName()), $"{control.GetType().Name} without a name");

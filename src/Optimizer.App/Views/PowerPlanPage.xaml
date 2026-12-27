@@ -36,7 +36,8 @@
                 <ui:TextBox x:Name="SettingSearch" Width="260" PlaceholderText="{l:Tr PowerPlan_Search}" AutomationProperties.Name="{l:Tr PowerPlan_Search}" Margin="0,0,12,8"
                             Text="{Binding PowerPlan.Search, UpdateSourceTrigger=PropertyChanged, Delay=200}" Icon="{ui:SymbolIcon Search20}" ClearButtonEnabled="True" />
                 <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding PowerPlan.Filters.All}" SelectedItem="{Binding PowerPlan.Filters.Selected}" AutomationProperties.Name="{l:Tr PowerPlan_Filters}" />
-                <CheckBox Content="{l:Tr PowerPlan_Hidden}" IsChecked="{Binding PowerPlan.ShowHidden}" ToolTip="{l:Tr PowerPlan_HiddenTip}" Margin="4,0,0,8" VerticalAlignment="Center" />
+                <!-- The template insets the box: with the negative margin it stands at the edge when it wraps under the filters -->
+                <CheckBox Content="{l:Tr PowerPlan_Hidden}" IsChecked="{Binding PowerPlan.ShowHidden}" ToolTip="{l:Tr PowerPlan_HiddenTip}" Margin="-10,0,0,8" VerticalAlignment="Center" />
             </WrapPanel>
             <StackPanel Orientation="Horizontal" Margin="0,8" Visibility="{Binding PowerPlan.IsLoading, Converter={StaticResource BoolToVisibility}}">
                 <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16" Margin="0,0,8,0" />
@@ -52,8 +53,6 @@
                      v:HeadFold.List="True" v:Headings.InRows="{Binding PowerPlan.IsGrouped}" AutomationProperties.Name="{l:Tr Section_PowerPlan}" Visibility="{Binding PowerPlan.Rows.Count, Converter={StaticResource CountToVisibility}}">
             <v:TableList.Columns>
                 <v:TableColumn Key="Mains" Width="168" From="0" />
-                <v:TableColumn Key="Default" Width="168" From="620" />
-                <v:TableColumn Key="By" Width="152" From="780" />
             </v:TableList.Columns>
             <v:TableList.Head>
                 <Grid>
