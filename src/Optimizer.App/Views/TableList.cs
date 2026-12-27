@@ -1,6 +1,8 @@
+using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -88,12 +90,39 @@ public class TableList : ListBox
     /// <summary>The row the next range starts at: the last one ticked or cleared by itself.</summary>
     private object? _anchor;
 
+    protected override AutomationPeer OnCreateAutomationPeer() => new TablePeer(this);
+
+    /// <summary>A list box tells a screen reader of its rows only: here the heads come first, they sort and tick all.</summary>
+    private sealed class TablePeer(TableList table) : ListBoxAutomationPeer(table)
+    {
+        protected override List<AutomationPeer> GetChildrenCore()
+        {
+            var rows = base.GetChildrenCore() ?? [];
+            return table.Head is UIElement head && new UIElementAutomationPeer(head).GetChildren() is { } heads ? [.. heads, .. rows] : rows;
+        }
+    }
+
     // ---- columns ----
+
+    private static readonly ConcurrentDictionary<string, byte> OwnResources = [];
+
+    /// <summary>
+    /// The resource belongs to a table itself, as those of its columns. WPF looks it up once more for a row that the list takes
+    /// out to use it again for another item, and finds nothing outside of the list: no row that shows lacks it.
+    /// </summary>
+    internal static bool IsOwnResource(string key) => OwnResources.ContainsKey(key);
+
+    /// <summary>A column that needs more room on this PC than on others; from infinity on it has none at all.</summary>
+    internal void SetFrom(string key, double from)
+    {
+        Columns.First(c => c.Key == key).From = from;
+        LayOutColumns(ActualWidth > 0 ? ActualWidth : double.MaxValue);
+    }
 
     protected override void OnInitialized(EventArgs e)
     {
         base.OnInitialized(e);
-        LayOutColumns(double.PositiveInfinity);
+        LayOutColumns(double.MaxValue);
     }
 
     protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
@@ -119,6 +148,7 @@ public class TableList : ListBox
             Resources[column.Key + "Hidden"] = shown ? Visibility.Collapsed : Visibility.Visible;
             Resources[column.Key + "Span"] = shown ? 1 : 2;
         }
+        foreach (var key in Resources.Keys.OfType<string>()) OwnResources.TryAdd(key, 0);
     }
 
     // ---- the row that is open ----

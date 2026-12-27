@@ -746,12 +746,12 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <!-- The line goes over the scroll bar, the heads do not: as wide as the rows, they stand over their columns -->
-                                <Border Grid.ColumnSpan="2" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" />
                                 <!-- One Tab stop for the heads, too: the arrow keys go from one to the next -->
-                                <Border x:Name="Heads" Padding="12,0" Margin="0,0,0,1" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained">
+                                <Border Padding="12,0" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained">
                                     <ContentPresenter Content="{Binding Head, RelativeSource={RelativeSource AncestorType=v:TableList}}" />
                                 </Border>
+                                <!-- The heads are as wide as the rows, beside the scroll bar; the line under them goes all the way -->
+                                <Border Grid.ColumnSpan="2" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" IsHitTestVisible="False" />
                                 <!-- A Tab stop between the heads and the rows that hands the focus on to the row that is current (TableList) -->
                                 <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Grid.Row="1" CanContentScroll="{TemplateBinding CanContentScroll}" Focusable="True" FocusVisualStyle="{x:Null}" />
                                 <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Row="1" Grid.Column="1" Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"

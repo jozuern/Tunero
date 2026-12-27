@@ -33,6 +33,7 @@ internal static partial class BindingMessages
         if (PropertyMissing().Match(message) is { Success: true } missing && MixedLists.Any(list => list.Any(t => t.Name == missing.Groups["type"].Value)
                 && list.Any(t => t.Name != missing.Groups["type"].Value && t.GetProperty(missing.Groups["name"].Value) is not null)))
             return null;
+        if (ResourceMissing().Match(message) is { Success: true } resource && TableList.IsOwnResource(resource.Groups["key"].Value)) return null;
         return HashCode().Replace(message, "");
     }
 
@@ -42,6 +43,9 @@ internal static partial class BindingMessages
 
     [GeneratedRegex(@"^BindingExpression path error: '(?<name>\w+)' property not found on 'object' ''(?<type>\w+)'")]
     private static partial Regex PropertyMissing();
+
+    [GeneratedRegex(@"^Resource not found; ResourceKey='(?<key>\w+)'")]
+    private static partial Regex ResourceMissing();
 
     [GeneratedRegex(@" \(HashCode=-?\d+\)")]
     private static partial Regex HashCode();

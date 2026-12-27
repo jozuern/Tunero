@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -355,6 +356,67 @@ public sealed partial class TableListTests(RealWindow real)
         Assert.Equal(SortArrow.None, head.Arrow);
         Assert.Equal(SortArrow.Down, ((SortHead)Focused!).Arrow);
     });
+
+    /// <summary>A list box tells a screen reader of its rows only: the heads, which sort, were nowhere to be found.</summary>
+    [Fact]
+    public void AScreenReaderFindsTheHeadsBeforeTheRows() => real.Run(() => Content(), async () =>
+    {
+        await Settle();
+        var heard = AccessAudit.Read(_table);
+        Assert.Equal(["Name", "Size", "Programs", "Apple"], heard.Where(h => h.Element is SortHead or TableRow).Take(4).Select(h => h.Name));
+        Assert.All(heard.Where(h => h.Element is SortHead), h => Assert.Equal(("Button", true, true), (h.Type, h.IsStop, h.Acts)));
+        // What hands the focus on to the current row is no stop of its own.
+        Assert.DoesNotContain(heard, h => h.Element is ScrollContentPresenter);
+    });
+
+    /// <summary>
+    /// The list takes rows out of the window to use them again, and WPF reports the columns' widths missing for each: those the
+    /// smoke run leaves out, and any other resource that is missing it reports.
+    /// </summary>
+    [Fact]
+    public void ARowTakenOutForAnotherItemMissesOnlyTheColumns() => real.Run(() => Content(more: 400), async () =>
+    {
+        var messages = new Messages();
+        PresentationTraceSources.Refresh();
+        var source = PresentationTraceSources.ResourceDictionarySource;
+        var level = source.Switch.Level;
+        source.Listeners.Add(messages);
+        source.Switch.Level = SourceLevels.Warning;
+        try
+        {
+            await Settle();
+            _table.ScrollIntoView(_rows[^1]);
+            await Settle();
+            _table.ScrollIntoView(_rows[0]);
+            await Settle();
+        }
+        finally
+        {
+            source.Switch.Level = level;
+            source.Listeners.Remove(messages);
+        }
+        Assert.Contains("Resource not found; ResourceKey='ActShown'", messages.All);
+        Assert.Empty(messages.All.Select(BindingMessages.Problem).OfType<string>());
+        Assert.NotNull(BindingMessages.Problem("Resource not found; ResourceKey='AktShown'"));
+    });
+
+    private sealed class Messages : TraceListener
+    {
+        public List<string> All { get; } = [];
+
+        public override void TraceEvent(TraceEventCache? cache, string source, TraceEventType type, int id, string? message) => All.Add(message ?? "");
+
+        public override void TraceEvent(TraceEventCache? cache, string source, TraceEventType type, int id, string? format, params object?[]? args) =>
+            All.Add(args is { Length: > 0 } && format is not null ? string.Format(format, args) : format ?? "");
+
+        public override void Write(string? message)
+        {
+        }
+
+        public override void WriteLine(string? message)
+        {
+        }
+    }
 
     [Fact]
     public void AScreenReaderFindsTheRowsByNameAndTypingAWayToThem() => real.Run(() => Content(), async () =>

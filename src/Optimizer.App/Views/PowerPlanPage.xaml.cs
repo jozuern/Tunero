@@ -11,7 +11,6 @@ public partial class PowerPlanPage : UserControl
     {
         InitializeComponent();
         RowFocus.Keep(Table);
-        Table.SizeChanged += (_, _) => LayOut();
         DataContextChanged += (_, e) =>
         {
             if (e.OldValue is MainViewModel old) PropertyChangedEventManager.RemoveHandler(old.PowerPlan, OnBattery, nameof(PowerPlanViewModel.HasBattery));
@@ -23,22 +22,13 @@ public partial class PowerPlanPage : UserControl
 
     private void OnBattery(object? sender, PropertyChangedEventArgs e) => LayOut();
 
-    /// <summary>
-    /// The columns behind the value on mains. A PC with a battery has one more, so there the ones behind it need a wider list:
-    /// the list's own columns (TableColumn) know only the width.
-    /// </summary>
+    /// <summary>A PC with a battery has one more column, and those behind it need a wider list: the names keep their room.</summary>
     private void LayOut()
     {
-        var (width, battery) = (Table.ActualWidth, DataContext is MainViewModel { PowerPlan.HasBattery: true });
-        Column("Battery", 168, battery && width >= 560);
-        Column("Default", 168, width >= (battery ? 780 : 620));
-        Column("By", 152, width >= (battery ? 940 : 780));
-
-        void Column(string key, double wide, bool shown)
-        {
-            Table.Resources[key] = new GridLength(shown ? wide : 0);
-            Table.Resources[key + "Shown"] = shown ? Visibility.Visible : Visibility.Collapsed;
-        }
+        var battery = DataContext is MainViewModel { PowerPlan.HasBattery: true };
+        Table.SetFrom("Battery", battery ? 560 : double.PositiveInfinity);
+        Table.SetFrom("Default", battery ? 780 : 620);
+        Table.SetFrom("By", battery ? 940 : 780);
     }
 
     /// <summary>The link is gone after its click: the keyboard goes on at the search box.</summary>

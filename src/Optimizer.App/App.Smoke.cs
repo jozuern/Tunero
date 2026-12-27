@@ -444,14 +444,16 @@ public partial class App
             }
             // The headings of the rows a list has not built yet count too: a list builds only the rows in view.
             var inRows = Descendants<ItemsControl>((FrameworkElement)window.GetService(page.View)!).Where(l => l.IsVisible && Headings.GetInRows(l)).SelectMany(l => l.Items.Cast<object>())
-                .Select(row => row switch { AppRow r => r.GroupHeader, _ => null }).OfType<string>();
+                .Select(row => row switch { AppRow r => r.GroupHeader, TweakGroupRow r => r.Title, PowerGroupRow r => r.Name, _ => null }).OfType<string>();
             var expected = headings.Select(h => h.Text).Concat(inRows).Distinct().ToList();
             var reached = new List<string> { headings[0].Text };
             for (var from = Focus(); ; from = Focus())
             {
                 window.GoToSection(1);
-                if (ReferenceEquals(Focus(), from) || Focus() is not System.Windows.Controls.TextBlock heading || reached.Count > 500) break;
-                reached.Add(heading.Text);
+                // In a table the row of the group takes the focus for its heading.
+                var heading = Focus() switch { System.Windows.Controls.TextBlock text => text.Text, TableRow row => Headings.First(row)?.Text, _ => null };
+                if (ReferenceEquals(Focus(), from) || heading is null || reached.Count > 500) break;
+                reached.Add(heading);
             }
             if (expected.Except(reached).ToList() is { Count: > 0 } missed) _smoke!.Error($"{page.Id}: Ctrl+Down did not come to \"{string.Join("\", \"", missed)}\"");
         }

@@ -130,7 +130,8 @@ internal static class AccessAudit
         {
             var child = VisualTreeHelper.GetChild(parent, i);
             if (child is UIElement { IsVisible: false } or ScrollBar) continue;
-            if (IsStop(child)) yield return child;
+            // What a table's rows scroll in hands the focus on to the current row (TableList)
+            if (IsStop(child) && child is not ScrollContentPresenter) yield return child;
             foreach (var deeper in Stops(child)) yield return deeper;
         }
     }
