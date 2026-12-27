@@ -4354,4 +4354,6 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Trial_Admin" xml:space="preserve"><value>Zum Messen braucht Tunero Administratorrechte. Starte es als Administrator.</value></data>
   <data name="Symptom_ChangeHintNoBox" xml:space="preserve"><value>Du kannst alles rückgängig machen, außer wo eine Zeile etwas anderes sagt.</value></data>
   <data name="LeftOut_Sources" xml:space="preserve"><value>Alle Gründe mit Quellen (öffnet GitHub, auf Englisch)</value></data>
+  <data name="Start_NoDelay" xml:space="preserve"><value>Einen verzögerten Start lässt Windows bei diesem Dienst nicht zu: Er gehört zu einer Gruppe, die in fester Reihenfolge startet.</value></data>
+  <data name="Start_LeftNoDelay" xml:space="preserve"><value>Ausgelassen, weil Windows bei ihnen keinen verzögerten Start zulässt: {0}</value></data>
 </root>

@@ -196,6 +196,8 @@ public sealed class SystemServiceManager : IServiceManager
     {
         var list = new List<ServiceConfig>();
         using var root = Reg.OpenHklm(ServicesKey);
+        using var order = Reg.OpenHklm(@"SYSTEM\CurrentControlSet\Control\ServiceGroupOrder");
+        var inOrder = (order?.GetValue("List") as string[] ?? []).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var name in root?.GetSubKeyNames() ?? [])
         {
             try
@@ -212,6 +214,7 @@ public sealed class SystemServiceManager : IServiceManager
                 {
                     // No list shows drivers or instances by these names, and each one is read from its file.
                     DisplayName = (type & 0x83) == 0 ? Startup.StartupScanner.ResolveIndirect(key.GetValue("DisplayName")?.ToString()) : null,
+                    StartsInOrder = key.GetValue("Group") is string group && inOrder.Contains(group),
                 });
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
@@ -403,6 +406,8 @@ public sealed class SystemTaskScheduler : ITaskScheduler
     {
         lock (ListGate) _list = null;
     }
+
+    void ITaskScheduler.ForgetList() => ForgetList();
 
     public IReadOnlyList<ScheduledTaskInfo> List()
     {

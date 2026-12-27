@@ -4354,4 +4354,6 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Trial_Admin" xml:space="preserve"><value>Measuring needs administrator rights. Start Tunero as administrator.</value></data>
   <data name="Symptom_ChangeHintNoBox" xml:space="preserve"><value>You can undo all of it, except where a line says otherwise.</value></data>
   <data name="LeftOut_Sources" xml:space="preserve"><value>All reasons with their sources (opens GitHub, in English)</value></data>
+  <data name="Start_NoDelay" xml:space="preserve"><value>Windows does not allow a delayed start for this service: it belongs to a group that starts in a fixed order.</value></data>
+  <data name="Start_LeftNoDelay" xml:space="preserve"><value>Left out, because Windows does not allow a delayed start for them: {0}</value></data>
 </root>

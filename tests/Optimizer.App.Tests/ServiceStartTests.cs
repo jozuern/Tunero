@@ -127,6 +127,15 @@ public sealed class ServiceStartTests : IDisposable
         Assert.Equal((false, null), (listed.CanToggle, listed.ReadOnlyState));
     }
 
+    [Fact]
+    public void WhereWindowsTakesNoDelayedStartTheRowSaysSo()
+    {
+        var row = new ServiceRowVm(Read() with { NoDelayedStart = true }, "en", null!);
+        Assert.Equal([ServiceStart.Automatic, ServiceStart.Manual, ServiceStart.Disabled], row.Options.Select(o => o.Start));
+        Assert.Equal(Loc.Instance["Start_NoDelay"], row.ChoiceNote);
+        Assert.Null(new ServiceRowVm(Read(), "en", null!).ChoiceNote);
+    }
+
     /// <summary>Turning a service off names the services that need it, before it is decided.</summary>
     [Fact]
     public async Task TheConfirmationNamesTheServicesThatNeedIt()

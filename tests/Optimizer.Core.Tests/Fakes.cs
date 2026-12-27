@@ -242,6 +242,11 @@ internal sealed class FakeTasks : ITaskScheduler
     /// <summary>Tasks that take a change without an error and stay as they are.</summary>
     public HashSet<string> Stubborn { get; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>How often a page asked for the tasks as they are now.</summary>
+    public int Forgotten { get; private set; }
+
+    public void ForgetList() => Forgotten++;
+
     public List<ScheduledTaskInfo> Listed { get; } = [];
     public IReadOnlyList<ScheduledTaskInfo> List() => Listed.Select(t => t with { Enabled = Enabled.GetValueOrDefault(t.Path, t.Enabled) }).ToList();
 

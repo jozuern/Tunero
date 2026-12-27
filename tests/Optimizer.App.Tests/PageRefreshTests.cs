@@ -305,6 +305,23 @@ public sealed class PageRefreshTests : IDisposable
         Assert.False(Assert.Single(page.Features).IsOn);
     }
 
+    /// <summary>
+    /// The scan and both pages share one list of the scheduled tasks for a short time. Refresh reads them anew: a task changed
+    /// in Task Scheduler half a minute ago otherwise stayed as it was.
+    /// </summary>
+    [Fact]
+    public async Task RefreshReadsTheScheduledTasksAnew()
+    {
+        var startup = await Startup();
+        var services = new ServicesViewModel(_fx.Host, _fx.Services, _fx.Runner) { ReadServices = () => [] };
+        await services.EnsureLoadedAsync();
+        Assert.Equal(0, _fx.Pc.Tasks.Forgotten);
+        await startup.ReloadAsync();
+        Assert.Equal(1, _fx.Pc.Tasks.Forgotten);
+        await services.ReloadAsync();
+        Assert.Equal(2, _fx.Pc.Tasks.Forgotten);
+    }
+
     /// <summary>F5 on Tools reads the features and rules again.</summary>
     [Fact]
     public void ToolsCanBeRefreshed() => Assert.NotNull(Views.PageRegistry.Of(Page.Tools).Reload);

@@ -130,6 +130,12 @@ public abstract partial class PageViewModel : ObservableObject
     {
     }
 
+    /// <summary>
+    /// The list was read before, so this load is a Refresh or follows a change: what pages share for a short time (the
+    /// scheduled tasks) is read anew.
+    /// </summary>
+    protected bool ReadsAgain { get; private set; }
+
     /// <summary>The page was opened (or its data loaded ahead) at least once.</summary>
     protected bool WasLoaded => _load is not null;
 
@@ -278,6 +284,7 @@ public abstract partial class PageViewModel : ObservableObject
             if (fullLoad) _loadedFrom = Owner.Profile;
             var watch = System.Diagnostics.Stopwatch.StartNew();
             await (fullLoad ? LoadAsync() : RelabelAsync());
+            if (fullLoad) ReadsAgain = true;
             // For the --perf report: which page's read the background preload waits on.
             Log.Debug("page", $"{GetType().Name} {(fullLoad ? "loaded" : "relabeled")}", new { ms = watch.ElapsedMilliseconds });
         }

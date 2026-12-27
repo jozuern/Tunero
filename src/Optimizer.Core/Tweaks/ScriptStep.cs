@@ -165,9 +165,15 @@ internal sealed record ScriptToken(Hive Hive, string Path, string Name, string T
     }
 }
 
-/// <summary>The start type of a service. Not in a .reg file: Windows would learn of it only at the next start.</summary>
+/// <summary>
+/// The start type of a service. Not in a .reg file: Windows would learn of it only at the next start. A service this PC does
+/// not have needs no warning: Tunero skips it as well.
+/// </summary>
 internal sealed record ScriptService(string Name, ServiceStart Start) : ScriptStep
 {
+    /// <summary>ERROR_SERVICE_DOES_NOT_EXIST, the exit code of sc.exe.</summary>
+    private const int NoSuchService = 1060;
+
     internal override IReadOnlyList<string>? PowerShell()
     {
         if (TweakScript.Quote(Name) is not { } name) return null;
@@ -176,11 +182,11 @@ internal sealed record ScriptService(string Name, ServiceStart Start) : ScriptSt
             ServiceStart.Boot => "boot", ServiceStart.System => "system", ServiceStart.Automatic => "auto",
             ServiceStart.AutomaticDelayed => "delayed-auto", ServiceStart.Manual => "demand", ServiceStart.Disabled => "disabled", _ => null,
         };
-        return type is null ? null : [$"sc.exe config {name} start= {type} | Out-Null", $"if ($LASTEXITCODE -ne 0) {{ Write-Warning ({name} + ': sc.exe ' + $LASTEXITCODE) }}"];
+        return type is null ? null : [$"sc.exe config {name} start= {type} | Out-Null", $"if ($LASTEXITCODE -notin 0, {NoSuchService}) {{ Write-Warning ({name} + ': sc.exe ' + $LASTEXITCODE) }}"];
     }
 }
 
-/// <summary>A scheduled task on or off.</summary>
+/// <summary>A scheduled task on or off. A change names the tasks of every Windows version, so one that is not there is skipped.</summary>
 internal sealed record ScriptTask(string Path, bool Enabled) : ScriptStep
 {
     internal override IReadOnlyList<string>? PowerShell()
@@ -188,6 +194,6 @@ internal sealed record ScriptTask(string Path, bool Enabled) : ScriptStep
         var cut = Path.LastIndexOf('\\');
         // The cmdlet reads these as wildcards and would change other tasks too.
         if (cut < 0 || Path.AsSpan().ContainsAny("*?[]") || TweakScript.Quote(Path[..(cut + 1)]) is not { } folder || TweakScript.Quote(Path[(cut + 1)..]) is not { } name) return null;
-        return [$"{(Enabled ? "Enable" : "Disable")}-ScheduledTask -TaskPath {folder} -TaskName {name} | Out-Null"];
+        return [$"Get-ScheduledTask -TaskPath {folder} -TaskName {name} -ErrorAction Ignore | {(Enabled ? "Enable" : "Disable")}-ScheduledTask | Out-Null"];
     }
 }

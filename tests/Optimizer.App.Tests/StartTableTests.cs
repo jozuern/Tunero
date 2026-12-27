@@ -373,6 +373,18 @@ public sealed class StartTableTests : IDisposable
         }
     }
 
+    /// <summary>Windows takes no delayed start from some services: they are left out with that reason, and the others change.</summary>
+    [Fact]
+    public async Task AServiceWithoutADelayedStartIsLeftOut()
+    {
+        Add(Service("TuneroTestOrdered", "Ordered Service", ServiceStart.Automatic) with { NoDelayedStart = true });
+        var table = await Services();
+        table.Named("Alpha Updater").IsPicked = table.Named("Ordered Service").IsPicked = true;
+        await table.SetStartCommand.ExecuteAsync(table.StartTypes.Single(t => t.Start == ServiceStart.AutomaticDelayed));
+        Assert.Contains(Loc.Instance.Format("Start_LeftNoDelay", "Ordered Service"), Assert.Single(_fx.Dialogs.ConfirmApplyRequests).Summary, StringComparison.Ordinal);
+        Assert.Equal((ServiceStart.AutomaticDelayed, ServiceStart.Automatic), (_fx.Pc.Services.Start["TuneroTestAlpha"], _fx.Pc.Services.Start["TuneroTestOrdered"]));
+    }
+
     /// <summary>Back to what they were: Tunero's own changes are undone, and no change is left that only sets what was there before.</summary>
     [Fact]
     public async Task SeveralServicesGoBackToTheirStartType()

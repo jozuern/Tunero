@@ -77,6 +77,12 @@ public sealed record ServiceConfig(string Name, ServiceStart Start, int Type, in
 {
     public string? DisplayName { get; init; }
 
+    /// <summary>
+    /// Its load order group is one of those Windows starts in a fixed order (Control\ServiceGroupOrder): Windows refuses a
+    /// delayed start for it (error 87). A group that is only a name (MapsBroker's "NetworkService") does not count.
+    /// </summary>
+    public bool StartsInOrder { get; init; }
+
     public bool IsDriver => (Type & 0x3) != 0;
 
     /// <summary>
@@ -123,6 +129,11 @@ public interface ITaskScheduler
 
     /// <summary>All registered tasks (read-only listing for the startup and task pages).</summary>
     IReadOnlyList<ScheduledTaskInfo> List();
+
+    /// <summary>The next <see cref="List"/> reads the tasks anew: another program can have changed them since.</summary>
+    void ForgetList()
+    {
+    }
 
     /// <summary>The task's registration XML, as Task Scheduler exports it; null when the task does not exist.</summary>
     string? ExportXml(string path) => null;

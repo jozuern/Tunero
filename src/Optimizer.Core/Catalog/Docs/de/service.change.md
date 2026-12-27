@@ -4,7 +4,7 @@
 Ändert, wann dieser Dienst startet: automatisch mit Windows, etwas später, bei Bedarf (Manuell) oder nie (Deaktiviert).
 
 ## So funktioniert es
-Tunero ändert den Starttyp über den Dienststeuerungs-Manager [1], so wie in der Konsole Dienste. Automatisch startet den Dienst mit Windows, Automatisch (verzögert) nach den anderen [2]. Auf Manuell startet ihn ein Programm, ein anderer Dienst, der ihn braucht, oder Windows selbst bei einem Ereignis, etwa einem neuen Gerät [3]. Ein deaktivierter Dienst lässt sich gar nicht starten [1].
+Tunero ändert den Starttyp über den Dienststeuerungs-Manager [1], so wie in der Konsole Dienste. Automatisch startet den Dienst mit Windows, Automatisch (verzögert) nach den anderen; bei Diensten einer Gruppe mit fester Startreihenfolge lässt Windows das nicht zu [2]. Auf Manuell startet ihn ein Programm, ein anderer Dienst, der ihn braucht, oder Windows selbst bei einem Ereignis, etwa einem neuen Gerät [3]. Ein deaktivierter Dienst lässt sich gar nicht starten [1].
 
 Ob der Dienst mit Windows startet, ändert sich ab dem nächsten Neustart. Deaktiviert gilt sofort: Tunero beendet den Dienst auch gleich. Braucht ihn gerade ein anderer laufender Dienst, läuft er bis zum Neustart weiter.
 

@@ -91,6 +91,9 @@ public sealed record ServiceRow(
     /// </summary>
     public bool PerUser { get; init; }
 
+    /// <summary>Windows refuses a delayed start for it (<see cref="ServiceConfig.StartsInOrder"/>).</summary>
+    public bool NoDelayedStart { get; init; }
+
     /// <summary>Microsoft's guide advises against turning it off, though it is not protected here.</summary>
     public bool KeepAdvised => Catalog.CatalogData.Current.ProtectedServices.Advised.Has(ServiceManager.BaseName(Name));
 
@@ -103,6 +106,7 @@ public sealed record ServiceRow(
     /// <summary>The start types that can be chosen, the one it has included.</summary>
     public IReadOnlyList<ServiceStart> Choices(bool allowRisky) => EditWhen(allowRisky) switch
     {
+        ServiceEdit.Full when NoDelayedStart => [.. ServiceManager.StartTypes.Where(s => s != ServiceStart.AutomaticDelayed || s == Start)],
         ServiceEdit.Full => ServiceManager.StartTypes,
         ServiceEdit.ManualOnly => [ServiceStart.Manual],
         _ => [],
@@ -246,6 +250,7 @@ public sealed class ServiceFacts(IReadOnlyList<ServiceConfig> configs, IEnumerab
             Protection = _protections.GetValueOrDefault(owner),
             Dependents = _dependencies.Of(owner),
             HasStartTrigger = (_byName.GetValueOrDefault(owner) ?? config)?.HasStartTrigger == true,
+            NoDelayedStart = (_byName.GetValueOrDefault(owner) ?? config)?.StartsInOrder == true,
             PerUser = perUser,
         };
     }

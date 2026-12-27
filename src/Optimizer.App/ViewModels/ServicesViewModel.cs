@@ -100,6 +100,7 @@ public sealed class ServicesViewModel : PageViewModel, IServiceStartPage, IStart
         _services.Search.UpdateRuntime(Optimizer.Core.Search.SearchKind.Service, services.Select(r => ("Services", r.Name, r.DisplayName, r.Description ?? r.Name)));
         ShowServices(checking: services.Any(r => r.Signature is null), keepOrder: false);
 
+        if (ReadsAgain) _services.Context.Tasks.ForgetList();
         var scanner = new StartupScanner(_services.Context.Registry, _services.Context.Tasks, _services.ProfilePath);
         var tasks = await Task.Run(() => TaskRow.List(_services.Context.Tasks, scanner));
         _taskRows = tasks;

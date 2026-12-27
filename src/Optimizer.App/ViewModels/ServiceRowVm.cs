@@ -48,7 +48,8 @@ public sealed partial class ServiceRowVm : ObservableObject
         LockTip = row.Protection is not null ? Note! : Loc.Instance[edit == ServiceEdit.ReadOnly ? "Svc_LockTipExpert" : "Svc_LockTipManual"];
         if (row.Start is { } current && Options.All(o => o.Start != current)) Options = [StartOption.Of(current, lang), .. Options];
         _selected = Options.FirstOrDefault(o => o.Start == row.Start);
-        ChoiceNote = CanSetManual ? Loc.Instance["Start_OnlyManual"] : null;
+        ChoiceNote = CanSetManual ? Loc.Instance["Start_OnlyManual"]
+            : CanEdit && Options.All(o => o.Start != ServiceStart.AutomaticDelayed) ? Loc.Instance["Start_NoDelay"] : null;
     }
 
     /// <summary>

@@ -158,12 +158,14 @@ public partial class ScriptSetTests
         Assert.StartsWith("#Requires -RunAsAdministrator\r\n# Changes from Tunero 2.0.0\r\n", apply.Text);
         Assert.Contains("# User settings are written for the account", apply.Text);
         Assert.Contains("sc.exe config 'Spooler' start= disabled | Out-Null\r\n", apply.Text);
-        Assert.Contains(@"Disable-ScheduledTask -TaskPath '\Test\' -TaskName 'One' | Out-Null", apply.Text);
+        // Neither a service nor a task that this PC does not have is an error: the change names those of every Windows version.
+        Assert.Contains("if ($LASTEXITCODE -notin 0, 1060) { Write-Warning ('Spooler'", apply.Text);
+        Assert.Contains(@"Get-ScheduledTask -TaskPath '\Test\' -TaskName 'One' -ErrorAction Ignore | Disable-ScheduledTask | Out-Null", apply.Text);
         Assert.True(apply.Text.IndexOf("# test.first", StringComparison.Ordinal) < apply.Text.IndexOf("# test.second", StringComparison.Ordinal));
 
         var undo = Write(set, ScriptFormat.PowerShell, undo: true).Text;
         Assert.Contains("sc.exe config 'Spooler' start= auto | Out-Null\r\n", undo);
-        Assert.Contains("Enable-ScheduledTask", undo);
+        Assert.Contains("| Enable-ScheduledTask", undo);
         Assert.Contains("'Kept', [int](7), 'DWord')", undo);
         Assert.True(undo.IndexOf("# test.second", StringComparison.Ordinal) < undo.IndexOf("# test.first", StringComparison.Ordinal));
         AssertParses(apply.Text, undo);

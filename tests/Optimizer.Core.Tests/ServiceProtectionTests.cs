@@ -46,6 +46,21 @@ public class ServiceProtectionTests
         }
     }
 
+    /// <summary>Windows answers "the parameter is incorrect" to a delayed start in a group with a fixed order (seen with the Print Spooler).</summary>
+    [Fact]
+    public void ADelayedStartIsOfferedOnlyWhereWindowsTakesOne()
+    {
+        ServiceConfig[] configs = [new("Spooler", ServiceStart.Automatic, 0x110) { StartsInOrder = true }, new("MapsBroker", ServiceStart.AutomaticDelayed, 0x20)];
+        var spooler = Read("Spooler", configs);
+        Assert.True(spooler.NoDelayedStart);
+        Assert.Equal([ServiceStart.Automatic, ServiceStart.Manual, ServiceStart.Disabled], spooler.Choices(allowRisky: true));
+        Assert.Null(ServiceManager.Change(spooler, ServiceStart.AutomaticDelayed));
+        Assert.NotNull(ServiceManager.Change(spooler, ServiceStart.Disabled));
+        Assert.Equal(ServiceManager.StartTypes, Read("MapsBroker", configs).Choices(allowRisky: true));
+        // What is set now stays in the list.
+        Assert.Equal(ServiceManager.StartTypes, (spooler with { Start = ServiceStart.AutomaticDelayed }).Choices(allowRisky: true));
+    }
+
     [Fact]
     public void TheProtectedServicesAreCompleteEntries()
     {

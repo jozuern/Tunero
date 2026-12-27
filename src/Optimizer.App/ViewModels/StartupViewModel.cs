@@ -174,6 +174,7 @@ public sealed partial class StartupViewModel : PageViewModel, IStartPage
 
     protected override async Task LoadAsync()
     {
+        if (ReadsAgain) _services.Context.Tasks.ForgetList();
         var scanner = new StartupScanner(_services.Context.Registry, _services.Context.Tasks, _services.ProfilePath);
         _found = await Task.Run(() => Read(scanner));
         (_bootTimes, AppsComeBack) = await Task.Run(() => (ReadBootTimes(), RestartApps.IsOn(_services.Context.Registry)));

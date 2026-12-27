@@ -125,7 +125,7 @@ public sealed partial class StartTable
         : ChangePickedAsync(Loc.Instance.Format("Start_TypeTitle", type.Text), line => StartTypeOf(line.Row, type.Start));
 
     /// <summary>Why a ticked row is left out of a change.</summary>
-    private enum Left { Already, Protected, Risky, Fixed }
+    private enum Left { Already, Protected, Risky, NoDelay, Fixed }
 
     /// <summary>What a change of several does with one row: undo what Tunero did before, or make the change, or leave it out.</summary>
     /// <param name="After">Read after the undo: the change that is still needed then (an older one stood in its way), or null.</param>
@@ -148,6 +148,7 @@ public sealed partial class StartTable
         if (service.Protection is not null) return new(Left.Protected);
         var (undo, first) = ServiceStartChanges.EarlierChange(_owner, _services, service, start);
         if (undo is not null) return new(Undo: undo);
+        if (start == ServiceStart.AutomaticDelayed && service.NoDelayedStart) return new(Left.NoDelay);
         if (first is not null)
             return new(Undo: first, After: () =>
             {
@@ -212,7 +213,7 @@ public sealed partial class StartTable
     private static string? LeftOutText(IEnumerable<(string Name, Left? Why)> rows)
     {
         var byReason = rows.Where(r => r.Why is not null).ToLookup(r => r.Why!.Value, r => r.Name);
-        var texts = new[] { (Left.Protected, "Start_LeftProtected"), (Left.Risky, "Start_LeftRisky"), (Left.Fixed, "Start_LeftFixed"), (Left.Already, "Start_LeftAlready") }
+        var texts = new[] { (Left.Protected, "Start_LeftProtected"), (Left.Risky, "Start_LeftRisky"), (Left.NoDelay, "Start_LeftNoDelay"), (Left.Fixed, "Start_LeftFixed"), (Left.Already, "Start_LeftAlready") }
             .Where(x => byReason[x.Item1].Any()).Select(x => Loc.Instance.Format(x.Item2, NamesOf([.. byReason[x.Item1]]))).ToList();
         return texts.Count == 0 ? null : string.Join("\n", texts);
     }
