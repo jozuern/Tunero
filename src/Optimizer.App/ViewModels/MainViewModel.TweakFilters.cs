@@ -83,10 +83,10 @@ public sealed partial class MainViewModel
 
     private bool _tweakTagsHide;
 
-    public bool HasTweakFilters => TweakFilters.Any(f => f.IsOn) || TweakImpactMin > 0;
+    public bool HasTweakFilters => TweakFilters.Any(f => f.IsOn) || TweakImpactMin > 0 || _onlySet is not null;
 
     /// <summary>"Filter", or "Filter (2)" with how many are in use.</summary>
-    public string TweakFilterText => TweakFilters.Count(f => f.IsOn) + (TweakImpactMin > 0 ? 1 : 0) is > 0 and var n ? Loc.Instance.Format("TweakFilter_ButtonCount", n) : Loc.Instance["TweakFilter_Button"];
+    public string TweakFilterText => TweakFilters.Count(f => f.IsOn) + (TweakImpactMin > 0 ? 1 : 0) + (_onlySet is null ? 0 : 1) is > 0 and var n ? Loc.Instance.Format("TweakFilter_ButtonCount", n) : Loc.Instance["TweakFilter_Button"];
 
     /// <summary>What a screen reader says for the button: a picture of a filter does not say whether the filters are shown.</summary>
     public string TweakFilterName => $"{TweakFilterText}, {Loc.Instance[TweakFiltersOpen ? "TweakFilter_Open" : "TweakFilter_Closed"]}";
@@ -99,7 +99,7 @@ public sealed partial class MainViewModel
             string Names(IEnumerable<TweakFilterOption> options) => string.Join(", ", options.Where(f => f.IsOn).Select(f => f.Name));
             var (states, tags) = (Names(TweakStateFilters), Names(TweakTagFilters));
             var impact = TweakImpactMin == 0 ? "" : Loc.Instance[TweakImpactMin == 5 ? "TweakImpact_Five" : "TweakImpact_AtLeast"].Replace("{0}", TweakImpactMin.ToString(System.Globalization.CultureInfo.CurrentCulture), StringComparison.Ordinal);
-            var only = string.Join("; ", new[] { impact, states, _tweakTagsHide ? "" : tags }.Where(x => x.Length > 0));
+            var only = string.Join("; ", new[] { _onlySet?.TitleIn(Loc.Instance.Language) ?? "", impact, states, _tweakTagsHide ? "" : tags }.Where(x => x.Length > 0));
             var parts = new[]
             {
                 only.Length > 0 ? Loc.Instance.Format("TweakFilter_ActiveOnly", only) : "",

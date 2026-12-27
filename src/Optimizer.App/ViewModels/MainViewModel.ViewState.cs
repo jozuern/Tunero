@@ -34,6 +34,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(TweakTagsHide));
 
         FillTweaks();
+        FillTweakSets();
         BuildRecommendations();
         BuildBanners();
         BuildFinishList();
@@ -134,7 +135,7 @@ public sealed partial class MainViewModel
     /// </summary>
     private (IEnumerable<InspectorItem?> Games, IEnumerable<InspectorItem?> Others) AllRows()
     {
-        var others = Findings.Cast<InspectorItem?>().Concat(Filtered).Concat(IgnoredItems).Concat(Tweaks).Append(GameAccess).Concat(Network.DnsOptions);
+        var others = Findings.Cast<InspectorItem?>().Concat(Filtered).Concat(IgnoredItems).Concat(Tweaks).Concat(SetRows.Concat(SetMoreRows).Concat(OtherChangedRows).Select(r => r.Tweak)).Append(GameAccess).Concat(Network.DnsOptions);
         return (Games.DeviceTweaks.Cast<InspectorItem?>().Concat(Games.GpuTweaks),
             CurrentPage == Page.Health ? Health.AllRows.Concat(others) : others.Concat(Health.AllRows));
     }

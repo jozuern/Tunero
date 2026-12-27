@@ -62,6 +62,8 @@ public sealed partial class MainViewModel
     {
         OnPropertyChanged(nameof(FullView));
         OnPropertyChanged(nameof(SimpleView));
+        _tableWanted = false;
+        TweakTableChanged();
         // Risky changes are offered in the full view only.
         if (AllowRisky)
         {
@@ -105,7 +107,7 @@ public sealed partial class MainViewModel
     public bool ShowsSections => Sections.Count > 1;
 
     /// <summary>Opened from the search or a link in the simple view, though it belongs to the full one.</summary>
-    public bool IsBeyondView => !Shows(CurrentSection);
+    public bool IsBeyondView => !Shows(CurrentSection) || CurrentPage == Page.Tweaks && CanCloseTweakTable;
 
     /// <summary>What the open place has more in the full view ("Drivers, Windows features"), or null.</summary>
     public string? MoreInFullView
@@ -113,6 +115,7 @@ public sealed partial class MainViewModel
         get
         {
             if (FullView || IsBeyondView) return null;
+            if (CurrentPage == Page.Tweaks) return Profile is null ? null : Loc.Instance.Format("TweakSet_MoreInFull", TweaksOfThisPc);
             var more = CurrentPlace.Sections.Where(s => !Shows(s)).Select(s => s.Name).ToList();
             return more.Count == 0 ? null : Loc.Instance.Format("View_MoreHere", string.Join(", ", more));
         }
@@ -171,6 +174,7 @@ public sealed partial class MainViewModel
         if (before is { } was)
         {
             if (was.Section == now.Section) return;
+            if (now.Section.Page != Page.Tweaks) WantTweakTable(false);
             _lastSections[was.Place.Id] = was.Section;
             if (!_goingBack)
             {

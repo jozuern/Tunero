@@ -3866,4 +3866,17 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Tweaks_PickedSet" xml:space="preserve"><value>Already set: {0}.</value></data>
   <data name="Tweaks_PickedBlocked" xml:space="preserve"><value>Cannot be applied on this PC: {0}. Their details say why.</value></data>
   <data name="Badge_TipSafe" xml:space="preserve"><value>Low risk: we know of no side effect worth a warning, and the details name what changes.</value></data>
+  <data name="Tweaks_SetsHint" xml:space="preserve"><value>Choose what you would like to be different. You can undo everything here.</value></data>
+  <data name="TweakSet_On" xml:space="preserve"><value>{0} of {1} applied</value></data>
+  <data name="TweakSet_AllOn" xml:space="preserve"><value>All applied</value></data>
+  <data name="TweakSet_ApplyAll" xml:space="preserve"><value>Apply all ({0})</value></data>
+  <data name="TweakSet_ApplyIntro" xml:space="preserve"><value>All settings of this set that are not applied yet. You can undo each one on the Changes page.</value></data>
+  <data name="TweakSet_More" xml:space="preserve"><value>If you want to go further</value></data>
+  <data name="TweakSet_MoreHint" xml:space="preserve"><value>These also take away something that some people use. The line under each one says what.</value></data>
+  <data name="TweakSet_Other" xml:space="preserve"><value>Also changed by Tunero</value></data>
+  <data name="TweakSet_MoreInFull" xml:space="preserve"><value>The full view lists all {0} settings of this PC, with risk, impact and exact values.</value></data>
+  <data name="TweakSet_Back" xml:space="preserve"><value>Back to the short list</value></data>
+  <data name="TweakSet_Label" xml:space="preserve"><value>What would you like?</value></data>
+  <data name="TweakSet_Reading" xml:space="preserve"><value>Tunero is still reading your settings.</value></data>
+  <data name="TweakSet_None" xml:space="preserve"><value>Nothing in this set can be changed on this PC.</value></data>
 </root>

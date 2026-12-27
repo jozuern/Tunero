@@ -195,6 +195,7 @@ internal static class RowFocus
         RecommendationLine { Tweak: { } t } => "plan:" + t.Id,
         AgainstLine a => "against:" + a.TweakId,
         SymptomStepRow s => "symptom:" + s.Title,
+        TweakSetRow s => s.Tweak.Key,
         TweakGroupRow g => "group:" + g.Key,
         ServiceRowVm s => "service:" + s.Name,
         StartupRow r => "startup:" + r.Entry.Key,

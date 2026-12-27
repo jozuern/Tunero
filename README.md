@@ -46,7 +46,7 @@ The exe asks for administrator rights because it changes system settings. Releas
 
 **For power users**
 
-- **260 catalog tweaks** with gaming impact from 0 to 5, a mark where the evidence is disputed, risk and sources, in a table that sorts by every column, with filters by state, impact and property and check boxes to change several at once, plus tweaks built for this PC: per-game NVIDIA profiles, MSI mode per device and interrupt affinity for the graphics card (risky), startup entries, services, Windows features.
+- **260 catalog tweaks** with gaming impact from 0 to 5, a mark where the evidence is disputed, risk and sources, in a table that sorts by every column, with filters by state, impact and property and check boxes to change several at once (the simple view has four sets instead, such as "More privacy", in everyday words), plus tweaks built for this PC: per-game NVIDIA profiles, MSI mode per device and interrupt affinity for the graphics card (risky), startup entries, services, Windows features.
 - **Exact changes:** the confirmation lists every registry value, service, task or setting with its current and new value; blocked changes say why.
 - **Privacy, browsers and Windows:** documented policies for Microsoft Edge, Google Chrome and Brave, Windows AI features (Recall, Paint, Notepad), app permissions, notifications, the taskbar and Start, and security options such as LSA protection and Defender network protection.
 - **Games and DNS:** a row per installed game with its drive, graphics card, anti-cheat readiness, NVIDIA profile and last measurement, games of no launcher added by hand, NVIDIA driver settings through the documented driver settings interface (NVAPI), a DNS server choice for IPv4 and IPv6 and an opt-in DNS benchmark.

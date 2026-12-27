@@ -141,8 +141,9 @@ public sealed partial class MainViewModel
         bool Rated(ProfiledTweak p) => _tweakImpactMin == 0 || p.Impact >= _tweakImpactMin;
         bool Passes(ProfiledTweak p) => PassesFilters(p, states, tags, _tweakTagsHide);
 
+        var set = _onlySet?.Ids.ToHashSet(StringComparer.Ordinal);
         var all = _state.Profiled.Where(p => !IsDnsServer(p.Tweak)).Select(p => (Tweak: p, Here: BelongsHere(p))).ToList();
-        var matching = all.Where(m => matches(m.Tweak)).ToList();
+        var matching = all.Where(m => matches(m.Tweak) && set?.Contains(m.Tweak.Tweak.Id) != false).ToList();
         var offered = matching.Where(m => !HiddenAsExpert(m.Tweak, ExpertMode)).ToList();
         var inView = offered.Where(m => IsInView(view, m.Tweak, m.Here)).Select(m => m.Tweak).ToList();
         var shown = inView.Where(p => Rated(p) && Passes(p)).ToList();
@@ -405,7 +406,8 @@ public sealed partial class MainViewModel
     /// Goes to a tweak and opens it in the details pane (the search, Details on the Overview). The filters that could hide it
     /// are cleared first: the check boxes, the impact filter (a tweak that works against the profile has no rating), the
     /// narrow views and the search, and a tweak that does not apply here gets the view that lists it. A risky one that is
-    /// left out of the list still opens in the pane, so the click is never lost.
+    /// left out of the list still opens in the pane, so the click is never lost. In the simple view a tweak of a set opens
+    /// there, any other one in the table.
     /// </summary>
     private void RevealTweak(string? tweakId)
     {
@@ -417,7 +419,17 @@ public sealed partial class MainViewModel
             CurrentPage = Page.Tools;
             return;
         }
-        ShowTweaksUnfiltered(BelongsHere(p) ? TweakView.All : TweakView.NotForThisPc, Runner.Title(p.Tweak));
+        if (!FullView && ShowsInSets(p))
+        {
+            // The table behind the sets lists everything again: the row for the details is found there.
+            ShowTweaksUnfiltered(TweakView.All, "");
+            WantTweakTable(false);
+        }
+        else
+        {
+            ShowTweaksUnfiltered(BelongsHere(p) ? TweakView.All : TweakView.NotForThisPc, Runner.Title(p.Tweak));
+            WantTweakTable(!FullView);
+        }
         CurrentPage = Page.Tweaks;
         SelectedItem = Tweaks.FirstOrDefault(t => t.Tweak.Id == p.Tweak.Id) ?? PaneRow(p);
     }
@@ -429,6 +441,7 @@ public sealed partial class MainViewModel
     private void RevealTweakGroup(string group)
     {
         ShowTweaksUnfiltered(TweakView.All, "");
+        WantTweakTable(!FullView);
         CurrentPage = Page.Tweaks;
         if (OpenTweakGroup(group) is { } shown) TweakGroupWanted?.Invoke(this, shown);
         // Without a scan the page is empty and says so.

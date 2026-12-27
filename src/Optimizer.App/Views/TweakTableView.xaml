@@ -155,9 +155,14 @@
         </Grid.RowDefinitions>
         <StackPanel>
             <v:PageHeader Title="{l:Tr Nav_Tweaks}" Intro="{l:Tr Tweaks_Hint}" IntroMore="{l:Tr Tweaks_HintMore}" v:HeadFold.Folds="True">
-                <!-- NVIDIA's settings are rows here and on Games; the ones per game are only there -->
-                <ui:HyperlinkButton Content="{l:Tr Games_ProfilesLink}" Padding="4,2" Command="{Binding OpenGameProfilesCommand}"
-                                    Visibility="{Binding Games.HasNvidia, Converter={StaticResource BoolToVisibility}}" />
+                <StackPanel Orientation="Horizontal">
+                    <!-- NVIDIA's settings are rows here and on Games; the ones per game are only there -->
+                    <ui:HyperlinkButton Content="{l:Tr Games_ProfilesLink}" Padding="4,2" Command="{Binding OpenGameProfilesCommand}"
+                                        Visibility="{Binding Games.HasNvidia, Converter={StaticResource BoolToVisibility}}" />
+                    <!-- Opened from a link in the simple view: the way back to its sets -->
+                    <ui:Button Content="{l:Tr TweakSet_Back}" Icon="{ui:SymbolIcon ArrowLeft20}" Command="{Binding CloseTweakTableCommand}" Margin="8,0,0,0"
+                               Visibility="{Binding CanCloseTweakTable, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
             </v:PageHeader>
             <v:NoteBar Title="" Message="{l:Tr Banner_AdminToApply}" Severity="Warning" IsClosable="False"
                        IsOpen="{Binding IsElevated, Converter={StaticResource InverseBool}}" Margin="0,0,0,12" />

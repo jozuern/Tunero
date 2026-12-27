@@ -113,12 +113,13 @@ public sealed partial class MainViewModel
         AnnounceTweakCount();
     }
 
-    /// <summary>A view without the check boxes and the impact filter, filled once; the search stays.</summary>
-    private void ShowTweaksUnfiltered(TweakView view, string? search = null)
+    /// <summary>A view without the check boxes, the impact filter and a set (but <paramref name="only"/>), filled once; the search stays.</summary>
+    private void ShowTweaksUnfiltered(TweakView view, string? search = null, TweakSet? only = null)
     {
         _filling = true;
         try
         {
+            _onlySet = only;
             foreach (var f in TweakFilters) f.IsOn = false;
             TweakImpactMin = 0;
             TweakViewMode = view;

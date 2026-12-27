@@ -548,11 +548,11 @@ public sealed class KeyboardTests(RealWindow real)
         string? Group() => ((Focus as TableRow)?.DataContext as TweakGroupRow)?.Key;
         var groups = fixture.Vm.TweakRows.OfType<TweakGroupRow>().Select(g => g.Key).ToList();
         Assert.True(groups.Count > 1);
-        var seen = new List<string?>();
+        var seen = new List<string>();
         foreach (var _ in groups)
         {
             await Press(Key.Down, ModifierKeys.Control);
-            seen.Add(Group());
+            seen.Add(Group() ?? "");
         }
         Assert.Equal(groups, seen);
         await Press(Key.Down);
