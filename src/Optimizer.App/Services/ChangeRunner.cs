@@ -11,7 +11,11 @@ using Badge = Optimizer.App.ViewModels.Badge;
 namespace Optimizer.App.Services;
 
 /// <summary>A result line and how it is shown (success, caution, error).</summary>
-public sealed record ResultMessage(string Text, InfoBarSeverity Severity);
+public sealed record ResultMessage(string Text, InfoBarSeverity Severity)
+{
+    /// <summary>The sheet over the window says it already: the bar at the bottom would say it twice.</summary>
+    public bool InSheet { get; init; }
+}
 
 /// <summary>The changes a decision to leave them as they are, or no longer to, was recorded for.</summary>
 /// <param name="NotSaved">Their backup could not be written: they stay as they were before.</param>
@@ -50,7 +54,7 @@ public sealed record AppliedChanges(IReadOnlyList<BatchItemResult> Results)
 /// </para>
 /// </summary>
 /// <param name="session">The change session whose lock the runner holds; null: the app's (<see cref="AppServices.Session"/>). Tests pass one with a fake lock.</param>
-public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Facts> facts, Func<bool> expertMode,
+public sealed partial class ChangeRunner(AppServices services, IDialogs dialogs, Func<Facts> facts, Func<bool> expertMode,
     ChangeSession? session = null)
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -110,7 +114,31 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
     /// </summary>
     public void NotifyChanged(TweakDefinition? t) => Changed?.Invoke(this, t);
 
+    /// <summary>The full view: titles of the explanation pages and every value. The simple one says what happens in everyday words.</summary>
+    public Func<bool> FullView { get; init; } = () => true;
+
+    /// <summary>Restarts Windows after a question; null: the sheet offers no restart.</summary>
+    public Action? RestartWindows { get; init; }
+
+    /// <summary>Signs out after a question; null: the sheet does not offer it.</summary>
+    public Action? SignOut { get; init; }
+
+    /// <summary>The apps that were removed and are still gone, by name: no undo brings them back.</summary>
+    public Func<IReadOnlyList<string>> AppsGone { get; init; } = () => [];
+
     public string Title(TweakDefinition t) => TitleOf(t, Loc.Instance.Language);
+
+    /// <summary>The title as the open view has it.</summary>
+    public string ShownTitle(TweakDefinition t) => FullView() ? Title(t) : PlainTitle(t, Loc.Instance.Language);
+
+    /// <summary>
+    /// What the change does in everyday words, with its subject where many share the words ("Stop a program from starting:
+    /// Steam"). The page's title for one without such words.
+    /// </summary>
+    public static string PlainTitle(TweakDefinition t, string lang) =>
+        PlainTexts.Of(t.Id, lang) is not { } plain ? TitleOf(t, lang)
+        : t.Subject is { Length: > 0 } subject && SubjectText(subject, lang) is var name && !plain.Title.Contains(name, StringComparison.OrdinalIgnoreCase) ? $"{plain.Title}: {name}"
+        : plain.Title;
 
     // HKU\<SID of this process>: the hive that this process sees as HKCU.
     private static readonly string? OwnHive = System.Security.Principal.WindowsIdentity.GetCurrent().User?.Value is { } sid ? $@"HKU\{sid}" : null;
@@ -309,20 +337,23 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
     /// The changes since the window opened that take effect at the next sign-in, and whether they turned something on.
     /// Signing out ends Tunero, so what is still in here waits; a change and its undo cancel each other out.
     /// </summary>
-    private readonly Dictionary<string, bool> _waitForSignIn = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (TweakDefinition Tweak, bool On)> _waitForSignIn = new(StringComparer.Ordinal);
 
     public int WaitForSignIn => _waitForSignIn.Count;
 
-    private void NoteSignOut(string id, bool on)
+    /// <summary>The changes themselves: the bar about them names them.</summary>
+    public IReadOnlyList<TweakDefinition> WaitingForSignIn => _waitForSignIn.Values.Select(w => w.Tweak).ToList();
+
+    private void NoteSignOut(TweakDefinition t, bool on)
     {
-        if (_waitForSignIn.TryGetValue(id, out var before) && before != on) _waitForSignIn.Remove(id);
-        else _waitForSignIn[id] = on;
+        if (_waitForSignIn.TryGetValue(t.Id, out var before) && before.On != on) _waitForSignIn.Remove(t.Id);
+        else _waitForSignIn[t.Id] = (t, on);
     }
 
     private void NoteSignOut(IEnumerable<(TweakDefinition Tweak, RevertResult Result)> undone)
     {
         foreach (var (t, result) in undone)
-            if (result.SignOut) NoteSignOut(t.Id, on: false);
+            if (result.SignOut) NoteSignOut(t, on: false);
     }
 
     /// <summary>
@@ -334,44 +365,6 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         Report(Labels.Current.Get(Loc.Instance.Language, TweakEngine.SearchBlock), InfoBarSeverity.Warning);
         return true;
     }
-
-    /// <summary>Confirms and applies one tweak. Returns true when something was written.</summary>
-    public Task<bool> ApplyAsync(TweakDefinition t) => ExclusiveAsync($"apply {t.Id}", async () =>
-    {
-        if (await RefusedBySearchAsync()) return false;
-        ChangeLogText.Remember(t);
-        var currentFacts = facts();
-        var status = await Task.Run(() => services.Engine.Detect(t, currentFacts));
-        var request = ConfirmRequestFor(t, status, expertMode(), Title(t), Summary(t), await Task.Run(() => services.Engine.Preview(t))) with { Note = RestorePointNote() };
-        // A service turned off takes the ones that need it along: named where it is decided, from what runs right now.
-        if (t is { DocId: "service.change", Actions: [ServiceAction service] })
-            request = request with { Warnings = [.. request.Warnings, .. await Task.Run(() => Optimizer.Core.Services.ServiceManager.Warnings(service, services.Context.Services, Loc.Instance.Language))] };
-        var confirm = dialogs.ConfirmApply(request);
-        if (confirm is null) return false;
-
-        using var work = Work.Begin(Loc.Instance["Work_ApplyOne"], duration: Durations.For(t));
-        work.Indeterminate(request.Title);
-        var protection = new Protection(services.RestorePoints);
-        var note = RestorePointNote(work);
-        var options = new ApplyOptions
-        {
-            ExpertMode = expertMode(),
-            AcknowledgeAntiCheat = confirm.AcknowledgedAntiCheat,
-            RestorePointStarting = () =>
-            {
-                note();
-                protection.Read();
-            },
-        };
-        if (await Session.ApplyAsync(t, currentFacts, options, () => protection.Ask(dialogs)) is not { } result) return false;
-        Applied?.Invoke(this, new AppliedChanges([new BatchItemResult(t, result)]) { BackupsNotUpdated = result.BackupNotUpdated });
-        Report(ResultText(t, request.Title, result), SeverityOf(result));
-        var written = result.Outcome is ApplyOutcome.Applied or ApplyOutcome.AppliedIneffective;
-        if (written && t is { SignOut: true, Restart: false }) NoteSignOut(t.Id, on: true);
-        // A failed apply can leave a backup behind (a rollback that did not work): the pages show it as a change.
-        if (written || result.Outcome == ApplyOutcome.Failed) Changed?.Invoke(this, t);
-        return written;
-    }, false);
 
     /// <summary>
     /// Before the session's first change the engine creates a restore point and, for it, lifts Windows' limit of one a
@@ -389,9 +382,9 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
     {
         var parts = new List<string> { Loc.Instance.Format("Result_BatchApplied", outcome.Applied) };
         if (outcome.Skipped > 0) parts.Add(Loc.Instance.Format("Result_BatchNotNeeded", outcome.Skipped));
-        if (outcome.Failed > 0)
-            parts.Add(Loc.Instance.Format("Result_BatchFailedNames", string.Join(", ",
-                outcome.Results.Where(r => r.Result.Outcome == ApplyOutcome.Failed).Select(r => Title(r.Tweak)))));
+        // "As they were" is said of what the engine put back, and of nothing else.
+        foreach (var kind in outcome.Results.Where(r => r.Result.Outcome == ApplyOutcome.Failed).GroupBy(r => r.Result.LeftChanged).OrderBy(g => g.Key))
+            parts.Add(Loc.Instance.Format(kind.Key ? "Result_BatchFailedPartly" : "Result_BatchFailedNames", string.Join(", ", kind.Select(r => ShownTitle(r.Tweak)))));
         return string.Join(" ", parts);
     }
 
@@ -473,89 +466,6 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         return ToFinish(text, result.Restart, result.SignOut);
     }
 
-    /// <summary>Confirms and undoes one tweak from its backup.</summary>
-    /// <param name="sayLeft">The result says how many changes are still active (the Changes page, where the row goes away).</param>
-    public Task<bool> UndoAsync(TweakDefinition t, bool sayLeft = false) => ExclusiveAsync($"undo {t.Id}", async () =>
-    {
-        ChangeLogText.Remember(t);
-        var lang = Loc.Instance.Language;
-        TweakBackup? backup;
-        try
-        {
-            backup = services.Store.Get(t.Id);
-        }
-        catch (BackupUnreadableException ex)
-        {
-            Report(Loc.Instance.Format("Result_Error", ex.Message), InfoBarSeverity.Error);
-            return false;
-        }
-        if (backup is null)
-        {
-            Report(services.Store.IsDamaged(t.Id)
-                ? Labels.Current.Get(lang, "block.backupDamaged") + services.Store.DamagedFile(t.Id)
-                : Loc.Instance["Tweak_NoBackup"], InfoBarSeverity.Warning);
-            return false;
-        }
-        var lines = backup.Entries.Select(e => new ChangeLine(e.Description, e.Applied?.Display ?? "?", e.Original.Display, e.Label)).ToList();
-        var warnings = t.IsBootCritical ? new List<string> { Labels.Current.Get(lang, "undo.bootCritical") } : [];
-        var title = Title(t);
-        if (dialogs.ConfirmApply(new ConfirmRequest(title, Labels.Current.Get(lang, "undo.reversible"), lines, UndoBadges([t]), warnings, null, true) { Duration = Durations.For(t) }) is null)
-            return false;
-        using var work = Work.Begin(Loc.Instance["Work_UndoOne"], duration: Durations.For(t));
-        work.Indeterminate(title);
-        try
-        {
-            var result = await Session.UndoAsync(t);
-            NoteSignOut([(t, result)]);
-            var text = UndoneText(title, result);
-            if (sayLeft && result.Success)
-                text = $"{text.TrimEnd('.')}. {Loc.Instance.Format("Changes_Left", await Task.Run(() => services.Store.Active().Count))}";
-            Report(text, !result.Success ? InfoBarSeverity.Error : result.AlreadyRevertedByWindows.Count > 0 ? InfoBarSeverity.Informational : InfoBarSeverity.Success);
-            return result.Success;
-        }
-        finally
-        {
-            // Also after a failure: part of it may be undone, and the Changes page must show what is left.
-            Changed?.Invoke(this, t);
-        }
-    }, false);
-
-    /// <summary>
-    /// Undoes every change this app made (one confirmation, unless the caller already asked: the uninstall).
-    /// <paramref name="incompleteNote"/> is added to the message when not everything was undone; it is part of the
-    /// runner's own message because the rescan after the change shows that message again.
-    /// </summary>
-    public Task<bool> UndoAllAsync(bool confirm = true, string? incompleteNote = null) => ExclusiveAsync("undo all", async () =>
-    {
-        var backups = await Task.Run(() =>
-        {
-            var all = services.Store.All();
-            // The undo deletes the backups that hold run-time tweaks: keep their titles for the change log.
-            return all.Select(b => (Backup: b, Tweak: services.Engine.Resolve(b))).ToList();
-        });
-        foreach (var (_, t) in backups)
-            if (t is not null) ChangeLogText.Remember(t);
-        if (backups.Count == 0 || (confirm && !ConfirmUndoAll(backups))) return false;
-        // No Stop: the uninstall undoes everything before it removes the app, and must not end up with half of it.
-        using var work = Work.Begin(Loc.Instance["Work_UndoAll"]);
-        try
-        {
-            var outcome = await Session.UndoAllAsync(new Progress<BatchStep>(s =>
-            {
-                work.Duration = s.Tweak is { } slow ? Durations.For(slow) : null;
-                work.Step(s.Done, s.Total, s.Tweak is { } t ? Title(t) : null);
-            }));
-            NoteSignOut(outcome.Results);
-            if (outcome.Failed == 0) Report(ToFinish(Loc.Instance.Format("Result_UndoAll", outcome.Results.Count), outcome.Restart, outcome.SignOut), InfoBarSeverity.Success);
-            else Report((ToFinish(UndoAllIncompleteText(outcome), outcome.Restart, outcome.SignOut) + " " + incompleteNote).TrimEnd(), InfoBarSeverity.Error);
-            return outcome.Failed == 0;
-        }
-        finally
-        {
-            Changed?.Invoke(this, null);
-        }
-    }, false);
-
     /// <summary>
     /// Which changes Undo all could not undo, with the first reason of each: "Not fully undone: 1" named neither, and the
     /// Changes page it pointed to has no field for a reason.
@@ -563,194 +473,6 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
     internal static string UndoAllIncompleteText(UndoAllOutcome outcome) => Loc.Instance.Format("Result_UndoAllIncomplete", outcome.Undone,
         string.Join("; ", outcome.Results.Where(r => !r.Result.Success)
             .Select(r => r.Result.Errors.FirstOrDefault()?.In(Loc.Instance.Language) is { Length: > 0 } why ? $"{TitleOf(r.Tweak, Loc.Instance.Language)} ({why.TrimEnd('.')})" : TitleOf(r.Tweak, Loc.Instance.Language))));
-
-    /// <summary>
-    /// Undo all asks with the list the other undos show, the changes by name and every value that goes back: it said only
-    /// "Changes to undo: 12".
-    /// </summary>
-    private bool ConfirmUndoAll(IReadOnlyList<(TweakBackup Backup, TweakDefinition? Tweak)> backups)
-    {
-        var lang = Loc.Instance.Language;
-        string Name((TweakBackup Backup, TweakDefinition? Tweak) x) => x.Tweak is { } t ? Title(t) : x.Backup.TweakId;
-        var lines = backups.SelectMany(x => x.Backup.Entries.Select(e =>
-            new ChangeLine($"{Name(x)}\n{e.Description}", e.Applied?.Display ?? "?", e.Original.Display, e.Label))).ToList();
-        var warnings = backups.Any(x => x.Tweak?.IsBootCritical == true) ? new List<string> { Labels.Current.Get(lang, "undo.bootCritical") } : [];
-        return dialogs.ConfirmApply(new ConfirmRequest(Loc.Instance["UndoAll_Title"], Loc.Instance["UndoAll_Text"], lines,
-            UndoBadges(backups.Select(x => x.Tweak).OfType<TweakDefinition>()), warnings, null, true)
-        {
-            Items = backups.Select(x => new ConfirmItem(Name(x))).ToList(),
-            Primary = Loc.Instance["Changes_UndoAll"],
-            Duration = Durations.For(backups.Select(x => x.Tweak).OfType<TweakDefinition>()),
-        }) is not null;
-    }
-
-    /// <summary>
-    /// Undoes several changes of this app after one confirmation listing every value that goes back (the Tweaks page's
-    /// selection, a group of the Changes page, a run that was cut off). Returns the tweaks it tried; one without a readable
-    /// backup is left out and stays selected.
-    /// </summary>
-    /// <param name="title">The confirmation's title; null: the selection's.</param>
-    public Task<IReadOnlyList<TweakDefinition>> UndoBatchAsync(IReadOnlyList<TweakDefinition> tweaks, string? title = null) =>
-        tweaks.Count == 0 ? Task.FromResult<IReadOnlyList<TweakDefinition>>([]) : ExclusiveAsync<IReadOnlyList<TweakDefinition>>("undo batch", async () =>
-    {
-        foreach (var t in tweaks) ChangeLogText.Remember(t);
-        var lang = Loc.Instance.Language;
-        var backups = await Task.Run(() => tweaks.Select(t =>
-        {
-            try
-            {
-                return (Tweak: t, Backup: services.Store.Get(t.Id));
-            }
-            catch (BackupUnreadableException)
-            {
-                return (Tweak: t, Backup: (TweakBackup?)null);
-            }
-        }).Where(x => x.Backup is not null).ToList());
-        if (backups.Count == 0)
-        {
-            Report(Loc.Instance["Tweak_NoBackup"], InfoBarSeverity.Warning);
-            return [];
-        }
-        var lines = backups.SelectMany(x => x.Backup!.Entries.Select(e =>
-            new ChangeLine($"{Title(x.Tweak)}\n{e.Description}", e.Applied?.Display ?? "?", e.Original.Display, e.Label))).ToList();
-        var warnings = backups.Any(x => x.Tweak.IsBootCritical) ? new List<string> { Labels.Current.Get(lang, "undo.bootCritical") } : [];
-        // The newest first, as Undo all does.
-        backups = [.. backups.OrderByDescending(x => x.Backup!.LastApplied)];
-        var badges = new List<Badge> { new(Loc.Instance.Format("Rec_Count", backups.Count), false) };
-        badges.AddRange(UndoBadges(backups.Select(x => x.Tweak)));
-        if (dialogs.ConfirmApply(new ConfirmRequest(title ?? Loc.Instance["Tweaks_PickedUndoTitle"], Labels.Current.Get(lang, "undo.reversible"), lines, badges, warnings, null, true)
-                { Duration = Durations.For(backups.Select(x => x.Tweak)), Items = backups.Select(x => new ConfirmItem(Title(x.Tweak))).ToList() }) is null)
-            return [];
-
-        using var work = Work.Begin(Loc.Instance["Work_UndoPicked"]);
-        try
-        {
-            var outcome = await Session.UndoSetAsync(backups.Select(x => x.Tweak).ToList(), new Progress<BatchStep>(s =>
-            {
-                work.Duration = s.Tweak is { } slow ? Durations.For(slow) : null;
-                work.Step(s.Done, s.Total, s.Tweak is { } t ? Title(t) : null);
-            }));
-            NoteSignOut(outcome.Results);
-            // Under "engine", like its own line per failed action: the Changes page lists every "change" line, and this one
-            // has no data to show there in the UI language (the result bar names the failures).
-            foreach (var (t, result) in outcome.Results.Where(r => !r.Result.Success))
-                Log.Warn("engine", $"undo of {t.Id} incomplete: {string.Join("; ", result.Errors)}");
-            if (outcome.Failed == 0) Report(ToFinish(Loc.Instance.Format("Result_UndoAll", outcome.Undone), outcome.Restart, outcome.SignOut), InfoBarSeverity.Success);
-            else Report(ToFinish(UndoAllIncompleteText(outcome), outcome.Restart, outcome.SignOut), InfoBarSeverity.Error);
-        }
-        finally
-        {
-            // Also after a failure: part of it may be undone, and the Changes page must show what is left.
-            Changed?.Invoke(this, null);
-        }
-        return backups.Select(x => x.Tweak).ToList();
-    }, []);
-
-    /// <summary>The confirmation of a batch: its changes by name, then every value (also used by the --confirm-shot developer switch).</summary>
-    internal async Task<ConfirmRequest> BatchRequestAsync(IReadOnlyList<TweakDefinition> tweaks, string title, string summary)
-    {
-        var lang = Loc.Instance.Language;
-        var preview = await Task.Run(() => tweaks.SelectMany(t => services.Engine.Preview(t).Select(c => c with { Target = $"{Title(t)}\n{c.Target}" })).ToList());
-        var badges = new List<Badge> { new(Loc.Instance.Format("Rec_Count", tweaks.Count), false) };
-        if (tweaks.Any(t => t.Restart)) badges.Add(new(Labels.Current.Get(lang, "badge.restart"), false));
-        if (tweaks.Any(t => t is { SignOut: true, Restart: false })) badges.Add(new(Labels.Current.Get(lang, "badge.signOut"), false));
-        var duration = Durations.For(tweaks);
-        if (duration is not null) badges.Add(new(Labels.Current.Get(lang, "badge.takesMinutes"), false));
-        // The risk is the only caution tag a change of a batch can have (IsBatchSafe).
-        var items = tweaks.Select(t => new ConfirmItem(Title(t), TweakItemViewModel.BadgesFor(t, Labels.Current, lang).Find(b => b.Caution), ChangeRecordItem.NoticeOf(t.CanAffect))).ToList();
-        return new ConfirmRequest(title, summary, preview, badges, [], null, false) { Duration = duration, Note = RestorePointNote(), Items = items };
-    }
-
-    /// <summary>Applies the given set after one confirmation listing every change (Apply recommended).</summary>
-    public Task<IReadOnlyList<BatchItemResult>> ApplyBatchAsync(IReadOnlyList<TweakDefinition> tweaks, string title, string summary) =>
-        tweaks.Count == 0 ? Task.FromResult<IReadOnlyList<BatchItemResult>>([]) : ExclusiveAsync<IReadOnlyList<BatchItemResult>>("apply batch", async () =>
-    {
-        if (await RefusedBySearchAsync()) return [];
-        foreach (var t in tweaks) ChangeLogText.Remember(t);
-        if (dialogs.ConfirmApply(await BatchRequestAsync(tweaks, title, summary)) is null) return [];
-        return await RunBatchAsync(tweaks) ?? [];
-    }, []);
-
-    /// <summary>
-    /// The confirmed batch: the banner, the restore point question, the changes and their result line. Null when nothing was
-    /// tried, because the user cancelled at that question or no restore point came of it.
-    /// </summary>
-    /// <param name="beforeRefresh">Runs after the changes and before the window reads the PC again.</param>
-    private async Task<IReadOnlyList<BatchItemResult>?> RunBatchAsync(IReadOnlyList<TweakDefinition> tweaks, Func<Task>? beforeRefresh = null)
-    {
-        // Stop ends the batch after the change that runs: every change is applied whole or not at all.
-        using var stop = new CancellationTokenSource();
-        using var work = Work.Begin(Loc.Instance["Work_Apply"], stop);
-        var steps = new Progress<BatchStep>(s =>
-        {
-            if (s.RestorePoint) work.Indeterminate(Loc.Instance["Work_RestorePoint"]);
-            else
-            {
-                work.Duration = s.Tweak is { } slow ? Durations.For(slow) : null;
-                work.Step(s.Done, s.Total, s.Tweak is { } t ? Title(t) : null);
-            }
-        });
-        var protection = new Protection(services.RestorePoints);
-        var outcome = await Session.ApplyBatchAsync(tweaks, facts(), new ApplyOptions { ExpertMode = expertMode(), RestorePointStarting = protection.Read },
-            () => protection.Ask(dialogs), steps, stop.Token);
-        // Cancelled at the restore point question: nothing was changed, like a cancelled confirmation (Import then stops too).
-        if (outcome.Results.Count == 0 && !outcome.Stopped) return null;
-        if (outcome.StoppedForRestorePoint)
-        {
-            // Enabling System Protection did not lead to a restore point: the batch stopped before changing anything.
-            Report(Loc.Instance["Result_NoRestorePoint"], InfoBarSeverity.Warning);
-            return null;
-        }
-        Applied?.Invoke(this, new AppliedChanges(outcome.Results)
-            { IsBatch = true, NotStarted = outcome.Stopped ? tweaks.Count - outcome.Results.Count : 0, BackupsNotUpdated = outcome.BackupsNotUpdated });
-        var text = outcome.Stopped
-            ? Loc.Instance.Format("Result_BatchStopped", outcome.Applied, outcome.Failed, outcome.Skipped, tweaks.Count - outcome.Results.Count)
-            : BatchText(outcome);
-        Report(outcome.BackupsNotUpdated ? $"{text} {Loc.Instance["Result_BackupsNotUpdated"]}" : text,
-            outcome.Failed > 0 || outcome.BackupsNotUpdated || outcome.Stopped ? InfoBarSeverity.Warning : InfoBarSeverity.Success);
-        foreach (var r in outcome.Results.Where(r => r.Result.Outcome == ApplyOutcome.Applied && r.Tweak is { SignOut: true, Restart: false })) NoteSignOut(r.Tweak.Id, on: true);
-        if (beforeRefresh is not null) await beforeRefresh();
-        // Several changes at once: null makes the app read everything again (a single page-level item would not).
-        if (outcome.Applied > 0 || outcome.Failed > 0) Changed?.Invoke(this, tweaks.Count == 1 ? tweaks[0] : null);
-        return outcome.Results;
-    }
-
-    /// <summary>
-    /// The changes no longer in place, to decide about each in one confirmation with check boxes and values. The ticked ones that
-    /// go together are applied again in one batch, the others are recorded as left as they are, and the ticked ones with a
-    /// confirmation of their own come back for <see cref="ApplyAsync"/>. Null when nothing was decided: cancelled here or at the
-    /// restore point question, refused by a search for a cause, or another change runs.
-    /// </summary>
-    public Task<ResetDecision?> DecideResetAsync(ResetChecklist list) => ExclusiveAsync<ResetDecision?>("decide about changes no longer in place", async () =>
-    {
-        if (await RefusedBySearchAsync()) return null;
-        if (dialogs.ConfirmApply(await ResetRequestAsync(list)) is null) return null;
-
-        var left = new LeftChanges([], []);
-        async Task RecordLeftAsync()
-        {
-            if (list.NotTicked is { Count: > 0 } not) left = await RecordAsync(not.Select(r => r.Key).ToList(), true);
-        }
-        var ticked = list.Ticked.Select(r => r.Tweak).ToList();
-        var together = ticked.Where(t => t.IsBatchSafe).ToList();
-        // The left ones are recorded before the window reads the PC again, so that it does not list them once more.
-        if (together.Count == 0) await RecordLeftAsync();
-        else if (await RunBatchAsync(together, RecordLeftAsync) is null) return null;
-        return new ResetDecision(left, ticked.Where(t => !t.IsBatchSafe).ToList(), together.Count > 0);
-    }, null);
-
-    /// <summary>The confirmation with the list of changes that are no longer in place and their values (also used by the --drift-shot developer switch).</summary>
-    internal async Task<ConfirmRequest> ResetRequestAsync(ResetChecklist list)
-    {
-        var values = await Task.Run(() => list.Rows.Select(r => services.Engine.Preview(r.Tweak)).ToList());
-        foreach (var (row, lines) in list.Rows.Zip(values))
-        {
-            row.Values = lines;
-            ChangeLogText.Remember(row.Tweak);
-        }
-        return new ConfirmRequest(Loc.Instance["Drift_ChooseTitle"], Loc.Instance["Drift_ChooseIntro"], [], [], [], null, false)
-            { Choices = list, Note = RestorePointNote(), Footer = Loc.Instance["Drift_ChooseFooter"] };
-    }
 
     /// <summary>Records that the user leaves these changes turned back; null when another change runs.</summary>
     public Task<LeftChanges?> LeaveAsync(IReadOnlyCollection<string> ids) =>
@@ -796,12 +518,15 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
             // Only reached when a restore point was requested but could not be created: nothing was changed.
             ApplyOutcome.NeedsRestorePointDecision => Loc.Instance["Result_NoRestorePoint"],
             // The engine keeps the backup when part of the change could not be rolled back: then say so.
-            _ when result.LeftChanged => Loc.Instance.Format("Result_FailedPartly", title, result.Error),
+            _ when result.LeftChanged => Loc.Instance.Format("Result_FailedPartly", title, result.ErrorIn(lang) ?? "?"),
             _ => Loc.Instance.Format("Result_Failed", result.ErrorIn(lang) ?? "?"),
         };
     }
 
-    public void Report(string text, InfoBarSeverity severity = InfoBarSeverity.Informational) => Status?.Invoke(this, new ResultMessage(text, severity));
+    public void Report(string text, InfoBarSeverity severity = InfoBarSeverity.Informational) => Report(text, severity, null);
+
+    /// <param name="sheet">Where the user reads it already, when a window shows it.</param>
+    private void Report(string text, InfoBarSeverity severity, ChangeSheet? sheet) => Status?.Invoke(this, new ResultMessage(text, severity) { InSheet = sheet?.IsShown == true });
 
     private static InfoBarSeverity SeverityOf(ApplyResult result) => result.Outcome switch
     {

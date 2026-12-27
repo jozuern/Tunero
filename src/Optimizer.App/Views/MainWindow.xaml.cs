@@ -34,6 +34,9 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         _vm = vm;
         DataContext = vm;
         Area.DataContext = vm;
+        // The result of the last action lies over the end of the page: above the bar about a run, not on it.
+        Area.WorkBanner.SizeChanged += (_, _) => LiftResult();
+        Area.WorkBanner.IsVisibleChanged += (_, _) => LiftResult();
         Area.SectionChosen += (_, section) => Choose(() => vm.OpenSection(section));
         BuildNavigation();
         // Left open over midnight, "Last scan today" would be wrong when the user comes back.
@@ -211,6 +214,9 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         foreach (var item in PlaceItems) item.Visibility = _vm.Shows(item.Place) ? Visibility.Visible : Visibility.Collapsed;
         FitHeight();
     }
+
+    private void LiftResult() =>
+        ResultPane.RenderTransform = Area.WorkBanner.IsVisible ? new TranslateTransform(0, -Area.WorkBanner.ActualHeight) : Transform.Identity;
 
     /// <summary>The page of the open section, and its place marked in the navigation.</summary>
     private void ShowOpenPage()

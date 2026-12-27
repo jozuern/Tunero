@@ -8,7 +8,7 @@ namespace Optimizer.App.ViewModels;
 
 /// <summary>
 /// One change that is no longer in place, with its tick: ticked it is applied again, not ticked it stays as it is. The text is
-/// why it is listed, the note what applying it means (its tags, a confirmation of its own). One this PC no longer gets
+/// why it is listed, the note what applying it means (a confirmation of its own). One this PC no longer gets
 /// (<see cref="DriftItem.Blocked"/>) says why and stays without a tick.
 /// </summary>
 public sealed class ResetRow(DriftItem item, string reason, string? note)
@@ -69,12 +69,10 @@ public sealed class ResetChecklist : ObservableObject
         : d.WindowsSetBack ? Loc.Instance.Format("Drift_ResetSetBack", d.Current, d.AppliedOn)
         : Loc.Instance["Drift_ResetOther"];
 
-    /// <summary>The tags its row on the Tweaks page has, and whether it is asked for on its own afterwards; null without either.</summary>
+    /// <summary>Whether it is asked for on its own afterwards, and why that will not work; null for the usual change. Its tags stand beside its name.</summary>
     private static string? NoteOf(TweakDefinition t, bool expertMode)
     {
-        var parts = TweakItemViewModel.BadgesFor(t, Labels.Current, Loc.Instance.Language).Select(b => b.Text).ToList();
         var sentences = new List<string>();
-        if (parts.Count > 0) sentences.Add(string.Join(", ", parts));
         if (!t.IsBatchSafe) sentences.Add(Loc.Instance["Drift_OwnConfirmation"]);
         if (t.EffectiveRisk == Risk.Expert && !expertMode) sentences.Add(Loc.Instance["Import_ExpertOff"]);
         return sentences.Count == 0 ? null : string.Join(". ", sentences);

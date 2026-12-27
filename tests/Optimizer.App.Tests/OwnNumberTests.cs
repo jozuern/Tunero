@@ -70,6 +70,8 @@ public sealed class OwnNumberTests : IDisposable
         await _window.Settled();
         Assert.Equal(Math.Min(value.Min + 4 + value.Step, value.Max), Row(Files).Status_.CurrentValue);
         Assert.Equal(2, _window.App.Dialogs.ConfirmApplyCalls);
+        // The question names the number as the field did.
+        Assert.Contains(_window.App.Dialogs.ConfirmApplyRequests[^1].Badges, b => b.Text == Row(Files).ValueText);
 
         await Vm.ToggleAsync(Row(Files), false);
         await _window.Settled();

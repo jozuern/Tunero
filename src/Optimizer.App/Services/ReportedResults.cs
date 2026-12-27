@@ -34,7 +34,11 @@ internal sealed class ReportedResults : IDisposable
     /// <summary>"Applied: Game Mode" has no full stop of its own: with another message after it, it gets one.</summary>
     internal static string Sentence(string text) => text.TrimEnd() is { Length: > 0 } t && !".!?:".Contains(t[^1]) ? t + "." : text;
 
-    private void OnStatus(object? sender, ResultMessage message) => _messages.Add(message);
+    /// <summary>What a sheet over the window said was read there.</summary>
+    private void OnStatus(object? sender, ResultMessage message)
+    {
+        if (!message.InSheet) _messages.Add(message);
+    }
 
     private void OnChanged(object? sender, Optimizer.Core.Tweaks.TweakDefinition? tweak) => Changed = true;
 

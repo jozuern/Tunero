@@ -6,8 +6,8 @@ using CommunityToolkit.Mvvm.Input;
 namespace Optimizer.App.Services;
 
 /// <summary>
-/// The banner over every page while a change, a cleanup or a long tool runs: what runs, "3 of 12" and the item, a bar
-/// that fills when a count or percentage is known and moves without one, and Stop where the work can stop safely.
+/// The bar at the bottom edge of every page while a change, a cleanup or a long tool runs: what runs, "3 of 12" and the
+/// item, a bar that fills when a count or percentage is known and moves without one, and Stop where the work can stop safely.
 /// <para>
 /// A run starts with <see cref="Begin"/> after its confirmation (the dialog is not covered by a banner about work that
 /// has not started) and ends when the scope is disposed. The banner shows only after <see cref="ShowDelay"/>, so a switch
@@ -41,10 +41,10 @@ public sealed partial class WorkProgress : ObservableObject
     [ObservableProperty] private string? _durationText;
     [ObservableProperty] private bool _stopping;
 
-    /// <summary>The banner appears: screen readers hear its title, as the eye sees it come up.</summary>
+    /// <summary>The banner appears: screen readers hear its title, as the eye sees it come up. A sheet over the window says it itself.</summary>
     partial void OnIsShownChanged(bool value)
     {
-        if (value) Announcer.Say(Title);
+        if (value && _scopes.LastOrDefault()?.InSheet?.Invoke() != true) Announcer.Say(Title);
     }
 
     /// <summary>A run is going on (shown or still within <see cref="ShowDelay"/>).</summary>
@@ -54,9 +54,10 @@ public sealed partial class WorkProgress : ObservableObject
     /// <param name="slow">The work can take several minutes: the banner says so.</param>
     /// <param name="duration">Instead of "several minutes", a wording that fits better (<see cref="Durations"/>):
     /// DISM's wait for Windows Update, or the install media's half hour. <see cref="Scope.Duration"/> changes it later.</param>
-    public Scope Begin(string title, CancellationTokenSource? stop = null, bool slow = false, string? duration = null)
+    /// <param name="inSheet">Whether a sheet over the window shows this run too.</param>
+    public Scope Begin(string title, CancellationTokenSource? stop = null, bool slow = false, string? duration = null, Func<bool>? inSheet = null)
     {
-        var scope = new Scope(this, title, stop) { Duration = duration ?? (slow ? Durations.Minutes : null) };
+        var scope = new Scope(this, title, stop) { Duration = duration ?? (slow ? Durations.Minutes : null), InSheet = inSheet };
         _scopes = [.. _scopes, scope];
         Show(scope);
         if (_scopes.Length == 1)
@@ -122,6 +123,7 @@ public sealed partial class WorkProgress : ObservableObject
     {
         public string Title { get; } = title;
         internal CancellationTokenSource? Stop { get; } = stop;
+        internal Func<bool>? InSheet { get; init; }
         internal int Done { get; private set; }
         internal int Total { get; private set; }
         internal string? Detail { get; private set; }

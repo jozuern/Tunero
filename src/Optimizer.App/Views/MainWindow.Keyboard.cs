@@ -164,6 +164,13 @@ public partial class MainWindow
         }
         var view = ShownPage;
         var from = PartOf(place) == WindowPart.Page ? place : null;
+        // The bar about a run stands under the page: up from it comes the page's last heading, down there is nothing more.
+        if (from is not null && Area.WorkBanner.IsAncestorOf(from))
+        {
+            if (step < 0 && (Headings.Next(view, null, -1) is { } end && Headings.Focus(end) || FocusTitle())) return true;
+            Announcer.Say(Loc.Instance["Keys_NoMoreSections"]);
+            return true;
+        }
         // The place's name and the notices stand over the page: down from them comes its first heading, up there is only the name.
         if (from is not null && !RowFocus.IsWithin(from, view))
         {

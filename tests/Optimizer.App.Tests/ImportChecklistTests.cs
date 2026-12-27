@@ -84,6 +84,23 @@ public sealed class ImportChecklistTests : IDisposable
         Assert.Equal(Optimizer.Core.Docs.Labels.Current.Get(Loc.Instance.Language, "powerCaution.noPassword"), row.Text);
     }
 
+    /// <summary>In the sheet of the import it has no tick either, with the consequence as its question, beside others that have theirs.</summary>
+    [Fact]
+    public void APowerSettingWithAConsequenceAsksInTheSheet() => SingleThread.Run(async () =>
+    {
+        var pc = _window.App.Pc;
+        await Vm.ScanAsync();
+        var plan = Optimizer.Core.Power.PowerSettings.Read(pc.Power, pc.PowerSettings, TweakCatalog.Current, "en")!;
+        TweakDefinition Setting(Guid id, uint value) => Optimizer.Core.Power.PowerSettings.Tweak(plan.Settings.Single(s => s.Info.Id == id), battery: false, value)!;
+        var (password, boost) = (Setting(FakePowerSettings.Password, 0), Setting(FakePowerSettings.Boost, 1));
+        Assert.True(password.IsBatchSafe);
+
+        var sheet = (await Vm.Runner.BatchRequestAsync([password, boost], "Import", "")).Sheet!;
+        Assert.Equal([boost.Id, password.Id], sheet.Rows.Select(r => r.Tweak.Id));
+        Assert.Equal([true, false], sheet.Rows.Select(r => r.IsTicked));
+        Assert.Equal((null, Optimizer.Core.Docs.Labels.Current.Get(Loc.Instance.Language, "powerCaution.noPassword")), (sheet.Rows[0].Asks, sheet.Rows[1].Asks));
+    });
+
     /// <summary>
     /// The way from one PC to another: only with its tick the export takes the settings changed one by one, and the import
     /// names each with the value it brings and the one in place, under a heading of its own.

@@ -71,6 +71,7 @@ internal sealed class WindowFixture : IDisposable
             Say = text => Said.Add(text ?? ""),
             Now = () => Now,
             Restart = () => Restarts++,
+            SignOut = () => SignOuts++,
         }));
     }
 
@@ -94,6 +95,7 @@ internal sealed class WindowFixture : IDisposable
 
     /// <summary>How often the window restarted the PC.</summary>
     public int Restarts { get; private set; }
+    public int SignOuts { get; private set; }
 
     public List<string> RegistryKeys { get; } = [];
 

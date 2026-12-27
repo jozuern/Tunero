@@ -143,6 +143,12 @@ public sealed record ChangeRecordItem(string TweakId, string Title, string When,
     // What screen readers announce for this item in a list or combo box: a change no longer in place with that and why.
     public override string ToString() => IsGone ? string.Join(", ", new[] { Title, StateText, ResetText }.OfType<string>()) : Title;
 
+    /// <summary>The title in everyday words, for the simple view.</summary>
+    public string PlainTitle { get => field ?? Title; init; }
+
+    /// <summary>What the simple view says under it: only when there is more to know than that the change is made.</summary>
+    public string? PlainNote { get; init; }
+
     /// <summary>Set when the change is no longer in place and the user has not decided about it: why (Windows update or other) for the row.</summary>
     public string? ResetText { get; init; }
 
@@ -184,6 +190,7 @@ public sealed record ChangeRecordItem(string TweakId, string Title, string When,
 
     /// <summary>What a screen reader says for the row's buttons ("Undo Show file extensions").</summary>
     public string UndoLabel => Loc.Instance.Format("Changes_UndoName", Title);
+    public string PlainUndoLabel => Loc.Instance.Format("Changes_UndoName", PlainTitle);
 
     public string ReapplyLabel => Loc.Instance.Format("Changes_ApplyAgainName", Title);
 

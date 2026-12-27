@@ -110,6 +110,29 @@ public sealed class WindowFlowTests : IDisposable
         Assert.Equal([Loc.Instance.Format("Scan_Now", Vm.ResultText, Vm.Verdict)], _window.Said);
     });
 
+    /// <summary>The bar behind the open sheet closed before anybody saw it, and its message cut off the sheet's own.</summary>
+    [Fact]
+    public void WhatAChangeSolvedIsSaidWhenItsSheetIsClosed() => SingleThread.Run(async () =>
+    {
+        Scan.Findings = run => run == 1 ? [TrimOff, LowSpace] : [Passed("F18.trim"), LowSpace];
+        await Vm.ScanAsync();
+        // On the Overview the result card names what is solved.
+        Vm.CurrentPage = Page.Tweaks;
+        _window.Said.Clear();
+        Dialogs.SheetsStayOpen = true;
+        var fix = Vm.RunActionCommand.ExecuteAsync(Vm.Findings.First(f => f.Finding.Id == "F18.trim"));
+        while (Scan.Runs < 2 || Vm.IsScanning) await Task.Delay(10);
+        await Task.Delay(50);
+        Assert.False(Vm.ResultOpen);
+        Assert.Empty(_window.Said);
+
+        Dialogs.ConfirmApplyRequests[^1].Sheet!.NoteClosed();
+        await fix;
+        while (_window.Said.Count == 0) await Task.Delay(10);
+        Assert.Equal((true, Solved(TrimOff)), (Vm.ResultOpen, Vm.ResultText));
+        Assert.Equal([Loc.Instance.Format("Scan_Now", Solved(TrimOff), Vm.Verdict)], _window.Said);
+    });
+
     [Fact]
     public void AChangeThatSolvesNothingIsNotTalkedOver() => SingleThread.Run(async () =>
     {

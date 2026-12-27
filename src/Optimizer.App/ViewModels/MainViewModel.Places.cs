@@ -64,6 +64,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(SimpleView));
         _tableWanted = false;
         TweakTableChanged();
+        Changes.ViewChanged();
         // Risky changes are offered in the full view only.
         if (AllowRisky)
         {

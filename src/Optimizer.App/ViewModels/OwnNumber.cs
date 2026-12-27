@@ -90,7 +90,8 @@ public sealed partial class OwnNumber : ObservableObject
     private void Move(long by) => Text = Plain(Chosen is { } number ? Math.Clamp(number + by, _value.Min, _value.Max) : _row.Tweak.RecommendedValue ?? _value.Min);
 
     [RelayCommand(CanExecute = nameof(CanApply))]
-    private Task ApplyAsync() => Chosen is { } number ? _owner.Runner.InTurnAsync(() => _owner.Runner.ApplyAsync(_row.Tweak.WithValue(number))) : Task.CompletedTask;
+    private Task ApplyAsync() => Chosen is { } number
+        ? _owner.Runner.InTurnAsync(() => _owner.Runner.ApplyAsync(_row.Tweak, new ApplyOptions { Values = new Dictionary<string, long> { [_row.Tweak.Id] = number } })) : Task.CompletedTask;
 
     private static string Plain(long value) => value.ToString(CultureInfo.InvariantCulture);
 

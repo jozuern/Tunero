@@ -178,7 +178,17 @@ public sealed record BatchItemResult(TweakDefinition Tweak, ApplyResult Result);
 /// Where a batch or undo all is: <paramref name="Tweak"/> starts after <paramref name="Done"/> of <paramref name="Total"/>,
 /// or makes the restore point first (<paramref name="RestorePoint"/>).
 /// </summary>
-public sealed record BatchStep(int Done, int Total, TweakDefinition? Tweak, bool RestorePoint = false);
+public sealed record BatchStep(int Done, int Total, TweakDefinition? Tweak, bool RestorePoint = false)
+{
+    /// <summary>
+    /// What became of the change before this one, for a list that marks each row as it ends: a tick on a row whose change
+    /// failed would be untrue until the run is over. Null at the first one; the last result comes with the outcome.
+    /// </summary>
+    public BatchItemResult? Applied { get; init; }
+
+    /// <summary>The same in an undo.</summary>
+    public (TweakDefinition Tweak, RevertResult Result)? Undone { get; init; }
+}
 
 public sealed record RevertResult(bool Success, IReadOnlyList<string> AlreadyRevertedByWindows, IReadOnlyList<ChangeFailure> Errors)
 {
@@ -758,7 +768,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
                 continue;
             }
             var done = results.Count;
-            progress?.Report(new BatchStep(done, list.Count, t));
+            progress?.Report(new BatchStep(done, list.Count, t) { Applied = results.LastOrDefault() });
             // The step says the restore point starts; the caller's own hook still runs (the window reads System Protection there).
             var r = await ApplyAsync(t, facts, progress is null ? options : options with
             {
@@ -1371,7 +1381,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         foreach (var b in read.Own)
         {
             var t = Resolve(b);
-            progress?.Report(new BatchStep(results.Count, total, t ?? Placeholder(b.TweakId)));
+            progress?.Report(new BatchStep(results.Count, total, t ?? Placeholder(b.TweakId)) { Undone = results.Count == 0 ? null : results[^1] });
             if (t is null)
                 results.Add((Placeholder(b.TweakId), new RevertResult(false, [], [new("This change is not described by this version of the app; undo it on its explanation page or by hand.")])));
             else

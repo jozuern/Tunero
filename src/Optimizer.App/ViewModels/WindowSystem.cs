@@ -79,6 +79,9 @@ internal sealed record WindowSystem
     /// <summary>Restarts Windows, which asks each program to close first.</summary>
     public required Action Restart { get; init; }
 
+    /// <summary>Signs the account out that Tunero runs as; Windows asks each program to close first.</summary>
+    public required Action SignOut { get; init; }
+
     /// <summary>The real system. Reads only where this process runs from; everything else is read when it is asked for.</summary>
     public static WindowSystem ForThisPc(AppServices services, AppSettings settings)
     {
@@ -107,6 +110,7 @@ internal sealed record WindowSystem
             Say = Announcer.Say,
             Now = () => DateTime.Now,
             Restart = () => Optimizer.Core.Platform.ProcessLauncher.StartDetached(Optimizer.Core.Platform.ProcessLauncher.Info("shutdown.exe", "/r /t 0")),
+            SignOut = () => Optimizer.Core.Platform.ProcessLauncher.StartDetached(Optimizer.Core.Platform.ProcessLauncher.Info("shutdown.exe", "/l")),
         };
     }
 }

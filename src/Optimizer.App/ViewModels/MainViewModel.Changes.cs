@@ -462,6 +462,11 @@ public sealed partial class MainViewModel
         var open = ResultOpen ? ResultText : null;
         var shown = solved is null ? open ?? "" : open is null ? solved : $"{ReportedResults.Sentence(open)} {solved}";
         var changed = _state.IsRefresh && (solved is not null || Verdict != verdict && CurrentPage == Page.Overview);
+        if (!Runner.SheetRead.IsCompleted)
+        {
+            if (changed) SayAfterReadingAsync(solved).Forget("what came of the change");
+            return;
+        }
         // The offer of a new version keeps its button: a text shown now would take it away.
         // The result card above the lists names what is solved.
         if (shown.Length > 0 && !newer && !ResultShowsUpdate && (afterChange || solved is not null) && !(CardShows && !ResultOpen))
@@ -475,6 +480,14 @@ public sealed partial class MainViewModel
             ResultShowsChanges = showsChanges;
         }
         if (changed) _system.Say(shown.Length > 0 ? Loc.Instance.Format("Scan_Now", ReportedResults.Sentence(shown), Verdict) : Verdict);
+    }
+
+    /// <summary>The same once the sheet with the change's result is closed: behind it the bar would close unread, and its words would cut into the sheet's.</summary>
+    private async Task SayAfterReadingAsync(string? solved)
+    {
+        await Runner.SheetRead;
+        if (solved is not null && !ResultOpen && !CardShows) ShowQuietly(solved, InfoBarSeverity.Success);
+        _system.Say(solved is null ? Verdict : Loc.Instance.Format("Scan_Now", solved, Verdict));
     }
 
     // The Changes page reads every backup file and asks WMI whether System Restore is on: done in the background after a

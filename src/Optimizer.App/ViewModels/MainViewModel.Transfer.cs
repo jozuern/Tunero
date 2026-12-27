@@ -185,16 +185,11 @@ public sealed partial class MainViewModel
     /// </summary>
     internal static async Task<ResultMessage?> ImportAsync(ChangeRunner runner, ImportPlan plan, string? skipped, ImportSteps steps, ReportedResults reported)
     {
-        if (plan.Together.Count > 0)
-        {
-            var summary = Loc.Instance["Transfer_Intro"];
-            if (plan.OneByOne.Count > 0) summary += " " + Loc.Instance.Format("Transfer_LaterOneByOne", plan.OneByOne.Count);
-            var results = await runner.ApplyBatchAsync(plan.Together, Loc.Instance["Transfer_Title"], summary);
-            // Cancelled, or stopped in the banner (fewer results than changes): the rest of the import does not follow.
-            if (results.Count < plan.Together.Count) return null;
-        }
-        // Each one with its own confirmation (preview, Expert and anti-cheat warnings); cancelling skips it.
-        foreach (var t in plan.OneByOne) await runner.ApplyAsync(t);
+        // All of them in one sheet. What needs a word of its own (preview, Expert and anti-cheat warnings) stands at its end
+        // with that word and without a tick, also when it was ticked in the import's list, which does not say all of it.
+        var run = await runner.ApplyTickedAsync([.. plan.Together, .. plan.OneByOne], Loc.Instance["Transfer_Title"], Loc.Instance["Transfer_Intro"], new ApplyOptions());
+        // Cancelled, or stopped (fewer results than changes): the rest of the import does not follow.
+        if (plan.Together.Count > 0 && !run.Decided) return null;
         if (plan.Profile is { } profile && steps.Profile(profile) is { } taken) reported.Add(taken.Text, taken.Severity);
         // A removal or an install that was refused reported why itself.
         if (plan.Apps.Count > 0 && await steps.RemoveApps(plan.Apps) is { } removal) reported.Add(removal.Text, removal.Severity);

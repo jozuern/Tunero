@@ -381,6 +381,9 @@ public sealed partial class MainViewModel
                 off || left || state is TweakState.NotApplied or TweakState.EnforcedByPolicy ? "Neutral" : state is TweakState.RevertedByWindows ? "Problem" : "Ok",
                 t is not null && !off)
             {
+                PlainTitle = t is null ? title : ChangeRunner.PlainTitle(t, lang),
+                PlainNote = off ? Loc.Instance["Culprit_OffForTest"] : left ? Labels.Current.Get(lang, "state.LeftAsIs")
+                    : gone is null && state is not (null or TweakState.Applied) ? Labels.Current.Get(lang, $"state.{state}") : null,
                 ResetText = gone is null || left || off ? null : ResetChecklist.Reason(gone),
                 IsLeft = left && !off,
                 Tweak = t, Time = b.LastApplied.LocalDateTime, RunId = b.RunId,
@@ -616,11 +619,11 @@ public sealed partial class MainViewModel
                 ? new Banner(UpdateStatus!, false) { ActionText = Loc.Instance["Update_Install"], Action = UpdateNowCommand, ActionIcon = SymbolRegular.ArrowDownload20 }
                 : new Banner(UpdateStatus!, false) { ActionText = Loc.Instance["Update_Open"], Action = OpenReleasePageCommand, ActionIcon = SymbolRegular.Open20 });
         if (_state.ProfileAutoSet) shown.Add(new Banner(Loc.Instance.Format("Profile_AutoSet", ProfileName(_state.Usage)), false));
-        var pending = TweakStatesNow.Where(s => s.State is TweakState.PendingRestart or TweakState.UndoPendingRestart).Select(s => s.Tweak.Id).ToList();
+        var pending = TweakStatesNow.Where(s => s.State is TweakState.PendingRestart or TweakState.UndoPendingRestart).Select(s => s.Tweak).ToList();
         // The result card says it with the button, until it is closed: for its own changes, not for another one that waits too.
-        if (pending.Except(ResultCard?.Restart ?? []).Any())
-            shown.Add(new Banner(Loc.Instance.Format("Banner_Restart", pending.Count), true) { ActionText = Loc.Instance["Restart_Now"], Action = RestartWindowsCommand, ActionIcon = SymbolRegular.ArrowClockwise20 });
-        if (Runner.WaitForSignIn > 0) shown.Add(new Banner(Loc.Instance.Format("Banner_SignOut", Runner.WaitForSignIn), true));
+        if (pending.Select(t => t.Id).Except(ResultCard?.Restart ?? []).Any())
+            shown.Add(new Banner(Loc.Instance.Format("Banner_Restart", WaitingNames(pending)), true) { ActionText = Loc.Instance["Restart_Now"], Action = RestartWindowsCommand, ActionIcon = SymbolRegular.ArrowClockwise20 });
+        if (Runner.WaitForSignIn > 0) shown.Add(SignOutBanner());
         var os = Profile!.Os;
         var gate = OsGate.Evaluate(os.Build, os.NativeArchitecture);
         foreach (var banner in WindowsBanners(gate, os.FlightingActive, os.BuildString)) shown.Add(banner);

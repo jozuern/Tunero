@@ -48,7 +48,10 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         _state.Probed += part => ScanStatus = ReadingText(part);
         _allowRisky = settings.ExpertMode;
         _checkForUpdates = settings.CheckForUpdates;
-        Runner = new ChangeRunner(services, dialogs, () => _state.Facts, () => ExpertMode) { ScanInProgress = () => ScanInProgress };
+        Runner = new ChangeRunner(services, dialogs, () => _state.Facts, () => ExpertMode)
+        {
+            ScanInProgress = () => ScanInProgress, FullView = () => FullView, RestartWindows = RestartWindows, SignOut = CanSignOut ? SignOut : null, AppsGone = AppsGone,
+        };
         Install = system.Install;
         Updates = new UpdateService(Install, dialogs, this, system.Launch, system.CheckRelease, system.Update);
         _setup = new SetupDecision(Install, settings, system.Setup);
@@ -162,7 +165,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         foreach (var command in new CommunityToolkit.Mvvm.Input.IRelayCommand[]
                  {
                      RunActionCommand, RunRowActionCommand, ApplyRecommendedCommand, TakePrimaryCommand, ApplyPlanLineCommand, SetWindowsDefaultCommand, ApplySetCommand, TurnOnPickedCommand, UndoPickedCommand, SetBackPickedCommand, UndoAllCommand, UndoRecordCommand, ReapplyRecordCommand, RestartWindowsCommand,
-                     ChooseDriftCommand, LeaveDriftCommand, LeaveRecordCommand, EnableRestorePointsCommand, ScanCommand, UpdateNowCommand, ImportChangesCommand, CopyToNewAccountsCommand, UninstallCommand,
+                     ChooseDriftCommand, LeaveDriftCommand, LeaveRecordCommand, SignOutCommand, EnableRestorePointsCommand, ScanCommand, UpdateNowCommand, ImportChangesCommand, CopyToNewAccountsCommand, UninstallCommand,
                  })
             command.NotifyCanExecuteChanged();
         Changes.GateChanged();

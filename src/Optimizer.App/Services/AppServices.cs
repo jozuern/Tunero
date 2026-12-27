@@ -230,6 +230,12 @@ public interface IDialogs
     ConfirmResult? ConfirmApply(ConfirmRequest request);
 
     /// <summary>
+    /// The same question in a window that stays open after a yes and goes on with <see cref="ConfirmRequest.Sheet"/>: how far
+    /// the change is, and its result. Without a window of its own only the question.
+    /// </summary>
+    Task<ConfirmResult?> AskInSheetAsync(ConfirmRequest request) => Task.FromResult(ConfirmApply(request));
+
+    /// <summary>
     /// No restore point came of it. System Protection is off (<paramref name="protectionOn"/> false): Enable / Continue /
     /// Cancel. It is on and Windows did not create one: Continue / Cancel (turning it on would change nothing).
     /// </summary>
@@ -306,6 +312,9 @@ public sealed record ConfirmRequest(
     /// <see cref="Changes"/>: the ticks stand in the list when the dialog closes, and the main button says what they come to.
     /// </summary>
     public ViewModels.ResetChecklist? Choices { get; init; }
+
+    /// <summary>The rows with their ticks, and the same window's progress and result; null for a question alone.</summary>
+    public ViewModels.ChangeSheet? Sheet { get; init; }
 
     /// <summary>Only to read (the values a change saved, from the Changes page): no Apply, one Close button.</summary>
     public bool ViewOnly { get; init; }

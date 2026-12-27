@@ -54,7 +54,8 @@ public partial class XamlRulesTests
     /// <summary>
     /// The two dialogs that size themselves to their content: whatever can get long (the names and values of a batch, the
     /// notes, a list of folders) is in one scroll viewer, and that viewer in the row that takes what is left. Undo all with
-    /// twenty changes cut off their names and showed none of the values, with the buttons still in reach.
+    /// twenty changes cut off their names and showed none of the values, with the buttons still in reach. The confirmation's
+    /// viewer is the one in the template of its list, which builds only the rows in view.
     /// </summary>
     [Theory]
     [InlineData("ConfirmWindow.xaml", "SummaryText", "NoteBars", "ItemNames", "ShowChangesButton", "ChangeList")]
@@ -68,7 +69,8 @@ public partial class XamlRulesTests
         foreach (var part in parts)
         {
             var element = doc.Descendants().Single(e => (string?)e.Attribute(x + "Name") == part);
-            var viewer = Assert.Single(element.Ancestors(Presentation + "ScrollViewer"));
+            var viewer = Assert.Single(element.Ancestors().Where(a => a.Name == Presentation + "ScrollViewer").Concat(element.Ancestors()
+                .Where(a => a.Name.LocalName == "ItemList").SelectMany(a => a.Elements().Where(e => e.Name.LocalName == "ItemList.Template")).Descendants(Presentation + "ScrollViewer")));
             Assert.Null(viewer.Attribute("MaxHeight"));
             Assert.Equal("1", (string?)viewer.Ancestors().First(a => a.Parent == root).Attribute("Grid.Row"));
         }
@@ -298,7 +300,8 @@ public partial class XamlRulesTests
                 count++;
                 // One with an x:Name can get its text or name in the code of its window.
                 var name = (string?)button.Attribute(XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml") + "Name");
-                if (name is not null && Regex.IsMatch(File.ReadAllText(Path.Combine(RepoPaths.App, relative) + ".cs"), $@"\b{name}\.Content = |SetName\({name},")) continue;
+                var code = Directory.GetFiles(Path.GetDirectoryName(Path.Combine(RepoPaths.App, relative))!, Path.GetFileNameWithoutExtension(relative) + ".*.cs");
+                if (name is not null && code.Any(c => Regex.IsMatch(File.ReadAllText(c), $@"\b{name}\.Content = |SetName\({name},"))) continue;
                 if (button.Attribute("AutomationProperties.Name") is null) offenders.Add($"{relative}:{((IXmlLineInfo)button).LineNumber}: a {button.Name.LocalName} without a text or a name");
             }
         Assert.Empty(offenders);

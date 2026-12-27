@@ -157,7 +157,8 @@ public partial class MessageWindow : FluentWindow
 /// <param name="documentsFolder">Where the file dialogs open: the signed-in user's Documents (null: this process's own).</param>
 public sealed class Dialogs(Func<string?>? documentsFolder = null) : IDialogs
 {
-    private static Window? Owner => Application.Current.MainWindow;
+    /// <summary>The window in front: the sheet of a change that runs, else the main one.</summary>
+    private static Window? Owner => ConfirmWindow.OpenSheet ?? Application.Current.MainWindow;
 
     private string StartFolder => documentsFolder?.Invoke() ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 
@@ -166,6 +167,9 @@ public sealed class Dialogs(Func<string?>? documentsFolder = null) : IDialogs
         var w = new ConfirmWindow(request) { Owner = Owner };
         return w.ShowDialog() == true ? new ConfirmResult(w.Acknowledged) : null;
     }
+
+    public Task<ConfirmResult?> AskInSheetAsync(ConfirmRequest request) =>
+        request.Sheet is null ? Task.FromResult(ConfirmApply(request)) : new ConfirmWindow(request) { Owner = Owner }.AskAsync();
 
     public RestorePointChoice AskRestorePoint(bool protectionOn) =>
         MessageWindow.Show(Owner, RestorePointDialog(protectionOn)) switch

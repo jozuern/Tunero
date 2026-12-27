@@ -66,6 +66,16 @@ internal sealed class FakeDialogs : IDialogs
         return Confirming is { } answer ? answer(request) : ConfirmApplyResult;
     }
 
+    /// <summary>A window shows the sheet of each confirmation and stays open with its result, until the test closes it (<see cref="ChangeSheet.NoteClosed"/>).</summary>
+    public bool SheetsStayOpen { get; set; }
+
+    public Task<ConfirmResult?> AskInSheetAsync(ConfirmRequest request)
+    {
+        var answer = ConfirmApply(request);
+        if (answer is not null && SheetsStayOpen) request.Sheet?.Open();
+        return Task.FromResult(answer);
+    }
+
     /// <summary>Answers each confirmation by what it asks (ticks in its list included), in place of <see cref="ConfirmApplyResult"/>.</summary>
     public Func<ConfirmRequest, ConfirmResult?>? Confirming { get; set; }
 

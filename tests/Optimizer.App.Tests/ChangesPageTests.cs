@@ -39,9 +39,9 @@ public sealed class ChangesPageTests : IDisposable
 
     private static string T(string key, params object[] args) => args.Length == 0 ? Loc.Instance[key] : Loc.Instance.Format(key, args);
 
-    private static TweakDefinition Test(string name, bool restart = false, bool signOut = false, params Symptom[] canAffect) => new()
+    private static TweakDefinition Test(string name, bool restart = false, bool signOut = false, bool preview = false, params Symptom[] canAffect) => new()
     {
-        Id = "test." + name, Docs = "test." + name, Category = "Test", Hidden = true, Risk = Risk.Safe, Restart = restart, SignOut = signOut, CanAffect = [.. canAffect],
+        Id = "test." + name, Docs = "test." + name, Category = "Test", Hidden = true, Risk = Risk.Safe, Restart = restart, SignOut = signOut, Preview = preview, CanAffect = [.. canAffect],
         Impact = new ImpactInfo { Gaming = 0, Basis = "situational", Effect = ["none"] },
         Actions = [new RegistryAction { Hive = Hive.Machine, Path = TestKey, Name = name, Kind = "dword", Value = JsonSerializer.SerializeToElement(1) }],
     };
@@ -126,6 +126,66 @@ public sealed class ChangesPageTests : IDisposable
         Assert.EndsWith(T("Result_FinishRestart"), Vm.ResultText);
         Assert.Equal((false, false, true), (IsOn("a"), IsOn("b"), IsOn("c")));
         Assert.Equal(["test.c"], Records.Select(r => r.TweakId));
+    });
+
+    [Fact]
+    public void WhatWasDoneLastIsTheNewestRunOrTheOneChangeAfterIt()
+    {
+        var now = new DateTime(2026, 12, 23, 18, 0, 0);
+        ChangeRecordItem older = Record("older", now.AddDays(-1), "old"), a = Record("a", now.AddHours(-2), "many"), b = Record("b", now.AddHours(-1), "many"), single = Record("single", now, "one");
+        Assert.Equal([a, b], ChangesViewModel.Last([older, a, b]));
+        Assert.Equal([single], ChangesViewModel.Last([older, a, b, single]));
+        // Backups of 1.x know no run: only the newest, and never one that cannot be undone now.
+        Assert.Equal(["y"], ChangesViewModel.Last([Record("x", now.AddMinutes(-1)), Record("y", now)]).Select(r => r.TweakId));
+        Assert.Equal(["y"], ChangesViewModel.Last([Record("x", now.AddMinutes(-1)), Record("y", now), Record("off", now.AddMinutes(1), canUndo: false)]).Select(r => r.TweakId));
+        // The same as Undo all: no second button for it.
+        Assert.Empty(ChangesViewModel.Last([a, b]));
+        Assert.Empty(ChangesViewModel.Last([single]));
+        Assert.Empty(ChangesViewModel.Last([]));
+    }
+
+    [Fact]
+    public void TheLastRunIsUndoneWithOneClick() => SingleThread.Run(async () =>
+    {
+        await Changes(Test("before"));
+        Assert.Null(Page.UndoLastText);
+        await Vm.Runner.ApplyBatchAsync([Test("a"), Test("b")], "title", "summary");
+        await Shown();
+        Assert.Equal(T("Changes_UndoLast", 2), Page.UndoLastText);
+        Dialogs.ConfirmApplyRequests.Clear();
+        await Page.UndoLastCommand.ExecuteAsync(null);
+        await Shown();
+        Assert.Equal(T("Changes_UndoLastTitle"), Assert.Single(Dialogs.ConfirmApplyRequests).Title);
+        Assert.Equal((true, false, false), (IsOn("before"), IsOn("a"), IsOn("b")));
+        Assert.Null(Page.UndoLastText);
+
+        await Vm.Runner.ApplyAsync(Test("c"));
+        await Shown();
+        Assert.Equal(T("Changes_UndoLastOne"), Page.UndoLastText);
+        // During a search for a cause the last ones may be off for the test: nothing offers to undo the ones before them as "the last".
+        await StartSearch();
+        Assert.Equal((true, null), (Page.Card is not null, Page.UndoLastText));
+        await Step(Page.CancelSearchCommand);
+        Assert.Equal(T("Changes_UndoLastOne"), Page.UndoLastText);
+        await Page.UndoLastCommand.ExecuteAsync(null);
+        Assert.Equal((true, false), (IsOn("before"), IsOn("c")));
+    });
+
+    /// <summary>The simple view names a change as its row on the Tweaks page does, and adds a line only when there is more to know.</summary>
+    [Fact]
+    public void ARowHasItsPlainWords() => SingleThread.Run(async () =>
+    {
+        await ReadyToChange();
+        var mouse = TweakCatalog.Current.Get(Mouse)!;
+        Assert.True(await Vm.Runner.ApplyAsync(mouse));
+        await Shown();
+        var row = Assert.Single(Records);
+        var plain = PlainTexts.Of(Mouse, Loc.Instance.Language)!.Title;
+        Assert.Equal((plain, null), (row.PlainTitle, row.PlainNote));
+        Assert.Contains(plain, row.PlainUndoLabel, StringComparison.Ordinal);
+        Assert.NotEqual(row.Title, row.PlainTitle);
+        Page.Filter = plain;
+        Assert.Single(Records);
     });
 
     [Fact]
@@ -402,14 +462,34 @@ public sealed class ChangesPageTests : IDisposable
     private async Task CutOff(RunKind kind = RunKind.Apply)
     {
         await Changes(Test("a"));
-        var changes = new[] { "a", "b", "c" }.Select(n => new PlannedChange("test." + n) { Definition = JsonSerializer.Serialize(Test(n), TweakCatalog.JsonOptions) }).ToList();
+        CutOffRun([Test("a"), Test("b"), Test("c")], done: 1, kind: kind);
+    }
+
+    private void CutOffRun(TweakDefinition[] tweaks, int done, string? setup = null, Dictionary<string, long>? numbers = null, RunKind kind = RunKind.Apply)
+    {
+        var changes = tweaks.Select(t => new PlannedChange(t.Id) { Definition = JsonSerializer.Serialize(t, TweakCatalog.JsonOptions), Value = numbers?.TryGetValue(t.Id, out var n) == true ? n : null }).ToList();
         File.WriteAllText(Path.Combine(Store.Root, RunJournal.FileName), JsonSerializer.Serialize(
-            new RunState { Kind = kind, Started = DateTimeOffset.Now.AddMinutes(-5), Changes = changes, Done = 1 },
+            new RunState { Kind = kind, Started = DateTimeOffset.Now.AddMinutes(-5), Changes = changes, Done = done, Setup = setup },
             new JsonSerializerOptions { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter(JsonNamingPolicy.CamelCase) } }));
         var run = _window.App.Services.Session.InterruptedRun();
         Assert.NotNull(run);
         Page.ShowRunning(null, run);
     }
+
+    /// <summary>The card about it names the changes as the rows do: in everyday words in the simple view, by their page in the full one.</summary>
+    [Fact]
+    public void ACutOffRunIsNamedInTheWordsOfTheView() => SingleThread.Run(() =>
+    {
+        var known = _window.App.Services.Catalog.Get("explorer.fileExtensions")!;
+        CutOffRun([known, Test("b")], done: 0);
+        var lang = Loc.Instance.Language;
+        foreach (var full in new[] { false, true, false })
+        {
+            _window.Vm.ShowFullViewForSession(full);
+            Assert.Contains(full ? ChangeRunner.TitleOf(known, lang) : ChangeRunner.PlainTitle(known, lang), Page.InterruptedCard!.NotDone, StringComparison.Ordinal);
+        }
+        return Task.CompletedTask;
+    });
 
     [Fact]
     public void ACutOffRunIsFinished() => SingleThread.Run(async () =>
@@ -419,6 +499,33 @@ public sealed class ChangesPageTests : IDisposable
         Assert.Contains(T("Banner_Interrupted", 1, 3), Page.Banners().Select(b => b.Text));
         await Page.FinishRunCommand.ExecuteAsync(null);
         Assert.Equal((true, true, true), (IsOn("a"), IsOn("b"), IsOn("c")));
+        Assert.Null(Page.InterruptedCard);
+        Assert.Null(_window.App.Services.Session.InterruptedRun());
+    });
+
+    /// <summary>A number of the user's own and a change with a question of its own: one sheet for all of it, and the setup stays the one that asked.</summary>
+    [Fact]
+    public void ACutOffRunIsFinishedWithItsNumbersAndItsSetup() => SingleThread.Run(async () =>
+    {
+        await ReadyToChange();
+        const string select = "explorer.multiSelectMenu";
+        var number = TweakCatalog.Current.Get(select)!;
+        var own = Test("own", preview: true);
+        Assert.False(own.IsBatchSafe);
+        CutOffRun([number, own, Test("left")], done: 0, setup: "work", new() { [select] = 64 });
+        Dialogs.ConfirmApplyRequests.Clear();
+        Dialogs.Confirming = request =>
+        {
+            request.Sheet!.Rows.Single(r => r.Tweak.Id == "test.own").IsTicked = true;
+            request.Sheet.Rows.Single(r => r.Tweak.Id == "test.left").IsTicked = false;
+            return Dialogs.ConfirmApplyResult;
+        };
+        await Page.FinishRunCommand.ExecuteAsync(null);
+        Assert.Single(Dialogs.ConfirmApplyRequests);
+        Assert.Equal((true, false), (IsOn("own"), IsOn("left")));
+        Assert.Equal(64, _window.App.Services.Engine.Detect(number, _window.Scan.BaseFacts).CurrentValue);
+        Assert.Equal("work", Store.Get(select)!.Setup);
+        // What the user left out is decided: the run is not named again.
         Assert.Null(Page.InterruptedCard);
         Assert.Null(_window.App.Services.Session.InterruptedRun());
     });

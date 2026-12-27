@@ -124,10 +124,39 @@ public sealed partial class ChangesViewModel : ObservableObject
     public bool IsEmpty => _records.Count == 0 && _unreadable.Count == 0;
     public bool CanUndoAll => _records.Count > 0;
 
+    /// <summary>
+    /// The changes made last: the whole newest run, or the one change made alone after it. Empty when that is everything
+    /// there is, which Undo all takes back.
+    /// </summary>
+    private IReadOnlyList<ChangeRecordItem> _last = [];
+
+    /// <summary>
+    /// "Undo the last 8 changes", or null while there is nothing to tell apart from Undo all, and during a search for a cause:
+    /// the last ones may be off for the test.
+    /// </summary>
+    public string? UndoLastText => _search is not null ? null : _last.Count switch { 0 => null, 1 => Loc.Instance["Changes_UndoLastOne"], var n => Loc.Instance.Format("Changes_UndoLast", n) };
+
+    internal static IReadOnlyList<ChangeRecordItem> Last(IReadOnlyList<ChangeRecordItem> records)
+    {
+        var undoable = records.Where(r => r.CanUndo).ToList();
+        if (undoable.MaxBy(r => r.Time) is not { } newest) return [];
+        var last = newest.RunId is { } run ? undoable.Where(r => r.RunId == run).ToList() : [newest];
+        return last.Count < undoable.Count ? last : [];
+    }
+
+    [RelayCommand(CanExecute = nameof(CanChange))]
+    private async Task UndoLastAsync()
+    {
+        var tweaks = _last.Select(i => _window.ResolveTweak(i.TweakId)).OfType<TweakDefinition>().ToList();
+        if (tweaks is [var one]) await Runner.UndoAsync(one, sayLeft: true);
+        else if (tweaks.Count > 0) await Runner.UndoBatchAsync(tweaks, Loc.Instance["Changes_UndoLastTitle"]);
+    }
+
     /// <summary>The rows of the page, newest change first.</summary>
     internal void Show(IReadOnlyList<ChangeRecordItem> records, IReadOnlyList<UnreadableRow> unreadable)
     {
-        (_records, _unreadable) = (records, unreadable);
+        (_records, _unreadable, _last) = (records, unreadable, Last(records));
+        OnPropertyChanged(nameof(UndoLastText));
         Fill();
     }
 
@@ -152,11 +181,14 @@ public sealed partial class ChangesViewModel : ObservableObject
         History.Relabel();
     }
 
+    /// <summary>The other view names the changes in the other words: the cards are built here, the rows show both.</summary>
+    internal void ViewChanged() => ShowCards();
+
     internal void GateChanged()
     {
         foreach (var command in new IRelayCommand[]
                  {
-                     UndoGroupCommand, StartSearchCommand, AnswerGoneCommand, AnswerStillThereCommand, CancelSearchCommand, RetrySearchCommand, KeepOffCommand,
+                     UndoGroupCommand, UndoLastCommand, StartSearchCommand, AnswerGoneCommand, AnswerStillThereCommand, CancelSearchCommand, RetrySearchCommand, KeepOffCommand,
                      TurnOnCommand, FinishRunCommand, UndoRunCommand, LeaveRunCommand,
                  })
             command.NotifyCanExecuteChanged();
@@ -194,7 +226,7 @@ public sealed partial class ChangesViewModel : ObservableObject
         }
         foreach (var name in new[] { nameof(ShowsFilter), nameof(NoMatch), nameof(IsEmpty), nameof(CanUndoAll) }) OnPropertyChanged(name);
 
-        bool Matches(ChangeRecordItem r, string text) => text.Length == 0 || r.Title.Contains(text, StringComparison.CurrentCultureIgnoreCase)
+        bool Matches(ChangeRecordItem r, string text) => text.Length == 0 || r.Title.Contains(text, StringComparison.CurrentCultureIgnoreCase) || r.PlainTitle.Contains(text, StringComparison.CurrentCultureIgnoreCase)
             || r.IsGone && $"{r.StateText} {r.ResetText}".Contains(text, StringComparison.CurrentCultureIgnoreCase)
             || r.Tweak is { } t && SearchEngine.TweakWords(t).Exists(w => w.Contains(text, StringComparison.CurrentCultureIgnoreCase))
             || r.CanAffect.Any(s => Labels.Current.Get(lang, $"symptom.{s}").Contains(text, StringComparison.CurrentCultureIgnoreCase));
@@ -285,6 +317,7 @@ public sealed partial class ChangesViewModel : ObservableObject
         Card = _search is null ? null : CardOf(_search);
         InterruptedCard = _interrupted is null ? null : CardOf(_interrupted);
         OnPropertyChanged(nameof(ShowsPicker));
+        OnPropertyChanged(nameof(UndoLastText));
     }
 
     private SearchCard CardOf(SearchState s)
@@ -317,17 +350,20 @@ public sealed partial class ChangesViewModel : ObservableObject
         };
     }
 
-    private static string? LeftOutText(IReadOnlyList<LeftOutChange> left) => left.Count == 0 ? null
+    private string? LeftOutText(IReadOnlyList<LeftOutChange> left) => left.Count == 0 ? null
         : Loc.Instance.Format("Culprit_LeftOut", string.Join("; ", left.Select(l =>
-            WithReason(ChangeRunner.StoredTitle(l.TweakId, l.Page, l.Subject, Loc.Instance.Language), l.Error ?? Loc.Instance[$"Culprit_LeftOut{l.Reason}"]))));
+            WithReason(TitleOf(l.TweakId, l.Page, l.Subject), l.Error ?? Loc.Instance[$"Culprit_LeftOut{l.Reason}"]))));
 
     private static string WithReason(string title, string? why) => why is { Length: > 0 } ? $"{title} ({why.TrimEnd('.')})" : title;
 
-    private static string TitleOf(PausedChange c) => ChangeRunner.StoredTitle(c.TweakId, c.Page, c.Subject, Loc.Instance.Language);
+    private string TitleOf(PausedChange c) => TitleOf(c.TweakId, c.Page, c.Subject);
 
-    private static string TitleOf(PlannedChange c) => ChangeRunner.StoredTitle(c.TweakId, c.Page, c.Subject, Loc.Instance.Language);
+    private string TitleOf(PlannedChange c) => TitleOf(c.TweakId, c.Page, c.Subject);
 
-    private static string Names(IEnumerable<PausedChange> changes) => string.Join("; ", changes.Select(TitleOf));
+    private string TitleOf(string id, string? page, string? subject) =>
+        (Runner.FullView() ? null : PlainTexts.Of(id, Loc.Instance.Language)?.Title) ?? ChangeRunner.StoredTitle(id, page, subject, Loc.Instance.Language);
+
+    private string Names(IEnumerable<PausedChange> changes) => string.Join("; ", changes.Select(TitleOf));
 
     /// <summary>Asks with every change it turns off, then turns them off.</summary>
     [RelayCommand(CanExecute = nameof(CanChange))]
@@ -408,7 +444,7 @@ public sealed partial class ChangesViewModel : ObservableObject
         Runner.NotifyChanged(null);
     }
 
-    private static string EndText(SearchEnd end, SearchStep step, SearchState? before)
+    private string EndText(SearchEnd end, SearchStep step, SearchState? before)
     {
         var t = Loc.Instance;
         var names = Names(step.Culprits);
@@ -448,15 +484,8 @@ public sealed partial class ChangesViewModel : ObservableObject
         bool went;
         if (tweaks.Count == 0) went = true;
         else if (run.Kind == RunKind.Undo) went = (await Runner.UndoBatchAsync(tweaks, title)).Count > 0;
-        else
-        {
-            using var history = _services.History.BeginRun();
-            var (safe, single) = (tweaks.Where(t => t.IsBatchSafe).ToList(), tweaks.Where(t => !t.IsBatchSafe).ToList());
-            went = safe.Count > 0 && (await Runner.ApplyBatchAsync(safe, title, Loc.Instance["Interrupted_FinishText"])).Count == safe.Count;
-            // What needs a confirmation of its own gets it, unless the first one was cancelled.
-            if (went || safe.Count == 0)
-                foreach (var t in single) went |= await Runner.ApplyAsync(t);
-        }
+        // With the numbers and the setup the run was started with. A change whose tick is taken away is decided too.
+        else went = (await Runner.ApplyTickedAsync(tweaks, title, Loc.Instance["Interrupted_FinishText"], new ApplyOptions { Values = run.Values, Setup = run.Setup })).Decided;
         if (went) await DropRunAsync();
     }
 

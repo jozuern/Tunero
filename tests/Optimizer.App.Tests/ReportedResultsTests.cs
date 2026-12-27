@@ -95,15 +95,16 @@ public sealed class ReportedResultsTests : IDisposable
         Assert.True(changed);
     });
 
-    /// <summary>A change with its own confirmation that fails stays in the line; one whose confirmation is cancelled reports nothing.</summary>
+    /// <summary>Changes with a confirmation of their own are in the same sheet as the others: one line names what failed, and a cancelled sheet reports nothing.</summary>
     [Fact]
     public void AnImportKeepsWhatTheSingleChangesReported() => SingleThread.Run(async () =>
     {
         var (line, _) = await Import(new ImportPlan([], [_good, _bad], 1, 0, 0), "Skipped: 1.");
         Assert.NotNull(line);
-        Assert.Equal(InfoBarSeverity.Error, line.Severity);
-        Assert.StartsWith(Loc.Instance.Format("Result_Applied", _fx.Runner.Title(_good)) + ". ", line.Text, StringComparison.Ordinal);
-        Assert.Contains("access denied", line.Text, StringComparison.Ordinal);
+        Assert.Equal(InfoBarSeverity.Warning, line.Severity);
+        Assert.StartsWith(Loc.Instance.Format("Result_BatchApplied", 1), line.Text, StringComparison.Ordinal);
+        Assert.Contains(Failed, line.Text, StringComparison.Ordinal);
+        Assert.Single(_fx.Dialogs.ConfirmApplyRequests);
 
         _fx.Dialogs.ConfirmApplyResult = null;
         var (cancelled, changed) = await Import(new ImportPlan([], [_good], 1, 0, 0), "Skipped: 1.");

@@ -509,34 +509,38 @@ public partial class App
     /// <summary>Every dialog, shown without waiting for an answer and closed again.</summary>
     private async Task SmokeDialogsAsync(MainViewModel vm, MainWindow window, AppServices services)
     {
-        Task Show(string name, Func<Task<Window>> build) => StepAsync($"dialog {name}", async () =>
+        Task Show(string name, Func<Task<Window>> build, Func<Window, Task>? then = null) => StepAsync($"dialog {name}", async () =>
         {
             var dialog = await build();
             dialog.Owner = window;
             KeepOffScreen(dialog);
             dialog.Show();
             await Settled();
-            if (dialog is ConfirmWindow { ShowChangesButton.IsVisible: true } confirm)
+            if (then is not null)
             {
-                confirm.ShowChangesButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                await then(dialog);
                 await Settled();
             }
+            if (dialog is ConfirmWindow confirm && await ShowValuesAsync(confirm)) await Settled();
             if (dialog.Content is FrameworkElement content) Hear(content, "dialog", firstLevel: 2);
             await ScrollToTheEndAsync(dialog);
             dialog.Close();
             await Settled();
         });
-        async Task<ConfirmRequest> RequestAsync(TweakDefinition t) => await Task.Run(() =>
-            ChangeRunner.ConfirmRequestFor(t, services.Engine.Detect(t, vm.Facts), vm.ExpertMode, vm.Runner.Title(t), vm.Runner.Summary(t), services.Engine.Preview(t)));
+        Task<ConfirmRequest> RequestAsync(TweakDefinition t) => vm.Runner.RequestAsync(t, new ApplyOptions(), vm.Facts);
 
         // One change of each kind the confirmation words differently.
         var tweaks = services.Catalog.Visible.DistinctBy(t => (t.EffectiveRisk, t.AntiCheatSensitive, t.Reversibility, t.Preview, t.IsBootCritical, t.TakesMinutes)).ToList();
         var defaults = services.Catalog.Visible.Select(WindowsDefaults.Build).OfType<TweakDefinition>().Take(1);
         foreach (var t in tweaks.Concat(defaults)) await Show($"confirm {t.Id}", async () => new ConfirmWindow(await RequestAsync(t)));
-        await Show($"undo {tweaks[0].Id}", async () => new ConfirmWindow(await RequestAsync(tweaks[0]) with { IsUndo = true }));
-        await Show($"values of {tweaks[0].Id}", async () => new ConfirmWindow(await RequestAsync(tweaks[0]) with { IsUndo = true, ViewOnly = true }));
+        await Show($"values of {tweaks[0].Id}", async () => new ConfirmWindow(await RequestAsync(tweaks[0]) with { IsUndo = true, ViewOnly = true, Sheet = null }));
         await Show("confirm a batch", async () => new ConfirmWindow(await vm.Runner.BatchRequestAsync(services.Catalog.Visible.Where(t => t.IsBatchSafe).Take(12).ToList(),
             Loc.Instance["Rec_Title"], Loc.Instance["Rec_Intro"])));
+        // The window of a change in each of its states, for one change and for several.
+        foreach (var some in new[] { tweaks.Take(1).ToList(), tweaks.Take(6).ToList() })
+            foreach (var state in SheetStates)
+                await Show($"{state} of {some.Count}", async () => new ConfirmWindow(await SheetRequestAsync(state, some, vm)),
+                    dialog => ShowSheetStateAsync(state, (ConfirmWindow)dialog, ((ConfirmWindow)dialog).Sheet!));
         // Only with --media-demo: without a catalog the choices make no whole request.
         if (vm.InstallMedia.ReviewRequest() is { } review) await Show("review of the install media", () => Task.FromResult<Window>(new ConfirmWindow(review)));
         foreach (var (name, build) in MessageDialogs()) await Show($"message {name}", () => Task.FromResult<Window>(build()));

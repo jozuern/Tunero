@@ -198,15 +198,15 @@
   <data name="Tweak_Reapply" xml:space="preserve"><value>Apply again</value></data>
   <data name="Fix_Apply" xml:space="preserve"><value>Fix</value></data>
   <data name="Result_Applied" xml:space="preserve"><value>Applied: {0}</value></data>
-  <data name="Result_AppliedRestart" xml:space="preserve"><value>Applied: {0}. Restart Windows to finish.</value></data>
-  <data name="Result_AppliedSignOut" xml:space="preserve"><value>Applied: {0}. Sign out and in again to finish.</value></data>
+  <data name="Result_AppliedRestart" xml:space="preserve"><value>Applied: {0}. It takes effect after a restart.</value></data>
+  <data name="Result_AppliedSignOut" xml:space="preserve"><value>Applied: {0}. It takes effect after you sign out and in again.</value></data>
   <data name="Result_FinishRestart" xml:space="preserve"><value>Restart Windows to finish.</value></data>
   <data name="Result_FinishSignOut" xml:space="preserve"><value>Sign out and in again to finish.</value></data>
   <data name="Result_Ineffective" xml:space="preserve"><value>Applied, but Windows does not use the new value: {0}</value></data>
   <data name="Result_BackupsNotUpdated" xml:space="preserve"><value>For some of them the backup could not be updated afterwards (details in the log); Undo still restores the original values.</value></data>
   <data name="Result_BackupNotUpdated" xml:space="preserve"><value>Its backup could not be updated afterwards (details in the log); Undo still restores the original values.</value></data>
   <data name="Result_NothingToDo" xml:space="preserve"><value>Nothing to change, the setting is already in place.</value></data>
-  <data name="Result_Failed" xml:space="preserve"><value>Not applied. Nothing was left half-changed. Reason: {0}</value></data>
+  <data name="Result_Failed" xml:space="preserve"><value>This change did not work. Everything is as it was before. Reason: {0}</value></data>
   <data name="Result_Undone" xml:space="preserve"><value>Undone: {0}</value></data>
   <data name="Result_UndoneSkipped" xml:space="preserve"><value>Undone: {0}. {1} of its values had already been changed by you, Windows or another program, so those were left as they are.</value></data>
   <data name="Result_UndoneSkippedOne" xml:space="preserve"><value>Undone: {0}. One of its values had already been changed by you, Windows or another program, so that one was left as it is.</value></data>
@@ -306,8 +306,8 @@
   <data name="Rp_On" xml:space="preserve"><value>On. A restore point is created before the first change of each session.</value></data>
   <data name="Rp_Off" xml:space="preserve"><value>Off. Without it, no restore point can be created. Tunero's own backup still works.</value></data>
   <data name="Rp_Unknown" xml:space="preserve"><value>Unknown (needs administrator rights).</value></data>
-  <data name="Banner_Restart" xml:space="preserve"><value>Restart Windows so that these changes take effect: {0}.</value></data>
-  <data name="Banner_SignOut" xml:space="preserve"><value>Sign out and in again so that these changes take effect: {0}.</value></data>
+  <data name="Banner_Restart" xml:space="preserve"><value>Restart Windows so that this takes effect: {0}.</value></data>
+  <data name="Banner_SignOut" xml:space="preserve"><value>Sign out and in again so that this takes effect: {0}.</value></data>
   <data name="Banner_Search" xml:space="preserve"><value>The search for the cause of a problem is still running. Changes turned off for it: {0}.</value></data>
   <data name="Banner_SearchCutOff" xml:space="preserve"><value>The search for the cause of a problem was stopped in the middle of a step. Some changes are still turned off for it.</value></data>
   <data name="Banner_SearchGo" xml:space="preserve"><value>Go on with it</value></data>
@@ -2215,11 +2215,11 @@ No: version {0} tries again.</value></data>
   <data name="Change_Busy" xml:space="preserve"><value>Wait until the current change or scan has finished.</value></data>
   <data name="Change_OtherInstance" xml:space="preserve"><value>Another Tunero window or command line run is changing this PC. Try again when it has finished.</value></data>
   <data name="Close_WhileBusy" xml:space="preserve"><value>A change is running. Close Tunero when it has finished, so it does not stop halfway.</value></data>
-  <data name="Result_Error" xml:space="preserve"><value>Did not work: {0}</value></data>
+  <data name="Result_Error" xml:space="preserve"><value>That did not work: {0}</value></data>
   <data name="Page_LoadFailed" xml:space="preserve"><value>{0} could not be read. Opening the page again tries again. Reason: {1}</value></data>
   <data name="Result_UndoIncomplete" xml:space="preserve"><value>Undo incomplete: {0}. Not restored: {1}. What is left stays on the Changes page.</value></data>
   <data name="Result_UndoAllIncomplete" xml:space="preserve"><value>Changes undone: {0}. Not fully undone: {1}. They stay on the Changes page; Undo there tries again.</value></data>
-  <data name="Result_FailedPartly" xml:space="preserve"><value>Not applied: {0}. Part of it could not be put back and is still changed, so it is listed on the Changes page; use Undo there. Reason: {1}</value></data>
+  <data name="Result_FailedPartly" xml:space="preserve"><value>{0} did not work, and part of it could not be put back. It is listed on the Changes page: choose Undo there. Reason: {1}</value></data>
   <data name="Quick_ExplorerTitle" xml:space="preserve"><value>Restart File Explorer?</value></data>
   <data name="Quick_ExplorerText" xml:space="preserve"><value>The taskbar, the Start menu and open File Explorer windows close for a moment and open again. Copy and move operations that are still running in File Explorer stop. Other users signed in to this PC are not affected.</value></data>
   <data name="Bench_Low" xml:space="preserve"><value>1 % low {0} FPS</value></data>
@@ -2509,7 +2509,6 @@ Other versions: {1}</value></data>
   <data name="Transfer_SkippedPolicy" xml:space="preserve"><value>Set by policy and left unchanged: {0}.</value></data>
   <data name="Transfer_Title" xml:space="preserve"><value>Import changes</value></data>
   <data name="Transfer_Intro" xml:space="preserve"><value>Applies the changes from the file that fit this PC and are not applied yet. Each one is backed up first and can be undone on this page.</value></data>
-  <data name="Transfer_LaterOneByOne" xml:space="preserve"><value>Changes that need their own confirmation come after this: {0}.</value></data>
   <data name="Import_Title" xml:space="preserve"><value>Import: what to take over</value></data>
   <data name="Import_Intro" xml:space="preserve"><value>This is what the file would do on this PC. Untick what you do not want. The next step shows every value before anything changes.</value></data>
   <data name="Import_IntroFrom" xml:space="preserve"><value>This is what the file from {0} would do on this PC. Untick what you do not want. The next step shows every value before anything changes.</value></data>
@@ -2592,7 +2591,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Tweak_CannotReadTip" xml:space="preserve"><value>Tunero could not read this setting on this PC, so it cannot change it.</value></data>
   <data name="Tweak_NotApplicableTip" xml:space="preserve"><value>This setting does not apply to this PC, so Tunero does not change it.</value></data>
   <data name="Tweak_LockedUndoTip" xml:space="preserve"><value>Tunero changed this setting before: Undo brings back the value from before that change.</value></data>
-  <data name="Confirm_Blocked" xml:space="preserve"><value>Not possible yet: see the note above. Nothing was changed.</value></data>
+  <data name="Confirm_Blocked" xml:space="preserve"><value>Not possible yet. The note above says why.</value></data>
   <data name="Confirm_NothingToChange" xml:space="preserve"><value>Every value is already set as this change would set it. There is nothing to apply.</value></data>
   <data name="Confirm_RestorePointFirst" xml:space="preserve"><value>With System Protection on, Tunero first creates a restore point for this first change of the session, which can take a minute.</value></data>
   <data name="Confirm_RestorePointLimit" xml:space="preserve"><value>For it, Tunero lifts Windows' limit of one restore point a day; that shows on the Changes page as a change of its own.</value></data>
@@ -2733,7 +2732,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Tweaks_PickedDefaultIntro" xml:space="preserve"><value>Writes the values Windows ships with for the settings you selected. Tunero backs up the current values first, and each one can be undone on the Changes page.</value></data>
   <data name="Tweaks_PickedTurnOnTip" xml:space="preserve"><value>One confirmation lists every change before anything is applied.</value></data>
   <data name="Tweaks_PickedTurnOnTitle" xml:space="preserve"><value>Apply the selected tweaks</value></data>
-  <data name="Tweaks_PickedTurnOnIntro" xml:space="preserve"><value>The tweaks you selected that are not applied yet. Each one can be undone on the Changes page.</value></data>
+  <data name="Tweaks_PickedTurnOnIntro" xml:space="preserve"><value>The tweaks you selected that are not applied yet.</value></data>
   <data name="Tweaks_PickedUndoTitle" xml:space="preserve"><value>Undo the selected changes</value></data>
   <data name="Tweaks_PickAll" xml:space="preserve"><value>Select all shown</value></data>
   <data name="Tweaks_PickAllTip" xml:space="preserve"><value>Selects every listed tweak, also in closed groups (Ctrl+A). Left out is what your profile advises against, and of alternatives such as the power plans only one is taken.</value></data>
@@ -3090,7 +3089,7 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Device_AffinityRowPlain" xml:space="preserve"><value>Interrupt affinity: {0}</value></data>
   <data name="Result_BatchApplied" xml:space="preserve"><value>Applied: {0}.</value></data>
   <data name="Result_BatchNotNeeded" xml:space="preserve"><value>Not needed or not possible here: {0}.</value></data>
-  <data name="Result_BatchFailedNames" xml:space="preserve"><value>Failed: {0}. The log in Settings &gt; Diagnostics has the reason.</value></data>
+  <data name="Result_BatchFailedNames" xml:space="preserve"><value>Not done: {0}. These settings are as they were. The log in Settings &gt; Diagnostics has the reason.</value></data>
   <data name="Done_Title" xml:space="preserve"><value>Done: {0} changes applied</value></data>
   <data name="Done_TitleOne" xml:space="preserve"><value>Done: 1 change applied</value></data>
   <data name="Done_TitleNone" xml:space="preserve"><value>No change was applied</value></data>
@@ -3161,7 +3160,7 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Hint_TakesMinutesServicingSentence" xml:space="preserve"><value>This can take several minutes, longer while Windows is installing updates.</value></data>
   <data name="Hint_TakesMinutesSentence" xml:space="preserve"><value>This can take several minutes.</value><comment>Last sentence of the question before such work (component store cleanup, Update all)</comment></data>
   <data name="Hint_TakesHalfHour" xml:space="preserve"><value>Can take half an hour or longer</value><comment>Install media build: in the test VM the download alone took 21 minutes and unpacking the image 12</comment></data>
-  <data name="Badge_TipMinutes" xml:space="preserve"><value>Turning it on or off can take several minutes, longer while Windows is installing updates. The banner at the top shows that it still runs.</value></data>
+  <data name="Badge_TipMinutes" xml:space="preserve"><value>Turning it on or off can take several minutes, longer while Windows is installing updates. The bar at the bottom of the window shows that it still runs.</value></data>
   <data name="Result_BatchStopped" xml:space="preserve"><value>Stopped. {0} applied, {1} failed, {2} skipped, {3} not started.</value></data>
   <data name="Setup_Title" xml:space="preserve"><value>Set up Tunero</value></data>
   <data name="Setup_ProgramFiles" xml:space="preserve"><value>Install in Program Files</value></data>
@@ -4005,4 +4004,85 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Value_HintRange" xml:space="preserve"><value>Possible: {0}.</value></data>
   <data name="Value_Less" xml:space="preserve"><value>Less</value></data>
   <data name="Value_More" xml:space="preserve"><value>More</value></data>
+  <data name="Sheet_Looks" xml:space="preserve"><value>This will look different afterwards: {0}.</value></data>
+  <data name="Sheet_LookTaskbar" xml:space="preserve"><value>taskbar</value></data>
+  <data name="Sheet_LookStart" xml:space="preserve"><value>Start menu</value></data>
+  <data name="Sheet_LookContextMenu" xml:space="preserve"><value>right-click menu</value></data>
+  <data name="Sheet_LookExplorer" xml:space="preserve"><value>File Explorer</value></data>
+  <data name="Sheet_LookDesktop" xml:space="preserve"><value>desktop</value></data>
+  <data name="Sheet_LookWindows" xml:space="preserve"><value>windows and menus</value></data>
+  <data name="Sheet_Ticked" xml:space="preserve"><value>{0} of {1} ticked</value></data>
+  <data name="Sheet_All" xml:space="preserve"><value>All</value></data>
+  <data name="Sheet_Go" xml:space="preserve"><value>Change {0} settings</value></data>
+  <data name="Sheet_GoOne" xml:space="preserve"><value>Change 1 setting</value></data>
+  <data name="Sheet_GoNone" xml:space="preserve"><value>Nothing ticked</value></data>
+  <data name="Sheet_GoUndo" xml:space="preserve"><value>Undo {0} changes</value></data>
+  <data name="Sheet_GoUndoOne" xml:space="preserve"><value>Undo 1 change</value></data>
+  <data name="Sheet_Together" xml:space="preserve"><value>Applied together</value></data>
+  <data name="Sheet_OnlyTicked" xml:space="preserve"><value>Only if you tick it</value></data>
+  <data name="Sheet_CanUndo" xml:space="preserve"><value>You can undo every one of these changes, here or later under Changes.</value></data>
+  <data name="Sheet_ShowValues" xml:space="preserve"><value>Show exact values</value></data>
+  <data name="Sheet_HideValues" xml:space="preserve"><value>Hide exact values</value></data>
+  <data name="Sheet_ValueNow" xml:space="preserve"><value>Now: {0}</value></data>
+  <data name="Sheet_ValueNew" xml:space="preserve"><value>New: {0}</value></data>
+  <data name="Sheet_ValueSet" xml:space="preserve"><value>Set by Tunero: {0}</value></data>
+  <data name="Sheet_ValueBack" xml:space="preserve"><value>Original: {0}</value></data>
+  <data name="Sheet_UndoOne" xml:space="preserve"><value>This setting goes back to how it was before Tunero changed it.</value></data>
+  <data name="Sheet_UndoMany" xml:space="preserve"><value>These settings go back to how they were before Tunero changed them.</value></data>
+  <data name="Sheet_UndoNotice" xml:space="preserve"><value>Changed on {0}</value></data>
+  <data name="Sheet_AppsGone" xml:space="preserve"><value>Apps you removed do not come back by this: {0}. The page “Apps” lists them under “Removed apps”, with a link to the Microsoft Store for those it has.</value></data>
+  <data name="Sheet_MarkWaiting" xml:space="preserve"><value>Waiting</value></data>
+  <data name="Sheet_MarkRunning" xml:space="preserve"><value>Being changed</value></data>
+  <data name="Sheet_MarkDone" xml:space="preserve"><value>Done</value></data>
+  <data name="Sheet_MarkSkipped" xml:space="preserve"><value>Not changed</value></data>
+  <data name="Sheet_MarkFailed" xml:space="preserve"><value>Did not work</value></data>
+  <data name="Sheet_MarkUndone" xml:space="preserve"><value>Undone</value></data>
+  <data name="Sheet_RowNoEffect" xml:space="preserve"><value>The value is set, but Windows does not use it.</value></data>
+  <data name="Sheet_RowAlready" xml:space="preserve"><value>Was set like this already.</value></data>
+  <data name="Sheet_RowBlocked" xml:space="preserve"><value>Not changed: {0}</value></data>
+  <data name="Sheet_RowNotStarted" xml:space="preserve"><value>Not started, so nothing was changed here.</value></data>
+  <data name="Sheet_RowFailed" xml:space="preserve"><value>This change did not work. Everything about it is as it was before. Try it again. If it fails once more, restart the PC first.</value></data>
+  <data name="Sheet_RowFailedPartly" xml:space="preserve"><value>This change did not work, and part of it could not be put back. It is listed under Changes: choose Undo there.</value></data>
+  <data name="Sheet_RowUndoKept" xml:space="preserve"><value>Part of it was changed since by you, Windows or another program and stays as it is.</value></data>
+  <data name="Sheet_RowUndoFailed" xml:space="preserve"><value>Not everything went back. What is left stays under Changes, and Undo there tries again.</value></data>
+  <data name="Sheet_DoneImproved" xml:space="preserve"><value>{0} settings are improved</value></data>
+  <data name="Sheet_DoneImprovedOne" xml:space="preserve"><value>1 setting is improved</value></data>
+  <data name="Sheet_DoneChanged" xml:space="preserve"><value>{0} settings are changed</value></data>
+  <data name="Sheet_DoneChangedOne" xml:space="preserve"><value>The setting is changed</value></data>
+  <data name="Sheet_DoneSome" xml:space="preserve"><value>{0} of {1} settings are changed</value></data>
+  <data name="Sheet_DoneNothing" xml:space="preserve"><value>Nothing was changed</value></data>
+  <data name="Sheet_DoneFailed" xml:space="preserve"><value>This did not work</value></data>
+  <data name="Sheet_DoneUndone" xml:space="preserve"><value>{0} changes are undone</value></data>
+  <data name="Sheet_DoneUndoneOne" xml:space="preserve"><value>The change is undone</value></data>
+  <data name="Sheet_DoneUndoneSome" xml:space="preserve"><value>{0} of {1} changes are undone</value></data>
+  <data name="Sheet_DoneSetup" xml:space="preserve"><value>The setup “{0}” is on</value></data>
+  <data name="Sheet_Error" xml:space="preserve"><value>Something went wrong in the middle of it. What was changed until then is listed under Changes, where you can undo it. Then try again.</value></data>
+  <data name="Sheet_WillNotice" xml:space="preserve"><value>What this means for you:</value></data>
+  <data name="Sheet_WaitRestart" xml:space="preserve"><value>Takes effect after a restart: {0}</value></data>
+  <data name="Sheet_WaitSignOut" xml:space="preserve"><value>Takes effect after you sign out and in again: {0}</value></data>
+  <data name="Sheet_WaitLater" xml:space="preserve"><value>That can wait until you restart the PC anyway.</value></data>
+  <data name="Sheet_Later" xml:space="preserve"><value>Later</value></data>
+  <data name="Sheet_Close" xml:space="preserve"><value>Done</value></data>
+  <data name="Sheet_Details" xml:space="preserve"><value>Technical details</value></data>
+  <data name="Sheet_UndoAll" xml:space="preserve"><value>Undo all {0}</value></data>
+  <data name="Sheet_Background" xml:space="preserve"><value>You can close this window. Tunero goes on, and the bar at its bottom edge shows how far it is.</value></data>
+  <data name="Sheet_SetupTitle" xml:space="preserve"><value>Switch to “{0}”?</value></data>
+  <data name="Sheet_SetupText" xml:space="preserve"><value>Tunero turns on what this setup has and takes back what only the setup before it had.</value></data>
+  <data name="Sheet_SetupSkipped" xml:space="preserve"><value>Left out on this PC: {0}</value></data>
+  <data name="Sheet_SetupIsOn" xml:space="preserve"><value>Everything of “{0}” is on already. There is nothing to switch.</value></data>
+  <data name="Sheet_Switch" xml:space="preserve"><value>Switch</value></data>
+  <data name="Sheet_Switching" xml:space="preserve"><value>Switching the setup</value></data>
+  <data name="Sheet_TurnsOn" xml:space="preserve"><value>Turned on</value></data>
+  <data name="Sheet_TakesBack" xml:space="preserve"><value>Taken back</value></data>
+  <data name="SignOut_Title" xml:space="preserve"><value>Sign out now?</value></data>
+  <data name="SignOut_Text" xml:space="preserve"><value>Save your work first: Windows closes every program, Tunero too. Then sign in again.</value></data>
+  <data name="SignOut_Now" xml:space="preserve"><value>Sign out now</value></data>
+  <data name="Result_BatchFailedPartly" xml:space="preserve"><value>{0} did not work, and part of it could not be put back: choose Undo on the Changes page.</value></data>
+  <data name="Changes_UndoLastOne" xml:space="preserve"><value>Undo the last change</value></data>
+  <data name="Changes_UndoLast" xml:space="preserve"><value>Undo the last {0} changes</value></data>
+  <data name="Changes_UndoLastTitle" xml:space="preserve"><value>Undo the last changes</value></data>
+  <data name="Changes_MoreInFull" xml:space="preserve"><value>The full view also shows each change with its explanation, its date and the exact values.</value></data>
+  <data name="Sheet_RowUndone" xml:space="preserve"><value>Undone.</value></data>
+  <data name="Sheet_FailedFirst" xml:space="preserve"><value>What did not work is first in the list, with what you can do about it.</value></data>
+  <data name="Sheet_UndoTitle" xml:space="preserve"><value>Undo: {0}</value></data>
 </root>

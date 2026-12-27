@@ -35,8 +35,27 @@ public class ProgressReportTests
         [
             new BatchStep(0, 2, tweaks[0]),
             new BatchStep(0, 2, tweaks[0], RestorePoint: true),
-            new BatchStep(1, 2, tweaks[1]),
+            new BatchStep(1, 2, tweaks[1]) { Applied = outcome.Results[0] },
         ], steps.Items);
+    }
+
+    /// <summary>A change that failed is known as failed when the next one starts, not only at the end.</summary>
+    [Fact]
+    public async Task EachStepSaysWhatBecameOfTheChangeBefore()
+    {
+        using var fx = new EngineFixture();
+        var session = new ChangeSession(fx.Engine, fx.RestorePoints, fx.ChangeLock);
+        var steps = new Collect<BatchStep>();
+        // The second one is on already.
+        var tweaks = new[] { T("explorer.fileExtensions"), T("personalize.taskbarLeft"), T("gpu.gameMode") };
+        await session.ApplyAsync(tweaks[1], Facts(), new ApplyOptions(), () => RestorePointChoice.Cancel);
+        var outcome = await session.ApplyBatchAsync(tweaks, Facts(), new ApplyOptions(), () => RestorePointChoice.Cancel, steps);
+        Assert.Equal([null, ApplyOutcome.Applied, ApplyOutcome.NothingToDo], steps.Items.Where(s => !s.RestorePoint).Select(s => s.Applied?.Result.Outcome));
+        Assert.Same(outcome.Results[1], steps.Items[^1].Applied);
+
+        var back = new Collect<BatchStep>();
+        var undone = await session.UndoSetAsync([tweaks[1], tweaks[0]], back);
+        Assert.Equal([null, undone.Results[0]], back.Items.Select(s => s.Undone));
     }
 
     /// <summary>

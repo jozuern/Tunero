@@ -547,7 +547,9 @@ public sealed partial class MainViewModel
 
     private void OnRunnerStatus(ResultMessage result)
     {
-        if (_cardTells)
+        // The sheet over the window says it, and to screen readers too; what the bar still says is about something older.
+        if (result.InSheet) (_cardTells, ResultOpen) = (false, false);
+        else if (_cardTells)
         {
             _cardTells = false;
             ResultOpen = false;

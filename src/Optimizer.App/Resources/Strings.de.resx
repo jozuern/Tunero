@@ -198,15 +198,15 @@
   <data name="Tweak_Reapply" xml:space="preserve"><value>Erneut anwenden</value></data>
   <data name="Fix_Apply" xml:space="preserve"><value>Beheben</value></data>
   <data name="Result_Applied" xml:space="preserve"><value>Angewendet: {0}</value></data>
-  <data name="Result_AppliedRestart" xml:space="preserve"><value>Angewendet: {0}. Starte Windows neu, um abzuschließen.</value></data>
-  <data name="Result_AppliedSignOut" xml:space="preserve"><value>Angewendet: {0}. Melde dich ab und wieder an, um abzuschließen.</value></data>
+  <data name="Result_AppliedRestart" xml:space="preserve"><value>Angewendet: {0}. Es wirkt nach einem Neustart.</value></data>
+  <data name="Result_AppliedSignOut" xml:space="preserve"><value>Angewendet: {0}. Es wirkt, sobald du dich ab- und wieder anmeldest.</value></data>
   <data name="Result_FinishRestart" xml:space="preserve"><value>Starte Windows neu, um das abzuschließen.</value></data>
   <data name="Result_FinishSignOut" xml:space="preserve"><value>Melde dich ab und wieder an, um das abzuschließen.</value></data>
   <data name="Result_Ineffective" xml:space="preserve"><value>Angewendet, aber Windows nutzt den neuen Wert nicht: {0}</value></data>
   <data name="Result_BackupsNotUpdated" xml:space="preserve"><value>Bei einigen ließ sich die Sicherung danach nicht aktualisieren (Details im Protokoll); „Rückgängig“ stellt die ursprünglichen Werte trotzdem wieder her.</value></data>
   <data name="Result_BackupNotUpdated" xml:space="preserve"><value>Die Sicherung ließ sich danach nicht aktualisieren (Details im Protokoll); „Rückgängig“ stellt die ursprünglichen Werte trotzdem wieder her.</value></data>
   <data name="Result_NothingToDo" xml:space="preserve"><value>Nichts zu ändern, die Einstellung ist bereits gesetzt.</value></data>
-  <data name="Result_Failed" xml:space="preserve"><value>Nicht angewendet. Es wurde nichts halb geändert. Grund: {0}</value></data>
+  <data name="Result_Failed" xml:space="preserve"><value>Diese Änderung hat nicht geklappt. Alles ist wie vorher. Grund: {0}</value></data>
   <data name="Result_Undone" xml:space="preserve"><value>Rückgängig gemacht: {0}</value></data>
   <data name="Result_UndoneSkipped" xml:space="preserve"><value>Rückgängig gemacht: {0}. {1} der Werte wurden inzwischen von dir, Windows oder einem anderen Programm geändert und bleiben, wie sie sind.</value></data>
   <data name="Result_UndoneSkippedOne" xml:space="preserve"><value>Rückgängig gemacht: {0}. Einer der Werte wurde inzwischen von dir, Windows oder einem anderen Programm geändert und bleibt, wie er ist.</value></data>
@@ -306,8 +306,8 @@
   <data name="Rp_On" xml:space="preserve"><value>Ein. Tunero erstellt vor der ersten Änderung jeder Sitzung einen Wiederherstellungspunkt.</value></data>
   <data name="Rp_Off" xml:space="preserve"><value>Aus. Ohne ihn gibt es keine Wiederherstellungspunkte. Die eigene Sicherung von Tunero funktioniert trotzdem.</value></data>
   <data name="Rp_Unknown" xml:space="preserve"><value>Unbekannt (braucht Administratorrechte).</value></data>
-  <data name="Banner_Restart" xml:space="preserve"><value>Starte Windows neu, damit diese Änderungen wirken: {0}.</value></data>
-  <data name="Banner_SignOut" xml:space="preserve"><value>Melde dich ab und wieder an, damit diese Änderungen wirken: {0}.</value></data>
+  <data name="Banner_Restart" xml:space="preserve"><value>Starte Windows neu, damit das wirkt: {0}.</value></data>
+  <data name="Banner_SignOut" xml:space="preserve"><value>Melde dich ab und wieder an, damit das wirkt: {0}.</value></data>
   <data name="Banner_Search" xml:space="preserve"><value>Die Suche nach der Ursache eines Problems läuft noch. Dafür ausgeschaltete Änderungen: {0}.</value></data>
   <data name="Banner_SearchCutOff" xml:space="preserve"><value>Die Suche nach der Ursache eines Problems wurde mitten in einem Schritt beendet. Einige Änderungen sind dafür noch ausgeschaltet.</value></data>
   <data name="Banner_SearchGo" xml:space="preserve"><value>Weitermachen</value></data>
@@ -404,7 +404,7 @@
   <data name="Rp_AskTitle" xml:space="preserve"><value>Zusätzlich einen Wiederherstellungspunkt erstellen?</value></data>
   <data name="Rp_AskText" xml:space="preserve"><value>Tunero sichert jeden Wert, den es ändert, selbst. „Rückgängig“ auf der Seite „Änderungen“ funktioniert also in jedem Fall. Windows kann zusätzlich einen Wiederherstellungspunkt anlegen, eine zweite Sicherung für den Notfall. Dafür braucht es den Computerschutz. Der ist für das Systemlaufwerk ausgeschaltet; eingeschaltet belegt er bis zu 5 % davon.</value></data>
   <data name="Rp_Enable" xml:space="preserve"><value>Computerschutz einschalten</value></data>
-  <data name="Rp_Continue" xml:space="preserve"><value>Ohne fortfahren</value></data>
+  <data name="Rp_Continue" xml:space="preserve"><value>Trotzdem weitermachen</value></data>
   <data name="Rp_FailedTitle" xml:space="preserve"><value>Kein Wiederherstellungspunkt</value></data>
   <data name="Rp_FailedText" xml:space="preserve"><value>Windows hat diesmal keinen Wiederherstellungspunkt erstellt, obwohl der Computerschutz an ist. Die eigene Sicherung von Tunero stellt trotzdem jeden geänderten Wert wieder her. Ohne Wiederherstellungspunkt fortfahren?</value></data>
   <data name="UndoAll_Title" xml:space="preserve"><value>Alle Änderungen rückgängig machen?</value></data>
@@ -1992,7 +1992,7 @@ Es wird nichts geändert. Tunero muss offen bleiben, und eine Aufnahme braucht A
     <value>Startet einen Skript-Host (PowerShell, cmd, mshta oder ähnlich). Das Programm selbst ist von Microsoft signiert, aber die Befehlszeile bestimmt, was ausgeführt wird: Schadsoftware startet oft so, manche seriösen Tools auch. Prüfe den Befehl: Wenn du nicht weißt, was er startet, suche online danach, bevor du den Eintrag behältst.</value>
   </data>
   <data name="Result_NoRestorePoint" xml:space="preserve">
-    <value>Es ließ sich kein Wiederherstellungspunkt erstellen, deshalb wurde nichts geändert. Versuche es gleich noch einmal oder wähle „Ohne fortfahren“ (die Sicherung der Originalwerte wird in jedem Fall angelegt).</value>
+    <value>Es ließ sich kein Wiederherstellungspunkt erstellen, deshalb wurde nichts geändert. Versuche es gleich noch einmal oder wähle „Trotzdem weitermachen“ (die Sicherung der Originalwerte wird in jedem Fall angelegt).</value>
   </data>
   <data name="Storage_RecycleOtherAccount" xml:space="preserve">
     <value>Tunero läuft unter einem anderen Konto ({0}). Dateien und Ordner landen im Papierkorb dieses Kontos, den du von deinem eigenen Konto aus eventuell nicht öffnen kannst. Behandle das wie ein endgültiges Löschen.</value>
@@ -2215,11 +2215,11 @@ Nein: Version {0} versucht es noch einmal.</value></data>
   <data name="Change_Busy" xml:space="preserve"><value>Warte, bis die laufende Änderung oder der Scan fertig ist.</value></data>
   <data name="Change_OtherInstance" xml:space="preserve"><value>Ein anderes Tunero-Fenster oder ein Lauf in der Befehlszeile ändert gerade diesen PC. Versuche es erneut, sobald es fertig ist.</value></data>
   <data name="Close_WhileBusy" xml:space="preserve"><value>Eine Änderung läuft. Schließe Tunero, wenn sie fertig ist, damit sie nicht mittendrin abbricht.</value></data>
-  <data name="Result_Error" xml:space="preserve"><value>Hat nicht funktioniert: {0}</value></data>
+  <data name="Result_Error" xml:space="preserve"><value>Das hat nicht geklappt: {0}</value></data>
   <data name="Page_LoadFailed" xml:space="preserve"><value>{0} ließ sich nicht lesen. Öffne die Seite erneut, um es noch einmal zu versuchen. Grund: {1}</value></data>
   <data name="Result_UndoIncomplete" xml:space="preserve"><value>Nur teilweise rückgängig gemacht: {0}. Nicht wiederhergestellt: {1}. Der Rest bleibt auf der Seite „Änderungen“.</value></data>
   <data name="Result_UndoAllIncomplete" xml:space="preserve"><value>Rückgängig gemacht: {0}. Nicht vollständig rückgängig gemacht: {1}. Sie bleiben auf der Seite „Änderungen“; mit „Rückgängig“ dort versuchst du es erneut.</value></data>
-  <data name="Result_FailedPartly" xml:space="preserve"><value>Nicht angewendet: {0}. Ein Teil ließ sich nicht zurücksetzen und ist noch geändert, deshalb steht er auf der Seite „Änderungen“. Nutze dort „Rückgängig“. Grund: {1}</value></data>
+  <data name="Result_FailedPartly" xml:space="preserve"><value>{0} hat nicht geklappt, und ein Teil davon ließ sich nicht zurücksetzen. Er steht auf der Seite „Änderungen“: Wähle dort „Rückgängig“. Grund: {1}</value></data>
   <data name="Quick_ExplorerTitle" xml:space="preserve"><value>Datei-Explorer neu starten?</value></data>
   <data name="Quick_ExplorerText" xml:space="preserve"><value>Taskleiste, Startmenü und geöffnete Explorer-Fenster schließen sich kurz und öffnen sich wieder. Laufende Kopier- und Verschiebevorgänge im Explorer brechen ab. Andere an diesem PC angemeldete Benutzer sind nicht betroffen.</value></data>
   <data name="Bench_Low" xml:space="preserve"><value>1-%-Low {0} FPS</value></data>
@@ -2509,7 +2509,6 @@ Andere Versionen: {1}</value></data>
   <data name="Transfer_SkippedPolicy" xml:space="preserve"><value>Per Richtlinie gesetzt und unverändert gelassen: {0}.</value></data>
   <data name="Transfer_Title" xml:space="preserve"><value>Änderungen importieren</value></data>
   <data name="Transfer_Intro" xml:space="preserve"><value>Wendet die Änderungen aus der Datei an, die zu diesem PC passen und noch nicht angewendet sind. Tunero sichert jede vorher, und du kannst sie auf dieser Seite rückgängig machen.</value></data>
-  <data name="Transfer_LaterOneByOne" xml:space="preserve"><value>Danach folgen Änderungen, die eine eigene Bestätigung brauchen: {0}.</value></data>
   <data name="Import_Title" xml:space="preserve"><value>Import: Was soll übernommen werden?</value></data>
   <data name="Import_Intro" xml:space="preserve"><value>Das würde die Datei auf diesem PC ändern. Entferne den Haken bei allem, was du nicht willst. Der nächste Schritt zeigt jeden Wert, bevor sich etwas ändert.</value></data>
   <data name="Import_IntroFrom" xml:space="preserve"><value>Das würde die Datei vom {0} auf diesem PC ändern. Entferne den Haken bei allem, was du nicht willst. Der nächste Schritt zeigt jeden Wert, bevor sich etwas ändert.</value></data>
@@ -2592,7 +2591,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Tweak_CannotReadTip" xml:space="preserve"><value>Tunero konnte diese Einstellung auf diesem PC nicht lesen und kann sie deshalb nicht ändern.</value></data>
   <data name="Tweak_NotApplicableTip" xml:space="preserve"><value>Diese Einstellung gilt nicht für diesen PC, deshalb ändert Tunero sie nicht.</value></data>
   <data name="Tweak_LockedUndoTip" xml:space="preserve"><value>Tunero hat diese Einstellung schon einmal geändert: „Rückgängig“ stellt den Wert von davor wieder her.</value></data>
-  <data name="Confirm_Blocked" xml:space="preserve"><value>Noch nicht möglich: siehe den Hinweis oben. Es wurde nichts geändert.</value></data>
+  <data name="Confirm_Blocked" xml:space="preserve"><value>Das geht noch nicht. Warum, steht oben.</value></data>
   <data name="Confirm_NothingToChange" xml:space="preserve"><value>Alle Werte sind schon so gesetzt, wie diese Änderung sie setzen würde. Es ist nichts zu tun.</value></data>
   <data name="Confirm_RestorePointFirst" xml:space="preserve"><value>Ist der Computerschutz an, erstellt Tunero vor der ersten Änderung der Sitzung einen Wiederherstellungspunkt. Das kann eine Minute dauern.</value></data>
   <data name="Confirm_RestorePointLimit" xml:space="preserve"><value>Dafür hebt Tunero das Windows-Limit von einem Wiederherstellungspunkt pro Tag auf; das erscheint auf der Seite „Änderungen“ als eigene Änderung.</value></data>
@@ -2733,7 +2732,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Tweaks_PickedDefaultIntro" xml:space="preserve"><value>Schreibt für die ausgewählten Einstellungen die Werte, mit denen Windows ausgeliefert wird. Tunero sichert vorher die aktuellen Werte, und jede Änderung lässt sich auf der Seite „Änderungen“ rückgängig machen.</value></data>
   <data name="Tweaks_PickedTurnOnTip" xml:space="preserve"><value>Eine Bestätigung zeigt jede Änderung, bevor etwas angewendet wird.</value></data>
   <data name="Tweaks_PickedTurnOnTitle" xml:space="preserve"><value>Ausgewählte Tweaks anwenden</value></data>
-  <data name="Tweaks_PickedTurnOnIntro" xml:space="preserve"><value>Die ausgewählten Tweaks, die noch nicht angewendet sind. Jeder lässt sich auf der Seite „Änderungen“ rückgängig machen.</value></data>
+  <data name="Tweaks_PickedTurnOnIntro" xml:space="preserve"><value>Die ausgewählten Tweaks, die noch nicht angewendet sind.</value></data>
   <data name="Tweaks_PickedUndoTitle" xml:space="preserve"><value>Ausgewählte Änderungen rückgängig machen</value></data>
   <data name="Tweaks_PickAll" xml:space="preserve"><value>Alle angezeigten auswählen</value></data>
   <data name="Tweaks_PickAllTip" xml:space="preserve"><value>Wählt alle Tweaks in der Liste aus, auch in zugeklappten Gruppen (Strg+A). Ausgenommen ist, wovon dein Profil abrät, und von Alternativen wie den Energiesparplänen wird nur eine genommen.</value></data>
@@ -3090,7 +3089,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Device_AffinityRowPlain" xml:space="preserve"><value>Interrupt-Affinität: {0}</value></data>
   <data name="Result_BatchApplied" xml:space="preserve"><value>Angewendet: {0}.</value></data>
   <data name="Result_BatchNotNeeded" xml:space="preserve"><value>Nicht nötig oder hier nicht möglich: {0}.</value></data>
-  <data name="Result_BatchFailedNames" xml:space="preserve"><value>Fehlgeschlagen: {0}. Den Grund nennt das Protokoll unter Einstellungen &gt; Diagnose.</value></data>
+  <data name="Result_BatchFailedNames" xml:space="preserve"><value>Nicht erledigt: {0}. Diese Einstellungen sind wie vorher. Den Grund nennt das Protokoll unter Einstellungen &gt; Diagnose.</value></data>
   <data name="Done_Title" xml:space="preserve"><value>Fertig: {0} Änderungen angewendet</value></data>
   <data name="Done_TitleOne" xml:space="preserve"><value>Fertig: 1 Änderung angewendet</value></data>
   <data name="Done_TitleNone" xml:space="preserve"><value>Es wurde keine Änderung angewendet</value></data>
@@ -3161,7 +3160,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Hint_TakesMinutesServicingSentence" xml:space="preserve"><value>Das kann mehrere Minuten dauern, bei laufenden Windows-Updates auch länger.</value></data>
   <data name="Hint_TakesMinutesSentence" xml:space="preserve"><value>Das kann mehrere Minuten dauern.</value></data>
   <data name="Hint_TakesHalfHour" xml:space="preserve"><value>Kann eine halbe Stunde oder länger dauern</value></data>
-  <data name="Badge_TipMinutes" xml:space="preserve"><value>Das Ein- oder Ausschalten kann mehrere Minuten dauern, bei laufenden Windows-Updates auch länger. Das Banner oben zeigt, dass es noch läuft.</value></data>
+  <data name="Badge_TipMinutes" xml:space="preserve"><value>Das Ein- oder Ausschalten kann mehrere Minuten dauern, bei laufenden Windows-Updates auch länger. Die Leiste unten im Fenster zeigt, dass es noch läuft.</value></data>
   <data name="Result_BatchStopped" xml:space="preserve"><value>Gestoppt. {0} angewendet, {1} fehlgeschlagen, {2} übersprungen, {3} nicht begonnen.</value></data>
   <data name="Setup_Title" xml:space="preserve"><value>Tunero einrichten</value></data>
   <data name="Setup_ProgramFiles" xml:space="preserve"><value>Im Ordner „Programme“ installieren</value></data>
@@ -4005,4 +4004,85 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Value_HintRange" xml:space="preserve"><value>Möglich: {0}.</value></data>
   <data name="Value_Less" xml:space="preserve"><value>Weniger</value></data>
   <data name="Value_More" xml:space="preserve"><value>Mehr</value></data>
+  <data name="Sheet_Looks" xml:space="preserve"><value>Das sieht danach anders aus: {0}.</value></data>
+  <data name="Sheet_LookTaskbar" xml:space="preserve"><value>Taskleiste</value></data>
+  <data name="Sheet_LookStart" xml:space="preserve"><value>Startmenü</value></data>
+  <data name="Sheet_LookContextMenu" xml:space="preserve"><value>Rechtsklick-Menü</value></data>
+  <data name="Sheet_LookExplorer" xml:space="preserve"><value>Datei-Explorer</value></data>
+  <data name="Sheet_LookDesktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="Sheet_LookWindows" xml:space="preserve"><value>Fenster und Menüs</value></data>
+  <data name="Sheet_Ticked" xml:space="preserve"><value>{0} von {1} angehakt</value></data>
+  <data name="Sheet_All" xml:space="preserve"><value>Alle</value></data>
+  <data name="Sheet_Go" xml:space="preserve"><value>{0} Einstellungen ändern</value></data>
+  <data name="Sheet_GoOne" xml:space="preserve"><value>1 Einstellung ändern</value></data>
+  <data name="Sheet_GoNone" xml:space="preserve"><value>Nichts angehakt</value></data>
+  <data name="Sheet_GoUndo" xml:space="preserve"><value>{0} Änderungen rückgängig machen</value></data>
+  <data name="Sheet_GoUndoOne" xml:space="preserve"><value>1 Änderung rückgängig machen</value></data>
+  <data name="Sheet_Together" xml:space="preserve"><value>Werden zusammen angewendet</value></data>
+  <data name="Sheet_OnlyTicked" xml:space="preserve"><value>Nur mit deinem Haken</value></data>
+  <data name="Sheet_CanUndo" xml:space="preserve"><value>Du kannst jede dieser Änderungen rückgängig machen, hier oder später unter „Änderungen“.</value></data>
+  <data name="Sheet_ShowValues" xml:space="preserve"><value>Genaue Werte zeigen</value></data>
+  <data name="Sheet_HideValues" xml:space="preserve"><value>Genaue Werte ausblenden</value></data>
+  <data name="Sheet_ValueNow" xml:space="preserve"><value>Jetzt: {0}</value></data>
+  <data name="Sheet_ValueNew" xml:space="preserve"><value>Neu: {0}</value></data>
+  <data name="Sheet_ValueSet" xml:space="preserve"><value>Von Tunero gesetzt: {0}</value></data>
+  <data name="Sheet_ValueBack" xml:space="preserve"><value>Original: {0}</value></data>
+  <data name="Sheet_UndoOne" xml:space="preserve"><value>Diese Einstellung geht auf den Stand zurück, den sie vor der Änderung durch Tunero hatte.</value></data>
+  <data name="Sheet_UndoMany" xml:space="preserve"><value>Diese Einstellungen gehen auf den Stand zurück, den sie vor der Änderung durch Tunero hatten.</value></data>
+  <data name="Sheet_UndoNotice" xml:space="preserve"><value>Geändert am {0}</value></data>
+  <data name="Sheet_AppsGone" xml:space="preserve"><value>Apps, die du entfernt hast, kommen dadurch nicht zurück: {0}. Die Seite „Apps“ zeigt sie unter „Entfernte Apps“, mit einem Link zum Microsoft Store, wenn es sie dort gibt.</value></data>
+  <data name="Sheet_MarkWaiting" xml:space="preserve"><value>Wartet</value></data>
+  <data name="Sheet_MarkRunning" xml:space="preserve"><value>Wird geändert</value></data>
+  <data name="Sheet_MarkDone" xml:space="preserve"><value>Erledigt</value></data>
+  <data name="Sheet_MarkSkipped" xml:space="preserve"><value>Nicht geändert</value></data>
+  <data name="Sheet_MarkFailed" xml:space="preserve"><value>Hat nicht geklappt</value></data>
+  <data name="Sheet_MarkUndone" xml:space="preserve"><value>Rückgängig gemacht</value></data>
+  <data name="Sheet_RowNoEffect" xml:space="preserve"><value>Der Wert ist gesetzt, aber Windows benutzt ihn nicht.</value></data>
+  <data name="Sheet_RowAlready" xml:space="preserve"><value>War schon so eingestellt.</value></data>
+  <data name="Sheet_RowBlocked" xml:space="preserve"><value>Nicht geändert: {0}</value></data>
+  <data name="Sheet_RowNotStarted" xml:space="preserve"><value>Nicht begonnen, hier wurde also nichts geändert.</value></data>
+  <data name="Sheet_RowFailed" xml:space="preserve"><value>Diese Änderung hat nicht geklappt. Dabei ist alles wie vorher geblieben. Versuch es noch einmal. Klappt es wieder nicht, starte vorher den PC neu.</value></data>
+  <data name="Sheet_RowFailedPartly" xml:space="preserve"><value>Diese Änderung hat nicht geklappt, und ein Teil davon ließ sich nicht zurücksetzen. Er steht unter „Änderungen“: Wähle dort „Rückgängig machen“.</value></data>
+  <data name="Sheet_RowUndoKept" xml:space="preserve"><value>Ein Teil davon wurde seitdem von dir, Windows oder einem anderen Programm geändert und bleibt, wie er ist.</value></data>
+  <data name="Sheet_RowUndoFailed" xml:space="preserve"><value>Nicht alles ging zurück. Der Rest bleibt unter „Änderungen“, und mit „Rückgängig machen“ versuchst du es dort noch einmal.</value></data>
+  <data name="Sheet_DoneImproved" xml:space="preserve"><value>{0} Einstellungen sind verbessert</value></data>
+  <data name="Sheet_DoneImprovedOne" xml:space="preserve"><value>1 Einstellung ist verbessert</value></data>
+  <data name="Sheet_DoneChanged" xml:space="preserve"><value>{0} Einstellungen sind geändert</value></data>
+  <data name="Sheet_DoneChangedOne" xml:space="preserve"><value>Die Einstellung ist geändert</value></data>
+  <data name="Sheet_DoneSome" xml:space="preserve"><value>{0} von {1} Einstellungen sind geändert</value></data>
+  <data name="Sheet_DoneNothing" xml:space="preserve"><value>Es wurde nichts geändert</value></data>
+  <data name="Sheet_DoneFailed" xml:space="preserve"><value>Das hat nicht geklappt</value></data>
+  <data name="Sheet_DoneUndone" xml:space="preserve"><value>{0} Änderungen sind rückgängig gemacht</value></data>
+  <data name="Sheet_DoneUndoneOne" xml:space="preserve"><value>Die Änderung ist rückgängig gemacht</value></data>
+  <data name="Sheet_DoneUndoneSome" xml:space="preserve"><value>{0} von {1} Änderungen sind rückgängig gemacht</value></data>
+  <data name="Sheet_DoneSetup" xml:space="preserve"><value>Das Setup „{0}“ ist an</value></data>
+  <data name="Sheet_Error" xml:space="preserve"><value>Mittendrin ist etwas schiefgegangen. Was bis dahin geändert wurde, steht unter „Änderungen“. Dort kannst du es rückgängig machen und es dann noch einmal versuchen.</value></data>
+  <data name="Sheet_WillNotice" xml:space="preserve"><value>Das bedeutet es für dich:</value></data>
+  <data name="Sheet_WaitRestart" xml:space="preserve"><value>Das wirkt erst nach einem Neustart: {0}</value></data>
+  <data name="Sheet_WaitSignOut" xml:space="preserve"><value>Das wirkt, sobald du dich ab- und wieder anmeldest: {0}</value></data>
+  <data name="Sheet_WaitLater" xml:space="preserve"><value>Das kann warten, bis du den PC ohnehin neu startest.</value></data>
+  <data name="Sheet_Later" xml:space="preserve"><value>Später</value></data>
+  <data name="Sheet_Close" xml:space="preserve"><value>Fertig</value></data>
+  <data name="Sheet_Details" xml:space="preserve"><value>Technische Details</value></data>
+  <data name="Sheet_UndoAll" xml:space="preserve"><value>Alle {0} rückgängig machen</value></data>
+  <data name="Sheet_Background" xml:space="preserve"><value>Du kannst dieses Fenster schließen. Tunero macht weiter, und die Leiste an seinem unteren Rand zeigt, wie weit es ist.</value></data>
+  <data name="Sheet_SetupTitle" xml:space="preserve"><value>Zu „{0}“ wechseln?</value></data>
+  <data name="Sheet_SetupText" xml:space="preserve"><value>Tunero schaltet ein, was zu diesem Setup gehört, und nimmt zurück, was nur zum vorherigen gehörte.</value></data>
+  <data name="Sheet_SetupSkipped" xml:space="preserve"><value>Auf diesem PC ausgelassen: {0}</value></data>
+  <data name="Sheet_SetupIsOn" xml:space="preserve"><value>Alles aus „{0}“ ist schon an. Es gibt nichts zu wechseln.</value></data>
+  <data name="Sheet_Switch" xml:space="preserve"><value>Wechseln</value></data>
+  <data name="Sheet_Switching" xml:space="preserve"><value>Setup wird gewechselt</value></data>
+  <data name="Sheet_TurnsOn" xml:space="preserve"><value>Wird eingeschaltet</value></data>
+  <data name="Sheet_TakesBack" xml:space="preserve"><value>Wird zurückgenommen</value></data>
+  <data name="SignOut_Title" xml:space="preserve"><value>Jetzt abmelden?</value></data>
+  <data name="SignOut_Text" xml:space="preserve"><value>Speichere vorher deine Arbeit: Windows schließt alle Programme, auch Tunero. Melde dich danach wieder an.</value></data>
+  <data name="SignOut_Now" xml:space="preserve"><value>Jetzt abmelden</value></data>
+  <data name="Result_BatchFailedPartly" xml:space="preserve"><value>{0} hat nicht geklappt, und ein Teil davon ließ sich nicht zurücksetzen: Wähle auf der Seite „Änderungen“ „Rückgängig“.</value></data>
+  <data name="Changes_UndoLastOne" xml:space="preserve"><value>Letzte Änderung rückgängig</value></data>
+  <data name="Changes_UndoLast" xml:space="preserve"><value>Letzte {0} Änderungen rückgängig</value></data>
+  <data name="Changes_UndoLastTitle" xml:space="preserve"><value>Letzte Änderungen rückgängig machen</value></data>
+  <data name="Changes_MoreInFull" xml:space="preserve"><value>In der vollständigen Ansicht stehen zu jeder Änderung auch die Erklärung, das Datum und die genauen Werte.</value></data>
+  <data name="Sheet_RowUndone" xml:space="preserve"><value>Rückgängig gemacht.</value></data>
+  <data name="Sheet_FailedFirst" xml:space="preserve"><value>Was nicht geklappt hat, steht zuerst in der Liste. Dort liest du auch, was du tun kannst.</value></data>
+  <data name="Sheet_UndoTitle" xml:space="preserve"><value>Rückgängig machen: {0}</value></data>
 </root>

@@ -26,6 +26,9 @@ public static class WindowsDefaults
 
     public static bool IsDefaultId(string id) => id.StartsWith(Prefix, StringComparison.Ordinal);
 
+    /// <summary>The tweak whose setting the change writes, whichever of the two it is.</summary>
+    public static string TweakIdOf(string id) => IsDefaultId(id) ? id[Prefix.Length..] : id;
+
     /// <summary>Every action of the tweak has a Windows default with a source.</summary>
     public static bool Offers(TweakDefinition t) =>
         !t.Hidden && !IsDefaultId(t.Id) && t.Actions.Count > 0 && t.Actions.All(a => a is RegistryAction { WindowsDefault: not null });

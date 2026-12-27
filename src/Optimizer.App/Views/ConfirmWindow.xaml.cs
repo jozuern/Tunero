@@ -1,15 +1,41 @@
+using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Threading;
 using Optimizer.App.Services;
+using Optimizer.App.ViewModels;
 using Optimizer.Core.Actions;
 using Wpf.Ui.Controls;
 
 namespace Optimizer.App.Views;
 
-/// <summary>Shows every exact change (target, current value, new value) before anything is written.</summary>
+/// <summary>
+/// What is about to change, with every exact value, before anything is written. With a <see cref="ChangeSheet"/> it stays
+/// the same window to the end: the rows get their marks while the changes are made, then the result with its undo.
+/// </summary>
 public partial class ConfirmWindow : FluentWindow
 {
+    /// <summary>Work that ends sooner goes from the question straight to the result: a progress bar for a tenth of a second only flickers.</summary>
+    internal static readonly TimeSpan ShowProgressAfter = TimeSpan.FromMilliseconds(400);
+
+    /// <summary>The width of the full view's list: the value columns stand beside the titles of the rows.</summary>
+    private const double WideWidth = 920;
+
     private readonly bool _needsAck;
     private readonly bool _canApply;
+    private readonly ChangeSheet? _sheet;
+
+    /// <summary>What the window shows, for the developer switches.</summary>
+    internal ChangeSheet? Sheet => _sheet;
+    private readonly bool _isUndo;
+    private readonly ScrollViewer ContentScroll;
+    private DispatcherTimer? _progress;
+    private TaskCompletionSource<ConfirmResult?>? _answer;
+    private IntPtr _ownerOff;
 
     /// <summary>
     /// One line of the table; <see cref="Unchanged"/> when the value already is what the change writes (After then says
@@ -18,16 +44,25 @@ public partial class ConfirmWindow : FluentWindow
     /// </summary>
     /// <param name="Kept">A setting the change takes along: After is its value, in the same type as Before, and not the words "Already set".</param>
     /// <param name="InWords">The target has a name (<see cref="ChangeLine.Label"/>) and is no path: the row uses the font of the texts.</param>
-    private sealed record Row(string Target, string Before, string After, bool Unchanged, bool InWords, bool ListOnly = false, bool Kept = false)
+    internal sealed record Row(string Target, string Before, string After, bool Unchanged, bool InWords, bool ListOnly = false, bool Kept = false)
     {
         public bool SaysAlreadySet => Unchanged && !Kept;
         public int AfterColumn => ListOnly ? 1 : 2;
         public int AfterSpan => ListOnly ? 2 : 1;
+
+        /// <summary>"Now: " and "New: " in front of the values, for a list where a heading over the columns would be far away.</summary>
+        public string BeforeLabel { get; init; } = "";
+        public string AfterLabel { get; init; } = "";
     }
 
     public ConfirmWindow(ConfirmRequest request)
     {
         InitializeComponent();
+        (_sheet, _isUndo) = (request.Sheet, request.IsUndo);
+        DataContext = _sheet;
+        if (_sheet is { IsBatch: true, ShowsValues: true }) Width = WideWidth;
+        ContentList.ApplyTemplate();
+        ContentScroll = (ScrollViewer)ContentList.Template.FindName("Scroll", ContentList);
         Services.TextScale.ApplyTo(this, Root);
         Loaded += (_, _) => DialogFit.ToWorkArea(this);
         Loaded += (_, _) => IconButtonNames.Apply(this);
@@ -87,8 +122,9 @@ public partial class ConfirmWindow : FluentWindow
         // screen reader reads the dialog from there and Tab order stays the reading order.
         ApplyButton.IsDefault = warnings.Count == 0 && blocks.Count == 0;
         // The simple view (the default for new users): the registry table is one click away, not the first thing
-        // read when deciding whether a change is safe. An undo and a change with nothing to apply keep it open.
-        if (!request.IsUndo && !nothingToDo && !ShowsValues()) ShowChanges(false, request.Changes.Count);
+        // read when deciding whether a change is safe, nor whether to undo it. A change with nothing to apply and a list
+        // somebody opened to read it keep it open.
+        if (!request.ViewOnly && !nothingToDo && !(_sheet?.ShowsValues ?? (request.IsUndo || ShowsValues()))) ShowChanges(false, request.Changes.Count);
         if (request.ViewOnly)
         {
             // What Tunero wrote and what it keeps to write back: the Changes page's way to read a change without Undo.
@@ -98,48 +134,16 @@ public partial class ConfirmWindow : FluentWindow
             CancelButton.IsDefault = true;
             FooterText.Text = request.Footer ?? "";
         }
-        if (request.Choices is { } choices) ShowChoices(choices);
-        else Loaded += (_, _) => StartButton.Focus();
+        if (_sheet is not null) AttachSheet(_sheet, request);
+        Loaded += (_, _) => FocusStart();
     }
-
-    /// <summary>A change to decide about and its values, as the table shows them.</summary>
-    private sealed record ChoiceRow(ViewModels.ResetRow Choice, IReadOnlyList<Row> Values)
-    {
-        // What screen readers announce for this item in a list.
-        public override string ToString() => Choice.Title;
-    }
-
-    /// <summary>
-    /// The check boxes in place of the names and the table. Nothing is decided by Enter alone: the focus starts on the first
-    /// check box, and the button says what the ticks come to.
-    /// </summary>
-    private void ShowChoices(ViewModels.ResetChecklist choices)
-    {
-        ChoicesPanel.DataContext = choices;
-        ChoicesPanel.Visibility = Visibility.Visible;
-        ChoiceList.ItemsSource = choices.Rows.Select(r => new ChoiceRow(r, RowsOf(r.Values))).ToList();
-        ChangesHeader.Visibility = ChangesSeparator.Visibility = ColumnHeader.Visibility = Visibility.Collapsed;
-        ShowChangesButton.Content = Loc.Instance.Format("Confirm_ShowChanges", choices.Rows.Sum(r => r.Values.Count));
-        ShowChoiceValues(ShowsValues());
-        ApplyButton.IsDefault = false;
-        ApplyButton.SetBinding(ContentProperty, new System.Windows.Data.Binding(nameof(choices.Primary)) { Source = choices, Mode = System.Windows.Data.BindingMode.OneWay });
-        Loaded += (_, _) => FocusFirstChoice();
-    }
-
-    private void ShowChoiceValues(bool shown)
-    {
-        ChoiceList.Tag = ChoiceHeader.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
-        ShowChangesButton.Visibility = shown ? Visibility.Collapsed : Visibility.Visible;
-    }
-
-    private void FocusFirstChoice() => ChoicesPanel.MoveFocus(new System.Windows.Input.TraversalRequest(System.Windows.Input.FocusNavigationDirection.First));
 
     /// <summary>
     /// The lines of the table. A value that already is what the change writes says so instead of repeating the number, and goes
     /// below the real changes: "0" under Now and New read like a change. A setting the change takes along shows its value on
     /// both sides: that it stays is what the line is for.
     /// </summary>
-    private static List<Row> RowsOf(IEnumerable<ChangeLine> changes) => changes
+    internal static List<Row> RowsOf(IEnumerable<ChangeLine> changes) => changes
         .Select(c => c.Kept
             ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), true, InWords(c), Kept: true)
             : IsUnchanged(c)
@@ -198,11 +202,9 @@ public partial class ConfirmWindow : FluentWindow
 
     private void AntiCheat_Changed(object sender, RoutedEventArgs e) => ApplyButton.IsEnabled = _canApply && (!_needsAck || Acknowledged);
 
-    private void Apply_Click(object sender, RoutedEventArgs e) => DialogResult = true;
-
     /// <summary>The exact values are open in the full view and one click away in the simple one.</summary>
     private static bool ShowsValues() =>
-        (Application.Current?.MainWindow?.DataContext as ViewModels.MainViewModel)?.FullView ?? true;
+        (Application.Current?.MainWindow?.DataContext as MainViewModel)?.FullView ?? true;
 
     private void ShowChanges(bool shown, int count)
     {
@@ -218,18 +220,32 @@ public partial class ConfirmWindow : FluentWindow
 
     private void ShowChanges_Click(object sender, RoutedEventArgs e)
     {
-        if (ChoicesPanel.IsVisible)
-        {
-            ShowChoiceValues(true);
-            DialogFit.ToWorkArea(this);
-            FocusFirstChoice();
-            return;
-        }
         ShowChanges(true, 0);
         // The window grew downward with the table: back up from under the taskbar.
         DialogFit.ToWorkArea(this);
-        ContentScroll.ScrollToVerticalOffset(ChangesHeader.TranslatePoint(new Point(0, 0), ContentPanel).Y);
+        ContentScroll.ScrollToVerticalOffset(ChangesHeader.TranslatePoint(new Point(0, 0), ContentItem).Y);
         // The link had the focus and is gone: on to the values where they scroll, else to the button the dialog opened with.
         if (!ContentScroll.Focusable || !ContentScroll.Focus()) StartButton.Focus();
     }
+}
+
+/// <summary>
+/// The value lines of a row of the list, in the order of the table of a single change. Built for the rows in view only,
+/// with what each side is in words: a list can have changes to make beside changes to undo.
+/// </summary>
+internal sealed class SheetValues : IValueConverter
+{
+    public static readonly SheetValues Instance = new();
+
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is not SheetRow row) return null;
+        var (before, after) = row.TakesBack ? ("Sheet_ValueSet", "Sheet_ValueBack") : ("Sheet_ValueNow", "Sheet_ValueNew");
+        return ConfirmWindow.RowsOf(row.Values).Select(v => v.Before.Length == 0 ? v with { AfterLabel = Label(after) }
+            : v with { BeforeLabel = Label(before), AfterLabel = v.SaysAlreadySet ? "" : Label(after) }).ToList();
+
+        static string Label(string key) => Loc.Instance.Format(key, "");
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }

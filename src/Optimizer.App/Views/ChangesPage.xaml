@@ -23,9 +23,28 @@
                 </ui:CardControl.Icon>
                 <ui:CardControl.Header>
                     <StackPanel>
-                        <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Title}" TextWrapping="Wrap" />
-                        <ui:TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" Text="{Binding MetaText}" />
-                        <ui:TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" Text="{Binding NoticeText}" Visibility="{Binding NoticeText, Converter={StaticResource NullToVisibility}}" />
+                        <!-- The simple view: one line in everyday words, and a second one only for a change that is not simply made -->
+                        <ui:TextBlock TextWrapping="Wrap">
+                            <ui:TextBlock.Style>
+                                <Style TargetType="ui:TextBlock">
+                                    <Setter Property="FontTypography" Value="BodyStrong" />
+                                    <Setter Property="Text" Value="{Binding Title}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding DataContext.FullView, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="False">
+                                            <Setter Property="FontTypography" Value="Body" />
+                                            <Setter Property="Text" Value="{Binding PlainTitle}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:TextBlock.Style>
+                        </ui:TextBlock>
+                        <StackPanel Visibility="{Binding DataContext.FullView, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}">
+                            <ui:TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" Text="{Binding MetaText}" />
+                            <ui:TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" Text="{Binding NoticeText}" Visibility="{Binding NoticeText, Converter={StaticResource NullToVisibility}}" />
+                        </StackPanel>
+                        <StackPanel Visibility="{Binding DataContext.FullView, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBoolToVisibility}}">
+                            <ui:TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" Text="{Binding PlainNote}" Visibility="{Binding PlainNote, Converter={StaticResource NullToVisibility}}" />
+                        </StackPanel>
                         <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource SystemFillColorCautionBrush}" Text="{Binding ResetText}" TextWrapping="Wrap"
                                       Margin="0,4,0,0" Visibility="{Binding ResetText, Converter={StaticResource NullToVisibility}}" />
                     </StackPanel>
@@ -82,7 +101,7 @@
                                 </Style.Triggers>
                             </Style>
                         </StackPanel.Style>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Visibility="{Binding DataContext.FullView, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}">
                             <ui:Button Content="{l:Tr Common_Details}" Margin="0,0,8,0" AutomationProperties.Name="{Binding DetailsLabel}" AutomationProperties.AutomationId="Details"
                                        Visibility="{Binding HasDetails, Converter={StaticResource BoolToVisibility}}"
                                        Command="{Binding DataContext.Changes.ShowDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
@@ -90,12 +109,16 @@
                             <ui:Button Content="{l:Tr Changes_Values}" AutomationProperties.Name="{Binding ValuesLabel}" AutomationProperties.AutomationId="Values"
                                        Command="{Binding DataContext.ShowRecordValuesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                         </StackPanel>
-                        <ui:Button Content="{l:Tr Tweak_Undo}" Icon="{ui:SymbolIcon ArrowUndo20}" HorizontalAlignment="Right" IsEnabled="{Binding CanUndo}" AutomationProperties.Name="{Binding UndoLabel}"
+                        <ui:Button Content="{l:Tr Tweak_Undo}" Icon="{ui:SymbolIcon ArrowUndo20}" HorizontalAlignment="Right" IsEnabled="{Binding CanUndo}"
                                    AutomationProperties.AutomationId="Undo" Command="{Binding DataContext.UndoRecordCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding TweakId}">
                             <ui:Button.Style>
                                 <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
                                     <Setter Property="Margin" Value="8,0,0,0" />
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding UndoLabel}" />
                                     <Style.Triggers>
+                                        <DataTrigger Binding="{Binding DataContext.FullView, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="False">
+                                            <Setter Property="AutomationProperties.Name" Value="{Binding PlainUndoLabel}" />
+                                        </DataTrigger>
                                         <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthBelow}, ConverterParameter=760}" Value="True">
                                             <Setter Property="Margin" Value="0,8,0,0" />
                                         </DataTrigger>
@@ -253,7 +276,7 @@
                         <StackPanel>
                             <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Changes_OwnBackup}" />
                             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Changes_BackupsText}" Margin="0,4,0,0" />
-                            <TextBlock Style="{StaticResource Mono}" Text="{Binding BackupFolder}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                            <TextBlock Style="{StaticResource Mono}" Text="{Binding BackupFolder}" Margin="0,4,0,0" TextWrapping="Wrap" Visibility="{Binding FullView, Converter={StaticResource BoolToVisibility}}" />
                         </StackPanel>
                     </ui:CardControl.Header>
                     <ui:Button Content="{l:Tr Settings_OpenFolder}" Icon="{ui:SymbolIcon FolderOpen20}" AutomationProperties.Name="{l:Tr Changes_BackupsOpenName}"
@@ -362,8 +385,24 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <v:PageHeader Grid.Row="0" Title="{l:Tr Changes_Title}" Intro="{l:Tr Changes_Hint}" IntroMore="{l:Tr Changes_HintMore}">
-            <ui:Button Content="{l:Tr Changes_UndoAll}" Icon="{ui:SymbolIcon ArrowUndo20}" Command="{Binding UndoAllCommand}"
-                       Visibility="{Binding Changes.CanUndoAll, Converter={StaticResource BoolToVisibility}}" />
+            <!-- The way back from what was done last, without looking for it in the list -->
+            <!-- One above the other they are as wide as each other -->
+            <StackPanel Margin="-8,0,0,0">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Orientation" Value="Horizontal" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthBelow}, ConverterParameter=760}" Value="True">
+                                <Setter Property="Orientation" Value="Vertical" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <ui:Button x:Name="UndoLast" Content="{Binding Changes.UndoLastText}" Icon="{ui:SymbolIcon ArrowUndo20}" Command="{Binding Changes.UndoLastCommand}" HorizontalAlignment="Stretch" Margin="8,0,0,4"
+                           Visibility="{Binding Changes.UndoLastText, Converter={StaticResource NullToVisibility}}" />
+                <ui:Button Content="{l:Tr Changes_UndoAll}" Icon="{ui:SymbolIcon ArrowUndo20}" Command="{Binding UndoAllCommand}" HorizontalAlignment="Stretch" Margin="8,0,0,4"
+                           Visibility="{Binding Changes.CanUndoAll, Converter={StaticResource BoolToVisibility}}" />
+            </StackPanel>
         </v:PageHeader>
         <TabControl Grid.Row="1" Style="{StaticResource SelectorTabs}" SelectedIndex="{Binding ChangesTab}">
             <TabItem Header="{l:Tr Changes_TabActive}">
@@ -396,7 +435,7 @@
                                     <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Culprit_Hint}" Margin="0,4,0,0" />
                                     <WrapPanel Margin="0,12,0,0">
                                         <ComboBox ItemsSource="{Binding Changes.Symptoms}" SelectedItem="{Binding Changes.Problem}" DisplayMemberPath="Text" AutomationProperties.Name="{l:Tr Culprit_PickName}"
-                                                  MinWidth="320" Margin="0,0,8,4" />
+                                                  MinWidth="280" Margin="0,0,8,4" />
                                         <ui:Button Content="{l:Tr Culprit_Start}" Icon="{ui:SymbolIcon Search20}" Command="{Binding Changes.StartSearchCommand}" Margin="0,0,0,4" VerticalAlignment="Stretch" />
                                     </WrapPanel>
                                     <ui:TextBlock FontTypography="Body" Text="{Binding Changes.MatchText}" TextWrapping="Wrap" Margin="0,4,0,0"
@@ -409,6 +448,12 @@
                         <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr Changes_Empty}" Visibility="{Binding Changes.IsEmpty, Converter={StaticResource BoolToVisibility}}" />
                         <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr List_NoMatch}" Margin="0,8,0,0" Visibility="{Binding Changes.NoMatch, Converter={StaticResource BoolToVisibility}}" />
                         <v:ItemList x:Name="ActiveList" ItemsSource="{Binding Changes.Rows}" />
+                        <Border Visibility="{Binding Changes.CanUndoAll, Converter={StaticResource BoolToVisibility}}">
+                            <WrapPanel Margin="0,4,0,0" Visibility="{Binding FullView, Converter={StaticResource InverseBoolToVisibility}}">
+                                <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Changes_MoreInFull}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <ui:HyperlinkButton Content="{l:Tr View_ShowFull}" Command="{Binding ShowFullViewCommand}" Padding="4,2" />
+                            </WrapPanel>
+                        </Border>
                         <ContentControl Content="{Binding}" ContentTemplate="{StaticResource SafetyCards}" Focusable="False" />
                     </StackPanel>
                 </ScrollViewer>

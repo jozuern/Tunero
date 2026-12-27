@@ -94,7 +94,7 @@ public partial class App
         if (args.Value("--work-demo") == "slow")
             vm.Runner.Work.Begin(Loc.Instance["Work_Sfc"], new CancellationTokenSource(), duration: Durations.Servicing).Report(42, null);
         else if (args.Has("--work-demo") && vm.Tweaks.FirstOrDefault() is { } demo)
-            vm.Runner.Work.Begin(Loc.Instance["Work_Apply"], new CancellationTokenSource()).Step(2, 12, vm.Runner.Title(demo.Tweak));
+            vm.Runner.Work.Begin(Loc.Instance["Work_Apply"], new CancellationTokenSource()).Step(2, 12, vm.Runner.ShownTitle(demo.Tweak));
         // Developer aid: the Storage page with a folder analyzed (read only), on the tab --storage-tab names (0 to 4).
         if (args.Value("--storage-scan") is { } storageFolder)
         {
@@ -272,27 +272,35 @@ public partial class App
         // Developer aid: render the confirmation dialog of a tweak, or of several as one batch, without applying anything.
         var confirmed = (args.Value("--confirm") ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
             .Select(c => services.Catalog.Get(c) ?? FeatureTweak(c) ?? DefaultChange(services, c)).OfType<Optimizer.Core.Tweaks.TweakDefinition>().ToList();
-        if (confirmed is [var ct, ..] && args.Value("--confirm-shot") is { } confirmShot)
+        if (confirmed.Count > 0 && args.Value("--confirm-shot") is { } confirmShot)
         {
-            var request = confirmed.Count > 1
-                ? await vm.Runner.BatchRequestAsync(confirmed, Loc.Instance["Tweaks_PickedTurnOnTitle"], Loc.Instance["Tweaks_PickedTurnOnIntro"])
-                : ChangeRunner.ConfirmRequestFor(ct, services.Engine.Detect(ct, vm.Facts), vm.ExpertMode,
-                    vm.Runner.Title(ct), vm.Runner.Summary(ct), services.Engine.Preview(ct));
-            var dlg = new ConfirmWindow(request) { Owner = window };
+            var dlg = new ConfirmWindow(await SheetRequestAsync("question", confirmed, vm)) { Owner = window };
             KeepOffScreen(dlg);
             dlg.Show();
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
             await Task.Delay(400);
             SaveScreenshot(dlg, confirmShot);
-            // Technical details off: once more after "Show the exact values" was selected.
-            if (dlg.ShowChangesButton.IsVisible)
-            {
-                dlg.ShowChangesButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
-                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
-                SaveScreenshot(dlg, System.IO.Path.ChangeExtension(confirmShot, null) + "-values.png");
-            }
+            // The simple view: once more with the exact values.
+            if (await ShowValuesAsync(dlg)) SaveScreenshot(dlg, System.IO.Path.ChangeExtension(confirmShot, null) + "-values.png");
             if (args.Value("--tab-order") is { } confirmTabs) WriteTabOrder(dlg, System.IO.Path.ChangeExtension(confirmTabs, null) + "-confirm.txt");
             dlg.Close();
+            // The same window further on, or the way back: with results made up for it, nothing is applied.
+            foreach (var state in SheetStates.Intersect((args.Value("--confirm-as") ?? "").Split(',', StringSplitOptions.TrimEntries)))
+            {
+                var file = System.IO.Path.ChangeExtension(confirmShot, null) + "-" + state;
+                var asked = await SheetRequestAsync(state, confirmed, vm);
+                var later = new ConfirmWindow(asked) { Owner = window };
+                KeepOffScreen(later);
+                later.Show();
+                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                await ShowSheetStateAsync(state, later, asked.Sheet!);
+                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                await Task.Delay(400);
+                SaveScreenshot(later, file + ".png");
+                if (await ShowValuesAsync(later)) SaveScreenshot(later, file + "-values.png");
+                if (args.Value("--tab-order") is { } stateTabs) WriteTabOrder(later, System.IO.Path.ChangeExtension(stateTabs, null) + $"-confirm-{state}.txt");
+                later.Close();
+            }
         }
 
         // Developer aid: with --media-demo review, the review before the install media build (nothing is built).
@@ -355,12 +363,7 @@ public partial class App
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
             await Task.Delay(400);
             SaveScreenshot(dlg, driftShot);
-            if (dlg.ShowChangesButton.IsVisible)
-            {
-                dlg.ShowChangesButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
-                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
-                SaveScreenshot(dlg, System.IO.Path.ChangeExtension(driftShot, null) + "-values.png");
-            }
+            if (await ShowValuesAsync(dlg)) SaveScreenshot(dlg, System.IO.Path.ChangeExtension(driftShot, null) + "-values.png");
             if (args.Value("--tab-order") is { } driftTabs) WriteTabOrder(dlg, System.IO.Path.ChangeExtension(driftTabs, null) + "-list.txt");
             dlg.Close();
         }

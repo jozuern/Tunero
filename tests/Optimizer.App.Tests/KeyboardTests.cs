@@ -514,11 +514,50 @@ public sealed class KeyboardTests(RealWindow real)
         public override string Key { get; }
     }
 
-    // ---- the banner over the page ----
+    // ---- the bar about a run, under the page ----
 
-    /// <summary>The banner stands between the place's name and the page: down from it comes the page's first heading, up the name.</summary>
+    /// <summary>It took the page's place at the top, and everything jumped down for each switch that took half a second.</summary>
     [Fact]
-    public void FromTheBannerTheKeysGoToThePageAndToItsPlace() => Open(async (window, fixture) =>
+    public void TheBarAboutARunMovesNothing() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        fixture.Vm.ShowResult("What was done before.");
+        await Settle();
+        var before = Places();
+        Assert.True(before.Count > 10, $"{before.Count} texts in view");
+        using (fixture.Vm.Runner.Work.Begin("A long task", duration: Durations.Minutes))
+        {
+            await Until(() => window.Area.WorkBanner.IsVisible, "the bar");
+            await Settle();
+            var now = Places();
+            Assert.All(before.Where(b => now.ContainsKey(b.Key)), b => Assert.Equal(b.Value, now[b.Key]));
+            var top = Top(window.Area.WorkBanner);
+            // At the bottom edge, under everything else that shows, the last result too.
+            Assert.Equal(window.Body.ActualHeight, top + window.Area.WorkBanner.ActualHeight, 1.0);
+            Assert.True(Top(window.ResultPane) + window.ResultPane.ActualHeight <= top, "the last result lies on the bar");
+            // It keeps its height while its words come and go.
+            var height = window.Area.WorkBanner.ActualHeight;
+            fixture.Vm.Runner.Work.Begin("Another", new CancellationTokenSource()).Step(1, 3, "An item");
+            await Settle();
+            Assert.Equal(height, window.Area.WorkBanner.ActualHeight, 0.5);
+        }
+
+        static bool InScrollBar(DependencyObject? e)
+        {
+            for (; e is not null; e = System.Windows.Media.VisualTreeHelper.GetParent(e))
+                if (e is System.Windows.Controls.Primitives.ScrollBar) return true;
+            return false;
+        }
+
+        double Top(System.Windows.UIElement e) => e.TransformToAncestor(window.Body).Transform(default).Y;
+        // The arrow at the lower end of a scroll bar belongs to the page's edge, which the bar takes its room from.
+        Dictionary<System.Windows.Controls.TextBlock, double> Places() =>
+            Shown<System.Windows.Controls.TextBlock>(window.Body).Where(t => t.ActualHeight > 0 && !InScrollBar(t) && !window.Area.WorkBanner.IsAncestorOf(t) && !window.ResultPane.IsAncestorOf(t)).ToDictionary(t => t, Top);
+    });
+
+    /// <summary>The bar stands under the page: up from it comes the page's last heading, and down there is nothing more.</summary>
+    [Fact]
+    public void FromTheBarTheKeysGoBackToThePage() => Open(async (window, fixture) =>
     {
         await GoTo(window, fixture, Page.Tweaks);
         using var stop = new CancellationTokenSource();
@@ -528,11 +567,11 @@ public sealed class KeyboardTests(RealWindow real)
             var button = Shown<Wpf.Ui.Controls.Button>(window.Area.WorkBanner).Single();
             button.Focus();
             await Press(Key.Down, ModifierKeys.Control);
-            // The first group's row, whose title is the heading.
-            Assert.True(((TableRow)Focus!).IsAncestorOf(Headings.First(View(window, Page.Tweaks))!));
-            button.Focus();
+            Assert.Same(button, Focus);
+            // The last group's row, whose title is the heading.
+            var last = fixture.Vm.TweakRows.OfType<TweakGroupRow>().Last();
             await Press(Key.Up, ModifierKeys.Control);
-            Assert.Same(window.Area.PlaceTitle, Focus);
+            Assert.Same(last, (Focus as TableRow)?.DataContext);
         }
     });
 

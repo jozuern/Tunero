@@ -355,7 +355,7 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
         var results = new List<(TweakDefinition, RevertResult)>();
         foreach (var t in tweaks)
         {
-            steps.Report(new BatchStep(results.Count, tweaks.Count, t));
+            steps.Report(new BatchStep(results.Count, tweaks.Count, t) { Undone = results.Count == 0 ? null : results[^1] });
             results.Add((t, Undo(t)));
         }
         return new UndoAllOutcome(results);
