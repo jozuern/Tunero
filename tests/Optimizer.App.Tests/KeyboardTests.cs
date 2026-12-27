@@ -376,9 +376,8 @@ public sealed class KeyboardTests(RealWindow real)
     [InlineData("screen reader")]
     public void AButtonWithAMenuOpensItWithoutTheMouse(string by) => Open(async (window, fixture) =>
     {
-        await GoTo(window, fixture, Page.Tweaks);
-        await OpenDetails(window, Mouse);
-        var button = Shown<Wpf.Ui.Controls.DropDownButton>(window).Single(b => b.IsVisible);
+        // "Share result" on the Overview, where the window opens.
+        var button = Shown<Wpf.Ui.Controls.DropDownButton>(window).First(b => b.IsVisible);
         var menu = (ContextMenu)button.Flyout!;
         button.Focus();
         if (by == "screen reader")

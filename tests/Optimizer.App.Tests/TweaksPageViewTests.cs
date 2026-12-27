@@ -339,7 +339,7 @@ public sealed class TweaksPageViewTests : IDisposable
         Assert.Equal([Mouse], Vm.Tweaks.Where(t => t.IsPicked).Select(t => t.Tweak.Id));
     });
 
-    /// <summary>The details copy paths without the invisible breaks they are shown with, and a script for the values and their undo.</summary>
+    /// <summary>The details copy paths without the invisible breaks they are shown with, and show a script for the values and their undo.</summary>
     [Fact]
     public void TheDetailsCopyPathsAndScripts() => SingleThread.Run(async () =>
     {
@@ -349,19 +349,72 @@ public sealed class TweaksPageViewTests : IDisposable
         Assert.DoesNotContain(ClipboardText.Break, _window.Copied[^1], StringComparison.Ordinal);
         Assert.Contains(ClipboardText.Break, await Row(Extensions).MarkdownAsync(), StringComparison.Ordinal);
 
-        Vm.CopyTweakScriptCommand.Execute(Row(Extensions));
-        Assert.Contains("'HideFileExt', [int](0), 'DWord'", _window.Copied[^1], StringComparison.Ordinal);
-        Assert.Contains(Loc.Instance["Script_Note"], _window.Copied[^1], StringComparison.Ordinal);
-        Vm.CopyTweakUndoScriptCommand.Execute(Row(Extensions));
-        Assert.Contains("DeleteValue('HideFileExt'", _window.Copied[^1], StringComparison.Ordinal);
+        await Vm.ShowTweakScriptCommand.ExecuteAsync(Row(Extensions));
+        var script = _window.App.Dialogs.Scripts[^1];
+        Assert.Equal(Row(Extensions).Title, script.Title);
+        Assert.Contains("'HideFileExt', [int](0), 'DWord'", script.Text, StringComparison.Ordinal);
+        script.IsUndo = true;
+        Assert.Contains("DeleteValue('HideFileExt'", script.Text, StringComparison.Ordinal);
 
-        // Set by something else: what was there before is not known, so there is no undo to copy.
-        var copied = _window.Copied.Count;
-        Vm.CopyTweakUndoScriptCommand.Execute(Row(Mouse));
-        Assert.Equal((copied, Loc.Instance["Tweak_ScriptNoUndo"]), (_window.Copied.Count, Vm.ResultText));
+        // Set by something else: what was there before is not known, so there is no way back to write down.
+        await Vm.ShowTweakScriptCommand.ExecuteAsync(Row(Mouse));
+        script = _window.App.Dialogs.Scripts[^1];
+        Assert.True(script.HasChanges);
+        script.IsUndo = true;
+        Assert.Equal((false, Loc.Instance["ScriptWindow_NoUndo"]), (script.HasChanges, script.LeftOutText));
 
         Vm.OpenRegistryKeyCommand.Execute(Row(Extensions));
         Assert.Equal([@"User Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"], _window.RegistryKeys);
+    });
+
+    /// <summary>The ticked rows as one script, also what is set already; and everything Tunero changed, which is nothing at first.</summary>
+    [Fact]
+    public void TickedRowsAndAllChangesBecomeOneScript() => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        await Vm.ShowChangesScriptCommand.ExecuteAsync(null);
+        Assert.Empty(_window.App.Dialogs.Scripts);
+        Assert.Equal(Loc.Instance["Changes_ScriptNone"], Vm.ResultText);
+
+        foreach (var id in new[] { Mouse, Extensions }) Row(id).IsPicked = true;
+        await Vm.ShowPickedScriptCommand.ExecuteAsync(null);
+        var script = Assert.Single(_window.App.Dialogs.Scripts);
+        Assert.Equal(Loc.Instance.Format("ScriptWindow_TitleMany", 2), script.Title);
+        Assert.Contains("'MouseSpeed'", script.Text, StringComparison.Ordinal);
+        Assert.Contains("'HideFileExt'", script.Text, StringComparison.Ordinal);
+
+        await Vm.ToggleAsync(Row(Extensions), true);
+        await _window.Settled();
+        await Vm.ShowChangesScriptCommand.ExecuteAsync(null);
+        script = _window.App.Dialogs.Scripts[^1];
+        Assert.Contains("'HideFileExt'", script.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("'MouseSpeed'", script.Text, StringComparison.Ordinal);
+    });
+
+    /// <summary>The full view starts with the exact values and says what was there before Tunero; the simple view keeps them where the explanation gets to them.</summary>
+    [Fact]
+    public void TheFullViewHasTheExactValuesFirst() => SingleThread.Run(async () =>
+    {
+        Loc.Instance.SetLanguage("en");
+        await Vm.ScanAsync();
+        static int At(string text, string heading) => text.IndexOf("## " + heading, StringComparison.Ordinal);
+        Vm.FullView = true;
+        var full = await Row(Extensions).MarkdownAsync();
+        Assert.True(At(full, "What changes") < At(full, "Trade-offs"), full);
+        var row = Row(Extensions);
+        Vm.FullView = false;
+        // The same row: only its document changes with the view.
+        var simple = await row.MarkdownAsync();
+        Assert.True(At(simple, "What changes") > At(simple, "Trade-offs"), simple);
+
+        await Vm.ToggleAsync(Row(Extensions), true);
+        await _window.Settled();
+        var changed = await Row(Extensions).MarkdownAsync();
+        Assert.True(changed.Contains("now **0**, before Tunero: not set", StringComparison.Ordinal), changed[At(changed, "What changes")..]);
+        RegistryValue.Write(_window.App.Pc.Registry, Hive.User, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "HideFileExt", "dword", "1");
+        await Vm.ScanAsync();
+        Assert.Contains("now 1, before Tunero: not set", await Row(Extensions).MarkdownAsync(), StringComparison.Ordinal);
+        Assert.Contains("Tunero sets **0**", await Row(Extensions).MarkdownAsync(), StringComparison.Ordinal);
     });
 
     /// <summary>The details name where an undocumented value was last seen working.</summary>

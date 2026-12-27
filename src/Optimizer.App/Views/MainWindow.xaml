@@ -266,24 +266,28 @@
                         <ui:HyperlinkButton Content="{l:Tr Default_Source}" Padding="0" Margin="0,4,0,0"
                                             Command="{Binding DataContext.OpenDefaultSourceCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
                     </StackPanel>
-                    <!-- For people who look closer (Technical details on). The menu keeps the window's data context: a menu is not in
-                         the window's tree, so its items reach the commands only through it. -->
-                    <StackPanel DockPanel.Dock="Top" Visibility="{Binding FullView, Converter={StaticResource BoolToVisibility}}">
-                        <WrapPanel Margin="0,0,24,12" Visibility="{Binding SelectedItem.HasRegistryKey, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
-                            <ui:DropDownButton Content="{l:Tr Tweak_Copy}" Icon="{ui:SymbolIcon Copy20}" Margin="0,0,8,4" AutomationProperties.Name="{l:Tr Tweak_CopyName}">
-                                <ui:DropDownButton.Flyout>
-                                    <ContextMenu>
-                                        <MenuItem Header="{l:Tr Tweak_CopyPaths}" Command="{Binding CopyTweakPathsCommand}" CommandParameter="{Binding SelectedItem}" />
-                                        <MenuItem Header="{l:Tr Tweak_CopyScript}" Command="{Binding CopyTweakScriptCommand}" CommandParameter="{Binding SelectedItem}"
-                                                  Visibility="{Binding SelectedItem.OffersScript, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
-                                        <MenuItem Header="{l:Tr Tweak_CopyUndoScript}" Command="{Binding CopyTweakUndoScriptCommand}" CommandParameter="{Binding SelectedItem}"
-                                                  Visibility="{Binding SelectedItem.OffersScript, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
-                                    </ContextMenu>
-                                </ui:DropDownButton.Flyout>
-                            </ui:DropDownButton>
-                            <ui:Button Content="{l:Tr Tweak_OpenRegedit}" Icon="{ui:SymbolIcon Open20}" Margin="0,0,0,4" Command="{Binding OpenRegistryKeyCommand}" CommandParameter="{Binding SelectedItem}" />
-                        </WrapPanel>
-                    </StackPanel>
+                    <!-- For people who look closer: what the change writes, to take along or to look at in place -->
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,24,12" x:Name="DetailsTools">
+                        <WrapPanel.Style>
+                            <Style TargetType="WrapPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding FullView}" Value="True" />
+                                            <Condition Binding="{Binding SelectedItem.HasTargets, FallbackValue=False}" Value="True" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </WrapPanel.Style>
+                        <ui:Button Content="{l:Tr Tweak_Script}" Icon="{ui:SymbolIcon Code20}" Margin="0,0,8,4" Command="{Binding ShowTweakScriptCommand}" CommandParameter="{Binding SelectedItem}"
+                                   ToolTip="{l:Tr Tweak_ScriptTip}" Visibility="{Binding SelectedItem.OffersScript, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
+                        <ui:Button Content="{l:Tr Tweak_CopyPaths}" Icon="{ui:SymbolIcon Copy20}" Margin="0,0,8,4" Command="{Binding CopyTweakPathsCommand}" CommandParameter="{Binding SelectedItem}" />
+                        <ui:Button Content="{l:Tr Tweak_OpenRegedit}" Icon="{ui:SymbolIcon Open20}" Margin="0,0,0,4" Command="{Binding OpenRegistryKeyCommand}" CommandParameter="{Binding SelectedItem}"
+                                   Visibility="{Binding SelectedItem.HasRegistryKey, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
+                    </WrapPanel>
                     <v:ReadingBox x:Name="DetailsViewer" AutomationProperties.Name="{Binding SelectedItem.Title}" DataObject.Copying="DetailsViewer_Copying" />
                 </DockPanel>
             </Border>

@@ -74,6 +74,15 @@ public class ResultPagesTests
     public void ATweakSaysWhatYouNoticeBeforeItsValues(string lang, params string[] order) =>
         Assert.Equal(order, Headings(DocStore.RenderTweak(DocStore.Get("security.lsaProtection", lang)!, [], ["note"], "undo")));
 
+    /// <summary>Who wants the values has them right after the summary; everything else keeps its order.</summary>
+    [Fact]
+    public void TheExactValuesCanComeFirst()
+    {
+        var page = DocStore.Get("security.lsaProtection", "en")!;
+        var usual = Headings(DocStore.RenderTweak(page, [], ["note"], "undo"));
+        Assert.Equal([usual[0], "What changes", .. usual.Skip(1).Where(h => h != "What changes")], Headings(DocStore.RenderTweak(page, [], ["note"], "undo", valuesFirst: true)));
+    }
+
     /// <summary>A section the order does not know is shown, before the sources; a page without "How it works" still lists the changes.</summary>
     [Fact]
     public void NoSectionIsLost()

@@ -364,6 +364,21 @@ public partial class App
             lic.Close();
         }
 
+        // Developer aid: the script window with everything --changes-demo or this PC has, as both kinds of file and as the undo.
+        if (args.Value("--script-shot") is { } scriptShot)
+        {
+            foreach (var (name, reg, undo) in new[] { ("powershell", false, false), ("reg", true, false), ("undo", false, true) })
+            {
+                var dlg = new ScriptWindow(new ScriptViewModel(SampleScript(vm), Loc.Instance.Format("ScriptWindow_TitleMany", 4), new Dialogs(), DateTime.Now) { IsReg = reg, IsUndo = undo }) { Owner = window };
+                KeepOffScreen(dlg);
+                dlg.Show();
+                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                await Task.Delay(400);
+                SaveScreenshot(dlg, $"{System.IO.Path.ChangeExtension(scriptShot, null)}-{name}.png");
+                dlg.Close();
+            }
+        }
+
         // Developer aid: the report window in every form, and the picture to share as the file it becomes. With --bench-demo
         // the made-up game's benchmark is in it.
         if (args.Value("--report-shot") is { } reportShot)
@@ -384,6 +399,11 @@ public partial class App
             }
         }
     }
+
+    /// <summary>Four changes for --script-shot and --smoke, read from this PC and never run: one of them no .reg file can hold.</summary>
+    private static Optimizer.Core.Tweaks.ScriptSet SampleScript(MainViewModel vm) => vm.Services.Engine.ScriptsFor(
+        new[] { "explorer.fileExtensions", "explorer.classicContextMenu", "updates.featureUpdatesDeferred", "power.gamingPlan" }
+            .Select(Optimizer.Core.Tweaks.TweakCatalog.Current.Get).OfType<Optimizer.Core.Tweaks.TweakDefinition>());
 
     /// <summary>Every question dialog by the name --message-shot gives its file, for that switch and --smoke; "update" is the plain one.</summary>
     private static IEnumerable<(string Name, Func<MessageWindow> Build)> MessageDialogs()

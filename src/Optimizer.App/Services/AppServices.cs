@@ -255,6 +255,9 @@ public interface IDialogs
     /// <summary>The report window: shows the content, then copies or saves it. Returns when it is closed.</summary>
     void ShowReport(ViewModels.ReportViewModel report);
 
+    /// <summary>The script window: shows the text, then copies or saves it.</summary>
+    void ShowScript(ViewModels.ScriptViewModel script);
+
     /// <summary>
     /// Save dialog for a file; returns the chosen path or null. <paramref name="folder"/>: where it opens (null: Documents).
     /// <paramref name="title"/> is the dialog's caption (null: Windows' own).

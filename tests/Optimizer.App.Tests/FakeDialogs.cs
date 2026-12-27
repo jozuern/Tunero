@@ -130,6 +130,11 @@ internal sealed class FakeDialogs : IDialogs
 
     public void ShowReport(ReportViewModel report) => Reports.Add(report);
 
+    /// <summary>The script windows that would have opened.</summary>
+    public List<ScriptViewModel> Scripts { get; } = [];
+
+    public void ShowScript(ScriptViewModel script) => Scripts.Add(script);
+
     /// <summary>What the open dialog returns (null: cancelled).</summary>
     public string? OpenFile { get; set; }
 

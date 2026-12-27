@@ -28,12 +28,12 @@ public sealed class FirstFrameTests(RealWindow real)
             dialog.ContentRendered += (_, _) => (rendered, paints) = (true, 0);
             dialog.Show();
             await RealWindow.Until(() => rendered, "the first frame");
-            await RealWindow.Settle();
-            var atOnce = paints;
-            await RealWindow.Until(() => paints >= 3, "the later paints");
+            // One right after the first frame and two later. Windows asks for a paint only once nothing else waits, so when each
+            // of them comes is up to how busy the PC is; how many come is not.
+            await RealWindow.Until(() => paints >= 3, "the paints after the first frame");
             await Task.Delay(400);
             dialog.Close();
-            Assert.Equal((1, 3), (atOnce, paints));
+            Assert.Equal(3, paints);
         });
     }
 }

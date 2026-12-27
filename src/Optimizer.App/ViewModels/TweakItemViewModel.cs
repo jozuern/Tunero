@@ -153,7 +153,7 @@ public sealed class TweakItemViewModel : InspectorItem, IPickRow
 
         // Built when the row is opened: the document reads the current values from the system.
         var heading = Title;
-        MarkdownFactory = () => Document(page, heading, t, engine, labels, lang);
+        MarkdownFactory = () => Document(page, heading, t, engine, labels, lang, ValuesFirst);
     }
 
     /// <summary>
@@ -229,7 +229,8 @@ public sealed class TweakItemViewModel : InspectorItem, IPickRow
     /// The inspector document: the hand-written sections plus the generated "What changes" and "Undo". It reads the
     /// current values from the system (the preview), so the row builds it only when it is opened.
     /// </summary>
-    private static string Document(DocPage? page, string heading, TweakDefinition t, TweakEngine engine, Labels labels, string lang)
+    /// <param name="valuesFirst">The full view: the exact values come first.</param>
+    private static string Document(DocPage? page, string heading, TweakDefinition t, TweakEngine engine, Labels labels, string lang, bool valuesFirst)
     {
         if (page is null) return $"# {heading}";
         // A break opportunity after each backslash, so a long registry path wraps at a key, not inside a name.
@@ -245,7 +246,7 @@ public sealed class TweakItemViewModel : InspectorItem, IPickRow
         if (t.SignOut) undo.Add(labels.Get(lang, "undo.signOut"));
         if (t.IsBootCritical) undo.Add(labels.Get(lang, "undo.bootCritical"));
         if (t.Preview) undo.Add(labels.Get(lang, t.PreviewKey));
-        return $"# {heading}\n\n" + DocStore.RenderTweak(page, changes, notes, string.Join(" ", undo));
+        return $"# {heading}\n\n" + DocStore.RenderTweak(page, changes, notes, string.Join(" ", undo), valuesFirst: valuesFirst);
     }
 
     /// <summary>Why this app does not change a setting in this state (shown in place of the switch and in the details).</summary>
@@ -368,8 +369,11 @@ public sealed class TweakItemViewModel : InspectorItem, IPickRow
     /// <summary>The tweak writes to a registry key the Registry Editor can show.</summary>
     public bool HasRegistryKey => RegistryEditor.KeyOf(Tweak) is not null;
 
-    /// <summary>The tweak writes nothing but registry values, so a script can do all of it.</summary>
-    public bool OffersScript => TweakScript.Offers(Tweak);
+    /// <summary>A script can do all of it: nothing that goes through a driver, the boot settings or the power plans of this PC.</summary>
+    public bool OffersScript => ScriptSet.Offers(Tweak);
+
+    /// <summary>There are paths to copy; false for every other kind of row, by the binding's fallback.</summary>
+    public bool HasTargets => Tweak.Actions.Count > 0;
 
     /// <summary>The words in place of the switch ("Already set", "Not supported"); null while the switch shows.</summary>
     public string? SwitchText { get; }
@@ -394,6 +398,10 @@ public sealed class TweakItemViewModel : InspectorItem, IPickRow
 
     public override string Key => KeyOf(Tweak);
     public override string? PageId => Tweak.DocId;
+
+    private bool ValuesFirst => _owner?.FullView == true;
+
+    protected override string DocumentKey => ValuesFirst ? Key + "|values" : Key;
 
     /// <summary>The <see cref="Key"/> of the row for <paramref name="tweak"/>.</summary>
     internal static string KeyOf(TweakDefinition tweak) => "tweak:" + tweak.Id;

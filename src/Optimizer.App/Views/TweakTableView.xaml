@@ -287,6 +287,8 @@
                                Visibility="{Binding PickedUndoCount, Converter={StaticResource CountToVisibility}}" />
                     <ui:Button Content="{Binding SetBackPickedText}" Icon="{ui:SymbolIcon ArrowReset20}" Command="{Binding SetBackPickedCommand}" Margin="0,0,8,0"
                                ToolTip="{l:Tr Default_SetBackNote}" Visibility="{Binding PickedDefaultCount, Converter={StaticResource CountToVisibility}}" />
+                    <ui:Button Content="{l:Tr Tweaks_PickedScript}" Icon="{ui:SymbolIcon Code20}" Command="{Binding ShowPickedScriptCommand}" Margin="0,0,8,0" ToolTip="{l:Tr Tweak_ScriptTip}"
+                               Visibility="{Binding FullView, Converter={StaticResource BoolToVisibility}}" />
                     <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Dismiss20}" Command="{Binding ClearTweakPicksCommand}" ToolTip="{l:Tr Tweaks_PickNone}" AutomationProperties.Name="{l:Tr Tweaks_PickNone}" />
                 </WrapPanel>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">

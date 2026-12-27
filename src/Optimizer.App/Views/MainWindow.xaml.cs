@@ -479,6 +479,8 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             FitPanes();
             MoveFocusWithDetails();
         }
+        // The full view has the exact values first.
+        if (e.PropertyName == nameof(MainViewModel.FullView)) RenderDetails();
         if (e.PropertyName == nameof(MainViewModel.ShownPlaces)) ShowPlaces();
     }
 

@@ -2585,25 +2585,10 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Tweak_OpenSettings" xml:space="preserve"><value>Windows-Einstellungen öffnen</value></data>
   <data name="Tweak_OpenSettingsName" xml:space="preserve"><value>Windows-Einstellungen öffnen für {0}</value></data>
   <data name="Tweak_SettingsNotOpened" xml:space="preserve"><value>Die Windows-Einstellungen ließen sich nicht öffnen.</value></data>
-  <data name="Tweak_Copy" xml:space="preserve"><value>Kopieren</value></data>
-  <data name="Tweak_CopyName" xml:space="preserve"><value>Pfade oder ein Skript kopieren</value></data>
   <data name="Tweak_CopyPaths" xml:space="preserve"><value>Pfade kopieren</value></data>
-  <data name="Tweak_CopyScript" xml:space="preserve"><value>Als PowerShell kopieren</value></data>
-  <data name="Tweak_CopyUndoScript" xml:space="preserve"><value>Rückgängig als PowerShell kopieren</value></data>
   <data name="Tweak_OpenRegedit" xml:space="preserve"><value>Im Registrierungs-Editor öffnen</value></data>
   <data name="Tweak_PathsCopied" xml:space="preserve"><value>Pfade kopiert.</value></data>
-  <data name="Tweak_ScriptCopied" xml:space="preserve"><value>PowerShell-Skript kopiert. Es sichert nichts und prüft nicht, ob die Einstellung zu dem PC passt, auf dem es läuft.</value></data>
-  <data name="Tweak_UndoScriptCopied" xml:space="preserve"><value>PowerShell-Skript kopiert. Es schreibt die Werte, die dieser PC vor der Änderung hatte.</value></data>
-  <data name="Tweak_ScriptNoUndo" xml:space="preserve"><value>Das war schon gesetzt, bevor Tunero etwas geändert hat. Die früheren Werte sind deshalb nicht bekannt.</value></data>
-  <data name="Tweak_ScriptFailed" xml:space="preserve"><value>Diese Werte lassen sich nicht als PowerShell-Skript schreiben.</value></data>
   <data name="Tweak_RegeditNotOpened" xml:space="preserve"><value>Der Registrierungs-Editor ließ sich nicht öffnen.</value></data>
-  <data name="Script_Title" xml:space="preserve"><value>{0} (aus Tunero {1})</value></data>
-  <data name="Script_TitleUndo" xml:space="preserve"><value>Rückgängig: {0} (aus Tunero {1})</value></data>
-  <data name="Script_Note" xml:space="preserve"><value>Dieses Skript sichert nichts und prüft nicht, ob die Einstellung zu diesem PC passt.</value></data>
-  <data name="Script_NoteUndo" xml:space="preserve"><value>Schreibt die Werte, die der PC vor der Änderung hatte. Auf einem anderen PC können es andere gewesen sein.</value></data>
-  <data name="Script_User" xml:space="preserve"><value>Benutzereinstellungen gelten für das Konto, unter dem das Skript läuft.</value></data>
-  <data name="Script_Restart" xml:space="preserve"><value>Es wirkt nach einem Neustart.</value></data>
-  <data name="Script_SignOut" xml:space="preserve"><value>Es wirkt, nachdem du dich ab- und wieder angemeldet hast.</value></data>
   <data name="Tweak_CannotReadTip" xml:space="preserve"><value>Tunero konnte diese Einstellung auf diesem PC nicht lesen und kann sie deshalb nicht ändern.</value></data>
   <data name="Tweak_NotApplicableTip" xml:space="preserve"><value>Diese Einstellung gilt nicht für diesen PC, deshalb ändert Tunero sie nicht.</value></data>
   <data name="Tweak_LockedUndoTip" xml:space="preserve"><value>Tunero hat diese Einstellung schon einmal geändert: „Rückgängig“ stellt den Wert von davor wieder her.</value></data>
@@ -3879,4 +3864,29 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="TweakSet_Label" xml:space="preserve"><value>Was hättest du gern?</value></data>
   <data name="TweakSet_Reading" xml:space="preserve"><value>Tunero liest deine Einstellungen noch.</value></data>
   <data name="TweakSet_None" xml:space="preserve"><value>Aus dieser Auswahl lässt sich auf diesem PC nichts ändern.</value></data>
+  <data name="Tweak_Script" xml:space="preserve"><value>Skript</value></data>
+  <data name="Tweak_ScriptTip" xml:space="preserve"><value>Zeigt es als PowerShell-Skript oder .reg-Datei zum Kopieren oder Speichern, auch zum Rückgängigmachen</value></data>
+  <data name="Tweaks_PickedScript" xml:space="preserve"><value>Skript</value></data>
+  <data name="Changes_Script" xml:space="preserve"><value>Skript</value></data>
+  <data name="ScriptWindow_TitleMany" xml:space="preserve"><value>Änderungen als Skript: {0}</value></data>
+  <data name="ScriptWindow_TitleAll" xml:space="preserve"><value>Alles, was Tunero an diesem PC geändert hat</value></data>
+  <data name="ScriptWindow_Intro" xml:space="preserve"><value>Für einen anderen PC oder zum Aufheben. Tunero führt hier nichts aus: Du entscheidest, wo und wann.</value></data>
+  <data name="ScriptWindow_PowerShell" xml:space="preserve"><value>PowerShell-Skript</value></data>
+  <data name="ScriptWindow_Reg" xml:space="preserve"><value>Registrierungsdatei (.reg)</value></data>
+  <data name="ScriptWindow_Undo" xml:space="preserve"><value>Stattdessen rückgängig machen</value></data>
+  <data name="ScriptWindow_UndoTip" xml:space="preserve"><value>Schreibt die Werte, die dieser PC vor den Änderungen hatte</value></data>
+  <data name="ScriptWindow_HintPowerShell" xml:space="preserve"><value>Füge es ins Terminal ein, oder speichere es und führe die Datei mit PowerShell aus. Systemeinstellungen brauchen ein Terminal, das als Administrator geöffnet ist.</value></data>
+  <data name="ScriptWindow_HintReg" xml:space="preserve"><value>Speichere es und öffne die Datei mit einem Doppelklick: Windows fragt nach und schreibt dann die Werte. Sie enthält nur Registrierungswerte, keine Dienste oder Aufgaben.</value></data>
+  <data name="ScriptWindow_LeftOut" xml:space="preserve"><value>Nicht enthalten: {0} von {1}. Im Text steht jede mit dem Grund.</value></data>
+  <data name="ScriptWindow_NoUndo" xml:space="preserve"><value>Hier gibt es nichts rückgängig zu machen: Das war schon gesetzt, bevor Tunero etwas geändert hat. Die früheren Werte sind deshalb nicht bekannt.</value></data>
+  <data name="ScriptWindow_NoReg" xml:space="preserve"><value>Eine .reg-Datei kann das nicht. Im Text steht der Grund.</value></data>
+  <data name="ScriptWindow_NoPowerShell" xml:space="preserve"><value>Ein Skript kann das nicht, nur Tunero selbst. Im Text steht der Grund.</value></data>
+  <data name="ScriptWindow_Text" xml:space="preserve"><value>Das Skript</value></data>
+  <data name="ScriptWindow_File" xml:space="preserve"><value>Tunero-Aenderungen</value></data>
+  <data name="ScriptWindow_FileUndo" xml:space="preserve"><value>Tunero-Rueckgaengig</value></data>
+  <data name="ScriptWindow_TypePowerShell" xml:space="preserve"><value>PowerShell-Skript</value></data>
+  <data name="ScriptWindow_TypeReg" xml:space="preserve"><value>Registrierungsdatei</value></data>
+  <data name="Changes_ScriptTitle" xml:space="preserve"><value>Deine Änderungen als Skript</value></data>
+  <data name="Changes_ScriptText" xml:space="preserve"><value>PowerShell oder .reg, zum Übernehmen oder Rückgängigmachen ohne Tunero</value></data>
+  <data name="Changes_ScriptNone" xml:space="preserve"><value>Tunero hat an diesem PC noch nichts geändert. Es gibt also nichts, was in ein Skript kommen könnte.</value></data>
 </root>

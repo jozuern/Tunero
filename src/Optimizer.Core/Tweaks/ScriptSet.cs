@@ -39,6 +39,14 @@ public sealed record ScriptFile(ScriptFormat Format, string Text, int Written, I
 /// <param name="Changes">In the order they are applied; an undo runs the other way.</param>
 public sealed record ScriptSet(IReadOnlyList<ScriptChange> Changes)
 {
+    /// <summary>A script can do all of this change, by the kinds of its actions: for a button, without reading the PC.</summary>
+    public static bool Offers(TweakDefinition t) => t.Actions.Count > 0 && t.Actions.All(a => a switch
+    {
+        RegistryAction r => ScriptStep.Reaches(r.Hive),
+        RegistryBitsAction or RegistryTokenAction or ServiceAction or ScheduledTaskAction => true,
+        _ => false,
+    });
+
     /// <param name="title">The name of a change in the language of the comments.</param>
     public ScriptFile Write(ScriptFormat format, bool undo, string lang, Func<TweakDefinition, string> title, string appVersion)
     {

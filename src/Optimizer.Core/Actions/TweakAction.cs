@@ -105,6 +105,9 @@ public sealed record ChangeLine(string Target, string Before, string After, Targ
     /// <summary>Not a change: a setting of the user the action takes along (<see cref="TweakAction.Kept"/>). Before and after are the same.</summary>
     public bool Kept { get; init; }
 
+    /// <summary>What was there before this app changed it, from the backup; null when it did not change it.</summary>
+    public string? Original { get; init; }
+
     // What screen readers announce for this item in a list or combo box.
     public override string ToString() => Target;
 }
@@ -271,11 +274,15 @@ public abstract class TweakAction
     {
     }
 
-    public ChangeLine Change(ActionContext c)
+    /// <param name="original">What was there before this app changed it, when it did.</param>
+    public ChangeLine Change(ActionContext c, StoredValue? original = null)
     {
         var current = Read(c);
         var label = TargetLabel(c);
-        return new ChangeLine(Docs.Labels.Current.Render("en", label), current is null ? "(unavailable)" : Show(c, current), Show(c, Desired(c)), label);
+        return new ChangeLine(Docs.Labels.Current.Render("en", label), current is null ? "(unavailable)" : Show(c, current), Show(c, Desired(c)), label)
+        {
+            Original = original is null ? null : Show(c, original),
+        };
     }
 
     /// <summary>

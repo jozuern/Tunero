@@ -38,6 +38,8 @@ public abstract class InspectorItem : ObservableObject
     /// </summary>
     public Task<string> MarkdownAsync()
     {
+        // The same row in the other view has another document.
+        if (_builtFor != DocumentKey) (_builtFor, _markdown, _markdownTask) = (DocumentKey, null, null);
         if (_markdown is { } ready) return Task.FromResult(ready);
         if (_markdownTask is { IsFaulted: true } or { IsCanceled: true }) _markdownTask = null;
         return _markdownTask ??= BuildMarkdownAsync();
@@ -47,6 +49,7 @@ public abstract class InspectorItem : ObservableObject
     protected virtual string DocumentKey => Key;
 
     private Task<string>? _markdownTask;
+    private string? _builtFor;
 
     // Shared by all items, and a build ends on another thread where there is no window (tests, several of them at once).
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Key, string Lang), string> Cache = [];

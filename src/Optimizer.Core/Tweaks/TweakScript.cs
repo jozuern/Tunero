@@ -4,36 +4,10 @@ using Optimizer.Core.Actions;
 
 namespace Optimizer.Core.Tweaks;
 
-/// <summary>What <see cref="TweakEngine.ScriptValues"/> found: the values to apply, and the ones that undo it (null when they are not known).</summary>
-public sealed record TweakScripts(IReadOnlyList<ScriptValue> Apply, IReadOnlyList<ScriptValue>? Undo);
-
-/// <summary>
-/// "Copy as PowerShell": the registry values of a tweak as a script for another PC. Only for tweaks that write nothing but
-/// registry values, and only types PowerShell can write: a script that leaves a part out would look complete. It makes no
-/// backup and checks nothing, which its comments say. Several tweaks in one script: <see cref="ScriptSet"/>.
-/// </summary>
-public static class TweakScript
+/// <summary>Values as PowerShell writes them, for the steps of a script (<see cref="ScriptStep"/>).</summary>
+internal static class TweakScript
 {
-    /// <summary>The tweak writes only registry values, of this PC or of the user who runs the script.</summary>
-    public static bool Offers(TweakDefinition t) =>
-        t.Actions.Count > 0 && t.Actions.All(a => a is RegistryAction { Hive: Hive.Machine or Hive.User });
-
-    /// <summary>The script, each comment on a line of its own at the top; null when a value cannot be written this way.</summary>
-    public static string? Write(IReadOnlyList<ScriptValue> values, IEnumerable<string> comments)
-    {
-        if (values.Count == 0) return null;
-        var text = new StringBuilder();
-        if (values.Any(v => v.Hive == Hive.Machine)) text.Append("#Requires -RunAsAdministrator\r\n");
-        foreach (var comment in comments) text.Append("# ").Append(comment.ReplaceLineEndings(" ")).Append("\r\n");
-        text.Append("\r\n");
-        foreach (var v in values)
-        {
-            if (v.PowerShell() is not { } lines) return null;
-            foreach (var line in lines) text.Append(line).Append("\r\n");
-        }
-        return text.ToString();
-    }
-
+    /// <summary>The type and the value; null for one PowerShell cannot write.</summary>
     internal static (string Kind, string Data)? Literal(StoredValue value)
     {
         var data = value.Data ?? "";

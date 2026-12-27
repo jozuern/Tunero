@@ -107,7 +107,7 @@ internal static class CommandLineVerbs
         "--expert", "--height", "--impact", "--import-shot", "--lang", "--laptop-demo", "--licenses-shot", "--list-search", "--measure-demo", "--media-demo",
         "--media-iso", "--message-shot", "--more-options", "--open-game", "--overview-demo", "--page", "--page-tab", "--pane", "--perf", "--pick",
         "--play-demo", "--pm-demo", "--preview-drift", "--preview-uninstall", "--region", "--report", "--report-shot", "--results", "--results-demo",
-        "--scan-hangs", "--screenshot", "--scroll", "--search", "--select", "--select-program", "--sensors", "--setup-shot", "--shot-scale",
+        "--scan-hangs", "--screenshot", "--script-shot", "--scroll", "--search", "--select", "--select-program", "--sensors", "--setup-shot", "--shot-scale",
         "--shot-scanning", "--smoke", "--splash-shot", "--steps", "--storage-compare", "--storage-out", "--storage-reader", "--storage-scan",
         "--storage-select", "--storage-since", "--storage-tab", "--storage-type", "--switch-theme", "--symptom", "--tab-order",
         "--text-size", "--theme", "--tweak-filters", "--tweak-sort", "--tweak-view", "--update-shot", "--view", "--width", "--work-area", "--work-demo",

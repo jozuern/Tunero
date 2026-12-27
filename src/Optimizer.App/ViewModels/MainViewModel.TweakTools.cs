@@ -40,43 +40,28 @@ public sealed partial class MainViewModel
         Copy(string.Join(Environment.NewLine, paths), "Tweak_PathsCopied");
     }
 
+    /// <summary>The change of the details as a script, with the number it has or would get.</summary>
     [RelayCommand]
-    private void CopyTweakScript(InspectorItem? row) => CopyScript(row, undo: false);
+    private Task ShowTweakScriptAsync(InspectorItem? row) => row is TweakItemViewModel item ? ShowScriptAsync(e => e.ScriptsFor([item.Tweak]), item.Title) : Task.CompletedTask;
 
+    /// <summary>The ticked changes as one script, also those that are set already: it is for another PC.</summary>
     [RelayCommand]
-    private void CopyTweakUndoScript(InspectorItem? row) => CopyScript(row, undo: true);
-
-    private void CopyScript(InspectorItem? row, bool undo)
+    private Task ShowPickedScriptAsync()
     {
-        if (row is not TweakItemViewModel item) return;
-        var scripts = _services.Engine.ScriptValues(item.Tweak);
-        if (scripts is not null && undo && scripts.Undo is null)
-        {
-            ShowResult(Loc.Instance["Tweak_ScriptNoUndo"], InfoBarSeverity.Warning);
-            return;
-        }
-        var values = undo ? scripts?.Undo : scripts?.Apply;
-        if (values is null || TweakScript.Write(values, ScriptComments(item.Tweak, undo)) is not { } text)
-        {
-            ShowResult(Loc.Instance["Tweak_ScriptFailed"], InfoBarSeverity.Warning);
-            return;
-        }
-        Copy(text, undo ? "Tweak_UndoScriptCopied" : "Tweak_ScriptCopied");
+        var tweaks = _picks.Values.Select(r => r.Tweak).ToList();
+        return ShowScriptAsync(e => e.ScriptsFor(tweaks), tweaks is [var one] ? Runner.Title(one) : Loc.Instance.Format("ScriptWindow_TitleMany", tweaks.Count));
     }
 
-    /// <summary>What a script does not do has to stand in the script: it is read on another PC, without this window.</summary>
-    private List<string> ScriptComments(TweakDefinition t, bool undo)
+    /// <summary>Everything Tunero changed on this PC as one script.</summary>
+    [RelayCommand]
+    private Task ShowChangesScriptAsync() => ShowScriptAsync(e => e.ScriptsForChanges(), Loc.Instance["ScriptWindow_TitleAll"]);
+
+    /// <summary>What each change writes and what was there before is read from this PC, not on the window's thread.</summary>
+    private async Task ShowScriptAsync(Func<TweakEngine, ScriptSet> read, string title)
     {
-        var comments = new List<string>
-        {
-            Loc.Instance.Format(undo ? "Script_TitleUndo" : "Script_Title", Runner.Title(t), Version),
-            Loc.Instance[undo ? "Script_NoteUndo" : "Script_Note"],
-        };
-        if (t.Scope == TweakScope.User || t.Actions.OfType<Optimizer.Core.Actions.RegistryAction>().Any(a => a.Hive == Optimizer.Core.Actions.Hive.User))
-            comments.Add(Loc.Instance["Script_User"]);
-        if (t.Restart) comments.Add(Loc.Instance["Script_Restart"]);
-        else if (t.SignOut) comments.Add(Loc.Instance["Script_SignOut"]);
-        return comments;
+        var set = await Task.Run(() => read(_services.Engine));
+        if (set.Changes.Count == 0) ShowResult(Loc.Instance["Changes_ScriptNone"]);
+        else _dialogs.ShowScript(new ScriptViewModel(set, title, _dialogs, _system.Now()));
     }
 
     [RelayCommand]

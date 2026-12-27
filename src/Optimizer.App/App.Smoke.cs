@@ -542,6 +542,8 @@ public partial class App
         });
         await Show("licenses", () => Task.FromResult<Window>(new LicensesWindow(_ => { })));
         foreach (var form in Enum.GetValues<ReportForm>()) await Show($"report {form}", async () => new ReportWindow(await vm.ReportAsync(form)));
+        foreach (var reg in new[] { false, true })
+            await Show($"script {(reg ? "reg" : "powershell")}", async () => new ScriptWindow(new ScriptViewModel(await Task.Run(() => SampleScript(vm)), "script", new Dialogs(), DateTime.Now) { IsReg = reg }));
     }
 
     /// <summary>What shows only now and then: the setup screen, a new version, changes no longer in place, the progress banner, Select mode, a small window.</summary>

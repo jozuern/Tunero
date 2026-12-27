@@ -200,6 +200,8 @@ public sealed class Dialogs(Func<string?>? documentsFolder = null) : IDialogs
 
     public void ShowReport(ReportViewModel report) => new ReportWindow(report) { Owner = Owner }.ShowDialog();
 
+    public void ShowScript(ScriptViewModel script) => new ScriptWindow(script) { Owner = Owner }.ShowDialog();
+
     public string? PickSaveFile(string defaultName, string filterName, string extension, string? folder = null, string? title = null)
     {
         var dialog = new Microsoft.Win32.SaveFileDialog

@@ -20,6 +20,9 @@ public interface IPageHost : IShell
 
     Facts Facts { get; }
     bool ExpertMode { get; }
+
+    /// <summary>The full view: exact values, paths and package names, and what only it shows.</summary>
+    bool FullView { get; }
     HashSet<string> AppliedIds();
     IReadOnlyList<TweakStatus> DeviceStates { get; }
     IEnumerable<TweakItemViewModel> CatalogItems(Func<TweakDefinition, bool> filter);

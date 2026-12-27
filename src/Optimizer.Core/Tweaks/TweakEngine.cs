@@ -408,38 +408,6 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         }
     }
 
-    /// <summary>
-    /// The registry values of <paramref name="t"/> for "Copy as PowerShell", with what undoes them: the originals from the
-    /// backup, or the values that are there now while the tweak is off. Set by something else there is nothing to go back
-    /// to, so there is no undo. Null when the tweak changes more than registry values or a value cannot be read.
-    /// </summary>
-    public TweakScripts? ScriptValues(TweakDefinition t)
-    {
-        if (!TweakScript.Offers(t)) return null;
-        using var hold = HoldHives(t);
-        try
-        {
-            var actions = Expand(t).OfType<RegistryAction>().ToList();
-            if (actions.Count == 0) return null;
-            var backup = PeekBackup(t.Id);
-            var apply = new List<ScriptValue>();
-            var undo = new List<ScriptValue>();
-            var known = backup is not null || actions.Any(a => a.State(ctx) == ActionState.NotApplied);
-            foreach (var a in actions)
-            {
-                apply.Add(new ScriptValue(a.Hive, a.Path, a.Name, a.Desired(ctx)));
-                if ((backup?.Entry(a.TargetKey)?.Original ?? a.Read(ctx)) is { } original) undo.Add(new ScriptValue(a.Hive, a.Path, a.Name, original, KeyToRemove(a.Path, original, a.RemoveKeyOnUndo)));
-                else known = false;
-            }
-            return new TweakScripts(apply, known ? undo : null);
-        }
-        catch (Exception ex)
-        {
-            Log.Warn("engine", $"{t.Id}: no script: {ex.Message}");
-            return null;
-        }
-    }
-
     public TweakState DetectState(TweakDefinition t, Facts facts) => DetectState(t, facts, null);
 
     private TweakState DetectState(TweakDefinition t, Facts facts, BackupView? view)
@@ -755,11 +723,12 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     public IReadOnlyList<ChangeLine> Preview(TweakDefinition t)
     {
         using var hold = HoldHives(t);
+        var backup = PeekBackup(t.Id);
         return Expand(t).SelectMany(IEnumerable<ChangeLine> (a) =>
         {
             try
             {
-                return [a.Change(ctx), .. a.Kept(ctx)];
+                return [a.Change(ctx, backup?.Entry(a.TargetKey)?.Original), .. a.Kept(ctx)];
             }
             catch (Exception ex)
             {

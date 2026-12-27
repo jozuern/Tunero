@@ -277,8 +277,9 @@ public static partial class DocStore
     /// works and the generated "Undo" before the sources, so text and behavior cannot drift apart. What the reader will
     /// notice comes right after the summary: registry values are for the few who look for them.
     /// </summary>
+    /// <param name="valuesFirst">The exact values right after the summary, for who came for them; else where the explanation gets to them.</param>
     public static string RenderTweak(DocPage page, IReadOnlyList<Actions.ChangeLine> changes, IReadOnlyList<string> notes, string undoText,
-        IReadOnlyDictionary<string, string>? values = null)
+        IReadOnlyDictionary<string, string>? values = null, bool valuesFirst = false)
     {
         var lang = page.Language;
         var dummy = new Finding { Id = page.Id, Kind = FindingKind.Finding, Status = FindingStatus.Info, Params = values ?? new Dictionary<string, string>() };
@@ -292,7 +293,7 @@ public static partial class DocStore
         var sourcesHeading = DocHeadings.Sources[lang];
         var shown = DocHeadings.TweakShown(lang);
         // A page without the section before it (a test's short one) still lists what changes.
-        var changesAfter = page.Section(shown[^1]) is not null ? shown[^1] : page.Sections.LastOrDefault(s => s.Heading != sourcesHeading)?.Heading;
+        var changesAfter = valuesFirst && page.Section(shown[0]) is not null ? shown[0] : page.Section(shown[^1]) is not null ? shown[^1] : page.Sections.LastOrDefault(s => s.Heading != sourcesHeading)?.Heading;
         foreach (var section in InOrder(page, shown))
         {
             if (section.Heading == sourcesHeading)
@@ -306,11 +307,19 @@ public static partial class DocStore
                     // "from Power saver to Tunero Gaming" reads as one change; a value that already is the target says so.
                     var labels = Labels.Current;
                     var (from, to, already, keeps) = (labels.Get(lang, "change.from"), labels.Get(lang, "change.to"), labels.Get(lang, "change.already"), labels.Get(lang, "change.keeps"));
+                    var (now, original, sets) = (labels.Get(lang, "change.now"), labels.Get(lang, "change.original"), labels.Get(lang, "change.sets"));
                     foreach (var c in changes)
                     {
                         string before = labels.Display(lang, c.Before), after = labels.Display(lang, c.After);
                         sb.Append("- `").Append(c.Label is { } label ? labels.Render(lang, label) : c.Target).Append("`: ");
                         if (c.Kept) sb.Append(keeps).Append(" **").Append(after).AppendLine("**");
+                        // Changed by this app: both values, and what it wrote where something else changed it since.
+                        else if (c.Original is { } was)
+                        {
+                            sb.Append(now).Append(c.Before == c.After ? $" **{after}**" : $" {before}").Append(", ").Append(original).Append(' ').Append(labels.Display(lang, was));
+                            if (c.Before != c.After) sb.Append(", ").Append(sets).Append($" **{after}**");
+                            sb.AppendLine();
+                        }
                         else if (c.Before.Length > 0 && c.Before != "?" && c.Before == c.After) sb.Append(already).Append(" **").Append(after).AppendLine("**");
                         else sb.Append(from).Append(' ').Append(before).Append(' ').Append(to).Append(" **").Append(after).AppendLine("**");
                     }

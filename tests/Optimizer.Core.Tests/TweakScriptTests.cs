@@ -4,7 +4,7 @@ using Optimizer.Core.Tweaks;
 
 namespace Optimizer.Core.Tests;
 
-/// <summary>"Copy as PowerShell" and "Different from Windows' default": what the engine reads from the registry for both.</summary>
+/// <summary>One change as a PowerShell script and "Different from Windows' default": what the engine reads from the registry for both.</summary>
 public class TweakScriptTests
 {
     private static readonly Facts Pc = new Facts().Set("os.build", 26300).Set("os.edition", "Professional").Set("elevated", true)
@@ -20,7 +20,8 @@ public class TweakScriptTests
     private static TweakDefinition Tweak(params TweakAction[] actions) =>
         new() { Id = "test.script", Category = "Test", Impact = new ImpactInfo { Effect = ["none"] }, Actions = [.. actions] };
 
-    private static string Script(IReadOnlyList<ScriptValue>? values) => TweakScript.Write(values!, ["Title", "Line one\r\nline two"])!;
+    private static ScriptFile Script(EngineFixture fx, TweakDefinition t, bool undo = false) =>
+        fx.Engine.ScriptsFor([t]).Write(ScriptFormat.PowerShell, undo, "en", _ => "Title\r\nline two", "2.0.0");
 
     [Fact]
     public void EveryTypeIsWrittenAsPowerShellReadsIt()
@@ -28,8 +29,8 @@ public class TweakScriptTests
         using var fx = new EngineFixture();
         var t = Tweak(Value("D", 4294967295u), Value("Q", 5ul, "qword"), Value("S", "it's \u2019", "string"), Value("E", "%TEMP%", "expandString"),
             Value("M", new[] { "a", "b" }, "multiString"), Value("B", "0AFF", "binary"));
-        var script = Script(fx.Engine.ScriptValues(t)!.Apply);
-        Assert.StartsWith("# Title\r\n# Line one line two\r\n\r\n", script);
+        var script = Script(fx, t).Text;
+        Assert.Contains("\r\n# Title line two\r\n", script);
         Assert.Contains(@"[Microsoft.Win32.Registry]::SetValue('HKEY_CURRENT_USER\Software\Test\Script', 'D', [int](-1), 'DWord')", script);
         Assert.Contains("'Q', [long](5), 'QWord')", script);
         Assert.Contains("'S', 'it''s \u2019\u2019', 'String')", script);
@@ -46,9 +47,9 @@ public class TweakScriptTests
         var t = Tweak(Value("Kept", 1), Value("New", 1, hive: Hive.Machine));
         RegistryValue.Write(fx.Registry, Hive.User, @"Software\Test\Script", "Kept", "dword", "7");
         // Off: what is there now is what undo has to bring back.
-        Assert.Contains("'Kept', [int](7), 'DWord')", Script(fx.Engine.ScriptValues(t)!.Undo));
+        Assert.Contains("'Kept', [int](7), 'DWord')", Script(fx, t, undo: true).Text);
         Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(t, Pc, Options)).Outcome);
-        var undo = Script(fx.Engine.ScriptValues(t)!.Undo);
+        var undo = Script(fx, t, undo: true).Text;
         Assert.StartsWith("#Requires -RunAsAdministrator\r\n", undo);
         Assert.Contains("'Kept', [int](7), 'DWord')", undo);
         Assert.Contains(@"$key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('Software\Test\Script', $true)", undo);
@@ -60,9 +61,8 @@ public class TweakScriptTests
     {
         using var fx = new EngineFixture();
         RegistryValue.Write(fx.Registry, Hive.User, @"Software\Test\Script", "D", "dword", "1");
-        var scripts = fx.Engine.ScriptValues(Tweak(Value("D", 1)))!;
-        Assert.Single(scripts.Apply);
-        Assert.Null(scripts.Undo);
+        var t = Tweak(Value("D", 1));
+        Assert.Equal((1, 0), (Script(fx, t).Written, Script(fx, t, undo: true).Written));
     }
 
     /// <summary>The Windows 10 context menu follows a key that exists, not a value: undo has to take the empty keys away too.</summary>
@@ -72,29 +72,35 @@ public class TweakScriptTests
         using var fx = new EngineFixture();
         // As in every Windows: the change creates only the two keys of each class.
         fx.Registry.Open(Hive.User, @"Software\Classes\CLSID", writable: true, create: true)!.Dispose();
-        var undo = Script(fx.Engine.ScriptValues(TweakCatalog.Current.Get("explorer.classicContextMenu")!)!.Undo);
+        var undo = Script(fx, TweakCatalog.Current.Get("explorer.classicContextMenu")!, undo: true).Text;
         Assert.Contains(@"InprocServer32', $false) }", undo);
         Assert.Equal(4, undo.Split("DeleteSubKey").Length - 1); // two classes with a key and a subkey each
     }
 
+    /// <summary>What the button is shown for is what a script then holds.</summary>
     [Fact]
-    public void OnlyPlainRegistryValuesBecomeAScript()
+    public void AScriptIsOfferedForWhatItCanHold()
     {
         using var fx = new EngineFixture();
-        Assert.Null(fx.Engine.ScriptValues(Tweak(Value("D", 1), new ServiceAction { Name = "Spooler" })));
-        Assert.Null(fx.Engine.ScriptValues(Tweak(Value("D", 1, hive: Hive.DefaultUser))));
-        Assert.Null(TweakScript.Write([new ScriptValue(Hive.User, "Software", "X", new StoredValue(true, "raw:5", "00"))], []));
-        Assert.Null(TweakScript.Write([new ScriptValue(Hive.User, "Software", "X", new StoredValue(true, "string", "a\nb"))], []));
+        Assert.True(ScriptSet.Offers(Tweak(Value("D", 1), new ServiceAction { Name = "Spooler" })));
+        Assert.False(ScriptSet.Offers(Tweak()));
+        var others = Tweak(Value("D", 1, hive: Hive.DefaultUser));
+        Assert.False(ScriptSet.Offers(others));
+        Assert.Equal(0, Script(fx, others).Written);
+        Assert.False(ScriptSet.Offers(TweakCatalog.Current.Get("power.gamingPlan")!));
+        Assert.Null(new ScriptValue(Hive.User, "Software", "X", new StoredValue(true, "raw:5", "00")).PowerShell());
+        Assert.Null(new ScriptValue(Hive.User, "Software", "X", new StoredValue(true, "string", "a\nb")).PowerShell());
     }
 
-    /// <summary>No tweak of the catalog has a value the script cannot write.</summary>
+    /// <summary>No tweak of the catalog that offers a script has a value the script cannot write.</summary>
     [Fact]
-    public void EveryRegistryTweakHasAScript()
+    public void EveryTweakThatOffersAScriptHasOne()
     {
         using var fx = new EngineFixture("{11111111-2222-3333-4444-555555555555}");
-        var tweaks = TweakCatalog.Current.Tweaks.Where(t => !t.Hidden && TweakScript.Offers(t)).ToList();
+        var tweaks = TweakCatalog.Current.Tweaks.Where(t => !t.Hidden && ScriptSet.Offers(t)).ToList();
         Assert.True(tweaks.Count > 100, $"only {tweaks.Count} tweaks have a script");
-        Assert.All(tweaks, t => Assert.NotNull(TweakScript.Write(fx.Engine.ScriptValues(t)!.Apply, [])));
+        // Null steps are what no script can write; a change with nothing to do on this PC has no steps at all.
+        Assert.Empty(fx.Engine.ScriptsFor(tweaks).Changes.Where(c => c.Apply.Any(p => p.Step?.PowerShell() is null)).Select(c => c.Tweak.Id));
     }
 
     // ---------- different from Windows' default

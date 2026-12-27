@@ -65,6 +65,8 @@ internal sealed class FakePageHost : IPageHost, INotifyPropertyChanged
         set => _facts = value;
     }
 
+    public bool FullView { get; set; }
+
     private bool _expertMode;
 
     /// <summary>Off until a test turns it on; a change is announced as the window's Settings toggle announces it.</summary>
