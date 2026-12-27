@@ -253,7 +253,7 @@
                     <ui:Button Command="{Binding ToggleAllTweakGroupsCommand}" ToolTip="{Binding TweakGroupsToggleText}" AutomationProperties.Name="{Binding TweakGroupsToggleText}" Margin="8,0,0,0" Height="32"
                                Visibility="{Binding TweaksGrouped, Converter={StaticResource BoolToVisibility}}">
                         <ui:Button.Icon>
-                            <ui:SymbolIcon Symbol="{Binding DataContext.TweakGroupsToggleSymbol, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            <ui:SymbolIcon Symbol="{Binding TweakGroupsToggleSymbol}" />
                         </ui:Button.Icon>
                     </ui:Button>
                 </StackPanel>
