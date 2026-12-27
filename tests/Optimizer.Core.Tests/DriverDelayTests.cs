@@ -259,3 +259,44 @@ public class DriverDelayTests
     public async Task OnlyTenToSixtySeconds(int seconds) =>
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => DriverDelayMeasurement.RunAsync(TimeSpan.FromSeconds(seconds)));
 }
+
+/// <summary>The kept measurements: the last ten, and nothing that has no numbers.</summary>
+public sealed class DriverDelayHistoryTests : IDisposable
+{
+    private static readonly DateTimeOffset Day = new(2026, 12, 27, 12, 0, 0, TimeSpan.Zero);
+    private readonly string _folder = TestFolders.Create("driver-delays");
+
+    public void Dispose() => TestFolders.Delete(_folder);
+
+    private string File => Path.Combine(_folder, "driver-delays.json");
+
+    private static DriverDelayEntry Entry(int calls) => new(Day.AddMinutes(calls), 10, calls, 1, 250.5, "ndis.sys");
+
+    [Fact]
+    public void TheLastTenAreKeptNewestFirst()
+    {
+        Assert.Empty(DriverDelayHistory.Load(_folder));
+        for (var i = 1; i <= 12; i++) DriverDelayHistory.Add(_folder, Entry(i));
+        Assert.Equal(Enumerable.Range(3, 10).Reverse(), DriverDelayHistory.Load(_folder).Select(e => e.Calls));
+        Assert.Equal(Entry(12), DriverDelayHistory.Load(_folder)[0]);
+    }
+
+    [Fact]
+    public void ADamagedEntryOnlyCostsItself()
+    {
+        System.IO.File.WriteAllText(File, """{ "Format": 1, "Results": [ { "Calls": "many" }, 5, null, { "Measured": "2026-12-27T12:00:00+00:00", "Seconds": 10, "Calls": 7, "LongCalls": 0, "LongestUs": 12, "Driver": "a.sys" } ] }""");
+        Assert.Equal([7], DriverDelayHistory.Load(_folder).Select(e => e.Calls));
+        System.IO.File.WriteAllText(File, "{");
+        Assert.Empty(DriverDelayHistory.Load(_folder));
+    }
+
+    [Fact]
+    public void OnlyAResultWithNumbersIsKept()
+    {
+        var run = new DriverDelayRun(TimeSpan.FromSeconds(10.02), 4, default, false, TimeSpan.Zero);
+        Assert.Null(DriverDelayEntry.Of(new DriverDelayResult(run, DriverDelayVerdict.EventsLost, [], null, null, 5, 0), Day));
+        var driver = new DriverDelay(new DriverFile("ndis.sys", "", null, null), new CallStats(9, 400, 250, 2), new CallStats(1, 5, 5, 0), 0.001);
+        Assert.Equal(new DriverDelayEntry(Day, 10, 10, 2, 250, "ndis.sys"),
+            DriverDelayEntry.Of(new DriverDelayResult(run, DriverDelayVerdict.SomeLonger, [driver], null, (driver, DriverCallKind.Dpc), 10, 2), Day));
+    }
+}

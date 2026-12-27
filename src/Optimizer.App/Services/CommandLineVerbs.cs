@@ -102,7 +102,7 @@ internal static class CommandLineVerbs
     public static IReadOnlyList<string> OtherSwitches { get; } =
     [
         SingleInstance.AfterUpdate, InstallService.InstalledFrom, FirstSignInStart.ApplySwitch,
-        "--activity-demo", "--bench-demo", "--category", "--changes-demo", "--confirm", "--confirm-shot", "--connection-demo", "--drift-shot",
+        "--activity-demo", "--bench-demo", "--category", "--changes-demo", "--confirm", "--confirm-shot", "--connection-demo", "--delays-demo", "--drift-shot",
         "--driver-delays", "--driver-delays-out",
         "--expert", "--height", "--impact", "--import-shot", "--lang", "--laptop-demo", "--licenses-shot", "--list-search", "--measure-demo", "--media-demo",
         "--media-iso", "--message-shot", "--more-options", "--open-game", "--overview-demo", "--page", "--page-tab", "--pane", "--perf", "--pick",

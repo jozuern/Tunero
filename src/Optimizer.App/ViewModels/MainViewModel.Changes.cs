@@ -416,7 +416,12 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>The window is closed: what a save could not write until now is written, also when that takes a moment.</summary>
-    public void WindowClosed() => _settings.SaveUnsaved(wait: true);
+    public void WindowClosed()
+    {
+        // Its recording is a session of Windows, which would go on without the window that shows the result.
+        Delays.Stop();
+        _settings.SaveUnsaved(wait: true);
+    }
 
     /// <summary>
     /// The window is in front again. Many problems are solved in Windows Settings or the driver's own program: with one

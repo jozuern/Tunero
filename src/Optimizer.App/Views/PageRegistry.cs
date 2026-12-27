@@ -231,6 +231,12 @@ public static class PageRegistry
             ViewModels = NoData, Load = null, Reload = null, Preload = null, BuildAhead = 13,
             FollowsScan = false, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
         },
+        new(Page.DriverDelays, typeof(DriverDelaysPage))
+        {
+            // Opening reads only the kept results; a measurement starts only on its button, so F5 has nothing to read again.
+            ViewModels = vm => [vm.Delays], Load = vm => vm.Delays.EnsureLoadedAsync(), Reload = null, Preload = null, BuildAhead = 16,
+            FollowsScan = false, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
+        },
     ];
 
     /// <summary>The pages with a place in the order of building ahead, in that order.</summary>

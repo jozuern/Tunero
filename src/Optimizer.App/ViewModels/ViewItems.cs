@@ -11,7 +11,7 @@ using Wpf.Ui.Controls;
 
 namespace Optimizer.App.ViewModels;
 
-public enum Page { Overview, Games, Performance, Tweaks, Startup, Debloat, Cleanup, Storage, Apps, Health, Tools, Services, InstallMedia, Changes, Hardware, Settings }
+public enum Page { Overview, Games, Performance, Tweaks, Startup, Debloat, Cleanup, Storage, Apps, Health, Tools, Services, InstallMedia, Changes, Hardware, Settings, DriverDelays }
 
 /// <summary>A notice at the top of the page (Fluent InfoBar).</summary>
 public sealed record Banner(string Text, bool IsWarning)

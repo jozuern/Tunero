@@ -3889,4 +3889,62 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Changes_ScriptTitle" xml:space="preserve"><value>Your changes as a script</value></data>
   <data name="Changes_ScriptText" xml:space="preserve"><value>PowerShell or .reg, for applying them or taking them back without Tunero</value></data>
   <data name="Changes_ScriptNone" xml:space="preserve"><value>Tunero has not changed anything on this PC yet, so there is nothing to put into a script.</value></data>
+  <data name="Section_Speed" xml:space="preserve"><value>Speed</value></data>
+  <data name="Delays_Title" xml:space="preserve"><value>Driver delays</value></data>
+  <data name="Delays_Hint" xml:space="preserve"><value>How long drivers hold up the processor. Useful when sound crackles or games stutter.</value></data>
+  <data name="Delays_HintMore" xml:space="preserve"><value>Hardware interrupts whatever runs. Its driver answers at once in an interrupt routine (ISR) and does the rest a moment later in a deferred call (DPC). While one of them runs, no program runs on that processor core. The measurement only records these calls and changes nothing.</value></data>
+  <data name="Delays_AdminToMeasure" xml:space="preserve"><value>Windows records driver calls only for programs with administrator rights. Start Tunero as administrator to measure.</value></data>
+  <data name="Delays_Duration" xml:space="preserve"><value>Length of the measurement</value></data>
+  <data name="Delays_Seconds" xml:space="preserve"><value>{0} seconds</value></data>
+  <data name="Delays_Start" xml:space="preserve"><value>Start measuring</value></data>
+  <data name="Delays_Started" xml:space="preserve"><value>The measurement runs.</value></data>
+  <data name="Delays_Ready" xml:space="preserve"><value>Ready to measure</value></data>
+  <data name="Delays_ReadyText" xml:space="preserve"><value>Use the PC as usual while Tunero measures. A measurement says most while the sound crackles or a game stutters.</value></data>
+  <data name="Delays_Running" xml:space="preserve"><value>Measuring: {0} of {1} seconds</value></data>
+  <data name="Delays_Reading" xml:space="preserve"><value>Reading the result</value></data>
+  <data name="Delays_RunningText" xml:space="preserve"><value>Use the PC as usual. The measurement goes on when you open another page or a game.</value></data>
+  <data name="Delays_StoppedTitle" xml:space="preserve"><value>Stopped</value></data>
+  <data name="Delays_Stopped" xml:space="preserve"><value>The measurement was stopped, so there is no new result.</value></data>
+  <data name="Delays_Failed" xml:space="preserve"><value>The measurement did not start</value></data>
+  <data name="Delays_RunsAlready" xml:space="preserve"><value>A measurement runs already. Try again when it has ended.</value></data>
+  <data name="Delays_AllShort" xml:space="preserve"><value>All driver calls were short</value></data>
+  <data name="Delays_SomeLong" xml:space="preserve"><value>Some driver calls took longer than recommended</value></data>
+  <data name="Delays_NoResult" xml:space="preserve"><value>No result</value></data>
+  <data name="Delays_Measured" xml:space="preserve"><value>Measured {0}, {1} seconds.</value></data>
+  <data name="Delays_NextLong" xml:space="preserve"><value>If nothing crackles or stutters, there is nothing to do. If something does, measure again at that moment: when the same driver is at the top each time, look for a newer version of it.</value></data>
+  <data name="Delays_NextShort" xml:space="preserve"><value>These numbers hold only for the time measured. If sound crackles or a game stutters at times, measure at such a moment.</value></data>
+  <data name="Delays_LimitSource" xml:space="preserve"><value>Microsoft's limits</value></data>
+  <data name="Delays_ShowDrivers" xml:space="preserve"><value>How old my drivers are</value></data>
+  <data name="Delays_Copy" xml:space="preserve"><value>Copy as text</value></data>
+  <data name="Delays_Copied" xml:space="preserve"><value>The result is copied.</value></data>
+  <data name="Delays_Drivers" xml:space="preserve"><value>Drivers with calls: {0}</value></data>
+  <data name="Delays_ColName" xml:space="preserve"><value>Driver</value></data>
+  <data name="Delays_ColVendor" xml:space="preserve"><value>Maker</value></data>
+  <data name="Delays_ColLongest" xml:space="preserve"><value>Longest call</value></data>
+  <data name="Delays_ColOver" xml:space="preserve"><value>Too long</value></data>
+  <data name="Delays_ColShare" xml:space="preserve"><value>Processor time</value></data>
+  <data name="Delays_ColShareTip" xml:space="preserve"><value>Share of the time of all processor cores</value></data>
+  <data name="Delays_ColOverTip" xml:space="preserve"><value>Calls that ran longer than Microsoft recommends</value></data>
+  <data name="Delays_Microseconds" xml:space="preserve"><value>{0:N0} µs</value></data>
+  <data name="Delays_NoVendor" xml:space="preserve"><value>not stated</value></data>
+  <data name="Delays_RowHelp" xml:space="preserve"><value>Maker: {0}. Longest call: {1}. Calls that took too long: {2}. Share of the processor time: {3}.</value></data>
+  <data name="Delays_LongestCall" xml:space="preserve"><value>Longest call: {0}</value></data>
+  <data name="Delays_Unassigned" xml:space="preserve"><value>not assigned to a driver</value></data>
+  <data name="Delays_Earlier" xml:space="preserve"><value>Earlier measurements</value></data>
+  <data name="Delays_EarlierHint" xml:space="preserve"><value>Tunero keeps the last ten.</value></data>
+  <data name="Delays_EarlierLong" xml:space="preserve"><value>{0} seconds: {1:N0} of {2:N0} calls too long, the longest {3:N0} µs ({4})</value></data>
+  <data name="Delays_EarlierShort" xml:space="preserve"><value>{0} seconds: none of {1:N0} calls too long, the longest {2:N0} µs ({3})</value></data>
+  <data name="Delays_DocDpc" xml:space="preserve"><value>Deferred calls (DPC)</value></data>
+  <data name="Delays_DocDpcText" xml:space="preserve"><value>Work the driver puts off until its interrupt has been answered.</value></data>
+  <data name="Delays_DocIsr" xml:space="preserve"><value>Interrupts (ISR)</value></data>
+  <data name="Delays_DocIsrText" xml:space="preserve"><value>The driver's first answer when its hardware calls.</value></data>
+  <data name="Delays_DocNone" xml:space="preserve"><value>None in this measurement.</value></data>
+  <data name="Delays_DocCount" xml:space="preserve"><value>Number: {0:N0}, together {1:N1} ms</value></data>
+  <data name="Delays_DocLongest" xml:space="preserve"><value>Longest: {0:N1} microseconds</value></data>
+  <data name="Delays_DocOver" xml:space="preserve"><value>Longer than {0} microseconds, the most Microsoft recommends: {1:N0}</value></data>
+  <data name="Delays_DocShare" xml:space="preserve"><value>Share of the processor time</value></data>
+  <data name="Delays_DocShareText" xml:space="preserve"><value>{0:0.000} % of the time all processor cores had together.</value></data>
+  <data name="Delays_DocFile" xml:space="preserve"><value>File</value></data>
+  <data name="Delays_DocSource" xml:space="preserve"><value>Where the limits come from</value></data>
+  <data name="Delays_DocSourceText" xml:space="preserve"><value>Microsoft's guide for driver developers: {0}</value></data>
 </root>

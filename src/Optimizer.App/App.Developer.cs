@@ -166,6 +166,13 @@ public partial class App
             await vm.Performance.Loading;
             await vm.Performance.ShowMeasureDemoAsync();
         }
+        // Developer aid: a finished measurement of driver delays of a made-up PC; nothing is recorded. "row" also opens a driver.
+        if (args.Value("--delays-demo") is { } delays)
+        {
+            await vm.Delays.EnsureLoadedAsync();
+            vm.Delays.ShowDemo();
+            if (delays == "row") vm.Delays.OpenCommand.Execute(vm.Delays.Rows[0]);
+        }
         // Developer aid: a finished connection check of a made-up network on Tools, tab Network, or network drives there;
         // nothing is asked or sent.
         if (args.Value("--connection-demo") is { } connection)

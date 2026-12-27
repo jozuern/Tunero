@@ -91,7 +91,10 @@ public static class PlaceRegistry
             new("Section_GraphicsDriver", Page.Games, GamesViewModel.TabDriver, Full, "Section_GraphicsDriverHint"),
         ]),
         new(Place.Measure, "Place_Measure", SymbolRegular.TopSpeed24, Full, Footer: false, LineBefore: true, null,
-            [new("Place_Measure", Page.Performance, null, Full)]),
+        [
+            new("Section_Speed", Page.Performance, null, Full),
+            new("Delays_Title", Page.DriverDelays, null, Full),
+        ]),
         new(Place.ThisPc, "Place_ThisPc", SymbolRegular.Desktop24, Full, Footer: false, LineBefore: false, null,
         [
             new("Health_Stability", Page.Health, HealthViewModel.TabStability, Full),

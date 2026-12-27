@@ -3889,4 +3889,62 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Changes_ScriptTitle" xml:space="preserve"><value>Deine Änderungen als Skript</value></data>
   <data name="Changes_ScriptText" xml:space="preserve"><value>PowerShell oder .reg, zum Übernehmen oder Rückgängigmachen ohne Tunero</value></data>
   <data name="Changes_ScriptNone" xml:space="preserve"><value>Tunero hat an diesem PC noch nichts geändert. Es gibt also nichts, was in ein Skript kommen könnte.</value></data>
+  <data name="Section_Speed" xml:space="preserve"><value>Leistung</value></data>
+  <data name="Delays_Title" xml:space="preserve"><value>Treiberverzögerungen</value></data>
+  <data name="Delays_Hint" xml:space="preserve"><value>Wie lange Treiber den Prozessor aufhalten. Nützlich, wenn der Ton knackt oder Spiele ruckeln.</value></data>
+  <data name="Delays_HintMore" xml:space="preserve"><value>Hardware unterbricht, was gerade läuft. Der Treiber antwortet sofort in einer Interrupt-Routine (ISR) und erledigt den Rest kurz danach in einem aufgeschobenen Aufruf (DPC). Solange davon etwas läuft, läuft auf diesem Prozessorkern kein Programm. Die Messung zeichnet diese Aufrufe nur auf und ändert nichts.</value></data>
+  <data name="Delays_AdminToMeasure" xml:space="preserve"><value>Windows zeichnet Treiberaufrufe nur für Programme mit Administratorrechten auf. Starte Tunero als Administrator, um zu messen.</value></data>
+  <data name="Delays_Duration" xml:space="preserve"><value>Dauer der Messung</value></data>
+  <data name="Delays_Seconds" xml:space="preserve"><value>{0} Sekunden</value></data>
+  <data name="Delays_Start" xml:space="preserve"><value>Messung starten</value></data>
+  <data name="Delays_Started" xml:space="preserve"><value>Die Messung läuft.</value></data>
+  <data name="Delays_Ready" xml:space="preserve"><value>Bereit zum Messen</value></data>
+  <data name="Delays_ReadyText" xml:space="preserve"><value>Benutze den PC während der Messung wie gewohnt. Am meisten sagt sie aus, während der Ton knackt oder ein Spiel ruckelt.</value></data>
+  <data name="Delays_Running" xml:space="preserve"><value>Messung läuft: {0} von {1} Sekunden</value></data>
+  <data name="Delays_Reading" xml:space="preserve"><value>Das Ergebnis wird ausgewertet</value></data>
+  <data name="Delays_RunningText" xml:space="preserve"><value>Benutze den PC wie gewohnt. Die Messung läuft weiter, wenn du eine andere Seite oder ein Spiel öffnest.</value></data>
+  <data name="Delays_StoppedTitle" xml:space="preserve"><value>Gestoppt</value></data>
+  <data name="Delays_Stopped" xml:space="preserve"><value>Die Messung wurde gestoppt, deshalb gibt es kein neues Ergebnis.</value></data>
+  <data name="Delays_Failed" xml:space="preserve"><value>Die Messung ist nicht gestartet</value></data>
+  <data name="Delays_RunsAlready" xml:space="preserve"><value>Es läuft schon eine Messung. Versuche es noch einmal, wenn sie zu Ende ist.</value></data>
+  <data name="Delays_AllShort" xml:space="preserve"><value>Alle Treiberaufrufe waren kurz</value></data>
+  <data name="Delays_SomeLong" xml:space="preserve"><value>Einige Treiberaufrufe dauerten länger als empfohlen</value></data>
+  <data name="Delays_NoResult" xml:space="preserve"><value>Kein Ergebnis</value></data>
+  <data name="Delays_Measured" xml:space="preserve"><value>Gemessen {0}, {1} Sekunden.</value></data>
+  <data name="Delays_NextLong" xml:space="preserve"><value>Wenn nichts knackt oder ruckelt, gibt es nichts zu tun. Sonst miss noch einmal genau in so einem Moment: Steht jedes Mal derselbe Treiber oben, suche nach einer neueren Version davon.</value></data>
+  <data name="Delays_NextShort" xml:space="preserve"><value>Diese Zahlen gelten nur für die gemessene Zeit. Wenn der Ton manchmal knackt oder ein Spiel ruckelt, miss in so einem Moment.</value></data>
+  <data name="Delays_LimitSource" xml:space="preserve"><value>Die Grenzwerte von Microsoft</value></data>
+  <data name="Delays_ShowDrivers" xml:space="preserve"><value>Wie alt meine Treiber sind</value></data>
+  <data name="Delays_Copy" xml:space="preserve"><value>Als Text kopieren</value></data>
+  <data name="Delays_Copied" xml:space="preserve"><value>Das Ergebnis ist kopiert.</value></data>
+  <data name="Delays_Drivers" xml:space="preserve"><value>Treiber mit Aufrufen: {0}</value></data>
+  <data name="Delays_ColName" xml:space="preserve"><value>Treiber</value></data>
+  <data name="Delays_ColVendor" xml:space="preserve"><value>Hersteller</value></data>
+  <data name="Delays_ColLongest" xml:space="preserve"><value>Längster Aufruf</value></data>
+  <data name="Delays_ColOver" xml:space="preserve"><value>Zu lang</value></data>
+  <data name="Delays_ColShare" xml:space="preserve"><value>Prozessorzeit</value></data>
+  <data name="Delays_ColShareTip" xml:space="preserve"><value>Anteil an der Zeit aller Prozessorkerne</value></data>
+  <data name="Delays_ColOverTip" xml:space="preserve"><value>Aufrufe, die länger liefen, als Microsoft empfiehlt</value></data>
+  <data name="Delays_Microseconds" xml:space="preserve"><value>{0:N0} µs</value></data>
+  <data name="Delays_NoVendor" xml:space="preserve"><value>nicht angegeben</value></data>
+  <data name="Delays_RowHelp" xml:space="preserve"><value>Hersteller: {0}. Längster Aufruf: {1}. Zu lange Aufrufe: {2}. Anteil an der Prozessorzeit: {3}.</value></data>
+  <data name="Delays_LongestCall" xml:space="preserve"><value>Längster Aufruf: {0}</value></data>
+  <data name="Delays_Unassigned" xml:space="preserve"><value>keinem Treiber zugeordnet</value></data>
+  <data name="Delays_Earlier" xml:space="preserve"><value>Frühere Messungen</value></data>
+  <data name="Delays_EarlierHint" xml:space="preserve"><value>Tunero behält die letzten zehn.</value></data>
+  <data name="Delays_EarlierLong" xml:space="preserve"><value>{0} Sekunden: {1:N0} von {2:N0} Aufrufen zu lang, der längste {3:N0} µs ({4})</value></data>
+  <data name="Delays_EarlierShort" xml:space="preserve"><value>{0} Sekunden: keiner von {1:N0} Aufrufen zu lang, der längste {2:N0} µs ({3})</value></data>
+  <data name="Delays_DocDpc" xml:space="preserve"><value>Aufgeschobene Aufrufe (DPC)</value></data>
+  <data name="Delays_DocDpcText" xml:space="preserve"><value>Arbeit, die der Treiber verschiebt, bis sein Interrupt beantwortet ist.</value></data>
+  <data name="Delays_DocIsr" xml:space="preserve"><value>Interrupts (ISR)</value></data>
+  <data name="Delays_DocIsrText" xml:space="preserve"><value>Die erste Antwort des Treibers, wenn seine Hardware sich meldet.</value></data>
+  <data name="Delays_DocNone" xml:space="preserve"><value>Keine in dieser Messung.</value></data>
+  <data name="Delays_DocCount" xml:space="preserve"><value>Anzahl: {0:N0}, zusammen {1:N1} ms</value></data>
+  <data name="Delays_DocLongest" xml:space="preserve"><value>Längster: {0:N1} Mikrosekunden</value></data>
+  <data name="Delays_DocOver" xml:space="preserve"><value>Länger als {0} Mikrosekunden, die Microsoft höchstens empfiehlt: {1:N0}</value></data>
+  <data name="Delays_DocShare" xml:space="preserve"><value>Anteil an der Prozessorzeit</value></data>
+  <data name="Delays_DocShareText" xml:space="preserve"><value>{0:0.000} % der Zeit, die alle Prozessorkerne zusammen hatten.</value></data>
+  <data name="Delays_DocFile" xml:space="preserve"><value>Datei</value></data>
+  <data name="Delays_DocSource" xml:space="preserve"><value>Woher die Grenzwerte stammen</value></data>
+  <data name="Delays_DocSourceText" xml:space="preserve"><value>Microsofts Anleitung für Treiberentwickler: {0}</value></data>
 </root>
