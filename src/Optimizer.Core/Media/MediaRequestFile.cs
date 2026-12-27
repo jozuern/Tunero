@@ -63,7 +63,7 @@ public sealed record MediaRequestFile(
     /// <summary>App catalog ids the first sign-in installs (<see cref="MediaChoices.InstallApps"/>).</summary>
     public IReadOnlyList<string> InstallApps { get; init; } = [];
 
-    /// <summary>Tweak ids the first sign-in applies besides the profile's (<see cref="MediaChoices.ApplyChanges"/>).</summary>
+    /// <summary>Tweak ids, or "id=number", the first sign-in applies besides the profile's (<see cref="MediaChoices.ApplyChanges"/>).</summary>
     public IReadOnlyList<string> ApplyChanges { get; init; } = [];
 
     /// <summary>Package names outside the reviewed list (<see cref="MediaChoices.RemoveUnreviewed"/>).</summary>
@@ -190,7 +190,9 @@ public sealed record MediaRequestFile(
         var install = Names(root, "installApps", id => MediaChoices.InstallableApps(CatalogData.Current.Apps).FirstOrDefault(a => a.Id == id)?.Id,
             "is not an app of the app catalog (apps.json)");
         if (install.Count > 0 && profile is null) throw new MediaRequestFileException("installApps", "needs a profile: the copied Tunero installs them at the first sign-in");
-        var changes = Names(root, "applyChanges", id => MediaChoices.CanCarry(id) ? id : null, "is not a tweak of the catalog that applies without its own confirmation");
+        var changes = Names(root, "applyChanges", change => MediaChoices.CanCarry(change) ? change : null, "is not a tweak of the catalog that applies without its own confirmation, or it does not take that number");
+        if (changes.GroupBy(c => MediaChoices.ChangeOf(c)!.TweakId, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1) is { } twice)
+            throw new MediaRequestFileException("applyChanges", $"{twice.Key} is in the list with two numbers");
         if (changes.Count > 0 && profile is null) throw new MediaRequestFileException("applyChanges", "needs a profile: the copied Tunero applies them at the first sign-in");
         var appx = CatalogData.Current.Appx;
         var unreviewed = Names(root, "removeUnreviewed",

@@ -136,7 +136,7 @@ internal static class InstallMediaSummary
         return list.Count > shown ? names + separator + T.Format("Drift_More", list.Count - shown) : names;
     }
 
-    private static string ChangeTitle(string id) => Optimizer.Core.Tweaks.TweakCatalog.Current.Get(id) is { } t ? ChangeRunner.TitleOf(t, T.Language) : id;
+    private static string ChangeTitle(string change) => MediaChangeRow.TitleOf(change, T.Language);
 
     private static string AppName(string id) => CatalogData.Current.Apps.Apps.FirstOrDefault(a => a.Id == id)?.Name ?? id;
 

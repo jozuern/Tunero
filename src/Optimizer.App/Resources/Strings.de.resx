@@ -3782,7 +3782,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="TweakSet_On" xml:space="preserve"><value>{0} von {1} angewendet</value></data>
   <data name="TweakSet_AllOn" xml:space="preserve"><value>Alles angewendet</value></data>
   <data name="TweakSet_ApplyAll" xml:space="preserve"><value>Alle anwenden ({0})</value></data>
-  <data name="TweakSet_ApplyIntro" xml:space="preserve"><value>Alle Einstellungen dieser Auswahl, die noch nicht angewendet sind. Jede kannst du auf der Seite „Änderungen“ rückgängig machen.</value></data>
+  <data name="TweakSet_ApplyIntro" xml:space="preserve"><value>Alle Einstellungen dieser Auswahl, die noch nicht angewendet sind.</value></data>
   <data name="TweakSet_More" xml:space="preserve"><value>Wenn du noch weiter gehen willst</value></data>
   <data name="TweakSet_MoreHint" xml:space="preserve"><value>Diese nehmen auch etwas weg, das manche benutzen. Was das ist, steht jeweils darunter.</value></data>
   <data name="TweakSet_Other" xml:space="preserve"><value>Auch von Tunero geändert</value></data>

@@ -978,6 +978,20 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.Null(_requests[^1].FirstSignIn);
     }
 
+    /// <summary>A change with a number of the user's own says it in the list and in the review, and goes on the media with it.</summary>
+    [Fact]
+    public async Task AnOwnNumberGoesToTheFirstSignIn()
+    {
+        var media = await WithCatalog(Media(system: System() with { OwnChanges = () => ["explorer.multiSelectMenu=60"] }));
+        await media.TakeOwnChangesCommand.ExecuteAsync(null);
+        var tweak = Optimizer.Core.Tweaks.TweakCatalog.Current.Get("explorer.multiSelectMenu")!;
+        var title = $"{ChangeRunner.TitleOf(tweak, Loc.Instance.Language)}: {tweak.Value!.Text(Loc.Instance.Language, 60)}";
+        Assert.Equal(title, Assert.Single(media.OwnChanges!.Rows).Title);
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.Equal(["explorer.multiSelectMenu=60"], _requests[^1].FirstSignIn!.Changes);
+        Assert.Contains(_dialogs.ConfirmApplyRequests[^1].Changes, l => l.After.Contains(title, StringComparison.Ordinal));
+    }
+
     /// <summary>The same from an exported file. One that is none changes nothing; without changes here the switch goes back off.</summary>
     [Fact]
     public async Task OwnChangesCanComeFromAChangesFile()

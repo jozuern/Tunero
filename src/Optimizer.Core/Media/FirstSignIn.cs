@@ -7,8 +7,8 @@ namespace Optimizer.Core.Media;
 /// <summary>
 /// What the install media tells the copied Tunero to apply at the first sign-in. <see cref="Apps"/>: app catalog ids it
 /// installs with winget after the profile (<see cref="MediaChoices.InstallableApps"/>), or null. <see cref="Changes"/>: ids of
-/// catalog tweaks it applies besides the profile's (<see cref="MediaChoices.CanCarry"/>), or null. Ids only: what they do is in
-/// the signed exe.
+/// catalog tweaks it applies besides the profile's (<see cref="MediaChoices.CanCarry"/>), some with a number the change allows
+/// ("id=number"), or null. Nothing else: what they do is in the signed exe.
 /// </summary>
 public sealed record FirstSignInFile(string Profile, string Language, string Theme)
 {
@@ -66,7 +66,8 @@ public static class FirstSignIn
 
     /// <summary>Ids of tweaks the media may carry (<see cref="MediaChoices.CanCarry"/>), each once, at most <see cref="MaxChanges"/>.</summary>
     public static bool ValidChanges(IReadOnlyList<string> changes) =>
-        changes.Count <= MaxChanges && changes.Distinct(StringComparer.Ordinal).Count() == changes.Count && changes.All(c => c is not null && MediaChoices.CanCarry(c));
+        changes.Count <= MaxChanges && changes.All(c => c is not null && MediaChoices.CanCarry(c))
+        && changes.Select(c => MediaChoices.ChangeOf(c)!.TweakId).Distinct(StringComparer.Ordinal).Count() == changes.Count;
 
     /// <summary>Ids of <see cref="MediaChoices.InstallableApps"/>, each once, at most <see cref="MaxApps"/>.</summary>
     public static bool ValidApps(IReadOnlyList<string> apps)

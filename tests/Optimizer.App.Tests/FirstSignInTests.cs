@@ -412,6 +412,8 @@ public sealed class FirstSignInTests : IDisposable
         Assert.Equal(["explorer.fileExtensions"],
             MainViewModel.OwnFirstSignInChanges(TweakCatalog.Current, pc, ["personalize.darkMode", "explorer.fileExtensions", "security.vbsOff", "contoso.notATweak"]).Select(t => t.Id));
         Assert.Empty(MainViewModel.OwnFirstSignInChanges(TweakCatalog.Current, pc, []));
+        // A number of the user's own is the one that is written.
+        Assert.Equal(60, Assert.Single(MainViewModel.OwnFirstSignInChanges(TweakCatalog.Current, pc, ["explorer.multiSelectMenu=60", "explorer.multiSelectMenu=5"])).WrittenValue);
     }
 
     /// <summary>A start with --first-sign-in-apply but no pending marker (typed by hand, a shortcut) opens normally and applies nothing.</summary>

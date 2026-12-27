@@ -102,10 +102,41 @@ public sealed class FirstSignInTests : IDisposable
     [InlineData(@"C:\Users\Public\tool.exe")]
     [InlineData("input.mouseAccelOff", "input.mouseAccelOff")]
     [InlineData("input.mouseAccelOff", null)]
+    // A number the change does not allow, one for a change without numbers, no number at all, and the same change twice.
+    [InlineData("explorer.multiSelectMenu=5")]
+    [InlineData("explorer.multiSelectMenu=-60")]
+    [InlineData("explorer.multiSelectMenu=")]
+    [InlineData("explorer.multiSelectMenu=60; calc")]
+    [InlineData("input.mouseAccelOff=1")]
+    [InlineData("explorer.multiSelectMenu=60", "explorer.multiSelectMenu=80")]
+    [InlineData("explorer.multiSelectMenu", "explorer.multiSelectMenu=80")]
     public void ChangesTheMediaCannotCarryAreIgnored(params string?[] changes)
     {
         Write(FirstSignIn.Serialize(new FirstSignInFile(ProfileId, "en", "System") { Changes = changes! }));
         Assert.Null(FirstSignIn.Read(Exe, _ => true, _folder));
+    }
+
+    /// <summary>A number of the user's own goes along: without it the first sign-in set the recommended one.</summary>
+    [Fact]
+    public void AnOwnNumberRoundTrips()
+    {
+        var file = new FirstSignInFile(ProfileId, "en", "System") { Changes = [MediaChoices.EntryOf("explorer.multiSelectMenu", 60), MediaChoices.EntryOf("gpu.gameMode", null)] };
+        Write(FirstSignIn.Serialize(file));
+        var read = FirstSignIn.Read(Exe, _ => true, _folder);
+        Assert.Equal(file, read);
+        Assert.Equal([new("explorer.multiSelectMenu", 60), new("gpu.gameMode")], read!.Changes!.Select(MediaChoices.ChangeOf));
+    }
+
+    /// <summary>A changes file names a change with a number of its own only among the numbers: it was left out before.</summary>
+    [Fact]
+    public void AChangesFileGivesItsNumbers()
+    {
+        var file = new Backup.TransferFile(Backup.ChangeTransfer.FileKind, Backup.ChangeTransfer.CurrentFormat, "", "", default, ["gpu.gameMode"], [])
+        {
+            Values = new Dictionary<string, long> { ["explorer.multiSelectMenu"] = 60 }, Existing = ["input.mouseAccelOff"],
+            ExistingValues = new Dictionary<string, long> { ["personalize.menuDelayShort"] = 100 },
+        };
+        Assert.Equal(["explorer.multiSelectMenu=60", "gpu.gameMode", "input.mouseAccelOff", "personalize.menuDelayShort=100"], MediaChoices.EntriesOf(file).Order(StringComparer.Ordinal));
     }
 
     [Fact]

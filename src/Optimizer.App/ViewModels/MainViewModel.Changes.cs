@@ -228,10 +228,17 @@ public sealed partial class MainViewModel
     /// The user's own changes of the media that this PC can take, by the rules of Import: known, not on already, fitting this PC,
     /// and only what applies together.
     /// </summary>
-    internal static IReadOnlyList<TweakDefinition> OwnFirstSignInChanges(TweakCatalog catalog, PcSnapshot pc, IReadOnlyList<string> changes) =>
-        changes.Count == 0 ? []
-            : Optimizer.Core.Backup.ChangeTransfer.Plan(new Optimizer.Core.Backup.TransferFile(Optimizer.Core.Backup.ChangeTransfer.FileKind, Optimizer.Core.Backup.ChangeTransfer.CurrentFormat, "", "", default,
-                [.. changes.Where(Optimizer.Core.Media.MediaChoices.CanCarry)], []), catalog, pc.Facts, pc.Applied).Together;
+    internal static IReadOnlyList<TweakDefinition> OwnFirstSignInChanges(TweakCatalog catalog, PcSnapshot pc, IReadOnlyList<string> changes)
+    {
+        var carried = changes.Select(Optimizer.Core.Media.MediaChoices.ChangeOf).OfType<Optimizer.Core.Setups.SetupChange>().ToList();
+        if (carried.Count == 0) return [];
+        var file = new Optimizer.Core.Backup.TransferFile(Optimizer.Core.Backup.ChangeTransfer.FileKind, Optimizer.Core.Backup.ChangeTransfer.CurrentFormat, "", "", default,
+            [.. carried.Where(c => c.Value is null).Select(c => c.TweakId)], [])
+        {
+            Values = carried.Where(c => c.Value is not null).ToDictionary(c => c.TweakId, c => c.Value!.Value, StringComparer.Ordinal),
+        };
+        return Optimizer.Core.Backup.ChangeTransfer.Plan(file, catalog, pc.Facts, pc.Applied).Together;
+    }
 
     /// <summary>
     /// Installs the media's apps with the trusted winget (<see cref="Optimizer.Core.Apps.Winget.FindTrusted()"/>), machine-wide and one after the

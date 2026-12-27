@@ -3782,7 +3782,7 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="TweakSet_On" xml:space="preserve"><value>{0} of {1} applied</value></data>
   <data name="TweakSet_AllOn" xml:space="preserve"><value>All applied</value></data>
   <data name="TweakSet_ApplyAll" xml:space="preserve"><value>Apply all ({0})</value></data>
-  <data name="TweakSet_ApplyIntro" xml:space="preserve"><value>All settings of this set that are not applied yet. You can undo each one on the Changes page.</value></data>
+  <data name="TweakSet_ApplyIntro" xml:space="preserve"><value>All settings of this set that are not applied yet.</value></data>
   <data name="TweakSet_More" xml:space="preserve"><value>If you want to go further</value></data>
   <data name="TweakSet_MoreHint" xml:space="preserve"><value>These also take away something that some people use. The line under each one says what.</value></data>
   <data name="TweakSet_Other" xml:space="preserve"><value>Also changed by Tunero</value></data>

@@ -40,7 +40,7 @@ public sealed record MediaChoices(
     /// <summary>Apps of the app catalog (ids) the copied Tunero installs with winget at the first sign-in; needs <see cref="Tunero"/>.</summary>
     public IReadOnlyList<string> InstallApps { get; init; } = [];
 
-    /// <summary>Ids of the user's own changes the copied Tunero applies at the first sign-in besides the profile's (<see cref="CanCarry"/>); needs <see cref="Tunero"/>.</summary>
+    /// <summary>The user's own changes, as ids or "id=number" (<see cref="ChangeOf"/>), that the copied Tunero applies at the first sign-in besides the profile's (<see cref="CanCarry"/>); needs <see cref="Tunero"/>.</summary>
     public IReadOnlyList<string> ApplyChanges { get; init; } = [];
 
     /// <summary>How the install image is stored on the media: Faster build (install.wim) or Smaller ISO (install.esd).</summary>
@@ -112,7 +112,31 @@ public sealed record MediaChoices(
     /// Whether the media may carry this change: a tweak of the catalog that applies together with others. Nobody confirms
     /// anything at the first sign-in, so previews, Expert, boot-critical and anti-cheat sensitive changes stay out.
     /// </summary>
-    public static bool CanCarry(string id) => Tweaks.TweakCatalog.Current.Get(id) is { Hidden: false, IsBatchSafe: true };
+    /// <param name="change">An id, or "id=number" for one with a number of the user's own (<see cref="ChangeOf"/>).</param>
+    public static bool CanCarry(string change) => ChangeOf(change) is not null;
+
+    /// <summary>
+    /// The change an entry of the list names, with its number where it has one; null when the media may not carry it, or when
+    /// the change does not take that number.
+    /// </summary>
+    public static Setups.SetupChange? ChangeOf(string change)
+    {
+        var at = change.IndexOf('=', StringComparison.Ordinal);
+        if (Tweaks.TweakCatalog.Current.Get(at < 0 ? change : change[..at]) is not { Hidden: false, IsBatchSafe: true } t) return null;
+        if (at < 0) return new Setups.SetupChange(t.Id);
+        return long.TryParse(change[(at + 1)..], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number) && t.Value?.Accepts(number) == true
+            ? new Setups.SetupChange(t.Id, number) : null;
+    }
+
+    /// <summary>The entry for a change, as <see cref="ChangeOf"/> reads it.</summary>
+    public static string EntryOf(string id, long? number) => number is { } n ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{id}={n}") : id;
+
+    /// <summary>The entries for everything an exported file or a setup names, what was set without Tunero on that PC included.</summary>
+    public static IReadOnlyList<string> EntriesOf(Backup.TransferFile file)
+    {
+        long? NumberOf(string id) => file.Values?.TryGetValue(id, out var own) == true ? own : file.ExistingValues?.TryGetValue(id, out var existing) == true ? existing : null;
+        return [.. file.AllTweaks.Concat(file.Existing ?? []).Concat(file.ExistingValues?.Keys ?? []).Distinct(StringComparer.Ordinal).Select(id => EntryOf(id, NumberOf(id)))];
+    }
 
     /// <summary>Ticked when the page opens (and what a request file's "consumer" means): the consumer group.</summary>
     public static bool ChosenByDefault(AppxEntry app) => app.Group == "consumer";

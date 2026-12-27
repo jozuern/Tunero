@@ -116,7 +116,12 @@ public sealed record InstallMediaSystem
         ReadIsoApps = new IsoReader().ReadAppsAsync,
         FreeBytes = FreeBytesOf,
         ShowInExplorer = showInExplorer,
-        OwnChanges = () => services.Store.Active().Select(b => b.TweakId).ToList(),
+        OwnChanges = () =>
+        {
+            var ids = services.Store.Active().Select(b => b.TweakId).ToList();
+            var numbers = services.Engine.ValuesOf(ids.Select(services.Catalog.Get).OfType<Optimizer.Core.Tweaks.TweakDefinition>());
+            return [.. ids.Select(id => MediaChoices.EntryOf(id, numbers.TryGetValue(id, out var number) ? number : null))];
+        },
         InstalledApps = () => Task.Run(() => TransferData.InstalledIdsAsync(services, null)),
         FindResumable = () => new MediaBuild(new MediaSteps()).FindResumable(),
         DiscardBuild = folder => new MediaBuild(new MediaSteps()).Discard(folder),

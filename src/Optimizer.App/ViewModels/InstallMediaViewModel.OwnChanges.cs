@@ -10,11 +10,20 @@ using Optimizer.Core.Tweaks;
 namespace Optimizer.App.ViewModels;
 
 /// <summary>A change the first sign-in applies besides the profile's.</summary>
-public sealed class MediaChangeRow(TweakDefinition t, string lang, bool isChecked) : MediaPickRow(t.Id, ChangeRunner.TitleOf(t, lang), "", null, isChecked);
+/// <param name="change">Its id, with a number of the user's own where it has one (<see cref="MediaChoices.ChangeOf"/>).</param>
+public sealed class MediaChangeRow(string change, string lang, bool isChecked) : MediaPickRow(change, TitleOf(change, lang), "", null, isChecked)
+{
+    /// <summary>"Ask before opening many files: 60 files".</summary>
+    internal static string TitleOf(string change, string lang)
+    {
+        if (MediaChoices.ChangeOf(change) is not { } c || TweakCatalog.Current.Get(c.TweakId) is not { } t) return change;
+        return c.Value is { } number ? $"{ChangeRunner.TitleOf(t, lang)}: {t.Value!.Text(lang, number)}" : ChangeRunner.TitleOf(t, lang);
+    }
+}
 
 /// <summary>
 /// The user's own changes for the media, from this PC or from an exported changes file, and the apps installed here for the
-/// Install apps card. Only ids go on: of the file nothing but names of catalog tweaks is taken, and only of those that need no
+/// Install apps card. Only ids go on, some with a number: of the file nothing but names of catalog tweaks and the numbers they allow is taken, and only of those that need no
 /// confirmation (<see cref="MediaChoices.CanCarry"/>), since nobody is asked at the first sign-in.
 /// </summary>
 public sealed partial class InstallMediaViewModel
@@ -95,7 +104,7 @@ public sealed partial class InstallMediaViewModel
         try
         {
             if (await ChangeTransfer.ReadFileAsync(path) is not { } file) SayOwn(Loc.Instance["Transfer_Invalid"]);
-            else TakeOwn(file.Tweaks.Concat(file.Existing ?? []), "Media_OwnFromFile", Path.GetFileName(path));
+            else TakeOwn(MediaChoices.EntriesOf(file), "Media_OwnFromFile", Path.GetFileName(path));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -129,7 +138,7 @@ public sealed partial class InstallMediaViewModel
     private void SetOwnChanges(IReadOnlyCollection<string> ids)
     {
         var lang = Lang;
-        var rows = ids.Select(id => TweakCatalog.Current.Get(id)).OfType<TweakDefinition>().Select(t => new MediaChangeRow(t, lang, true)).OrderBy(r => r.Title, StringComparer.CurrentCulture).ToList();
+        var rows = ids.Where(MediaChoices.CanCarry).Select(c => new MediaChangeRow(c, lang, true)).OrderBy(r => r.Title, StringComparer.CurrentCulture).ToList();
         foreach (var row in rows)
             row.PropertyChanged += (_, e) =>
             {
