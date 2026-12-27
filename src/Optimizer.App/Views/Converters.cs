@@ -240,6 +240,15 @@ public static class ScrollChain
     }
 }
 
+/// <summary>The lines of the menu of setups: an item, or the line between them.</summary>
+public sealed class SetupMenuTemplateSelector : System.Windows.Controls.ItemContainerTemplateSelector
+{
+    public DataTemplate? Line { get; set; }
+    public DataTemplate? Break { get; set; }
+
+    public override DataTemplate? SelectTemplate(object? item, System.Windows.Controls.ItemsControl parentItemsControl) => item is ViewModels.SetupMenuBreak ? Break : Line;
+}
+
 /// <summary>The rows of the table of tweaks: a group's heading or a tweak, in one virtualized list.</summary>
 public sealed class TweakListTemplateSelector : System.Windows.Controls.DataTemplateSelector
 {

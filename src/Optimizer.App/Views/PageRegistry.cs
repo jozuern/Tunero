@@ -101,7 +101,8 @@ public static class PageRegistry
         },
         new(Page.Tweaks, typeof(TweaksPage))
         {
-            ViewModels = NoData, Load = null, Reload = null, Preload = null, BuildAhead = 1,
+            // The menu of the setups beside the filter
+            ViewModels = NoData, Load = vm => vm.Setups.EnsureLoadedAsync(), Reload = null, Preload = null, BuildAhead = 1,
             FollowsScan = false, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
         },
         new(Page.Startup, typeof(StartupPage))
@@ -241,6 +242,11 @@ public static class PageRegistry
         {
             // Reading the plan takes half a second and nobody needs it before the page is open.
             ViewModels = vm => [vm.PowerPlan], Load = vm => vm.PowerPlan.EnsureLoadedAsync(), Reload = vm => vm.PowerPlan.RefreshCommand, Preload = null, BuildAhead = 17,
+            FollowsScan = true, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
+        },
+        new(Page.Setups, typeof(SetupsPage))
+        {
+            ViewModels = vm => [vm.Setups], Load = vm => vm.Setups.EnsureLoadedAsync(), Reload = vm => vm.Setups.ReloadCommand, Preload = null, BuildAhead = 18,
             FollowsScan = true, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
         },
     ];

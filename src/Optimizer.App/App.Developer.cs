@@ -173,6 +173,12 @@ public partial class App
             vm.Delays.ShowDemo();
             if (delays == "row") vm.Delays.OpenCommand.Execute(vm.Delays.Rows[0]);
         }
+        // Developer aid: two setups nobody saved on Windows tweaks, Setups; nothing is written.
+        if (args.Has("--setups-demo"))
+        {
+            await vm.Setups.EnsureLoadedAsync();
+            await vm.Setups.ShowDemoAsync();
+        }
         // Developer aid: the details of one setting of the active power plan, by a part of its name; only read.
         if (args.Value("--power-setting") is { } setting)
         {
@@ -436,6 +442,8 @@ public partial class App
         }, DataPaths.Root, pawnIoInstalled: true));
         yield return ("uninstall-0", () => Dialogs.UninstallDialog(new(0), DataPaths.Root, pawnIoInstalled: false));
         yield return ("expert", Dialogs.ExpertDialog);
+        yield return ("name", () => Dialogs.NameDialog(new(Loc.Instance["Setups_SaveTitle"], Loc.Instance.Format("Setups_SaveText", 8), Loc.Instance["Setups_NameLabel"],
+            Optimizer.Core.Setups.StarterSetup.All[0].NameIn(Loc.Instance.Language), Loc.Instance["Common_Save"], _ => new(true, Loc.Instance["Setups_NameReplaces"]))));
         foreach (var (name, build, release) in new[] { ("windows10", 19045, "22H2"), ("windows11", 22631, "23H2") })
         {
             var os = new BuildInfo(build, 1, release, "Core", "Windows 10 Home", CpuArchitecture.X64, false, null);

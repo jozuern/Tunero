@@ -123,6 +123,11 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         };
         Delays = new DriverDelaysViewModel(this) { CopyText = system.CopyText, Say = system.Say, OpenDrivers = () => OpenSection(Views.PlaceRegistry.Section("Drv_Title")!) };
         PowerPlan = new PowerPlanViewModel(this) { Say = system.Say, OpenPlans = OpenPlanTweaks, OpenChange = ShowChange };
+        Setups = new SetupsViewModel(this, dialogs)
+        {
+            States = () => _state.TweakStates, OpenInTable = EditSetup,
+            OpenTable = () => CurrentPage = Page.Tweaks, OpenPage = () => CurrentPage = Page.Setups,
+        };
         Pages = Views.PageRegistry.All.SelectMany(p => p.ViewModels(this)).Distinct().ToList();
         WatchTabs();
         _virusTotalConfigured = !string.IsNullOrEmpty(settings.VirusTotalKey);

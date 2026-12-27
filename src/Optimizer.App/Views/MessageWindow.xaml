@@ -27,6 +27,13 @@
                 <StackPanel Margin="0,0,24,24">
                     <ui:TextBlock x:Name="BodyText" FontTypography="Body" TextWrapping="Wrap"
                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <!-- For a question that asks for a name: the box, and under it what there is to say about the name typed -->
+                    <StackPanel x:Name="InputArea" Visibility="Collapsed">
+                        <ui:TextBlock x:Name="InputLabel" FontTypography="Body" Margin="0,0,0,8" />
+                        <ui:TextBox x:Name="InputBox" AutomationProperties.LabeledBy="{Binding ElementName=InputLabel}" />
+                        <ui:TextBlock x:Name="InputNote" FontTypography="Caption" TextWrapping="Wrap" MinHeight="16" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"
+                                      Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
                     <ui:HyperlinkButton x:Name="MoreLink" Padding="0" Margin="0,8,0,0" HorizontalAlignment="Left" Visibility="Collapsed" />
                     <v:NoteBar x:Name="WarningBar" Severity="Warning" IsClosable="False" IsOpen="False" Margin="0,16,0,0" />
                     <ui:TextBlock x:Name="DetailsText" FontTypography="Caption" TextWrapping="Wrap" Margin="0,16,0,0" Visibility="Collapsed"

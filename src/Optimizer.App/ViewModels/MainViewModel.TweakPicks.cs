@@ -183,6 +183,7 @@ public sealed partial class MainViewModel
     private void ClearTweakPicks()
     {
         foreach (var row in _picks.Values.ToList()) Drop(row);
+        (_editedSetup, _editedKept) = (null, []);
         UpdatePicks();
     }
 

@@ -84,6 +84,7 @@ public static class PlaceRegistry
         [
             new("Section_Tweaks", Page.Tweaks, null, Simple),
             new("PowerSleep_Title", Page.Tools, ToolsViewModel.TabPower, Simple, "PowerSleep_Hint"),
+            new("Section_Setups", Page.Setups, null, Full),
             new("Section_PowerPlan", Page.PowerPlan, null, Full),
         ]),
         new(Place.Games, "Nav_Games", SymbolRegular.Games24, Simple, Footer: false, LineBefore: false, null,

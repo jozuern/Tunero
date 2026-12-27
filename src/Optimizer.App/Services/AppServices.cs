@@ -264,6 +264,9 @@ public interface IDialogs
     /// <summary>The script window: shows the text, then copies or saves it.</summary>
     void ShowScript(ViewModels.ScriptViewModel script);
 
+    /// <summary>Asks for a name; null when cancelled.</summary>
+    string? AskName(NameQuestion question);
+
     /// <summary>
     /// Save dialog for a file; returns the chosen path or null. <paramref name="folder"/>: where it opens (null: Documents).
     /// <paramref name="title"/> is the dialog's caption (null: Windows' own).
@@ -276,6 +279,12 @@ public interface IDialogs
     /// <summary>The checklist of an import. True: go on with what is ticked in it; false when it was cancelled.</summary>
     bool PickImport(ViewModels.ImportChecklist checklist);
 }
+
+/// <summary>Whether a typed name can be taken, and what to say about it under the box.</summary>
+public sealed record NameCheck(bool Allowed, string? Note = null);
+
+/// <summary>A question for a name: the box starts with <paramref name="Name"/>, and <paramref name="Check"/> judges what is typed.</summary>
+public sealed record NameQuestion(string Title, string? Text, string Label, string Name, string Primary, Func<string, NameCheck> Check);
 
 public sealed record ConfirmRequest(
     string Title,

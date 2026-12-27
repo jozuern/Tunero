@@ -4085,4 +4085,52 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Sheet_RowUndone" xml:space="preserve"><value>Undone.</value></data>
   <data name="Sheet_FailedFirst" xml:space="preserve"><value>What did not work is first in the list, with what you can do about it.</value></data>
   <data name="Sheet_UndoTitle" xml:space="preserve"><value>Undo: {0}</value></data>
+  <data name="Section_Setups" xml:space="preserve"><value>Setups</value></data>
+  <data name="Setups_Hint" xml:space="preserve"><value>Save tweaks as a group under a name and switch between the groups.</value></data>
+  <data name="Setups_HintMore" xml:space="preserve"><value>A switch turns on what is in the setup and takes back what the setup before it turned on. What you changed outside of a setup stays as it is. Saving a setup changes nothing on this PC.</value></data>
+  <data name="Setups_Own" xml:space="preserve"><value>Your setups</value></data>
+  <data name="Setups_Starters" xml:space="preserve"><value>Suggestions</value></data>
+  <data name="Setups_None" xml:space="preserve"><value>None saved yet. Tick tweaks in the list and choose “Save as setup” there, or save what Tunero turned on so far.</value></data>
+  <data name="Setups_OpenTable" xml:space="preserve"><value>Open the list</value></data>
+  <data name="Setups_SaveMine" xml:space="preserve"><value>Save current tweaks</value></data>
+  <data name="Setups_SaveMineTip" xml:space="preserve"><value>A setup of every tweak that Tunero turned on and that is on now.</value></data>
+  <data name="Setups_MineName" xml:space="preserve"><value>My changes</value></data>
+  <data name="Setups_NewName" xml:space="preserve"><value>My setup</value></data>
+  <data name="Setups_NoneMine" xml:space="preserve"><value>Tunero has turned on no tweak on this PC yet, so there is nothing to save.</value></data>
+  <data name="Setups_Import" xml:space="preserve"><value>Import</value></data>
+  <data name="Setups_ImportTip" xml:space="preserve"><value>Makes a setup from a file. Nothing on this PC changes.</value></data>
+  <data name="Setups_InUse" xml:space="preserve"><value>In use</value></data>
+  <data name="Setups_InUseTip" xml:space="preserve"><value>The setup you switched to last.</value></data>
+  <data name="Setups_SwitchTo" xml:space="preserve"><value>Switch to {0}</value></data>
+  <data name="Setups_Count" xml:space="preserve"><value>Tweaks: {0}.</value></data>
+  <data name="Setups_ToDo" xml:space="preserve"><value>To turn on or change: {0}.</value></data>
+  <data name="Setups_AllOn" xml:space="preserve"><value>All of them are on.</value></data>
+  <data name="Setups_RestOn" xml:space="preserve"><value>The others are on.</value></data>
+  <data name="Setups_TakesBack" xml:space="preserve"><value>Taken back by a switch: {0}.</value></data>
+  <data name="Setups_NotHere" xml:space="preserve"><value>Left out on this PC: {0}.</value></data>
+  <data name="Setups_LineOn" xml:space="preserve"><value>On</value></data>
+  <data name="Setups_LineToDo" xml:space="preserve"><value>Not like this yet</value></data>
+  <data name="Setups_Edit" xml:space="preserve"><value>Change its tweaks</value></data>
+  <data name="Setups_Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Setups_Export" xml:space="preserve"><value>Export</value></data>
+  <data name="Setups_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Setups_SaveTitle" xml:space="preserve"><value>Save as setup</value></data>
+  <data name="Setups_SaveText" xml:space="preserve"><value>Tweaks in it: {0}. Saving changes nothing on this PC.</value></data>
+  <data name="Setups_NameLabel" xml:space="preserve"><value>Name</value></data>
+  <data name="Setups_NameReplaces" xml:space="preserve"><value>There is a setup with this name. Saving replaces it.</value></data>
+  <data name="Setups_NameTaken" xml:space="preserve"><value>There is another setup with this name.</value></data>
+  <data name="Setups_RenameTitle" xml:space="preserve"><value>Rename the setup</value></data>
+  <data name="Setups_DeleteTitle" xml:space="preserve"><value>Delete “{0}”?</value></data>
+  <data name="Setups_DeleteText" xml:space="preserve"><value>What it turned on stays on, and the next switch to another setup still takes it back.</value></data>
+  <data name="Setups_Saved" xml:space="preserve"><value>Setup saved: {0}</value></data>
+  <data name="Setups_Renamed" xml:space="preserve"><value>The setup is now called {0}.</value></data>
+  <data name="Setups_Deleted" xml:space="preserve"><value>Setup deleted: {0}</value></data>
+  <data name="Setups_Exported" xml:space="preserve"><value>{0} is saved as {1}.</value></data>
+  <data name="Setups_Imported" xml:space="preserve"><value>Imported as setup: {0}. Nothing on this PC has changed.</value></data>
+  <data name="Setups_ImportEmpty" xml:space="preserve"><value>There is no tweak in this file, so it makes no setup.</value></data>
+  <data name="Setups_Editing" xml:space="preserve"><value>The tweaks of “{0}” are ticked. Change the ticks, then choose “Save as setup” below the list.</value></data>
+  <data name="Setups_EditingKept" xml:space="preserve"><value>The tweaks of “{0}” are ticked. Change the ticks, then choose “Save as setup” below the list. Without a row here, kept in the setup: {1}.</value></data>
+  <data name="Setups_MenuManage" xml:space="preserve"><value>Manage setups</value></data>
+  <data name="Setups_SavePickedTip" xml:space="preserve"><value>A group of tweaks to switch to later, also on another PC. Nothing changes now.</value></data>
+  <data name="Setups_IsOn" xml:space="preserve"><value>All on</value></data>
 </root>

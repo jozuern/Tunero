@@ -83,7 +83,11 @@ public partial class MessageWindow : FluentWindow
         Services.TextScale.ApplyTo(this, Root);
         // A button has the focus from the start, so Enter and Space answer and a screen reader lands on a choice. Not
         // IsDefault: a question that removes something (WithSafeFocus) must not take Enter from elsewhere either.
-        Loaded += (_, _) => FocusedButton?.Focus();
+        Loaded += (_, _) =>
+        {
+            if (_question is null) FocusedButton?.Focus();
+            else InputBox.Focus();
+        };
         // Escape closes the dialog like the window's close button: no choice made (-1).
         PreviewKeyDown += (_, e) =>
         {
@@ -127,6 +131,46 @@ public partial class MessageWindow : FluentWindow
         DetailsText.Visibility = Visibility.Visible;
         return this;
     }
+
+    private NameQuestion? _question;
+
+    /// <summary>What is typed in the box of <see cref="WithInput"/>.</summary>
+    internal string Input => InputBox.Text;
+
+    /// <summary>
+    /// A box for a name: it has the focus with the name selected, Enter answers from it, and the primary button is off while the
+    /// name cannot be taken.
+    /// </summary>
+    public MessageWindow WithInput(NameQuestion question)
+    {
+        _question = question;
+        InputArea.Visibility = Visibility.Visible;
+        if (BodyText.Text.Length == 0) BodyText.Visibility = Visibility.Collapsed;
+        else InputArea.Margin = new Thickness(0, 16, 0, 0);
+        InputLabel.Text = question.Label;
+        InputBox.MaxLength = Optimizer.Core.Setups.Setup.MaxNameLength;
+        InputBox.TextChanged += (_, _) => Judge();
+        InputBox.Text = question.Name;
+        InputBox.SelectAll();
+        Judge();
+        InputBox.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != System.Windows.Input.Key.Enter || Primary is not { IsEnabled: true }) return;
+            e.Handled = true;
+            Result = Buttons.Children.Count - 1;
+            DialogResult = true;
+        };
+        return this;
+
+        void Judge()
+        {
+            var check = question.Check(InputBox.Text);
+            InputNote.Text = check.Note ?? "";
+            if (Primary is { } primary) primary.IsEnabled = check.Allowed;
+        }
+    }
+
+    private Wpf.Ui.Controls.Button? Primary => Buttons.Children.Cast<UIElement>().FirstOrDefault() as Wpf.Ui.Controls.Button;
 
     /// <summary>A link under the text to read more before the answer (it opens the browser); the question stays open.</summary>
     public MessageWindow WithLink(DialogLink link)
@@ -201,6 +245,16 @@ public sealed class Dialogs(Func<string?>? documentsFolder = null) : IDialogs
         if (link is not null) dialog.WithLink(link);
         return MessageWindow.Show(Owner, focusPrimary ? dialog : dialog.WithSafeFocus()) == 1;
     }
+
+    public string? AskName(NameQuestion question)
+    {
+        var dialog = NameDialog(question);
+        return MessageWindow.Show(Owner, dialog) == 1 ? dialog.Input : null;
+    }
+
+    /// <summary>The question for a name (also rendered by the --message-shot developer switch).</summary>
+    public static MessageWindow NameDialog(NameQuestion question) =>
+        new MessageWindow(question.Title, question.Text ?? "", Loc.Instance["Confirm_Cancel"], question.Primary).WithInput(question);
 
     public void ShowReport(ReportViewModel report) => new ReportWindow(report) { Owner = Owner }.ShowDialog();
 

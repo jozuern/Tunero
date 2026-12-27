@@ -4085,4 +4085,52 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Sheet_RowUndone" xml:space="preserve"><value>Rückgängig gemacht.</value></data>
   <data name="Sheet_FailedFirst" xml:space="preserve"><value>Was nicht geklappt hat, steht zuerst in der Liste. Dort liest du auch, was du tun kannst.</value></data>
   <data name="Sheet_UndoTitle" xml:space="preserve"><value>Rückgängig machen: {0}</value></data>
+  <data name="Section_Setups" xml:space="preserve"><value>Setups</value></data>
+  <data name="Setups_Hint" xml:space="preserve"><value>Speichere Tweaks als Gruppe unter einem Namen und wechsle zwischen den Gruppen.</value></data>
+  <data name="Setups_HintMore" xml:space="preserve"><value>Beim Wechseln schaltet Tunero ein, was im Setup steht, und nimmt zurück, was das Setup davor eingeschaltet hat. Was du außerhalb eines Setups geändert hast, bleibt so. Beim Speichern eines Setups ändert sich an diesem PC nichts.</value></data>
+  <data name="Setups_Own" xml:space="preserve"><value>Deine Setups</value></data>
+  <data name="Setups_Starters" xml:space="preserve"><value>Vorschläge</value></data>
+  <data name="Setups_None" xml:space="preserve"><value>Noch keins gespeichert. Hake Tweaks in der Liste an und wähle dort „Als Setup speichern“, oder speichere, was Tunero bisher eingeschaltet hat.</value></data>
+  <data name="Setups_OpenTable" xml:space="preserve"><value>Liste öffnen</value></data>
+  <data name="Setups_SaveMine" xml:space="preserve"><value>Aktuelle Tweaks speichern</value></data>
+  <data name="Setups_SaveMineTip" xml:space="preserve"><value>Ein Setup aus allen Tweaks, die Tunero eingeschaltet hat und die gerade an sind.</value></data>
+  <data name="Setups_MineName" xml:space="preserve"><value>Meine Änderungen</value></data>
+  <data name="Setups_NewName" xml:space="preserve"><value>Mein Setup</value></data>
+  <data name="Setups_NoneMine" xml:space="preserve"><value>Tunero hat auf diesem PC noch keinen Tweak eingeschaltet, es gibt also nichts zu speichern.</value></data>
+  <data name="Setups_Import" xml:space="preserve"><value>Importieren</value></data>
+  <data name="Setups_ImportTip" xml:space="preserve"><value>Macht aus einer Datei ein Setup. An diesem PC ändert sich nichts.</value></data>
+  <data name="Setups_InUse" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="Setups_InUseTip" xml:space="preserve"><value>Das Setup, zu dem du zuletzt gewechselt hast.</value></data>
+  <data name="Setups_SwitchTo" xml:space="preserve"><value>Zu {0} wechseln</value></data>
+  <data name="Setups_Count" xml:space="preserve"><value>Tweaks: {0}.</value></data>
+  <data name="Setups_ToDo" xml:space="preserve"><value>Einzuschalten oder zu ändern: {0}.</value></data>
+  <data name="Setups_AllOn" xml:space="preserve"><value>Alle sind an.</value></data>
+  <data name="Setups_RestOn" xml:space="preserve"><value>Die anderen sind an.</value></data>
+  <data name="Setups_TakesBack" xml:space="preserve"><value>Beim Wechsel zurückgenommen: {0}.</value></data>
+  <data name="Setups_NotHere" xml:space="preserve"><value>Auf diesem PC ausgelassen: {0}.</value></data>
+  <data name="Setups_LineOn" xml:space="preserve"><value>An</value></data>
+  <data name="Setups_LineToDo" xml:space="preserve"><value>Noch nicht so</value></data>
+  <data name="Setups_Edit" xml:space="preserve"><value>Tweaks ändern</value></data>
+  <data name="Setups_Rename" xml:space="preserve"><value>Umbenennen</value></data>
+  <data name="Setups_Export" xml:space="preserve"><value>Exportieren</value></data>
+  <data name="Setups_Delete" xml:space="preserve"><value>Löschen</value></data>
+  <data name="Setups_SaveTitle" xml:space="preserve"><value>Als Setup speichern</value></data>
+  <data name="Setups_SaveText" xml:space="preserve"><value>Tweaks darin: {0}. Beim Speichern ändert sich an diesem PC nichts.</value></data>
+  <data name="Setups_NameLabel" xml:space="preserve"><value>Name</value></data>
+  <data name="Setups_NameReplaces" xml:space="preserve"><value>Ein Setup mit diesem Namen gibt es schon. Beim Speichern wird es ersetzt.</value></data>
+  <data name="Setups_NameTaken" xml:space="preserve"><value>Ein anderes Setup heißt schon so.</value></data>
+  <data name="Setups_RenameTitle" xml:space="preserve"><value>Setup umbenennen</value></data>
+  <data name="Setups_DeleteTitle" xml:space="preserve"><value>„{0}“ löschen?</value></data>
+  <data name="Setups_DeleteText" xml:space="preserve"><value>Was es eingeschaltet hat, bleibt an, und der nächste Wechsel zu einem anderen Setup nimmt es trotzdem zurück.</value></data>
+  <data name="Setups_Saved" xml:space="preserve"><value>Setup gespeichert: {0}</value></data>
+  <data name="Setups_Renamed" xml:space="preserve"><value>Das Setup heißt jetzt {0}.</value></data>
+  <data name="Setups_Deleted" xml:space="preserve"><value>Setup gelöscht: {0}</value></data>
+  <data name="Setups_Exported" xml:space="preserve"><value>{0} ist als {1} gespeichert.</value></data>
+  <data name="Setups_Imported" xml:space="preserve"><value>Als Setup importiert: {0}. An diesem PC hat sich nichts geändert.</value></data>
+  <data name="Setups_ImportEmpty" xml:space="preserve"><value>In dieser Datei steht kein Tweak, deshalb wird daraus kein Setup.</value></data>
+  <data name="Setups_Editing" xml:space="preserve"><value>Die Tweaks von „{0}“ sind angehakt. Ändere die Häkchen und wähle dann unter der Liste „Als Setup speichern“.</value></data>
+  <data name="Setups_EditingKept" xml:space="preserve"><value>Die Tweaks von „{0}“ sind angehakt. Ändere die Häkchen und wähle dann unter der Liste „Als Setup speichern“. Hier ohne Zeile, bleibt im Setup: {1}.</value></data>
+  <data name="Setups_MenuManage" xml:space="preserve"><value>Setups verwalten</value></data>
+  <data name="Setups_SavePickedTip" xml:space="preserve"><value>Eine Gruppe von Tweaks, zu der du später wechseln kannst, auch auf einem anderen PC. Jetzt ändert sich nichts.</value></data>
+  <data name="Setups_IsOn" xml:space="preserve"><value>Alles an</value></data>
 </root>

@@ -125,6 +125,16 @@ internal sealed class FakeDialogs : IDialogs
         return Answer;
     }
 
+    /// <summary>What the user types when asked for a name (null: cancelled), and the questions so far.</summary>
+    public Func<NameQuestion, string?> Naming { get; set; } = q => q.Name;
+    public List<NameQuestion> NameQuestions { get; } = [];
+
+    public string? AskName(NameQuestion question)
+    {
+        NameQuestions.Add(question);
+        return Naming(question) is { } typed && question.Check(typed).Allowed ? typed : null;
+    }
+
     /// <summary>What the save dialog returns (null: cancelled), and how it was asked: name, file type, extension, caption.</summary>
     public string? SaveFile { get; set; }
     public List<(string Name, string Filter, string Extension, string? Title)> SaveRequests { get; } = [];

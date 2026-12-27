@@ -126,7 +126,7 @@ public sealed class PlaceTests
         Assert.DoesNotContain("Section_PowerPlan", vm.Sections.Select(s => s.Section.NameKey));
         Assert.Contains(Loc.Instance["Section_PowerPlan"], vm.MoreInFullView);
         vm.FullView = true;
-        Assert.Equal(["PowerSleep_Title", "Section_PowerPlan"], vm.Sections.Select(s => s.Section.NameKey).SkipWhile(k => k != "PowerSleep_Title").Take(2));
+        Assert.Equal(["Section_Tweaks", "PowerSleep_Title", "Section_Setups", "Section_PowerPlan"], vm.Sections.Select(s => s.Section.NameKey));
         // Measure as a whole is a place of the full view.
         Assert.Equal(ViewLevel.Full, PlaceRegistry.Of(Place.Measure).Level);
         vm.OpenPlace(Place.Measure);
