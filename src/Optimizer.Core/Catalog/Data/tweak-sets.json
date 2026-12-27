@@ -1,0 +1,86 @@
+{
+  // The sets the simple view of the Tweaks page offers. "tweaks": turned on together with one button, so each is safe, fully
+  // reversible, works without a restart and takes away nothing people miss. "more": listed below with its own switch, because
+  // it also takes away something some people use. A setting stands in one set only. Of two settings for different editions of
+  // Windows both are here; the page lists what applies to the PC. The order is the order of the page.
+  "sets": [
+    {
+      "id": "ads",
+      "title": { "en": "Less advertising", "de": "Weniger Werbung" },
+      "text": { "en": "Fewer tips and suggestions from Windows.", "de": "Weniger Tipps und Vorschläge von Windows." },
+      "tweaks": [
+        "privacy.suggestionsOff",
+        "focus.finishSetupOff",
+        "privacy.feedbackNotificationsOff",
+        "explorer.syncProviderNotificationsOff",
+        "privacy.thirdPartySpotlightOff",
+        "personalize.startWebsitesHidden",
+        "privacy.consumerFeaturesOff"
+      ],
+      "more": [
+        "focus.startAccountNotificationsOff",
+        "explorer.openWithPromptsOff",
+        "privacy.onlineTipsOff"
+      ]
+    },
+    {
+      "id": "privacy",
+      "title": { "en": "More privacy", "de": "Mehr Privatsphäre" },
+      "text": { "en": "Windows and Microsoft learn less about you.", "de": "Windows und Microsoft erfahren weniger über dich." },
+      "tweaks": [
+        "privacy.advertisingIdOff",
+        "privacy.tailoredExperiencesOff",
+        "privacy.activityHistoryOff",
+        "privacy.appLaunchTrackingOff",
+        "privacy.languageListOff",
+        "privacy.searchHistoryOff",
+        "privacy.diagnosticLogsLimited",
+        "privacy.messageSyncOff"
+      ],
+      "more": [
+        "privacy.onlineSpeechOff",
+        "privacy.cloudSearchOff",
+        "privacy.lockScreenCameraOff"
+      ]
+    },
+    {
+      "id": "calm",
+      "title": { "en": "Calmer taskbar and Start", "de": "Taskleiste und Startmenü ruhiger" },
+      "text": { "en": "No web results in the search, fewer distractions.", "de": "Suche ohne Treffer aus dem Internet, weniger Ablenkung." },
+      "tweaks": [
+        "privacy.webSearchOff",
+        "privacy.searchHighlightsOff",
+        "background.widgetsOff",
+        "background.widgetsBoardOff",
+        "personalize.taskbarSearchIcon",
+        "personalize.taskViewHidden",
+        "personalize.startRecentlyAddedHidden"
+      ],
+      "more": [
+        "personalize.startRecommendedOff",
+        "personalize.startMostUsedHidden",
+        "personalize.startAllPins",
+        "focus.taskbarFlashingOff",
+        "focus.taskbarBadgesOff"
+      ]
+    },
+    {
+      "id": "games",
+      "title": { "en": "Better for games", "de": "Besser für Spiele" },
+      "text": { "en": "Can help in games. Each one does only a little.", "de": "Kann in Spielen helfen. Jede Einstellung bewirkt nur wenig." },
+      "tweaks": [
+        "gpu.gameMode",
+        "gpu.windowedOptimizations",
+        "power.gamingPlan",
+        "input.mouseAccelOff",
+        "input.accessibilityShortcutsOff",
+        "storage.trimOn"
+      ],
+      "more": [
+        "personalize.communicationsDuckingOff",
+        "gpu.gameBarControllerOff",
+        "gpu.gameDvrOff"
+      ]
+    }
+  ]
+}

@@ -838,6 +838,74 @@
             <DataTemplate x:Key="TablePick">
                 <v:PickBox IsChecked="{Binding IsPicked, Mode=OneWay}" IsEnabled="{Binding CanPick}" ToolTip="{Binding PickNote}" AutomationProperties.Name="{Binding PickLabel}" />
             </DataTemplate>
+            <!--
+                A row of filters over a list (ChipRow): one is always chosen, each says how many rows it leaves. One Tab stop, the arrow
+                keys choose. ItemsSource="{Binding X.All}" SelectedItem="{Binding X.Selected}", and a name of its own.
+            -->
+            <Style x:Key="ChipList" TargetType="ListBox">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="KeyboardNavigation.TabNavigation" Value="Once" />
+                <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Contained" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBox">
+                            <ItemsPresenter />
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="ItemsPanel">
+                    <Setter.Value>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="ItemTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Name}" />
+                                <TextBlock Text="{Binding Count}" Margin="6,0,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Visibility="{Binding Count, Converter={StaticResource NullToVisibility}}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="ItemContainerStyle">
+                    <Setter.Value>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Visibility" Value="{Binding IsShown, Converter={StaticResource BoolToVisibility}}" />
+                            <Setter Property="FocusVisualStyle" Value="{StaticResource InsideFocusVisual}" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <Setter Property="Margin" Value="0,0,8,8" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Ground" MinHeight="32" CornerRadius="16" Padding="13,0" SnapsToDevicePixels="True" BorderThickness="1"
+                                                Background="{DynamicResource ControlFillColorDefaultBrush}" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                                            <Grid>
+                                                <Border x:Name="Tint" Margin="-13,0" CornerRadius="15" Background="{DynamicResource AccentFillColorDefaultBrush}" Opacity="0.18" Visibility="Collapsed" />
+                                                <ContentPresenter VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Ground" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Ground" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                                <Setter TargetName="Tint" Property="Visibility" Value="Visible" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </Setter.Value>
+                </Setter>
+            </Style>
             <!-- A column's name in the head: one that sorts (SortHead), and one that does not (TableHead) -->
             <Style x:Key="TableHead" TargetType="ui:TextBlock" BasedOn="{StaticResource Caption}">
                 <Setter Property="VerticalAlignment" Value="Center" />
