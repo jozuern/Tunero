@@ -231,6 +231,18 @@ public sealed partial class TableListTests(RealWindow real)
         Assert.Equal("Banana", Where());
     });
 
+    /// <summary>A scroll bar takes its width from the rows: with heads as wide as the list, every one stood right of its column.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(400)]
+    public void TheHeadsAreAsWideAsTheRows(int more) => real.Run(() => Content(more), async () =>
+    {
+        _table.FocusRow(1);
+        await Settle();
+        var row = (TableRow)Focused!;
+        Assert.Equal(row.ActualWidth - row.Padding.Left - row.Padding.Right, ((FrameworkElement)_table.Head!).ActualWidth, 1);
+    });
+
     [Fact]
     public void ARowOutOfSightGetsTheFocusBack() => real.Run(() => Content(more: 400), async () =>
     {

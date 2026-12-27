@@ -78,6 +78,17 @@ public sealed class PowerPlanViewModelTests : IDisposable
         Assert.Contains(Labels.Current.Get("en", "value.plan.balanced"), page.PlanText, StringComparison.Ordinal);
     }
 
+    /// <summary>While the plan is read the first time the filters have their names already, without a number.</summary>
+    [Fact]
+    public async Task TheFiltersHaveTheirNamesFromTheStart()
+    {
+        _fx.Host.CurrentPage = Page.PowerPlan;
+        var page = new PowerPlanViewModel(_fx.Host);
+        var loading = page.EnsureLoadedAsync();
+        Assert.Equal([Loc.Instance["PowerPlan_All"], Loc.Instance["PowerPlan_Mine"], Loc.Instance["PowerPlan_Differs"]], page.Filters.All.Select(c => c.Name));
+        await loading;
+    }
+
     /// <summary>A heading closes its rows and stays, and a new search opens every group again.</summary>
     [Fact]
     public async Task AGroupClosesAndASearchOpensIt()

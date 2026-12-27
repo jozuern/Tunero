@@ -62,9 +62,7 @@
                                    v:WhyOff.Admin="{l:Tr Delays_AdminToMeasure}" Margin="0,0,8,8" />
                         <ui:Button Content="{l:Tr Delays_Copy}" Icon="{ui:SymbolIcon Copy20}" Command="{Binding Delays.CopyCommand}" Margin="0,0,8,8"
                                    Visibility="{Binding Delays.HasResult, Converter={StaticResource BoolToVisibility}}" />
-                        <ui:HyperlinkButton Content="{l:Tr Delays_LimitSource}" Command="{Binding Delays.OpenLimitsCommand}" Margin="0,0,0,8" VerticalAlignment="Center"
-                                            Visibility="{Binding Delays.HasResult, Converter={StaticResource BoolToVisibility}}" />
-                        <ui:HyperlinkButton Content="{l:Tr Delays_ShowDrivers}" Command="{Binding Delays.ShowDriversCommand}" Margin="0,0,0,8" VerticalAlignment="Center"
+                        <ui:HyperlinkButton Content="{l:Tr Delays_LimitSource}" Command="{Binding Delays.OpenLimitsCommand}" Padding="0" Margin="8,0,0,8" VerticalAlignment="Center"
                                             Visibility="{Binding Delays.HasResult, Converter={StaticResource BoolToVisibility}}" />
                     </WrapPanel>
                     <ui:TextBlock FontTypography="Body" Text="{Binding Delays.Note}" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="{Binding Delays.Note, Converter={StaticResource NullToVisibility}}" />
@@ -100,7 +98,10 @@
         </ui:CardExpander>
 
         <DockPanel Grid.Row="4" Margin="0,16,0,0" Visibility="{Binding Delays.HasRows, Converter={StaticResource BoolToVisibility}}">
-            <ui:TextBlock DockPanel.Dock="Top" FontTypography="BodyStrong" Text="{Binding Delays.RowsTitle}" Margin="0,0,0,8" AutomationProperties.HeadingLevel="Level2" />
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <ui:HyperlinkButton DockPanel.Dock="Right" Content="{l:Tr Delays_ShowDrivers}" Command="{Binding Delays.ShowDriversCommand}" Padding="0" />
+                <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Delays.RowsTitle}" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level2" />
+            </DockPanel>
             <v:TableList x:Name="Table" ItemsSource="{Binding Delays.Rows}" OpenItem="{Binding SelectedItem}" OpenCommand="{Binding Delays.OpenCommand}" v:HeadFold.List="True"
                          AutomationProperties.Name="{l:Tr Delays_Title}">
                 <v:TableList.Columns>

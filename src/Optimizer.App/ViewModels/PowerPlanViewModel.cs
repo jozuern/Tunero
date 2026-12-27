@@ -117,6 +117,8 @@ public sealed partial class PowerPlanViewModel : PageViewModel
     private async Task ReadAsync(bool everything)
     {
         var (services, lang, before) = (Owner.Services, Lang, _plan);
+        // The filters stand there while the first reading goes on, and need their names for that.
+        if (before is null) Fill();
         var battery = Owner.Profile?.System?.HasBattery == true;
         var (plan, sameSettings, by) = await Task.Run(() =>
         {
