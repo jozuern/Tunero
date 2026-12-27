@@ -323,10 +323,7 @@ public sealed partial class MainViewModel
     /// <summary>The power plan page names the active plan; the ones to choose from are tweaks, which the search on the Tweaks page lists together.</summary>
     private void OpenPlanTweaks()
     {
-        TweakImpactMin = 0;
-        ClearTweakFilters();
-        if (TweakViewMode != TweakView.Everything) TweakViewMode = TweakView.Applicable;
-        TweakSearch = Loc.Instance["PowerPlan_PlansSearch"];
+        ShowTweaksUnfiltered(TweakView.All, Loc.Instance["PowerPlan_PlansSearch"]);
         CurrentPage = Page.Tweaks;
     }
 

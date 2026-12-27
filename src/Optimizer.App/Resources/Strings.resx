@@ -3859,7 +3859,7 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="TweakSet_More" xml:space="preserve"><value>If you want to go further</value></data>
   <data name="TweakSet_MoreHint" xml:space="preserve"><value>These also take away something that some people use. The line under each one says what.</value></data>
   <data name="TweakSet_Other" xml:space="preserve"><value>Also changed by Tunero</value></data>
-  <data name="TweakSet_MoreInFull" xml:space="preserve"><value>The full view lists all {0} settings of this PC, with risk, impact and exact values.</value></data>
+  <data name="TweakSet_MoreInFull" xml:space="preserve"><value>The full view lists all {0} settings of this PC, with risk, impact and exact values. It also has: {1}</value></data>
   <data name="TweakSet_Back" xml:space="preserve"><value>Back to the short list</value></data>
   <data name="TweakSet_Label" xml:space="preserve"><value>What would you like?</value></data>
   <data name="TweakSet_Reading" xml:space="preserve"><value>Tunero is still reading your settings.</value></data>

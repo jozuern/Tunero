@@ -3859,7 +3859,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="TweakSet_More" xml:space="preserve"><value>Wenn du noch weiter gehen willst</value></data>
   <data name="TweakSet_MoreHint" xml:space="preserve"><value>Diese nehmen auch etwas weg, das manche benutzen. Was das ist, steht jeweils darunter.</value></data>
   <data name="TweakSet_Other" xml:space="preserve"><value>Auch von Tunero geändert</value></data>
-  <data name="TweakSet_MoreInFull" xml:space="preserve"><value>Die vollständige Ansicht zeigt alle {0} Einstellungen dieses PCs, mit Risiko, Wirkung und genauen Werten.</value></data>
+  <data name="TweakSet_MoreInFull" xml:space="preserve"><value>Die vollständige Ansicht zeigt alle {0} Einstellungen dieses PCs, mit Risiko, Wirkung und genauen Werten. Außerdem gibt es dort: {1}</value></data>
   <data name="TweakSet_Back" xml:space="preserve"><value>Zurück zur kurzen Liste</value></data>
   <data name="TweakSet_Label" xml:space="preserve"><value>Was hättest du gern?</value></data>
   <data name="TweakSet_Reading" xml:space="preserve"><value>Tunero liest deine Einstellungen noch.</value></data>

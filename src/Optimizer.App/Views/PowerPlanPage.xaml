@@ -49,7 +49,7 @@
         <ui:TextBlock Grid.Row="3" Style="{StaticResource EmptyState}" Text="{l:Tr PowerPlan_None}" Visibility="{Binding PowerPlan.NothingFound, Converter={StaticResource BoolToVisibility}}" />
 
         <v:TableList x:Name="Table" Grid.Row="4" ItemsSource="{Binding PowerPlan.Rows}" OpenItem="{Binding SelectedItem}" OpenCommand="{Binding PowerPlan.OpenCommand}" GroupCommand="{Binding PowerPlan.ToggleGroupCommand}"
-                     v:HeadFold.List="True" AutomationProperties.Name="{l:Tr Section_PowerPlan}" Visibility="{Binding PowerPlan.Rows.Count, Converter={StaticResource CountToVisibility}}">
+                     v:HeadFold.List="True" v:Headings.InRows="{Binding PowerPlan.IsGrouped}" AutomationProperties.Name="{l:Tr Section_PowerPlan}" Visibility="{Binding PowerPlan.Rows.Count, Converter={StaticResource CountToVisibility}}">
             <v:TableList.Columns>
                 <v:TableColumn Key="Mains" Width="168" From="0" />
                 <v:TableColumn Key="Default" Width="168" From="620" />
@@ -86,7 +86,7 @@
                                 </Style>
                             </ui:SymbolIcon.Style>
                         </ui:SymbolIcon>
-                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level2" />
                         <TextBlock Text="{Binding Count}" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
                 </DataTemplate>

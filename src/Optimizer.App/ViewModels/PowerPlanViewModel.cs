@@ -192,6 +192,9 @@ public sealed partial class PowerPlanViewModel : PageViewModel
 
     // ---- the list ----
 
+    /// <summary>The list has the headings of its groups: not while a column sorts it.</summary>
+    [ObservableProperty] private bool _isGrouped = true;
+
     /// <summary>What the search, the filters and the order leave, with the numbers of the filters.</summary>
     private void Fill()
     {
@@ -206,7 +209,7 @@ public sealed partial class PowerPlanViewModel : PageViewModel
         HiddenMatches = hidden > 0 ? Loc.Instance.Format("PowerPlan_HiddenMatches", hidden) : null;
         NoMatch = _rows.Count > 0 && shown.Count == 0;
 
-        var grouped = Sort.Key is null;
+        var grouped = IsGrouped = Sort.Key is null;
         foreach (var row in _rows) row.ShownGroup = grouped ? "" : row.Group;
         var rows = new List<ITableRow>();
         if (grouped)

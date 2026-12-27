@@ -115,9 +115,9 @@ public sealed partial class MainViewModel
         get
         {
             if (FullView || IsBeyondView) return null;
-            if (CurrentPage == Page.Tweaks) return Profile is null ? null : Loc.Instance.Format("TweakSet_MoreInFull", TweaksOfThisPc);
-            var more = CurrentPlace.Sections.Where(s => !Shows(s)).Select(s => s.Name).ToList();
-            return more.Count == 0 ? null : Loc.Instance.Format("View_MoreHere", string.Join(", ", more));
+            var more = string.Join(", ", CurrentPlace.Sections.Where(s => !Shows(s)).Select(s => s.Name));
+            if (CurrentPage == Page.Tweaks) return Profile is null ? null : Loc.Instance.Format("TweakSet_MoreInFull", TweaksOfThisPc, more);
+            return more.Length == 0 ? null : Loc.Instance.Format("View_MoreHere", more);
         }
     }
 
