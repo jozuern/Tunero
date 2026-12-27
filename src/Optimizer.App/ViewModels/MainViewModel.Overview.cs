@@ -15,136 +15,80 @@ using Wpf.Ui.Controls;
 namespace Optimizer.App.ViewModels;
 
 /// <summary>
-/// The Overview: what is wrong, what to do now, whether it worked and what is new. Every count on the page and the badge
-/// in the navigation come from one <see cref="OverviewNumbers"/>.
+/// The Overview: whether something needs the user, what to do now, whether it worked and what is new. The sentence at the top is
+/// the sum of the list "To do" under it (MainViewModel.Todo.cs); every count on the page and the badge in the navigation come
+/// from one <see cref="OverviewNumbers"/>.
 /// </summary>
 public sealed partial class MainViewModel
 {
-    /// <summary>So many notes show before "Show all": the page stays about what can be improved.</summary>
-    internal const int FirstNotes = 3;
-
     internal OverviewNumbers Numbers { get; private set; } = OverviewNumbers.None;
 
     /// <summary>Another page or the search leads to a part of the Overview.</summary>
     public event EventHandler<OverviewPlace>? OverviewWanted;
 
-    // The verdict card
+    /// <summary>The Overview at one of its parts. The question what the PC is for stands in place of all of them: it goes, unless a first start waits for its answer.</summary>
+    private void Want(OverviewPlace place)
+    {
+        if (GoalChanges) EndGoal();
+        OverviewWanted?.Invoke(this, place);
+    }
 
-    /// <summary>One bar per check, the problems first.</summary>
-    [ObservableProperty] private IReadOnlyList<CheckBar> _checkBars = [];
+    // The sentence at the top
 
-    /// <summary>The counts over the lists; each shows only its results. They stay the same objects, so the focused one keeps the focus.</summary>
-    public IReadOnlyList<ResultChip> Chips => field ??=
-    [
-        new(CheckResult.Problem, SymbolRegular.Warning16, StatusIcons.BrushKey("Problem"), "Dash_ChipProblems", ChipToggled),
-        new(CheckResult.Note, SymbolRegular.Info16, StatusIcons.BrushKey("Info"), "Dash_ChipNotes", ChipToggled),
-        new(CheckResult.Reading, SymbolRegular.Clock16, "TextFillColorSecondaryBrush", "Dash_ChipReading", ChipToggled),
-        new(CheckResult.Unread, SymbolRegular.QuestionCircle16, "TextFillColorSecondaryBrush", "Dash_ChipUnread", ChipToggled),
-        new(CheckResult.Passed, SymbolRegular.CheckmarkCircle16, StatusIcons.BrushKey("Ok"), "Dash_ChipPassed", ChipToggled),
-    ];
-
-    /// <summary>What a screen reader says for the row of bars: the counts.</summary>
-    [ObservableProperty] private string _checksText = "";
-
-    /// <summary>"Readiness for Gaming", over the number.</summary>
-    [ObservableProperty] private string _readinessFor = "";
-
-    /// <summary>The page's one primary action; null when there is nothing to do.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasActions))]
-    private string? _primaryText;
+    /// <summary>The page's one primary action; null when there is nothing Tunero can do.</summary>
+    [ObservableProperty] private string? _primaryText;
 
     /// <summary>The primary action is "Scan again", after a first scan that failed: the page's header leaves out its own.</summary>
     public bool PrimaryScans => _primary == PrimaryKind.Scan;
 
-    /// <summary>The verdict card has a button: also "Scan again" after a failed first scan, when there is no result yet.</summary>
-    public bool HasActions => HasScore || PrimaryText is not null;
-
     [ObservableProperty] private SymbolRegular _primaryIcon = SymbolRegular.Checkmark20;
 
-    private enum PrimaryKind { None, Apply, FirstStep, Scan }
+    private enum PrimaryKind { None, Apply, Scan }
 
     private PrimaryKind _primary;
 
     /// <summary>A failed scan with an earlier result: the page says that the results are the ones from before.</summary>
-    public string? ScanFailedNote => HasScore && ScanFailed ? Loc.Instance["Dash_VerdictFailedOld"] : null;
+    public string? ScanFailedNote => HasResult && ScanFailed ? Loc.Instance["Dash_VerdictFailedOld"] : null;
 
     /// <summary>The first scan, or one the user asked for: the card says what it reads. Not the quick rescan after a change.</summary>
     public bool ShowsScanProgress => IsScanning && !_state.IsRefresh;
 
-    // The lists
+    private bool FirstScanFailed => Profile is null && ScanFailed && !IsScanning;
 
-    /// <summary>The problems no line of the checklist stands for.</summary>
-    public ObservableCollection<FindingItemViewModel> OwnSteps { get; } = [];
+    /// <summary>The color of the card's picture: a problem of this PC, that all is well, or neither while that is not known.</summary>
+    public Views.Tone VerdictTone => FirstScanFailed ? Views.Tone.Caution
+        : !HasResult ? Views.Tone.Neutral
+        : Numbers.NeedsYou > 0 ? Views.Tone.Caution
+        : Numbers.Reading.Count > 0 ? Views.Tone.Neutral : Views.Tone.Success;
 
-    /// <summary>The notes that show: the first three, or all.</summary>
-    public ObservableCollection<FindingItemViewModel> Notes { get; } = [];
-    public ObservableCollection<FindingItemViewModel> Unread { get; } = [];
+    public SymbolRegular VerdictSymbol => VerdictTone switch
+    {
+        Views.Tone.Caution => SymbolRegular.Warning24,
+        Views.Tone.Success => SymbolRegular.CheckmarkCircle24,
+        _ => HasResult ? SymbolRegular.Clock24 : SymbolRegular.Search24,
+    };
 
-    /// <summary>With a count chosen: exactly its results, in place of the lists.</summary>
-    public ObservableCollection<FindingItemViewModel> Filtered { get; } = [];
+    /// <summary>One line under the sentence: what else there is, what to do about it, or how old the result is.</summary>
+    public string? VerdictLine => FirstScanFailed ? Loc.Instance["Scan_Failed"]
+        : !HasResult ? null
+        : ScanFailedNote ?? VerdictContext(Numbers) ?? (LastScanText.Length > 0 ? LastScanText : null);
 
-    [ObservableProperty] private bool _showAllNotes;
-    [ObservableProperty] private string? _notesMoreText;
-    [ObservableProperty] private bool _showUnread;
-    [ObservableProperty] private string _unreadText = "";
+    /// <summary>Under the line: what the scan reads right now, or the parts that have not answered yet.</summary>
+    public string? VerdictNote => ShowsScanProgress ? ScanStatus : StillReadingText;
 
-    /// <summary>The count that is chosen; null: the whole page.</summary>
-    [ObservableProperty] private CheckResult? _shownResult;
-    [ObservableProperty] private string _shownResultText = "";
+    partial void OnScanStatusChanged(string value) => OnPropertyChanged(nameof(VerdictNote));
+    partial void OnLastScanTextChanged(string value) => OnPropertyChanged(nameof(VerdictLine));
 
-    /// <summary>Nothing is filtered and there is a result: the lists show.</summary>
-    public bool ShowsLists => ShownResult is null && Profile is not null;
-
-    /// <summary>The section with the checklist: something to apply, or lines that need a decision of their own.</summary>
-    [ObservableProperty] private bool _hasChecklist;
-
-    /// <summary>The problems a line of the plan solves, for the line's reason and its details.</summary>
-    private readonly Dictionary<RecommendationLine, Finding> _solvedByLine = [];
-
-    // Below the lists
-
-    [ObservableProperty] private ResultCard? _resultCard;
-    [ObservableProperty] private SinceCard? _since;
-    [ObservableProperty] private NewsCard? _news;
-    public ObservableCollection<FactTile> Tiles { get; } = [];
+    /// <summary>There is a result, and nothing stands in front of it: the lists show.</summary>
+    public bool ShowsLists => Profile is not null && !GoalOpen;
 
     private void CountResults()
     {
         var hidden = ProfileView.HiddenProblems(_state.Usage, IgnoredResults.Without(_state.Findings, _state.IgnoredKeys()));
-        Numbers = new OverviewNumbers(_state.ProfiledFindings, _state.Plan, _state.Profiled, f => FixFor(f) is not null, hidden);
-        Score = Numbers.Score;
+        Numbers = new OverviewNumbers(_state.ProfiledFindings, _state.Plan, _state.Profiled, f => FixFor(f) is not null, hidden, f => _state.SettledOf(f) is not null);
         // The navigation shows the number the sentence says.
-        OverviewBadge = Numbers.Improvements > 0 ? Numbers.Improvements.ToString() : null;
-        var bars = Enum.GetValues<CheckResult>().SelectMany(r => Numbers.Of(r).Select(f => new CheckBar(f, r))).ToList();
-        if (!bars.SequenceEqual(CheckBars)) CheckBars = bars;
-        foreach (var chip in Chips)
-        {
-            chip.Count = Numbers.Of(chip.Result).Count;
-            chip.Relabel();
-        }
-        ChecksText = string.Join(", ", Chips.Where(c => c.HasAny).Select(c => c.Text));
-        // Nothing is left of what was chosen (the last problem is solved): the whole page again.
-        if (ShownResult is { } shown && Numbers.Of(shown).Count == 0) ShownResult = null;
-    }
-
-    /// <summary>The parts of the page that take their rows from <see cref="Findings"/>.</summary>
-    private void BuildGroups()
-    {
-        var rows = RowsByKey();
-        Show(OwnSteps, Numbers.OwnSteps);
-        Show(Notes, ShowAllNotes ? Numbers.Notes : Numbers.Notes.Take(FirstNotes));
-        Show(Unread, Numbers.Unread);
-        NotesMoreText = Numbers.Notes.Count <= FirstNotes ? null
-            : ShowAllNotes ? Loc.Instance["Dash_NotesFewer"] : Loc.Instance.Format("Dash_NotesAll", Numbers.Notes.Count);
-        UnreadText = Loc.Instance.Format("Dash_Unread", Numbers.Unread.Count);
-        FillFiltered();
-
-        void Show(ObservableCollection<FindingItemViewModel> target, IEnumerable<Finding> findings)
-        {
-            target.Clear();
-            foreach (var f in findings) target.Add(rows.GetValueOrDefault(FindingItemViewModel.KeyOf(f)) ?? ResultRow(f));
-        }
+        OverviewBadge = Numbers.NeedsYou > 0 ? Numbers.NeedsYou.ToString() : null;
+        CountChecks();
     }
 
     /// <summary>One row per result, whatever list it shows in: the open details mark it everywhere.</summary>
@@ -155,137 +99,64 @@ public sealed partial class MainViewModel
         return rows;
     }
 
-    private void FillFiltered()
-    {
-        Filtered.Clear();
-        if (ShownResult is not { } shown) return;
-        ShownResultText = Loc.Instance.Format("Dash_ShownOnly", Chips.First(c => c.Result == shown).Text);
-        var rows = RowsByKey();
-        // Passed checks have no row until somebody asks for them.
-        foreach (var f in Numbers.Of(shown)) Filtered.Add(rows.GetValueOrDefault(FindingItemViewModel.KeyOf(f)) ?? ResultRow(f));
-    }
-
     private FindingItemViewModel ResultRow(Finding f) =>
-        new(f, Loc.Instance.Language, FixFor(f), _state.Usage.Goal, _stepFacts) { ShownAgainText = ShownAgain(f) };
-
-    private void ChipToggled(ResultChip chip)
-    {
-        if (chip.IsOn) ShownResult = chip.Result;
-        else if (ShownResult == chip.Result) ShownResult = null;
-    }
-
-    partial void OnShownResultChanged(CheckResult? value)
-    {
-        foreach (var chip in Chips) chip.IsOn = chip.Result == value;
-        FillFiltered();
-        OnPropertyChanged(nameof(ShowsLists));
-        // The list below changed while the focus stayed on the count.
-        if (value is not null) _system.Say(ShownResultText);
-    }
-
-    [RelayCommand]
-    private void ShowEverything() => ShownResult = null;
-
-    [RelayCommand]
-    private void ToggleNotes()
-    {
-        ShowAllNotes = !ShowAllNotes;
-        BuildGroups();
-    }
-
-    [RelayCommand]
-    private void ToggleUnread() => ShowUnread = !ShowUnread;
-
-    /// <summary>A bar of the verdict card: the details of its check.</summary>
-    [RelayCommand]
-    private void OpenCheck(CheckBar? bar)
-    {
-        if (bar is not null) OpenResult(bar.Finding);
-    }
+        new(f, Loc.Instance.Language, FixFor(f), _state.Usage.Goal, _stepFacts, _state.SettledOf(f)) { ShownAgainText = ShownAgain(f) };
 
     /// <summary>Opens a result's details beside the page, its row or, for a passed one that no list shows, the pane alone.</summary>
     private void OpenResult(Finding finding)
     {
         var key = FindingItemViewModel.KeyOf(finding);
-        SelectedItem = Findings.Concat(Filtered).Append(GameAccess).FirstOrDefault(r => r?.Key == key) ?? ResultRow(finding);
+        SelectedItem = Findings.Concat(Checks).Append(GameAccess).FirstOrDefault(r => r?.Key == key) ?? ResultRow(finding);
     }
 
     /// <summary>
-    /// The sentence of the verdict card: how many things there are to improve, and how many of them Tunero can do now. One
-    /// list and one number: the page said "nothing found" while recommended changes stood further down.
+    /// The sentence at the top: how many things need the user, else what Tunero can improve, else that there is nothing to do.
+    /// It is the sum of the list under it: "2 things to improve" next to a number that said all was well confused everybody.
     /// </summary>
     internal static string VerdictText(OverviewNumbers numbers)
     {
-        var (all, applicable) = (numbers.Improvements, numbers.Applicable);
-        if (all == 0) return Loc.Instance[numbers.Reading.Count > 0 ? "Dash_VerdictNoneYet" : numbers.Hidden > 0 ? "Dash_VerdictNoneProfile" : "Dash_VerdictNone"];
-        // Something Tunero can do, but not before something else (administrator rights), or not together with the rest.
-        var self = numbers.OwnSteps.Count == all;
-        if (all == 1) return Loc.Instance[applicable == 1 ? "Dash_VerdictOne" : self ? "Dash_VerdictOneSelf" : "Dash_VerdictOneFirst"];
-        return applicable switch
-        {
-            0 => Loc.Instance.Format(self ? "Dash_VerdictSelf" : "Dash_VerdictFirst", all),
-            1 => Loc.Instance.Format("Dash_VerdictManyOne", all),
-            _ when applicable == all => Loc.Instance.Format("Dash_VerdictAll", all),
-            _ => Loc.Instance.Format("Dash_VerdictMany", all, applicable),
-        };
+        var t = Loc.Instance;
+        // What is still being read can add to it: neither "the rest" nor "nothing" is known yet.
+        var soFar = numbers.Reading.Count > 0;
+        if (numbers.NeedsYou > 0) return Counted(soFar ? "Dash_NeedYouSoFar" : "Dash_NeedYou", numbers.NeedsYou);
+        if (numbers.Settings.Count > 0) return Counted(soFar ? "Dash_CanImproveSoFar" : "Dash_CanImprove", numbers.Settings.Count);
+        if (soFar) return t["Dash_NothingSoFar"];
+        if (numbers.UpToYou.Count > 0) return Counted("Dash_UpToYou", numbers.UpToYou.Count);
+        return t[numbers.Hidden > 0 ? "Dash_NothingForGoal" : "Dash_Nothing"];
     }
 
-    /// <summary>
-    /// "Problems: 3. Recommended settings: 3. Settings against the profile: 2." under "8 things to improve": the filters
-    /// below count problems and notes, so the sentence looked like a wrong sum. Null where it counts problems only.
-    /// </summary>
-    internal static string? VerdictParts(OverviewNumbers numbers) => numbers.Improvements == numbers.Problems.Count ? null
-        : string.Join(" ", new[] { ("Dash_ChipProblems", numbers.Problems.Count), ("Dash_PartRecommended", numbers.Recommended), ("Dash_PartAgainst", numbers.Against) }
-            .Where(p => p.Item2 > 0).Select(p => Loc.Instance.Format(p.Item1, p.Item2) + "."));
+    /// <summary>What else there is, or what to do about it; null when there is nothing to do.</summary>
+    internal static string? VerdictContext(OverviewNumbers numbers) => numbers switch
+    {
+        { NeedsYou: > 0, Settings.Count: var n and > 0 } => Counted("Dash_AlsoImprove", n),
+        { NeedsYou: > 0 } => Loc.Instance["Dash_SeeList"],
+        { Settings.Count: > 0 } => Loc.Instance["Dash_ShownFirst"],
+        { UpToYou.Count: > 0 } => Loc.Instance["Dash_UpToYouHint"],
+        _ => null,
+    };
 
-    [ObservableProperty] private string? _verdictSum;
+    /// <summary>A text with a number, which has words of its own for one.</summary>
+    private static string Counted(string key, int count) => count == 1 ? Loc.Instance[key + "One"] : Loc.Instance.Format(key, count);
 
-    /// <summary>The verdict, the score's explanation and the primary button, once the checklist is known.</summary>
+    /// <summary>The sentence and the primary button, once the plan is known.</summary>
     private void BuildVerdict()
     {
-        var lang = Loc.Instance.Language;
         Verdict = VerdictText(Numbers);
-        VerdictSum = VerdictParts(Numbers);
-        var name = ProfileName(_state.Usage);
-        ReadinessLine = Loc.Instance.Format("Dash_Readiness", name, Score);
-        ReadinessFor = Loc.Instance.Format("Dash_ReadinessFor", name);
-        ScoreHint = ScoreHintText(Numbers, Labels.Current.Get(lang, $"effect.{_state.Usage.Goal}"), lang);
-        UpdatePrimary();
+        // The same sentence can stand over another line.
+        NotifyResult();
     }
 
-    /// <summary>How the score comes about: every deduction with its points, what is not counted because it was not read, then the rule behind it.</summary>
-    internal static string ScoreHintText(OverviewNumbers numbers, string goal, string lang)
-    {
-        var lines = numbers.Deductions.Select(p =>
-        {
-            var title = FindingItemViewModel.TitleOf(p.Finding, lang);
-            return p.Points == 1 ? Loc.Instance.Format("Dash_ScorePartOne", title) : Loc.Instance.Format("Dash_ScorePart", title, p.Points);
-        }).ToList();
-        if (lines.Count == 0) lines.Add(Loc.Instance["Dash_ScoreNoParts"]);
-        foreach (var (key, missing) in new[] { ("Dash_ScoreReading", numbers.Reading), ("Dash_ScoreUnread", numbers.Unread) })
-            if (missing.Count > 0) lines.Add(Loc.Instance.Format(key, string.Join(", ", missing.Select(f => FindingItemViewModel.TitleOf(f, lang)).Distinct())));
-        var gap = Environment.NewLine + Environment.NewLine;
-        return string.Join(Environment.NewLine, lines) + gap + Loc.Instance.Format("Dash_ScoreHintGoal", goal) + gap + Loc.Instance.Format("Impact_LegendGoal", goal);
-    }
-
-    /// <summary>"Review and apply 4": the ticked lines. Without a line to apply, the first thing the user does.</summary>
+    /// <summary>"Improve 3 settings": the ticked lines of the row for them.</summary>
     private void UpdatePrimary()
     {
         var ticked = Recommendations.Count(r => r.IsSelected);
-        RecommendedButtonText = ticked > 0 ? Loc.Instance.Format("Rec_Button", ticked) : Loc.Instance["Rec_ButtonNone"];
-        _primary = Profile is null ? ScanFailed && !IsScanning ? PrimaryKind.Scan : PrimaryKind.None
-            : ShowsScanProgress || Numbers.Improvements == 0 ? PrimaryKind.None
-            : Recommendations.Count > 0 ? PrimaryKind.Apply : PrimaryKind.FirstStep;
-        PrimaryIcon = _primary switch
-        {
-            PrimaryKind.Scan => SymbolRegular.ArrowSync20,
-            PrimaryKind.FirstStep => SymbolRegular.ArrowRight20,
-            _ => SymbolRegular.Checkmark20,
-        };
+        RecommendedButtonText = ticked > 0 ? Counted("Rec_Improve", ticked) : Loc.Instance["Rec_ButtonNone"];
+        _primary = FirstScanFailed ? PrimaryKind.Scan
+            : HasResult && Recommendations.Count > 0 ? PrimaryKind.Apply : PrimaryKind.None;
+        PrimaryIcon = _primary == PrimaryKind.Scan ? SymbolRegular.ArrowSync20 : SymbolRegular.Sparkle20;
         PrimaryText = _primary switch
         {
             PrimaryKind.Apply => RecommendedButtonText,
-            PrimaryKind.FirstStep => Loc.Instance["Rec_FirstStep"],
             PrimaryKind.Scan => Loc.Instance["Scan_Again"],
             _ => null,
         };
@@ -293,61 +164,22 @@ public sealed partial class MainViewModel
         TakePrimaryCommand.NotifyCanExecuteChanged();
     }
 
-    /// <summary>Only a change and a scan wait for a running change; showing something does not.</summary>
-    private bool CanTakePrimary() => _primary switch
-    {
-        PrimaryKind.Apply => CanChange,
-        PrimaryKind.Scan => CanScan(),
-        _ => true,
-    };
+    /// <summary>A change and a scan wait for a running change.</summary>
+    private bool CanTakePrimary() => _primary == PrimaryKind.Scan ? CanScan() : CanChange;
 
     [RelayCommand(CanExecute = nameof(CanTakePrimary))]
-    private async Task TakePrimaryAsync()
+    private Task TakePrimaryAsync() => _primary switch
     {
-        switch (_primary)
-        {
-            case PrimaryKind.Apply:
-                await ApplyRecommendedAsync();
-                break;
-            case PrimaryKind.Scan:
-                await ScanAsync();
-                break;
-            case PrimaryKind.FirstStep:
-                ShowFirstStep();
-                break;
-        }
-    }
+        PrimaryKind.Apply => ApplyRecommendedAsync(),
+        PrimaryKind.Scan => ScanAsync(),
+        _ => Task.CompletedTask,
+    };
 
-    /// <summary>The most important problem opens at its steps, or at the line that says what its fix needs first.</summary>
-    private void ShowFirstStep()
-    {
-        ShownResult = null;
-        if (Numbers.Problems.Count > 0 && OwnSteps.FirstOrDefault(r => r.Finding.Key == Numbers.Problems[0].Key) is { } first) ShowSteps(first);
-        else if (RecommendationsExcluded.FirstOrDefault() is { } line) ShowPlanLine(line);
-        else if (OwnSteps.FirstOrDefault() is { } step) ShowSteps(step);
-        else if (AgainstProfile.FirstOrDefault() is { } against && _state.Profiled.FirstOrDefault(p => p.Tweak.Id == against.TweakId) is { } p) SelectedItem = PaneRow(p);
-    }
+    // The numbers of this PC (full view)
 
-    /// <summary>A line of the checklist: the problem it solves, or the recommended change itself, in the details.</summary>
-    [RelayCommand]
-    private void ShowPlanLine(RecommendationLine? line)
-    {
-        if (line is null) return;
-        if (_solvedByLine.TryGetValue(line, out var finding)) OpenResult(finding);
-        else if (_state.Profiled.FirstOrDefault(p => p.Tweak.Id == line.Tweak?.Id) is { } p) SelectedItem = PaneRow(p);
-    }
+    public ObservableCollection<FactTile> Tiles { get; } = [];
 
-    /// <summary>A line that is decided on its own: its change with its confirmation.</summary>
-    [RelayCommand(CanExecute = nameof(CanApplyPlanLine))]
-    private async Task ApplyPlanLineAsync(RecommendationLine? line)
-    {
-        if (line?.Tweak is not { } tweak) return;
-        await FromOverviewAsync(() => Runner.InTurnAsync(() => RecommendationsExcluded.Any(l => l.Tweak?.Id == tweak.Id) ? Runner.ApplyAsync(tweak) : NothingLeftToDo()));
-    }
-
-    private bool CanApplyPlanLine(RecommendationLine? line) => CanChange;
-
-    /// <summary>The four numbers under the lists, from what the scan read anyway.</summary>
+    /// <summary>From what the scan read anyway.</summary>
     private void BuildTiles()
     {
         var tiles = Profile is { } profile ? FactTiles(profile, _backups.Count(b => b.LeftAt is null)) : [];
@@ -359,6 +191,7 @@ public sealed partial class MainViewModel
     internal static IReadOnlyList<FactTile> FactTiles(HardwareProfile profile, int changes)
     {
         var t = Loc.Instance;
+        // A number that is not known says so instead of a zero.
         string Missing(string part) => t[profile.IsBeingRead(part) ? "Dash_TileReading" : "Dash_TileUnread"];
         var system = profile.Storage?.Volumes.FirstOrDefault(v => v is { IsSystem: true, SizeBytes: > 0 });
         var programs = profile.Extras?.StartupPrograms?.Count;
@@ -368,16 +201,19 @@ public sealed partial class MainViewModel
             : timeline.Count(StabilityKind.StopError, StabilityKind.UnexpectedShutdown);
         return
         [
-            system is null ? new(Page.Cleanup, t.Format("Dash_TileSpace", "C:"), Missing(ScanPart.Storage), "")
-                : new(Page.Cleanup, t.Format("Dash_TileSpace", system.Root.TrimEnd('\\')), ByteSize.Format(system.FreeBytes),
-                    t.Format("Dash_TileSpaceDetail", ByteSize.Format(system.SizeBytes)), 1 - (double)system.FreeBytes / system.SizeBytes),
-            new(Page.Startup, t["Dash_TileStartup"], programs?.ToString() ?? Missing(ScanPart.Startup), t["Dash_TileStartupDetail"]),
-            new(Page.Health, t["Dash_TileCrashes"], crashes?.ToString() ?? Missing(ScanPart.EventLogs), t["Dash_TileCrashesDetail"]),
-            new(Page.Changes, t["Dash_TileChanges"], changes.ToString(), t["Dash_TileChangesDetail"]),
+            system is null ? new(Page.Cleanup, SymbolRegular.HardDrive20, t.Format("Dash_TileSpace", "C:"), Missing(ScanPart.Storage), null)
+                : new(Page.Cleanup, SymbolRegular.HardDrive20, t.Format("Dash_TileSpace", system.Root.TrimEnd('\\')), ByteSize.Format(system.FreeBytes),
+                    t.Format("Dash_TileSpaceDetail", ByteSize.Format(system.SizeBytes)), 1 - system.FreeFraction,
+                    system.FreeFraction < CatalogData.Current.Storage.LowFreeSpaceFraction),
+            new(Page.Startup, SymbolRegular.Rocket20, t["Dash_TileStartup"], programs?.ToString() ?? Missing(ScanPart.Startup), programs is null ? null : t["Dash_TileStartupDetail"]),
+            new(Page.Health, SymbolRegular.Power20, t["Dash_TileCrashes"], crashes?.ToString() ?? Missing(ScanPart.EventLogs), crashes is null ? null : t["Dash_TileCrashesDetail"]),
+            new(Page.Changes, SymbolRegular.History20, t["Dash_TileChanges"], changes.ToString(), t["Dash_TileChangesDetail"]),
         ];
     }
 
     // Since the last visit
+
+    [ObservableProperty] private SinceCard? _since;
 
     private bool _sinceClosed;
 
@@ -422,6 +258,8 @@ public sealed partial class MainViewModel
 
     // What's new
 
+    [ObservableProperty] private NewsCard? _news;
+
     /// <summary>The version that runs; a test sets another one.</summary>
     internal Version RunningVersion { get; set; } = AppInfo.Version;
 
@@ -465,29 +303,26 @@ public sealed partial class MainViewModel
         BuildNews();
         BuildBanners();
         CurrentPage = Page.Overview;
-        OverviewWanted?.Invoke(this, OverviewPlace.News);
+        Want(OverviewPlace.News);
     }
 
     // What the last changes came to
 
+    [ObservableProperty] private ResultCard? _resultCard;
+
     /// <summary>The results before the change, to say what it solved: kept until the card is closed.</summary>
     /// <param name="Findings">Those the page showed: a problem the profile hides is not solved in front of the user.</param>
-    private sealed record Before(AppliedChanges Done, IReadOnlyList<Finding> Findings, int Score, string Profile)
+    private sealed record Before(AppliedChanges Done, IReadOnlyList<Finding> Findings)
     {
         /// <summary>Null until the first scan that started after the change; open until one has read all that its problems rest on.</summary>
         public Outcome? Came { get; init; }
     }
 
     /// <summary>
-    /// What the change came to. Read once: a problem the user solves by hand an hour later, with the points for it, is not the
-    /// change's doing.
+    /// What the change came to. Read once: a problem the user solves by hand an hour later is not the change's doing.
     /// </summary>
-    /// <param name="Score">
-    /// Null when another profile was chosen meanwhile (it weighs the same results differently), and while a part is missing: a
-    /// check that is silent without it costs no points.
-    /// </param>
     /// <param name="Open">A part that one of the problems rests on was not read: the next scan, or the part when it answers, decides.</param>
-    private sealed record Outcome(IReadOnlyList<Finding> Solved, int? Score, bool Open);
+    private sealed record Outcome(IReadOnlyList<Finding> Solved, bool Open);
 
     private Before? _before;
 
@@ -508,7 +343,7 @@ public sealed partial class MainViewModel
 
     private void ShowCard()
     {
-        if (_cardWanted && CardShows) OverviewWanted?.Invoke(this, OverviewPlace.Result);
+        if (_cardWanted && CardShows) Want(OverviewPlace.Result);
         _cardWanted = false;
     }
 
@@ -535,7 +370,7 @@ public sealed partial class MainViewModel
     {
         // A single switch that did nothing has its line in the bar.
         if (!done.IsBatch && (!_fromOverview || done.Written.Count == 0)) return;
-        _before = new Before(done, _state.ProfiledFindings, Score, _state.Usage.Id);
+        _before = new Before(done, _state.ProfiledFindings);
         _inEffect = [];
         _scansOutcome = false;
         _cardTells = _cardWanted = done.IsBatch && CurrentPage == Page.Overview;
@@ -562,11 +397,7 @@ public sealed partial class MainViewModel
     {
         if (!_scansOutcome || _before is not { Came: null or { Open: true } } before || _state.Profile is not { } pc) return;
         var open = before.Findings.Any(f => f.IsProblem && CheckNeeds.IsMissing(f.Id, pc));
-        _before = before with
-        {
-            Came = new Outcome(ScanState.SolvedBy(before.Findings, _state.Findings, pc),
-                before.Profile == _state.Usage.Id && !open ? Core.Findings.ReadinessScore.Compute(_state.ProfiledFindings) : null, open),
-        };
+        _before = before with { Came = new Outcome(ScanState.SolvedBy(before.Findings, _state.Findings, pc), open) };
     }
 
     /// <summary>A late part joined without a scan: only what a scan after the change left open is decided by it.</summary>
@@ -606,9 +437,7 @@ public sealed partial class MainViewModel
         var applied = before.Done.Results.Where(r => r.Result.Outcome == ApplyOutcome.Applied && on.Contains(r.Tweak)).Select(r => r.Tweak).ToList();
         var lines = new List<CardLine>();
         var solved = before.Came is { } came && _state.Profile is { } pc ? ScanState.SolvedBy(came.Solved, _state.Findings, pc) : [];
-        if (solved.Count > 0) Good(t.Format("Done_Solved", string.Join("; ", solved.Select(f => FindingItemViewModel.TitleOf(f, t.Language)).Distinct())));
-        // Only while the page above shows this number: later it stands there for more than this change.
-        if (before.Profile == _state.Usage.Id && before.Came?.Score == Score && before.Score != Score) Good(t.Format("Done_Readiness", Score, before.Score));
+        if (solved.Count > 0) Good(t.Format("Done_Solved", string.Join("; ", solved.Select(NameOf).Distinct())));
         var restart = applied.Where(w => w.Restart).ToList();
         if (restart.Count > 0) Info(t.Format("Done_Restart", Names(restart)), SymbolRegular.ArrowClockwise20);
         var signOut = applied.Where(w => w is { SignOut: true, Restart: false }).ToList();
@@ -616,10 +445,9 @@ public sealed partial class MainViewModel
         var inEffect = applied.Except(restart).Except(signOut).Select(w => (w, RatingOf(w, solved)));
         if (InGamingProfile && NoticeText(inEffect, t.Language) is { } notice) Info(t.Format("Done_Notice", notice), SymbolRegular.Eye20);
         foreach (var r in before.Done.Results.Where(r => !applied.Contains(r.Tweak) && (on.Contains(r.Tweak) || !written.Contains(r.Tweak))))
-            Caution(ChangeRunner.ResultLine(r.Tweak, Runner.Title(r.Tweak), r.Result));
+            Caution(ChangeRunner.ResultLine(r.Tweak, NameOf(r.Tweak), r.Result));
         if (before.Done.NotStarted > 0) Caution(t.Format("Done_NotStarted", before.Done.NotStarted));
         if (before.Done.BackupsNotUpdated) Caution(t["Result_BackupsNotUpdated"]);
-        Info(Numbers.Improvements > 0 ? t.Format("Done_Left", Numbers.Improvements) : VerdictText(Numbers), SymbolRegular.Flag20);
         return new ResultCard(applied.Count switch
         {
             0 => t[on.Count > 0 ? "Done_TitleNoEffect" : "Done_TitleNone"], 1 => t["Done_TitleOne"], var n => t.Format("Done_Title", n),
@@ -628,7 +456,7 @@ public sealed partial class MainViewModel
             Restart = restart.Select(w => w.Id).ToList(), HasChanges = on.Count > 0, OffersMeasure = InGamingProfile && applied.Count > 0,
         };
 
-        string Names(IEnumerable<TweakDefinition> tweaks) => string.Join("; ", tweaks.Select(Runner.Title));
+        string Names(IEnumerable<TweakDefinition> tweaks) => string.Join("; ", tweaks.Select(NameOf));
         void Good(string text) => lines.Add(new CardLine(text, SymbolRegular.CheckmarkCircle20, StatusIcons.BrushKey("Ok")));
         void Info(string text, SymbolRegular icon) => lines.Add(new CardLine(text, icon, "TextFillColorSecondaryBrush"));
         void Caution(string text) => lines.Add(new CardLine(text, SymbolRegular.Warning20, StatusIcons.BrushKey("Problem")));
@@ -656,7 +484,7 @@ public sealed partial class MainViewModel
         var on = ids.Where(id => IsStillOn(id)).Select(ResolveTweak).OfType<TweakDefinition>().ToList();
         return on.Count == 0 ? null
             : new(on.Count == 1 ? Loc.Instance["Done_InEffectOne"] : Loc.Instance.Format("Done_InEffect", on.Count),
-                on.Select(t => new CardLine(Runner.Title(t), SymbolRegular.CheckmarkCircle20, StatusIcons.BrushKey("Ok"))).ToList())
+                on.Select(t => new CardLine(NameOf(t), SymbolRegular.CheckmarkCircle20, StatusIcons.BrushKey("Ok"))).ToList())
             { HasChanges = true, OffersMeasure = InGamingProfile };
     }
 
@@ -689,27 +517,23 @@ public sealed partial class MainViewModel
         BuildBanners();
     }
 
-    /// <summary>A line of the checklist can change the frame rate, and the profile is for games: measuring comes before the changes.</summary>
-    [ObservableProperty] private bool _offersMeasureFirst;
-
     /// <summary>From the checklist and from the card with what was applied to the benchmark: whether it helps is measured, not promised.</summary>
     [RelayCommand]
     private void Measure() => OpenCard("Bench_Title");
 
-    /// <summary>From the Tweaks page: the profile is chosen on the Overview, and the picker takes the focus there.</summary>
+    /// <summary>From the Tweaks page: what this PC is for is chosen on the Overview, and the question opens there.</summary>
     [RelayCommand]
     private void OpenOverview()
     {
         CurrentPage = Page.Overview;
-        OverviewWanted?.Invoke(this, OverviewPlace.Profile);
+        ChangeGoal();
     }
 
     /// <summary>From the search: what was the page "Manual checks" is a section here.</summary>
     private void ShowOwnSteps()
     {
         SelectedItem = null;
-        ShownResult = null;
         CurrentPage = Page.Overview;
-        OverviewWanted?.Invoke(this, OverviewPlace.OwnSteps);
+        Want(OverviewPlace.Todo);
     }
 }

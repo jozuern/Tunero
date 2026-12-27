@@ -79,10 +79,11 @@ public static class FirstSignInStart
         // Without the marker the started copy would apply nothing: then nothing is started either.
         if (!markers.SetPending(file.Profile, now, file.Apps, file.Changes)) return FirstSignInOutcome.Failed;
         // The choices on the media are the app's settings from now on: the installed copy reads them at its start, and later
-        // starts keep them. The setup screen and the Start menu question are answered by this run.
+        // starts keep them. What the PC is for, the setup screen and the Start menu question are answered by this run.
         settings.Language = file.Language;
         settings.Theme = file.Theme;
         settings.Profile = file.Profile;
+        settings.GoalAsked = true;
         settings.StartMenuAsked = true;
         settings.SetupDeclined = false;
         save();

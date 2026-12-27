@@ -61,10 +61,12 @@ public sealed class RatingMark : StackPanel
 
     private readonly Border[] _bars = new Border[5];
 
+    /// <summary>In the middle of its row as a default and not as a value of its own, which would win over what a template says.</summary>
+    static RatingMark() => VerticalAlignmentProperty.OverrideMetadata(typeof(RatingMark), new FrameworkPropertyMetadata(VerticalAlignment.Center));
+
     public RatingMark()
     {
         Orientation = Orientation.Horizontal;
-        VerticalAlignment = VerticalAlignment.Center;
         // Screen readers get the words from the row (AutomationProperties.Name, "Impact: Noticeable (2 of 5)"); the parts are drawing.
         _word.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
         for (var i = 0; i < _bars.Length; i++)

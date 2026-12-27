@@ -320,17 +320,45 @@ public sealed class ReportWindowTests : IDisposable
             Parts = ["Intel Core Ultra 9 285K", "NVIDIA GeForce RTX 5070 Ti Laptop GPU", "128 GB DDR5, 6000 MT/s", "3840 x 2160 at 240 Hz"],
             Freed = language == "de" ? "Bereinigungen haben 128,4 GB freigegeben" : "Cleanups freed 128.4 GB",
         };
-        Assert.NotNull(card.Measured.Differs);
-        var view = ShareCardView.Lay(card);
-        var texts = Texts(view).Where(t => t.IsVisible || t.Visibility == Visibility.Visible).Where(t => t.Text.Length > 0).ToList();
-        Assert.True(texts.Count > 15);
+        Assert.NotNull(card.Measured?.Differs);
+        Assert.True(HasRoom(ShareCardView.Lay(card)) > 15);
+        // Without a benchmark the other cards have more of it.
+        Assert.True(HasRoom(ShareCardView.Lay(card with { Measured = null })) > 8);
+    });
+
+    /// <summary>Nothing was measured: no empty box about it, and the two numbers fill the picture side by side.</summary>
+    [Fact]
+    public void ThePictureWithoutABenchmarkHasNoEmptyBox() => InWindowThread(() =>
+    {
+        var view = ShareCardView.Lay(ReportBuilder.Card(Input with { Benchmark = null }, new ReportOptions("en")));
+        Assert.Equal(Visibility.Collapsed, view.MeasuredCard.Visibility);
+        Rect At(FrameworkElement card) => card.TransformToAncestor(view).TransformBounds(new Rect(card.RenderSize));
+        var (found, changed) = (At(view.FoundCard), At(view.ChangedCard));
+        Assert.Equal((found.Top, found.Bottom), (changed.Top, changed.Bottom));
+        Assert.Equal(found.Width, changed.Width, 1.0);
+        Assert.Equal(16, changed.Left - found.Right, 1.0);
+        Assert.Equal(ShareCard.Width - 48, changed.Right, 1.0);
+    });
+
+    /// <summary>Every text stays inside its card; how many there are.</summary>
+    private static int HasRoom(ShareCardView view)
+    {
+        var texts = Texts(view).Where(t => t.Text.Length > 0 && Shows(t, view)).ToList();
         foreach (var text in texts)
         {
             var frame = Parent<Border>(text) as FrameworkElement ?? view;
             var place = text.TransformToAncestor(frame).TransformBounds(new Rect(text.RenderSize));
             Assert.True(place.Left >= 0 && place.Top >= 0 && place.Right <= frame.ActualWidth + 0.5 && place.Bottom <= frame.ActualHeight + 0.5, $"\"{text.Text}\" at {place} in {frame.ActualWidth} x {frame.ActualHeight}");
         }
-    });
+        return texts.Count;
+
+        static bool Shows(FrameworkElement at, DependencyObject root)
+        {
+            for (DependencyObject? up = at; up is not null && up != root; up = VisualTreeHelper.GetParent(up))
+                if (up is UIElement { Visibility: not Visibility.Visible }) return false;
+            return true;
+        }
+    }
 
     private static IEnumerable<System.Windows.Controls.TextBlock> Texts(DependencyObject root)
     {

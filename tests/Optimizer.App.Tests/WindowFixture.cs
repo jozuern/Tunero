@@ -22,11 +22,18 @@ internal sealed class WindowFixture : IDisposable
 
     /// <param name="change">Replaces members of the fake system, for a test about one of them.</param>
     /// <param name="tweaks">The catalog tweaks this PC has.</param>
-    public WindowFixture(Func<WindowSystem, WindowSystem> change, params string[] tweaks)
+    public WindowFixture(Func<WindowSystem, WindowSystem> change, params string[] tweaks) : this(change, SecondStart(), tweaks)
     {
+    }
+
+    /// <param name="settings">What this start finds, for a test about a first start or an update.</param>
+    public WindowFixture(Func<WindowSystem, WindowSystem> change, AppSettings settings, params string[] tweaks)
+    {
+        Settings = settings;
         var known = tweaks.Select(id => TweakCatalog.Current.Get(id) ?? throw new ArgumentException($"no tweak {id}")).ToList();
         Scan.Detect = facts => App.Services.Engine.DetectAll(known, facts);
         Scan.BaseFacts.Set("anticheat.strict", false);
+        Scan.TakenBack = () => Optimizer.Core.History.TakenBack.Of(App.Services.History.ReadActions(), App.Services.History.Account);
         Vm = new MainViewModel(Settings, App.Services, App.Dialogs, change(new WindowSystem
         {
             Scan = Scan,
@@ -78,8 +85,10 @@ internal sealed class WindowFixture : IDisposable
     public AppFixture App { get; } = new();
     public FakeScanSource Scan { get; } = new();
 
+    public AppSettings Settings { get; }
+
     /// <summary>A second start on this Windows version: nothing about the first one is shown.</summary>
-    public AppSettings Settings { get; } = new() { Profile = "gaming", LastSeenWindowsVersion = "26300.1000", IntroSeen = true, MovedPagesSeen = true };
+    private static AppSettings SecondStart() => new() { Profile = "gaming", LastSeenWindowsVersion = "26300.1000", IntroSeen = true, MovedPagesSeen = true };
 
     public MainViewModel Vm { get; }
 
@@ -125,4 +134,14 @@ internal sealed class WindowFixture : IDisposable
     {
         public Task<IReadOnlyList<EsdFile>> LoadAsync(string arch, IProgress<string>? p, CancellationToken ct) => throw new NotSupportedException();
     }
+}
+
+/// <summary>The rows of "To do" by what they are about.</summary>
+internal static class TodoRows
+{
+    /// <summary>The results the user acts on, as far as the list shows them.</summary>
+    public static IReadOnlyList<FindingItemViewModel> Steps(this MainViewModel vm) => [.. vm.Todos.Where(r => r.Kind == TodoKind.OwnStep).Select(r => r.Result!)];
+
+    /// <summary>The row for what Tunero can improve; null when there is nothing.</summary>
+    public static TodoRow? SettingsRow(this MainViewModel vm) => vm.Todos.SingleOrDefault(r => r.IsSettings);
 }

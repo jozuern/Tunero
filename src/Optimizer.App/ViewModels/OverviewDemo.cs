@@ -12,7 +12,8 @@ namespace Optimizer.App.ViewModels;
 /// Developer aid (--overview-demo with --screenshot): the states of the Overview that this PC is not in. nothing: every
 /// check passed; failed: the scan breaks off; scanning: it takes three seconds longer; every other state: some settings read
 /// as not applied, so the checklist has lines. fixable adds a problem whose fix needs something first and two settings
-/// against the Gaming profile. What it shows is made up, and nothing is changed.
+/// against the Gaming profile, busy six problems more than there are, open opens the row of the settings. What it shows is
+/// made up, and nothing is changed.
 /// </summary>
 internal sealed class OverviewDemoScan(IScanSource source, string state) : IScanSource
 {
@@ -26,6 +27,7 @@ internal sealed class OverviewDemoScan(IScanSource source, string state) : IScan
         {
             "nothing" => new ScanResult(scan.Profile, OnlyPassed(scan.Findings), null),
             "fixable" => new ScanResult(scan.Profile, scan.Findings.Select(f => f.Id == Blocked ? f with { Status = FindingStatus.Problem } : f).ToList(), null),
+            "busy" => new ScanResult(scan.Profile, Busy(scan.Findings), null),
             _ => scan,
         };
     }
@@ -33,6 +35,12 @@ internal sealed class OverviewDemoScan(IScanSource source, string state) : IScan
     /// <summary>TRIM is off; its fix needs administrator rights, which the Debug exe does not have.</summary>
     private const string Blocked = "F18.trim", BlockedFix = "storage.trimOn";
     private static readonly string[] Against = ["quiet.boostOff", "quiet.powerModeEfficiency"];
+
+    private static List<Finding> Busy(IReadOnlyList<Finding> findings)
+    {
+        var more = findings.Where(f => f is { Status: FindingStatus.Ok, Kind: FindingKind.Finding, Impact: > 0 }).DistinctBy(f => f.Id).Take(6).ToHashSet();
+        return [.. findings.Select(f => more.Contains(f) ? f with { Status = FindingStatus.Problem } : f)];
+    }
 
     private static IReadOnlyList<Finding> OnlyPassed(IReadOnlyList<Finding> findings) =>
         findings.Where(f => CheckResults.Of(f, Core.Catalog.CatalogData.Current.Guide) is null or CheckResult.Passed).ToList();
@@ -77,7 +85,7 @@ public sealed partial class MainViewModel
                 _before = new Before(new AppliedChanges(
                     [.. applied.Select(t => new BatchItemResult(t, new ApplyResult(ApplyOutcome.Applied, []))),
                      new BatchItemResult(failed, new ApplyResult(ApplyOutcome.Failed, [], "0x80070005"))]) { IsBatch = true },
-                    [.. _state.ProfiledFindings, .. solved], Math.Max(0, Score - 7), _state.Usage.Id) { Came = new Outcome(solved, Score, Open: false) };
+                    [.. _state.ProfiledFindings, .. solved]) { Came = new Outcome(solved, Open: false) };
                 BuildResultCard();
                 BuildBanners();
                 break;
@@ -98,6 +106,12 @@ public sealed partial class MainViewModel
                 _sinceMadeUp = true;
                 Since = new SinceCard(VisitText.Title(now.AddDays(-6), now),
                     VisitText.Rows(new VisitComparison(now.AddDays(-6), lines), _state.Findings, _ => true, new UpdateReport(2, 1, 2, 0)));
+                break;
+            case "open":
+                OpenTodo(Todos.FirstOrDefault(r => r.IsSettings));
+                break;
+            case "goal":
+                PreviewGoal();
                 break;
             case "news" when _catalog.News.Versions is [var newest, ..]:
                 RunningVersion = newest.Number;

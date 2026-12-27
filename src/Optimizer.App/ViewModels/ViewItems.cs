@@ -232,14 +232,11 @@ public sealed partial class RecommendationLine(string title, string reason, int 
     /// <summary>The catalog tweak the line's ignore button ignores; null = no button.</summary>
     public string? IgnoreTweakId { get; init; }
 
-    /// <summary>A line the checklist leaves out: the problem it solves, over why it is left out.</summary>
-    public string? Solves { get; init; }
-
     /// <summary>A line the checklist leaves out, and nothing it needs first is missing: it has a button of its own.</summary>
     public bool CanApply { get; init; }
 
     /// <summary>What a screen reader adds to the check box: why the line is there and how much it does.</summary>
-    public string SpokenText => string.Join(" ", new[] { Solves, Reason, Rating > 0 ? ImpactText : null }.Where(p => !string.IsNullOrEmpty(p)).Select(p => p!.TrimEnd('.') + "."));
+    public string SpokenText => string.Join(" ", new[] { Reason, Rating > 0 ? ImpactText : null }.Where(p => !string.IsNullOrEmpty(p)).Select(p => p!.TrimEnd('.') + "."));
 
     public string DetailsLabel => Loc.Instance.Format("Common_DetailsName", Title);
     public string ApplyLabel => $"{Loc.Instance["Tweak_TurnOn"]}: {Title}";
@@ -251,7 +248,7 @@ public sealed partial class RecommendationLine(string title, string reason, int 
     public override string ToString() => Title;
 }
 
-/// <summary>A usage profile in the picker.</summary>
+/// <summary>A usage profile, as the question what this PC is for offers it.</summary>
 public sealed record ProfileOption(string Id, string Name, string Description, SymbolRegular Icon)
 {
     // What screen readers announce for this item in a list or combo box.
@@ -259,21 +256,10 @@ public sealed record ProfileOption(string Id, string Name, string Description, S
 }
 
 /// <summary>
-/// A setting on this PC that works against the active profile: Undo when this app made it, otherwise Details, whose page
+/// A setting on this PC that works against the active profile: Undo when this app made it, otherwise its details, whose page
 /// says how to change it back (the app has no original value to restore).
 /// </summary>
 public sealed record AgainstLine(string TweakId, string Title, string Reason, bool CanUndo)
 {
     public bool SetOutside => !CanUndo;
-
-    /// <summary>What a screen reader says for the row's buttons.</summary>
-    public string UndoLabel => Loc.Instance.Format("Changes_UndoName", Title);
-
-    public string DetailsLabel => Loc.Instance.Format("Common_DetailsName", Title);
-
-    /// <summary>The ignore button's name: with the row's title, so a list of rows does not read "Ignore this setting" several times.</summary>
-    public string IgnoreLabel => Loc.Instance.Format("Rec_AgainstIgnoreName", Title);
-
-    // What screen readers announce for this item in a list or combo box.
-    public override string ToString() => Title;
 }

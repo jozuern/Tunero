@@ -132,6 +132,11 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         WatchTabs();
         _virusTotalConfigured = !string.IsNullOrEmpty(settings.VirusTotalKey);
         Loc.Instance.LanguageChanged += OnLanguageChanged;
+        // Not in a developer's run: its pictures show the page.
+        if (recordScans && !settings.GoalAsked) GoalOpen = true;
+        else _goalAnswered.SetResult();
+        BuildGoals();
+        BuildSymptomTiles();
     }
 
     /// <summary>Tools, Program start priorities, with this program filled in: from Live readings and from a game's row.</summary>
@@ -169,7 +174,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         if (CanChange) SetupNote = null;
         foreach (var command in new CommunityToolkit.Mvvm.Input.IRelayCommand[]
                  {
-                     RunActionCommand, RunRowActionCommand, ApplyRecommendedCommand, TakePrimaryCommand, ApplyPlanLineCommand, SetWindowsDefaultCommand, ApplySetCommand, TurnOnPickedCommand, UndoPickedCommand, SetBackPickedCommand, UndoAllCommand, UndoRecordCommand, ReapplyRecordCommand, RestartWindowsCommand,
+                     RunActionCommand, RunRowActionCommand, TakeTodoCommand, MarkDoneCommand, ApplyRecommendedCommand, TakePrimaryCommand, ApplyPlanLineCommand, SetWindowsDefaultCommand, ApplySetCommand, TurnOnPickedCommand, UndoPickedCommand, SetBackPickedCommand, UndoAllCommand, UndoRecordCommand, ReapplyRecordCommand, RestartWindowsCommand,
                      ChooseDriftCommand, LeaveDriftCommand, LeaveRecordCommand, SignOutCommand, EnableRestorePointsCommand, ScanCommand, UpdateNowCommand, ImportChangesCommand, CopyToNewAccountsCommand, UninstallCommand,
                  })
             command.NotifyCanExecuteChanged();
@@ -266,28 +271,19 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     [ObservableProperty] private bool _scanFailed;
     [ObservableProperty] private string _scanStatus = "";
     [ObservableProperty] private HardwareProfile? _profile;
-    [ObservableProperty] private int _score;
     [ObservableProperty] private string _lastScanText = "";
-    [ObservableProperty] private string _headline = "";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HeadlineShown))]
+    private string _headline = "";
 
-    /// <summary>The Overview's verdict: one sentence on how much there is to improve, and who does it (<see cref="VerdictText"/>).</summary>
+    /// <summary>The Overview's sentence: what needs the user, else what can be improved, else that all is well (<see cref="VerdictText"/>).</summary>
     [ObservableProperty] private string _verdict = "";
 
-    /// <summary>Behind the info button at the profile picker: what the profile is for, why it was suggested (when it is the active one) and that switching is harmless.</summary>
-    [ObservableProperty] private string _profileInfo = "";
-
-    /// <summary>
-    /// The profile's second sentence: why the suggested profile fits this PC (ProfileWhy_&lt;id&gt;, only while it is
-    /// the active one) and that switching changes nothing on the PC.
-    /// </summary>
+    /// <summary>Why this profile is the one that fits this PC best.</summary>
     /// <param name="desktop">Office is suggested for laptops and for desktops, each for a reason of its own.</param>
-    internal static string ProfileWhy(string activeId, string? suggestedId, bool desktop = false) =>
-        activeId == suggestedId
-            ? $"{Loc.Instance[activeId == "office" && desktop ? "ProfileWhy_officeDesktop" : $"ProfileWhy_{activeId}"]} {Loc.Instance["Profile_Harmless"]}"
-            : Loc.Instance["Profile_Harmless"];
+    internal static string ProfileWhy(string suggestedId, bool desktop = false) =>
+        Loc.Instance[suggestedId == "office" && desktop ? "ProfileWhy_officeDesktop" : $"ProfileWhy_{suggestedId}"];
 
-    /// <summary>The readiness score in words, for a screen reader: the card shows the number alone.</summary>
-    [ObservableProperty] private string _readinessLine = "";
     [ObservableProperty] private InspectorItem? _selectedItem;
     [ObservableProperty] private FindingItemViewModel? _gameAccess;
     /// <summary>Tweaks page: words in the title or summary (or the tweak id). Not saved.</summary>
@@ -351,18 +347,9 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     [ObservableProperty] private bool _hasRecommendations;
     [ObservableProperty] private bool _virusTotalConfigured;
     [ObservableProperty] private ProfileOption? _selectedProfile;
-    [ObservableProperty] private string? _suggestedProfileText;
-    [ObservableProperty] private string _scoreHint = "";
     [ObservableProperty] private string? _hiddenFindingsText;
-    [ObservableProperty] private string _recommendationsIntro = "";
-    [ObservableProperty] private bool _hasAgainst;
-    [ObservableProperty] private string _againstTitle = "";
-
-    /// <summary>The line under the works-against title: what the settings do, and only the buttons their rows show.</summary>
-    [ObservableProperty] private string _againstHint = "";
 
     public ObservableCollection<ProfileOption> ProfileOptions { get; } = [];
-    public ObservableCollection<AgainstLine> AgainstProfile { get; } = [];
 
     /// <summary>Developer switch --profile: use this profile for the session without saving it.</summary>
     public string? ProfileOverride
@@ -384,8 +371,6 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     public ObservableCollection<HwSection> HardwareSections { get; } = [];
     public ObservableCollection<HwTile> HardwareTiles { get; } = [];
 
-    public ObservableCollection<RecommendationLine> Recommendations { get; } = [];
-    public ObservableCollection<RecommendationLine> RecommendationsExcluded { get; } = [];
 
     public Facts Facts => _state.Facts;
     public IReadOnlyList<TweakStatus> DeviceStates => _state.DeviceStates;
@@ -446,17 +431,13 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Rebuild();
     }
 
-    [RelayCommand]
-    private void UseSuggestedProfile()
-    {
-        if (_state.Suggested is not null && ProfileOptions.FirstOrDefault(o => o.Id == _state.Suggested.Id) is { } option) SelectedProfile = option;
-    }
-
     private static string ProfileName(UsageProfile p) => ProfileNames.Of(p);
 
     partial void OnCurrentPageChanged(Page value)
     {
         SelectedItem = null;
+        // "Change" was left without an answer: the page is itself again when somebody comes back.
+        if (GoalChanges && value != Page.Overview) EndGoal();
         ShowLastScan();
         if (value == Page.Settings) ReadForSettingsAsync().Forget("what Settings says about this copy");
         // Told of leaving too: it reads its sensors only while it is shown.
@@ -515,30 +496,29 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     }
 
     /// <summary>
-    /// Score and counts only after a finished scan. The quick
+    /// The sentence and the counts only after a finished scan. The quick
     /// rescan after a change leaves the last result in place until the new one is there a moment later.
     /// </summary>
-    public bool HasScore => Profile is not null && (!IsScanning || _state.IsRefresh);
+    public bool HasResult => Profile is not null && (!IsScanning || _state.IsRefresh);
 
     /// <summary>While a scan runs (and before the first): what the scan is doing, not an old or empty verdict.</summary>
-    public string VerdictShown => HasScore ? Verdict : ScanFailed && !IsScanning ? Loc.Instance["Dash_VerdictFailed"] : Loc.Instance["Dash_VerdictPending"];
+    public string VerdictShown => HasResult ? Verdict : ScanFailed && !IsScanning ? Loc.Instance["Dash_VerdictFailed"] : Loc.Instance["Dash_VerdictPending"];
 
-    private void NotifyScore()
+    private void NotifyResult()
     {
-        foreach (var name in new[] { nameof(HasScore), nameof(HasActions), nameof(VerdictShown), nameof(ScanFailedNote), nameof(ShowsScanProgress), nameof(ShowsLists), nameof(StillReadingText) })
+        foreach (var name in new[] { nameof(HasResult), nameof(VerdictShown), nameof(VerdictTone), nameof(VerdictSymbol), nameof(VerdictLine), nameof(VerdictNote), nameof(ScanFailedNote), nameof(ShowsScanProgress), nameof(ShowsLists), nameof(StillReadingText), nameof(GoalScanText) })
             OnPropertyChanged(name);
         UpdatePrimary();
     }
 
-    partial void OnVerdictChanged(string value) => NotifyScore();
     partial void OnProfileChanged(HardwareProfile? value)
     {
-        NotifyScore();
+        NotifyResult();
         ReportsAvailable();
     }
     partial void OnScanFailedChanged(bool value)
     {
-        NotifyScore();
+        NotifyResult();
         Health.Rebuild(); // says that nothing will come when the first scan failed
     }
 
@@ -546,7 +526,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     {
         ChangeGate.Instance.Scanning = value && !_state.IsRefresh;
         ChangeGate.Instance.Refreshing = value && _state.IsRefresh;
-        NotifyScore();
+        NotifyResult();
     }
 
     /// <summary>No change, full scan or update is running: switches and change buttons are enabled.</summary>

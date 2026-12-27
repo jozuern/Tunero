@@ -259,7 +259,7 @@ public sealed partial class MainViewModel
     private void OpenFinding(Page page, string? id)
     {
         if (id is null) return;
-        FindingItemViewModel? Listed() => Findings.Concat(Filtered).Append(GameAccess).FirstOrDefault(f => f?.Finding.Id == id);
+        FindingItemViewModel? Listed() => Findings.Concat(Checks).Append(GameAccess).FirstOrDefault(f => f?.Finding.Id == id);
         // Before the first scan there is no result to show yet: the page, which says that the scan is running.
         var place = Profile is null ? FindingPlace.Listed : _state.PlaceOf(id);
         switch (place)
@@ -271,7 +271,7 @@ public sealed partial class MainViewModel
                 break;
             case FindingPlace.Passed:
                 CurrentPage = page;
-                ShownResult = Core.Findings.CheckResult.Passed;
+                ShowChecks(Core.Findings.CheckResult.Passed);
                 SelectedItem = Listed() ?? PassedResult(id);
                 break;
             case FindingPlace.NotForThisPc:
@@ -287,7 +287,6 @@ public sealed partial class MainViewModel
                 break;
             default:
                 CurrentPage = page;
-                ShownResult = null;
                 SelectedItem = Listed();
                 break;
         }

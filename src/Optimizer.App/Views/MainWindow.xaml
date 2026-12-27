@@ -244,10 +244,17 @@
                     <!-- A scan result kept on purpose (a game library on a hard disk) or a recommendation that does not fit this
                          PC (clipboard history next to another clipboard manager): ignored, or back again -->
                     <WrapPanel DockPanel.Dock="Top" Margin="0,0,24,8" DataContext="{Binding SelectedItem}">
-                        <ui:Button Content="{Binding IgnoreText, FallbackValue={x:Null}}" Icon="{ui:SymbolIcon EyeOff20}" Appearance="Secondary"
+                        <!-- A step of the user's own: Tunero looks again, and what it cannot see leaves the list until it happens again -->
+                        <ui:Button Content="{l:Tr Step_Done}" Icon="{ui:SymbolIcon Checkmark20}" Appearance="Secondary" Margin="0,0,8,8" ToolTip="{l:Tr Step_DoneTip}" AutomationProperties.HelpText="{l:Tr Step_DoneTip}"
+                                   Visibility="{Binding OffersDone, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}"
+                                   Command="{Binding DataContext.MarkDoneCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                        <ui:Button Content="{Binding IgnoreText, FallbackValue={x:Null}}" Icon="{ui:SymbolIcon EyeOff20}" Appearance="Secondary" Margin="0,0,8,8"
                                    Visibility="{Binding OffersIgnore, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}"
                                    Command="{Binding DataContext.IgnoreCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
-                        <ui:Button Content="{l:Tr Findings_StopIgnoring}" Icon="{ui:SymbolIcon Eye20}" Appearance="Secondary"
+                        <ui:Button Content="{Binding PutBackText, FallbackValue={x:Null}}" Icon="{ui:SymbolIcon ArrowUndo20}" Appearance="Secondary" Margin="0,0,8,8"
+                                   Visibility="{Binding OffersPutBack, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}"
+                                   Command="{Binding DataContext.PutBackCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                        <ui:Button Content="{Binding StopIgnoringText, FallbackValue={x:Null}}" Icon="{ui:SymbolIcon Eye20}" Appearance="Secondary" Margin="0,0,8,8"
                                    Visibility="{Binding IsIgnored, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}"
                                    Command="{Binding DataContext.StopIgnoringCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
                     </WrapPanel>

@@ -35,7 +35,7 @@ public sealed partial class MainViewModel
         var ignored = _state.IgnoredKeys();
         return _state.Findings.Where(f => checks.Contains(f.Id)).Select(f =>
             IgnoredResults.IsIgnored(f, ignored) ? new FindingItemViewModel(f, lang, null, goal, _stepFacts) { IsIgnored = true }
-            : _state.ProfiledFindings.FirstOrDefault(r => r.Key == f.Key) is { } rated ? new FindingItemViewModel(rated, lang, FixFor(rated), goal, _stepFacts) { ShownAgainText = ShownAgain(rated) }
+            : _state.ProfiledFindings.FirstOrDefault(r => r.Key == f.Key) is { } rated ? ResultRow(rated)
             : new FindingItemViewModel(f with { Impact = null }, lang, null, goal, _stepFacts)).ToList();
     }
 

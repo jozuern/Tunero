@@ -37,4 +37,7 @@ internal sealed record TweakRead(Facts Facts, IReadOnlyList<TweakStatus> Catalog
 {
     /// <summary>The ids of the changes behind <see cref="Backups"/>, for the scan's record in the history.</summary>
     public IReadOnlyList<string> ActiveChanges { get; init; } = [];
+
+    /// <summary>The changes the user undid, with the time (<see cref="Optimizer.Core.History.TakenBack"/>).</summary>
+    public IReadOnlyDictionary<string, DateTimeOffset> TakenBack { get; init; } = new Dictionary<string, DateTimeOffset>();
 }

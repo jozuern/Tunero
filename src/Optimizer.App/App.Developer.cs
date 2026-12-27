@@ -58,7 +58,7 @@ public partial class App
         if (args.Value("--symptom") is { } symptom) vm.ShowSymptom(symptom);
         if (args.Value("--preview-drift") is { } drift) vm.PreviewDrift(drift);
         if (args.Value("--overview-demo") is { } overview) vm.PreviewOverview(overview);
-        if (Enum.TryParse<CheckResult>(args.Value("--results"), ignoreCase: true, out var only)) vm.ShownResult = only;
+        if (Enum.TryParse<CheckResult>(args.Value("--results"), ignoreCase: true, out var only)) vm.ShowChecks(only);
         if (args.Value("--changes-demo") is { } changes) vm.PreviewChanges(changes);
         if (Version.TryParse(args.Value("--update-shot"), out var newer)) vm.PreviewUpdateFound(newer);
         // The offer to install on the Overview (offer; stick: for a copy on a USB stick), the setup screen, or (card) Settings'
@@ -623,8 +623,8 @@ public partial class App
             lines.Add($"           {ms,6} ms  rescan {entry.Source}: {(entry.Message.Length > 100 ? entry.Message[..100] : entry.Message)}");
         }
         vm.CurrentPage = Page.Overview;
-        await Measure("Overview: show passed on", () => vm.ShownResult = CheckResult.Passed);
-        await Measure("Overview: show passed off", () => vm.ShownResult = null);
+        await Measure("Overview: show passed on", () => vm.ShowChecks(CheckResult.Passed));
+        await Measure("Overview: show passed off", () => vm.ToggleChecksCommand.Execute(null));
 
         // What the open window costs while nobody touches it, on the Overview and on the page with the live readings.
         lines.AddRange(["", "processor time of the open window over 10 s, in % of one core (all threads / the window's own)"]);

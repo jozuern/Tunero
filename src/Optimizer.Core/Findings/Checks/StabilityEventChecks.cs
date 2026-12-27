@@ -89,6 +89,7 @@ public sealed class HardwareErrorCheck : IPhysicalHardwareCheck
             Kind = FindingKind.Advisor,
             Status = status,
             Variant = status == FindingStatus.Ok ? null : worst.Part switch { HardwarePart.Processor => "processor", HardwarePart.Memory => "memory", HardwarePart.PciExpress => "pcie", _ => "other" },
+            LastSign = errors.Count == 0 ? null : errors.Max(e => e.Time),
             Severity = status == FindingStatus.Ok ? null : fatal ? StabilityFacts.Step(2, errors.Count(e => e.Fatal)) : StabilityFacts.Step(worst.Part is HardwarePart.PciExpress or HardwarePart.Other ? 0 : 1, ofWorst),
             Impact = status == FindingStatus.Problem ? 3 : 1,
             Effects = [Effect.Stability],
@@ -175,6 +176,7 @@ public sealed class GraphicsResetCheck : IPhysicalHardwareCheck
             Kind = FindingKind.Advisor,
             Status = status,
             Variant = status == FindingStatus.Ok ? null : resets.Count > 0 ? "resets" : "driverErrors",
+            LastSign = incidents.Count == 0 ? null : incidents.Max(i => i.Time),
             Severity = status == FindingStatus.Ok ? null : resets.Any(i => i.BeforeShutdown) ? StabilityFacts.Step(2, resets.Count) : resets.Count > 0 ? StabilityFacts.Step(1, resets.Count) : StabilityFacts.Step(0, errors.Count),
             Impact = status == FindingStatus.Problem ? 3 : 1,
             Effects = [Effect.Stability],
@@ -257,6 +259,7 @@ public sealed class StorageErrorCheck : IPhysicalHardwareCheck
             Kind = FindingKind.Advisor,
             Status = status,
             Variant = variant,
+            LastSign = defects.Concat(damage).Select(e => e.Time).Concat(late).Select(t => (DateTime?)t).Max(),
             Severity = variant switch
             {
                 "defect" => StabilityFacts.Step(2, defects.Count), "fileSystem" => StabilityFacts.Step(1, damage.Count), "timeouts" => StabilityFacts.Step(0, late.Count), _ => null,
@@ -335,6 +338,7 @@ public sealed class DriverPolicyCheck : IFindingCheck
             Kind = FindingKind.Advisor,
             Status = status,
             Variant = variant,
+            LastSign = named.Count == 0 ? null : named.Max(d => d.Time),
             // One more driver is worse: ignoring one does not hide the next.
             Severity = variant is null ? null : (variant == "vulnerable" ? 100 : 0) + named.Count,
             Impact = status == FindingStatus.Problem ? 3 : 1,

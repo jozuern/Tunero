@@ -60,6 +60,24 @@ internal enum FindingPlace
     NoResult,
 }
 
+/// <summary>A problem the user says they have solved.</summary>
+/// <param name="At">When they said it.</param>
+/// <param name="Back">A newer sign came since: it is on the list again, and its row says so.</param>
+public sealed record DoneStep(DateTimeOffset At, bool Back = false);
+
+/// <summary>Why a problem the check still finds asks nothing of the user.</summary>
+public enum SettledBy
+{
+    /// <summary>They solved it, and the check looks back over weeks in which it was not.</summary>
+    Done,
+
+    /// <summary>They undid the change that solves it.</summary>
+    TakenBack,
+}
+
+/// <param name="At">When the user did it.</param>
+public sealed record Settled(SettledBy By, DateTimeOffset At);
+
 /// <summary>The data of the "all changes survived the Windows update" notice.</summary>
 internal sealed record WindowsUpdateNotice(string Last, string Current, int Backups);
 
@@ -90,6 +108,9 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
 
     /// <summary>The changes in place when the states were read last, for the scan's record.</summary>
     private IReadOnlyList<string> _activeChanges = [];
+
+    /// <summary>The changes the user undid, as the states were read last, also those recommended again since.</summary>
+    private IReadOnlyDictionary<string, DateTimeOffset> _undone = new Dictionary<string, DateTimeOffset>();
 
     /// <summary>The record of the last full scan, until it is written: once, when nothing is still being read or a new scan starts.</summary>
     private ScanRecord? _unrecorded;
@@ -163,6 +184,9 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
     /// <summary>The ignored results the active profile would show, with its impact (set with the plan, <see cref="ApplyProfile"/>).</summary>
     public IReadOnlyList<Finding> IgnoredFindings { get; private set; } = [];
     public RecommendationPlan Plan { get; private set; } = new([], []);
+
+    /// <summary>The changes the user undid and has not asked for again, by tweak id: none of them is recommended or offered as a fix.</summary>
+    public IReadOnlyDictionary<string, DateTimeOffset> TakenBack { get; private set; } = new Dictionary<string, DateTimeOffset>();
 
     public bool IsScanning { get; private set; }
 
@@ -408,8 +432,90 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
         // Without what it needs a check has no result: that solves nothing.
         foreach (var gone in settings.ShownAgain.Keys.Where(k => !current.Contains(k) && WasLookedAt(k.Split('#', '|')[0], findings, profile)).ToList())
             changed |= settings.ShownAgain.Remove(gone);
+        changed |= ReviewDone(findings, profile);
         if (changed) saveSettings();
     }
+
+    /// <summary>The problem itself, whatever its step or the number of things it lists: what the user says they have solved.</summary>
+    internal static string ProblemKey(Finding f) => $"{f.Key}|{f.Identity}";
+
+    /// <summary>
+    /// What the user said they had solved, after a scan: one the check no longer calls a problem is over, and one with a newer
+    /// sign is back on the list. A check that could not look says neither.
+    /// </summary>
+    private bool ReviewDone(IReadOnlyList<Finding> findings, HardwareProfile profile)
+    {
+        var changed = false;
+        foreach (var (key, done) in settings.DoneSteps.ToList())
+        {
+            var problem = findings.FirstOrDefault(f => f.IsProblem && ProblemKey(f) == key);
+            if (problem is null)
+            {
+                if (WasLookedAt(key.Split('#', '|')[0], findings, profile)) changed |= settings.DoneSteps.Remove(key);
+            }
+            else if (!done.Back && !IsBefore(problem, done.At))
+            {
+                settings.DoneSteps[key] = done with { Back = true };
+                changed = true;
+                Log.Info("findings", "a problem the user had solved is back", new { key, done.At, sign = problem.LastSign });
+            }
+        }
+        return changed;
+    }
+
+    /// <summary>Every sign of the problem is older than <paramref name="at"/>. One that is seen as it is now never is.</summary>
+    private static bool IsBefore(Finding problem, DateTimeOffset at) => problem.LastSign is { } sign && DateTime.SpecifyKind(sign, DateTimeKind.Utc) <= at.UtcDateTime;
+
+    /// <summary>
+    /// The user says they have solved it. Kept only for a check that looks back: any other one sees at the next scan whether
+    /// it is so.
+    /// </summary>
+    public void NoteDone(Finding problem)
+    {
+        if (problem is not { IsProblem: true, LastSign: not null }) return;
+        settings.DoneSteps[ProblemKey(problem)] = new DoneStep(Now);
+        saveSettings();
+    }
+
+    /// <summary>Not solved after all: back on the list.</summary>
+    public void ForgetDone(Finding problem)
+    {
+        if (settings.DoneSteps.Remove(ProblemKey(problem))) saveSettings();
+    }
+
+    /// <summary>What the user said about solving it, also when it is back since.</summary>
+    public DoneStep? DoneOf(Finding problem) => problem.IsProblem ? settings.DoneSteps.GetValueOrDefault(ProblemKey(problem)) : null;
+
+    /// <summary>
+    /// Why the problem is off the user's list although the check still finds it; null: it is on it. An undone fix settles only
+    /// what the user can decide: missing protection and a critical result stay.
+    /// </summary>
+    public Settled? SettledOf(Finding problem)
+    {
+        if (!problem.IsProblem) return null;
+        if (DoneOf(problem) is { Back: false } done) return new Settled(SettledBy.Done, done.At);
+        if (problem.Critical || problem.Kind == FindingKind.Protection) return null;
+        var undone = UndoneFixesOf(problem).ToList();
+        // Another change solves it as well: that one is recommended in its place.
+        return undone.Count == 0 || Plan.Items.Concat(Plan.Excluded).Any(i => i.Solves(problem))
+            || problem.Fix is null && Profiled.Any(p => !p.Ignored && !p.Status.LeftAsIs && p.CanFix(problem.Id)) ? null
+            : new Settled(SettledBy.TakenBack, undone.Max(id => TakenBack[id]));
+    }
+
+    private IEnumerable<string> UndoneFixesOf(Finding problem) => problem.Fix is { } own ? TakenBack.ContainsKey(own.Id) ? [own.Id] : []
+        : Profiled.Where(p => p.TakenBack is not null && p.Tweak.Fixes.Contains(problem.Id)).Select(p => p.Tweak.Id);
+
+    /// <summary>The user wants undone changes recommended again: the plan is rated again, nothing is read.</summary>
+    public void RecommendAgain(IReadOnlyCollection<string> tweakIds)
+    {
+        if (tweakIds.Count == 0) return;
+        foreach (var id in tweakIds) settings.RecommendedAgain[id] = Now;
+        saveSettings();
+        ApplyProfile();
+    }
+
+    /// <summary>The same for what solves this problem.</summary>
+    public void RecommendFixesAgain(Finding problem) => RecommendAgain(UndoneFixesOf(problem).ToList());
 
     /// <summary>The history was deleted (Settings): the lines about the last visit go with it.</summary>
     public void ForgetVisits() => visits?.Forget();
@@ -594,7 +700,7 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
 
     private void ShowTweakStates(TweakRead read)
     {
-        (Facts, TweakStates, DeviceStates, _activeChanges) = (read.Facts, read.Catalog, read.Device, read.ActiveChanges);
+        (Facts, TweakStates, DeviceStates, _activeChanges, _undone) = (read.Facts, read.Catalog, read.Device, read.ActiveChanges, read.TakenBack);
         ShowDrift(read.Drift);
         Raise(ScanUpdate.StatesRead);
         EnsureProfile();
@@ -645,9 +751,12 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
     /// states and every result, with the results and recommendations the user ignores, through the function
     /// --apply-recommended uses too.
     /// </summary>
-    private void ApplyProfile() =>
+    private void ApplyProfile()
+    {
+        TakenBack = Core.History.TakenBack.Without(_undone, settings.RecommendedAgain);
         (Profiled, ProfiledFindings, IgnoredFindings, Plan) = Recommendations.ForProfile(Usage, TweakStates, Findings, Facts,
-            settings.IgnoredFindings.ToHashSet(StringComparer.Ordinal), IgnoredTweakIds(), Left.Select(d => d.Tweak.Id).ToHashSet(StringComparer.Ordinal));
+            settings.IgnoredFindings.ToHashSet(StringComparer.Ordinal), IgnoredTweakIds(), Left.Select(d => d.Tweak.Id).ToHashSet(StringComparer.Ordinal), TakenBack);
+    }
 
     /// <summary>Another profile, from the picker (<paramref name="save"/>) or for this session only: everything is rated again, nothing is read.</summary>
     public void SetProfile(string id, bool save)

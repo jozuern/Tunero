@@ -60,6 +60,9 @@ internal sealed class FakeScanSource : IScanSource
     public Func<Facts, IReadOnlyList<DriftItem>> CheckDrift { get; set; } = _ => [];
 
     public int Backups { get; set; }
+
+    /// <summary>The changes the user undid, at each read (default: none).</summary>
+    public Func<IReadOnlyDictionary<string, DateTimeOffset>> TakenBack { get; set; } = () => new Dictionary<string, DateTimeOffset>();
     public string WindowsBuild { get; set; } = "26300.1000";
 
     public int Runs { get; private set; }
@@ -150,7 +153,7 @@ internal sealed class FakeScanSource : IScanSource
         ReadGate?.Task.Wait();
         var facts = BuildFacts(profile, findings, ignoredResults);
         var drift = DriftTweaks.Select(t => new DriftItem(t, new Optimizer.Core.Backup.TweakBackup { TweakId = t.Id }, "26100.1000", WindowsBuild)).Concat(CheckDrift(facts)).ToList();
-        return new TweakRead(facts, Detect?.Invoke(facts) ?? States, [], drift, Backups);
+        return new TweakRead(facts, Detect?.Invoke(facts) ?? States, [], drift, Backups) { TakenBack = TakenBack() };
     }
 }
 

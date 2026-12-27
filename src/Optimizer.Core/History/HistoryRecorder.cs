@@ -87,6 +87,9 @@ public sealed class HistoryRecorder(HistoryStore? store, string app, string wind
     /// <summary>Every record, oldest first.</summary>
     public IReadOnlyList<HistoryRecord> Read() => store?.Read() ?? [];
 
+    /// <summary>What was done, oldest first, without the scans.</summary>
+    public IReadOnlyList<HistoryRecord> ReadActions() => store?.ReadActions() ?? [];
+
     /// <summary>Settings > Delete history.</summary>
     public bool Clear() => store?.Clear() ?? true;
 

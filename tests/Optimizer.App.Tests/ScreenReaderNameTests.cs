@@ -175,8 +175,8 @@ public sealed class ScreenReaderNameTests
     [Fact]
     public void TheIgnoreButtonOfARowNamesTheRow()
     {
-        var a = new AgainstLine("x.one", "Memory compression off", "Reason", CanUndo: false);
-        var b = new AgainstLine("x.two", "Game Mode off", "Reason", CanUndo: true);
+        var a = new RecommendationLine("Memory compression off", "Reason", 1, null, null);
+        var b = new RecommendationLine("Game Mode off", "Reason", 1, null, null);
         Assert.Equal(Loc.Instance.Format("Rec_AgainstIgnoreName", a.Title), a.IgnoreLabel);
         Assert.Contains(a.Title, a.IgnoreLabel);
         Assert.NotEqual(a.IgnoreLabel, b.IgnoreLabel);

@@ -52,7 +52,11 @@ internal sealed class AppScanSource(AppServices services, CatalogData catalog, A
         // blamed for what it did not do.
         services.Session.NoteDrift(kept, drift);
         var active = services.Store.Active().Select(b => b.TweakId).ToList();
-        return new TweakRead(facts, states, device, drift, active.Count) { ActiveChanges = active };
+        return new TweakRead(facts, states, device, drift, active.Count)
+        {
+            ActiveChanges = active,
+            TakenBack = Optimizer.Core.History.TakenBack.Of(services.History.ReadActions(), services.History.Account),
+        };
     }
 
     public string WindowsBuild => services.Os.BuildString;

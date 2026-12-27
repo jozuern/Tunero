@@ -188,12 +188,12 @@ internal static class RowFocus
         return null;
     }
 
-    /// <summary>The key of a row's data: the details pane's items, the lines of the Overview's checklist, of what works against the profile and of a symptom, the groups of the Tweaks page, services, startup entries and tasks, and the power settings.</summary>
+    /// <summary>The key of a row's data: the details pane's items, the rows of the Overview's "To do" and the changes in it, the lines of a symptom, the groups of the Tweaks page, services, startup entries and tasks, and the power settings.</summary>
     public static string? KeyOf(object? data) => data switch
     {
         InspectorItem i => i.Key,
         RecommendationLine { Tweak: { } t } => "plan:" + t.Id,
-        AgainstLine a => "against:" + a.TweakId,
+        TodoRow t => t.Key,
         SymptomStepRow s => "symptom:" + s.Title,
         TweakSetRow s => s.Tweak.Key,
         TweakGroupRow g => "group:" + g.Key,

@@ -129,6 +129,12 @@ public sealed record Finding
     /// </summary>
     public bool StillReading { get; init; }
 
+    /// <summary>
+    /// The newest sign the result rests on, in UTC, where it looks back over the last weeks (shutdowns, errors in the event
+    /// log, a measurement): solved today, it still reads like yesterday. Null: the check sees the state of now.
+    /// </summary>
+    public DateTime? LastSign { get; init; }
+
     /// <summary>The result without facts that can name the user or their files, for a report or the clipboard.</summary>
     public Finding ForReport() => Facts.Any(f => f.Personal) ? this with { Facts = Facts.Where(f => !f.Personal).ToList() } : this;
 

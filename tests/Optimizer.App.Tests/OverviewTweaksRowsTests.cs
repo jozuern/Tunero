@@ -135,27 +135,6 @@ public sealed class OverviewTweaksRowsTests
     }
 
     /// <summary>
-    /// The hint over the works-against lines explains only the buttons they show, and says "in effect": the only line can
-    /// name a protection that is off ("Memory integrity off" under "These settings are on" read as a contradiction).
-    /// </summary>
-    [Fact]
-    public void TheWorksAgainstHintNamesOnlyTheButtonsShown()
-    {
-        var undo = Loc.Instance["Rec_AgainstHintUndo"];
-        var details = Loc.Instance["Rec_AgainstHintDetails"];
-        var outside = MainViewModel.AgainstHintText([new AgainstLine("security.vbsOff", "VBS off", "", CanUndo: false)]);
-        Assert.StartsWith(Loc.Instance["Rec_AgainstHint"], outside);
-        Assert.Contains(details, outside);
-        Assert.DoesNotContain(undo, outside);
-        var byApp = MainViewModel.AgainstHintText([new AgainstLine("a", "A", "", CanUndo: true)]);
-        Assert.Contains(undo, byApp);
-        Assert.DoesNotContain(details, byApp);
-        var both = MainViewModel.AgainstHintText([new AgainstLine("a", "A", "", true), new AgainstLine("b", "B", "", false)]);
-        Assert.Contains(undo, both);
-        Assert.Contains(details, both);
-    }
-
-    /// <summary>
     /// Each tweak is in exactly one of "All" and "Not for this PC", and the narrow views list only what belongs to this PC:
     /// no tweak can be missing from the page without a word.
     /// </summary>
@@ -216,14 +195,11 @@ public sealed class OverviewTweaksRowsTests
             foreach (var id in suggestable)
                 Assert.False(string.IsNullOrWhiteSpace(strings.GetResourceSet(culture, createIfNotExists: true, tryParents: false)?.GetString($"ProfileWhy_{id}")),
                     $"ProfileWhy_{id} ({culture.Name})");
-        var harmless = Loc.Instance["Profile_Harmless"];
-        Assert.Equal($"{Loc.Instance["ProfileWhy_office"]} {harmless}", MainViewModel.ProfileWhy("office", "office"));
+        Assert.Equal(Loc.Instance["ProfileWhy_office"], MainViewModel.ProfileWhy("office"));
         // A desktop gets Office for another reason than a laptop; every other profile has one reason.
-        Assert.Equal($"{Loc.Instance["ProfileWhy_officeDesktop"]} {harmless}", MainViewModel.ProfileWhy("office", "office", desktop: true));
+        Assert.Equal(Loc.Instance["ProfileWhy_officeDesktop"], MainViewModel.ProfileWhy("office", desktop: true));
         Assert.NotEqual(Loc.Instance["ProfileWhy_office"], Loc.Instance["ProfileWhy_officeDesktop"]);
-        Assert.Equal($"{Loc.Instance["ProfileWhy_lowEnd"]} {harmless}", MainViewModel.ProfileWhy("lowEnd", "lowEnd", desktop: true));
-        Assert.Equal(harmless, MainViewModel.ProfileWhy("gaming", "office"));
-        Assert.Equal(harmless, MainViewModel.ProfileWhy("gaming", null));
+        Assert.Equal(Loc.Instance["ProfileWhy_lowEnd"], MainViewModel.ProfileWhy("lowEnd", desktop: true));
     }
 
     [Fact]

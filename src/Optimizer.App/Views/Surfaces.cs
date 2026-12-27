@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Media;
 using SymbolRegular = Wpf.Ui.Controls.SymbolRegular;
 
 namespace Optimizer.App.Views;
@@ -18,6 +19,8 @@ public class HeroCard : ContentControl
     public static readonly DependencyProperty ToneProperty = DependencyProperty.Register(nameof(Tone), typeof(Tone), typeof(HeroCard), new PropertyMetadata(Tone.Neutral));
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(nameof(Title), typeof(string), typeof(HeroCard), new PropertyMetadata(""));
     public static readonly DependencyProperty TextProperty = DependencyProperty.Register(nameof(Text), typeof(string), typeof(HeroCard), new PropertyMetadata(null));
+
+    public static readonly DependencyProperty ActionProperty = DependencyProperty.Register(nameof(Action), typeof(object), typeof(HeroCard), new PropertyMetadata(null));
 
     static HeroCard() => FocusableProperty.OverrideMetadata(typeof(HeroCard), new FrameworkPropertyMetadata(false));
 
@@ -43,6 +46,22 @@ public class HeroCard : ContentControl
     {
         get => (string?)GetValue(TextProperty);
         set => SetValue(TextProperty, value);
+    }
+
+    /// <summary>The page's one button, at the end of the card and under the sentence where the page is narrow; null for none.</summary>
+    public object? Action
+    {
+        get => GetValue(ActionProperty);
+        set => SetValue(ActionProperty, value);
+    }
+
+    /// <summary>The keyboard focus goes to the sentence, which a screen reader then reads: the start of the page, not a Tab stop.</summary>
+    public bool FocusTitle()
+    {
+        ApplyTemplate();
+        if (GetTemplateChild("PART_Title") is not ContentPresenter title) return false;
+        title.ApplyTemplate();
+        return VisualTreeHelper.GetChildrenCount(title) > 0 && VisualTreeHelper.GetChild(title, 0) is UIElement text && text.Focus();
     }
 }
 
@@ -97,7 +116,7 @@ public class StatTile : Button
     private static void OnWordsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var tile = (StatTile)d;
-        AutomationProperties.SetName(tile, $"{tile.Label}: {tile.Value}");
+        AutomationProperties.SetName(tile, $"{tile.Label.TrimEnd(':')}: {tile.Value}");
         AutomationProperties.SetHelpText(tile, tile.Note ?? "");
     }
 }

@@ -132,6 +132,7 @@ public sealed class UnexpectedRestartCheck : IFindingCheck
             Status = status,
             Variant = events is null or { Count: 0 } ? null : once ? "once" : stops.Count > 0 ? "stop" : "power",
             Impact = once ? 0 : 3,
+            LastSign = events is { Count: > 0 } ? events.Max(e => e.Time) : null,
             Severity = events is { Count: > 0 } ? SeverityOf(events) : null,
             Effects = [Effect.Stability],
             Facts = events is null

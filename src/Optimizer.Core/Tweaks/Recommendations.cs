@@ -7,6 +7,9 @@ public sealed record RecommendedItem(TweakDefinition Tweak, string? ReasonKey, F
 {
     /// <summary>Why a fix is left out of the plan although it fixes a problem (missing admin rights, Expert mode off).</summary>
     public Block? Blocked { get; init; }
+
+    /// <summary>Applying it solves this problem, also when the plan names it for another one.</summary>
+    public bool Solves(Finding f) => FixesFinding?.Key == f.Key || (f.Fix is { } own ? own.Id == Tweak.Id : Tweak.Fixes.Contains(f.Id));
 }
 
 /// <summary>What "Apply recommended" would do and what it leaves out (and why).</summary>
@@ -49,8 +52,10 @@ public static class Recommendations
     /// The ids of the changes the user leaves as they are after somebody turned them back: a fix built for this PC is in no
     /// tweak state (<see cref="TweakStatus.LeftAsIs"/>), and only its id says that it is not to be offered again.
     /// </param>
+    /// <param name="takenBack">The changes the user undid (<see cref="History.TakenBack"/>), by id: decided, so they are not recommended again.</param>
     public static ProfiledPlan ForProfile(Profiles.UsageProfile profile, IEnumerable<TweakStatus> states, IEnumerable<Finding> findings, Facts facts,
-        IReadOnlyCollection<string>? ignoredResults = null, IReadOnlySet<string>? ignoredTweaks = null, IReadOnlySet<string>? left = null)
+        IReadOnlyCollection<string>? ignoredResults = null, IReadOnlySet<string>? ignoredTweaks = null, IReadOnlySet<string>? left = null,
+        IReadOnlyDictionary<string, DateTimeOffset>? takenBack = null)
     {
         var all = states as IReadOnlyCollection<TweakStatus> ?? states.ToList();
         var tweaks = Profiles.ProfileView.For(profile, all, facts, ignoredTweaks);
@@ -58,16 +63,23 @@ public static class Recommendations
         var keys = ignoredResults ?? [];
         var ignored = seen.Where(f => IgnoredResults.IsIgnored(f, keys)).ToList();
         var shown = ignored.Count == 0 ? seen : seen.Where(f => !IgnoredResults.IsIgnored(f, keys)).ToList();
+        bool FixesProblem(Profiles.ProfiledTweak p) => shown.Any(f => f.Status == FindingStatus.Problem && f.Fix is null && p.CanFix(f.Id));
         // A left change that would be offered as the fix of a problem is an ignored recommendation like one its own rule recommends.
         // Of any problem: the row of one the plan leaves out has its Fix button too.
         if (all.Any(s => s.LeftAsIs))
-            tweaks = [.. tweaks.Select(p => p is { Status.LeftAsIs: true, Ignored: false } && shown.Any(f => f.Status == FindingStatus.Problem && f.Fix is null && p.CanFix(f.Id)) ? p with { Ignored = true, Recommended = false } : p)];
+            tweaks = [.. tweaks.Select(p => p is { Status.LeftAsIs: true, Ignored: false } && FixesProblem(p) ? p with { Ignored = true, Recommended = false } : p)];
+        if (takenBack is { Count: > 0 })
+        {
+            tweaks = [.. tweaks.Select(p => p is { Ignored: false, Status.HasBackup: false } && takenBack.TryGetValue(p.Tweak.Id, out var undone) && (p.Recommended || FixesProblem(p))
+                ? p with { Ignored = true, Recommended = false, TakenBack = undone } : p)];
+            left = left is null ? takenBack.Keys.ToHashSet(StringComparer.Ordinal) : [.. left, .. takenBack.Keys];
+        }
         return new ProfiledPlan(tweaks, shown, ignored, Build(tweaks, shown, left));
     }
 
     /// <param name="tweaks">Tweak states seen through the active profile.</param>
     /// <param name="findings">Findings as the active profile sees them (<see cref="Profiles.ProfileView.Findings"/>).</param>
-    /// <param name="left">The fixes built for this PC that the user leaves turned back (<see cref="ForProfile"/>).</param>
+    /// <param name="left">The fixes built for this PC that the user leaves turned back or took back (<see cref="ForProfile"/>).</param>
     public static RecommendationPlan Build(IEnumerable<Profiles.ProfiledTweak> tweaks, IEnumerable<Finding> findings, IReadOnlySet<string>? left = null)
     {
         var items = new List<RecommendedItem>();

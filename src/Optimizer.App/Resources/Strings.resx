@@ -25,7 +25,7 @@
   <data name="Scan_LateAnnounce" xml:space="preserve"><value>Now read: {0}. {1}</value></data>
   <data name="Scan_Again" xml:space="preserve"><value>Scan again</value></data>
   <data name="Dash_GameAccess" xml:space="preserve"><value>Game access</value></data>
-  <data name="Dash_GameAccessHint" xml:space="preserve"><value>Security features that strict anti-cheats of games such as Valorant, FACEIT or Call of Duty check before the game starts. If one is missing, those games can refuse to start. Not counted in the readiness score.</value></data>
+  <data name="Dash_GameAccessHint" xml:space="preserve"><value>Security features that strict anti-cheats of games such as Valorant, FACEIT or Call of Duty check before the game starts. If one is missing, those games can refuse to start.</value></data>
   <data name="Advisor_Title" xml:space="preserve"><value>You change this yourself</value></data>
   <data name="Advisor_Hint" xml:space="preserve"><value>Tunero finds these problems; you solve them in Windows, in the BIOS or on the hardware. Each one comes with its steps.</value></data>
   <data name="Hw_Title" xml:space="preserve"><value>System info</value></data>
@@ -448,17 +448,10 @@
   <data name="Tweak_NoBackup" xml:space="preserve">
     <value>This setting was not changed by Tunero, so there is nothing to undo.</value>
   </data>
-  <data name="Rec_Section" xml:space="preserve">
-    <value>Tunero can do this for you</value>
-  </data>
   <data name="Rec_Title" xml:space="preserve">
     <value>Apply recommended</value>
   </data>
-  <data name="Rec_Button" xml:space="preserve">
-    <value>Review and apply {0}</value>
-  </data>
   <data name="Rec_ButtonNone" xml:space="preserve"><value>Review and apply</value></data>
-  <data name="Rec_FirstStep" xml:space="preserve"><value>Show the first step</value></data>
   <data name="Rec_Intro" xml:space="preserve">
     <value>Fixes for detected problems and the tweaks whose conditions match this PC. Only safe and fully reversible changes.</value>
   </data>
@@ -468,7 +461,6 @@
   <data name="Rec_ExcludedTitle" xml:space="preserve">
     <value>Not in the one-click list: decide on each of these yourself</value>
   </data>
-  <data name="Rec_ExcludedAlone" xml:space="preserve"><value>Decide on each of these yourself</value></data>
   <data name="Rec_LookFirst" xml:space="preserve"><value>Somebody may have set these values on purpose. Look at them in the details first.</value></data>
   <data name="Rec_Fixes" xml:space="preserve">
     <value>Fixes: {0}</value>
@@ -1350,7 +1342,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Health_Stability" xml:space="preserve"><value>Stability</value></data>
   <data name="Health_Protection" xml:space="preserve"><value>Protection</value></data>
   <data name="Health_Condition" xml:space="preserve"><value>Drives and battery</value></data>
-  <data name="Health_ProtectionHint" xml:space="preserve"><value>What Windows reports about its protection, its updates and your way back after a failure. Tunero does not check whether your own files are backed up. These results do not count for the score on the Overview.</value></data>
+  <data name="Health_ProtectionHint" xml:space="preserve"><value>What Windows reports about its protection, its updates and your way back after a failure. Tunero does not check whether your own files are backed up.</value></data>
   <data name="Health_Days" xml:space="preserve"><value>The last 30 days</value></data>
   <data name="Health_DaysMore" xml:space="preserve"><value>From Windows' own logs. Windows updates, new drivers and changes made with Tunero stand on the same day so that you can see what came together. Close in time does not mean that one caused the other.</value></data>
   <data name="Health_DaysUnread" xml:space="preserve"><value>The logs of Windows could not be read, so it is not known what happened.</value></data>
@@ -2003,9 +1995,6 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="Profile_Hint" xml:space="preserve">
     <value>A profile changes nothing by itself. It decides what is recommended, what counts as a problem and what works against your goal.</value>
   </data>
-  <data name="Profile_Harmless" xml:space="preserve">
-    <value>Switching profiles changes nothing on this PC, only what Tunero recommends and counts.</value>
-  </data>
   <data name="Profile_gaming" xml:space="preserve">
     <value>Gaming</value>
   </data>
@@ -2057,12 +2046,6 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="ProfileWhy_lowEnd" xml:space="preserve">
     <value>Suggested because this PC has no dedicated graphics card and either little memory (8 GB or less) or a hard disk drive as its system drive.</value>
   </data>
-  <data name="Profile_Suggested" xml:space="preserve">
-    <value>Suggested for this PC: {0}</value>
-  </data>
-  <data name="Profile_UseSuggested" xml:space="preserve">
-    <value>Switch</value>
-  </data>
   <data name="Profile_AutoSet" xml:space="preserve">
     <value>The profile was set to {0} to match this PC. You can change it at the top of this page.</value>
   </data>
@@ -2072,7 +2055,7 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="Findings_Ignore" xml:space="preserve"><value>Ignore this result</value></data>
   <data name="Findings_StopIgnoring" xml:space="preserve"><value>Stop ignoring</value></data>
   <data name="Findings_IgnoredCount" xml:space="preserve"><value>Ignored results: {0}. Show or hide them</value></data>
-  <data name="Findings_IgnoredResult" xml:space="preserve"><value>Ignored: {0}. It no longer counts in the score; Stop ignoring brings it back.</value></data>
+  <data name="Findings_IgnoredResult" xml:space="preserve"><value>Ignored: {0}. It is no longer counted; “Stop ignoring” brings it back.</value></data>
   <data name="Findings_UnignoredResult" xml:space="preserve"><value>Shown again: {0}.</value></data>
   <data name="Findings_ShownAgain" xml:space="preserve"><value>Shown again: it got worse since you ignored it {0}.</value></data>
   <data name="Findings_ShownAgainUndated" xml:space="preserve"><value>Shown again: it got worse since you ignored it.</value></data>
@@ -2084,37 +2067,11 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="Impact_TooltipGoal" xml:space="preserve">
     <value>Impact on {0}: {1} of 5</value>
   </data>
-  <data name="Impact_LegendGoal" xml:space="preserve">
-    <value>The number and the bars rate the impact on {0}, from 0 (none) to 5 (large). Where we have no measurement, the number is our own estimate. Pale bars: we found no reliable measurement that shows it helps.</value>
-  </data>
   <data name="Impact_Against" xml:space="preserve">
     <value>Works against this profile</value>
   </data>
-  <data name="Rec_IntroProfile" xml:space="preserve">
-    <value>Safe, fully reversible changes that fit the {0} profile. Untick what you do not want; Tunero shows every change before it applies it.</value>
-  </data>
-  <data name="Rec_AgainstTitle" xml:space="preserve">
-    <value>Works against the {0} profile</value>
-  </data>
-  <data name="Rec_AgainstHint" xml:space="preserve">
-    <value>These settings are in effect on this PC and work against what this profile is for.</value>
-  </data>
-  <data name="Rec_AgainstHintUndo" xml:space="preserve"><value>“Undo” takes back a change made by Tunero.</value></data>
-  <data name="Rec_AgainstHintDetails" xml:space="preserve"><value>For a setting made outside Tunero, “Details” explains how to change it.</value></data>
   <data name="Rec_AgainstOutside" xml:space="preserve"><value>Set outside Tunero</value></data>
-  <data name="Rec_AgainstIgnore" xml:space="preserve"><value>Ignore this setting</value></data>
   <data name="Rec_AgainstIgnoreName" xml:space="preserve"><value>Ignore {0}</value></data>
-  <data name="Dash_ScoreHintGoal" xml:space="preserve">
-    <value>100 of 100 means the scan found no problem that counts for this profile. The score weighs the problems by their impact on {0} and rises when you fix them; applying tweaks adds no points by itself, and settings that work against the profile take none away.</value>
-  </data>
-  <data name="Dash_ScoreHelp" xml:space="preserve">
-    <value>How the readiness score is calculated</value>
-  </data>
-  <data name="Dash_ScorePart" xml:space="preserve"><value>{0}: {1} points off</value></data>
-  <data name="Dash_ScorePartOne" xml:space="preserve"><value>{0}: 1 point off</value></data>
-  <data name="Dash_ScoreNoParts" xml:space="preserve"><value>Nothing takes points off right now.</value></data>
-  <data name="Dash_ScoreUnread" xml:space="preserve"><value>Could not be read and does not count: {0}</value></data>
-  <data name="Dash_ScoreReading" xml:space="preserve"><value>Still being read and not counted yet: {0}</value></data>
   <data name="About_License" xml:space="preserve"><value>Free software under the GNU General Public License version 3 only (GPL-3.0-only). You may use, change and share it under its terms. It comes without warranty.</value></data>
   <data name="About_News" xml:space="preserve"><value>What's new</value></data>
   <data name="About_Licenses" xml:space="preserve"><value>Licenses</value></data>
@@ -3009,19 +2966,6 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Bench_NotRunning" xml:space="preserve"><value>not running</value></data>
   <data name="Bench_RefreshGames" xml:space="preserve"><value>Refresh the list of games</value></data>
   <data name="Debloat_OtherApps" xml:space="preserve"><value>Other apps on this PC</value></data>
-  <data name="Dash_VerdictNone" xml:space="preserve"><value>Nothing to improve right now.</value></data>
-  <data name="Dash_VerdictNoneProfile" xml:space="preserve"><value>Nothing to improve for this profile.</value></data>
-  <data name="Dash_VerdictNoneYet" xml:space="preserve"><value>Nothing to improve so far. Part of this PC is still being read.</value></data>
-  <data name="Dash_VerdictOne" xml:space="preserve"><value>One thing to improve. Tunero can do it now.</value></data>
-  <data name="Dash_VerdictMany" xml:space="preserve"><value>{0} things to improve. Tunero can do {1} of them now.</value></data>
-  <data name="Dash_VerdictManyOne" xml:space="preserve"><value>{0} things to improve. Tunero can do one of them now.</value></data>
-  <data name="Dash_VerdictAll" xml:space="preserve"><value>{0} things to improve. Tunero can do all of them now.</value></data>
-  <data name="Dash_VerdictSelf" xml:space="preserve"><value>{0} things to improve. You do them yourself, with a guide for each.</value></data>
-  <data name="Dash_VerdictOneSelf" xml:space="preserve"><value>One thing to improve. You do it yourself, with a guide.</value></data>
-  <data name="Dash_VerdictFirst" xml:space="preserve"><value>{0} things to improve. The lists below say what each one needs.</value></data>
-  <data name="Dash_VerdictOneFirst" xml:space="preserve"><value>One thing to improve. The list below says what it needs.</value></data>
-  <data name="Dash_PartRecommended" xml:space="preserve"><value>Recommended settings: {0}</value></data>
-  <data name="Dash_PartAgainst" xml:space="preserve"><value>Settings against the profile: {0}</value></data>
   <data name="Fix_OpenPage" xml:space="preserve"><value>Open page</value></data>
   <data name="Step_ShowSteps" xml:space="preserve"><value>Show steps</value></data>
   <data name="Step_SettingsRow" xml:space="preserve"><value>Settings</value></data>
@@ -3095,8 +3039,6 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Done_TitleNone" xml:space="preserve"><value>No change was applied</value></data>
   <data name="Done_TitleNoEffect" xml:space="preserve"><value>Applied, but without effect</value></data>
   <data name="Done_Solved" xml:space="preserve"><value>Solved: {0}</value></data>
-  <data name="Done_Left" xml:space="preserve"><value>Still to improve: {0}</value></data>
-  <data name="Done_Readiness" xml:space="preserve"><value>Readiness: {0}, before {1}</value></data>
   <data name="Done_Restart" xml:space="preserve"><value>Take effect after a restart: {0}</value></data>
   <data name="Done_SignOut" xml:space="preserve"><value>Take effect after you sign out and in again: {0}</value></data>
   <data name="Done_Notice" xml:space="preserve"><value>You can notice it in: {0}</value></data>
@@ -3110,28 +3052,15 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Dash_VerdictFailedOld" xml:space="preserve"><value>The last scan could not finish. These are the results from before it.</value></data>
   <data name="Details_NoPage" xml:space="preserve"><value>This check has no explanation page in this version.</value></data>
   <data name="Details_TimeIsEstimate" xml:space="preserve"><value>The time is our estimate.</value></data>
-  <data name="Dash_Readiness" xml:space="preserve"><value>Readiness for {0}: {1} of 100</value></data>
-  <data name="Dash_ReadinessFor" xml:space="preserve"><value>Readiness, profile {0}</value></data>
-  <data name="Dash_ChipProblems" xml:space="preserve"><value>Problems: {0}</value></data>
-  <data name="Dash_ChipNotes" xml:space="preserve"><value>Worth a look: {0}</value></data>
-  <data name="Dash_ChipUnread" xml:space="preserve"><value>Not checked: {0}</value></data>
   <data name="Dash_ChipReading" xml:space="preserve"><value>Still being read: {0}</value></data>
-  <data name="Dash_ChipPassed" xml:space="preserve"><value>Passed: {0}</value></data>
-  <data name="Dash_ChipTip" xml:space="preserve"><value>Shows only these results; select it again to see everything.</value></data>
-  <data name="Dash_ShownOnly" xml:space="preserve"><value>Only shown: {0}</value></data>
-  <data name="Dash_ShowEverything" xml:space="preserve"><value>Show everything</value></data>
-  <data name="Dash_Notes" xml:space="preserve"><value>Worth a look</value></data>
-  <data name="Dash_NotesHint" xml:space="preserve"><value>Not a problem, but good to know. Select a line to read more.</value></data>
-  <data name="Dash_NotesAll" xml:space="preserve"><value>Show all ({0})</value></data>
   <data name="Dash_NotesFewer" xml:space="preserve"><value>Show fewer</value></data>
-  <data name="Dash_Unread" xml:space="preserve"><value>Could not be checked: {0}</value></data>
   <data name="Dash_Facts" xml:space="preserve"><value>This PC in four numbers</value></data>
   <data name="Dash_TileSpace" xml:space="preserve"><value>Free on {0}</value></data>
   <data name="Dash_TileSpaceDetail" xml:space="preserve"><value>of {0}</value></data>
-  <data name="Dash_TileStartup" xml:space="preserve"><value>Programs at sign-in</value></data>
-  <data name="Dash_TileStartupDetail" xml:space="preserve"><value>turned on, not from Microsoft</value></data>
-  <data name="Dash_TileCrashes" xml:space="preserve"><value>Windows crashes</value></data>
-  <data name="Dash_TileCrashesDetail" xml:space="preserve"><value>in the last 30 days, sudden restarts included</value></data>
+  <data name="Dash_TileStartup" xml:space="preserve"><value>Programs that start</value></data>
+  <data name="Dash_TileStartupDetail" xml:space="preserve"><value>with Windows, not from Microsoft</value></data>
+  <data name="Dash_TileCrashes" xml:space="preserve"><value>Sudden shutdowns</value></data>
+  <data name="Dash_TileCrashesDetail" xml:space="preserve"><value>in the last 30 days, blue screens included</value></data>
   <data name="Dash_TileChanges" xml:space="preserve"><value>Changes by Tunero</value></data>
   <data name="Dash_TileChangesDetail" xml:space="preserve"><value>each can be undone</value></data>
   <data name="Dash_TileUnread" xml:space="preserve"><value>not readable</value></data>
@@ -4133,4 +4062,90 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Setups_MenuManage" xml:space="preserve"><value>Manage setups</value></data>
   <data name="Setups_SavePickedTip" xml:space="preserve"><value>A group of tweaks to switch to later, also on another PC. Nothing changes now.</value></data>
   <data name="Setups_IsOn" xml:space="preserve"><value>All on</value></data>
+  <data name="Step_Done" xml:space="preserve"><value>I have done this</value></data>
+  <data name="Step_DoneTip" xml:space="preserve"><value>Tunero looks again. What it cannot see from here leaves your list until it happens again.</value></data>
+  <data name="Step_PutBack" xml:space="preserve"><value>Put it back on the list</value></data>
+  <data name="Step_DoneOffList" xml:space="preserve"><value>Off your list: {0}. It comes back when it happens again.</value></data>
+  <data name="Step_DoneStillThere" xml:space="preserve"><value>Tunero still finds this: {0}. Some changes only count after a restart.</value></data>
+  <data name="Step_DoneUnread" xml:space="preserve"><value>Tunero could not check this right now: {0}.</value></data>
+  <data name="Step_OnListAgain" xml:space="preserve"><value>On your list again: {0}.</value></data>
+  <data name="Step_Back" xml:space="preserve"><value>You said {0} that this is done. It happened again {1}.</value></data>
+  <data name="Settled_Done" xml:space="preserve"><value>You said {0} that this is done. The check looks back over the last weeks and still finds the old signs. A new one puts this back on your list.</value></data>
+  <data name="Settled_TakenBack" xml:space="preserve"><value>You turned the change for this back {0}. That is why it is not on your list.</value></data>
+  <data name="Tweak_TakenBack" xml:space="preserve"><value>You turned this back {0}. Tunero does not recommend it any more.</value></data>
+  <data name="Tweak_RecommendAgain" xml:space="preserve"><value>Recommend it again</value></data>
+  <data name="Goal_UsedFor" xml:space="preserve"><value>Used for: {0}</value></data>
+  <data name="Goal_Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Goal_ChangeName" xml:space="preserve"><value>Change what this PC is used for</value></data>
+  <data name="Goal_Title" xml:space="preserve"><value>What is this PC for?</value></data>
+  <data name="Goal_Text" xml:space="preserve"><value>Tunero picks its suggestions by that. You can change it any time, and choosing changes nothing on this PC.</value></data>
+  <data name="Goal_Suggested" xml:space="preserve"><value>Suggested for this PC</value></data>
+  <data name="Goal_gaming" xml:space="preserve"><value>For playing. Speed comes first.</value></data>
+  <data name="Goal_laptopGaming" xml:space="preserve"><value>For playing on a laptop. Full speed on the power adapter, and nothing that drains the battery on the go.</value></data>
+  <data name="Goal_battery" xml:space="preserve"><value>For the road. The battery should last as long as it can.</value></data>
+  <data name="Goal_office" xml:space="preserve"><value>For writing, browsing and video calls, with few interruptions.</value></data>
+  <data name="Goal_quiet" xml:space="preserve"><value>The PC should stay quiet and cool, even if that makes it slower.</value></data>
+  <data name="Goal_lowEnd" xml:space="preserve"><value>For a PC with little memory or an old hard disk that should not feel slow.</value></data>
+  <data name="Goal_Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Goal_Scanning" xml:space="preserve"><value>Meanwhile Tunero is looking at this PC.</value></data>
+  <data name="Goal_Scanned" xml:space="preserve"><value>Tunero has looked at this PC. The result comes next.</value></data>
+  <data name="Dash_NeedYou" xml:space="preserve"><value>{0} things need you. The rest is fine.</value></data>
+  <data name="Dash_NeedYouOne" xml:space="preserve"><value>One thing needs you. The rest is fine.</value></data>
+  <data name="Dash_NeedYouSoFar" xml:space="preserve"><value>{0} things need you so far.</value></data>
+  <data name="Dash_NeedYouSoFarOne" xml:space="preserve"><value>One thing needs you so far.</value></data>
+  <data name="Dash_CanImprove" xml:space="preserve"><value>Your PC is fine. Tunero can improve {0} settings.</value></data>
+  <data name="Dash_CanImproveOne" xml:space="preserve"><value>Your PC is fine. Tunero can improve one setting.</value></data>
+  <data name="Dash_CanImproveSoFar" xml:space="preserve"><value>So far Tunero can improve {0} settings.</value></data>
+  <data name="Dash_CanImproveSoFarOne" xml:space="preserve"><value>So far Tunero can improve one setting.</value></data>
+  <data name="Dash_UpToYou" xml:space="preserve"><value>Your PC is fine. {0} settings are up to you.</value></data>
+  <data name="Dash_UpToYouOne" xml:space="preserve"><value>Your PC is fine. One setting is up to you.</value></data>
+  <data name="Dash_NothingSoFar" xml:space="preserve"><value>Nothing to do so far.</value></data>
+  <data name="Dash_Nothing" xml:space="preserve"><value>Your PC is fine. Nothing to do.</value></data>
+  <data name="Dash_NothingForGoal" xml:space="preserve"><value>Your PC is fine for this use. Nothing to do.</value></data>
+  <data name="Dash_AlsoImprove" xml:space="preserve"><value>Tunero can also improve {0} settings for you now. You can undo each of them.</value></data>
+  <data name="Dash_AlsoImproveOne" xml:space="preserve"><value>Tunero can also improve one setting for you now. You can undo it.</value></data>
+  <data name="Dash_SeeList" xml:space="preserve"><value>The list below says what to do.</value></data>
+  <data name="Dash_ShownFirst" xml:space="preserve"><value>You see every change before it is made, and you can undo it.</value></data>
+  <data name="Dash_UpToYouHint" xml:space="preserve"><value>What to know first is in the list below.</value></data>
+  <data name="Rec_Improve" xml:space="preserve"><value>Improve {0} settings</value></data>
+  <data name="Rec_ImproveOne" xml:space="preserve"><value>Improve one setting</value></data>
+  <data name="Todo_Title" xml:space="preserve"><value>To do</value></data>
+  <data name="Todo_ShowHow" xml:space="preserve"><value>Show me how</value></data>
+  <data name="Todo_LookAtIt" xml:space="preserve"><value>Look at it</value></data>
+  <data name="Todo_LookAtThem" xml:space="preserve"><value>Look at them</value></data>
+  <data name="Todo_CloseList" xml:space="preserve"><value>Close the list</value></data>
+  <data name="Todo_ShowAll" xml:space="preserve"><value>Show all {0}</value></data>
+  <data name="Todo_Improve" xml:space="preserve"><value>{0} settings Tunero can improve</value></data>
+  <data name="Todo_ImproveOne" xml:space="preserve"><value>One setting Tunero can improve</value></data>
+  <data name="Todo_UpToYou" xml:space="preserve"><value>{0} settings are up to you</value></data>
+  <data name="Todo_UpToYouOne" xml:space="preserve"><value>One setting is up to you</value></data>
+  <data name="Todo_Against" xml:space="preserve"><value>“{0}” does not fit {1}</value></data>
+  <data name="Todo_WhyRisky" xml:space="preserve"><value>The change is risky, so look at it on its own.</value></data>
+  <data name="Todo_WhyAntiCheat" xml:space="preserve"><value>The change can matter to the cheat protection of some games.</value></data>
+  <data name="Todo_WhyDeletes" xml:space="preserve"><value>The change deletes data, and Undo cannot bring it back.</value></data>
+  <data name="Todo_WhyReinstall" xml:space="preserve"><value>To take the change back, something has to be installed again.</value></data>
+  <data name="Todo_WhyBoot" xml:space="preserve"><value>The change affects how Windows starts.</value></data>
+  <data name="Todo_WhyOther" xml:space="preserve"><value>Tunero does not make this change together with others.</value></data>
+  <data name="SymptomTile_Title" xml:space="preserve"><value>Does something bother you?</value></data>
+  <data name="SymptomTile_gamesStutter" xml:space="preserve"><value>Games stutter</value></data>
+  <data name="SymptomTile_slowPc" xml:space="preserve"><value>The PC is slow</value></data>
+  <data name="SymptomTile_slowStart" xml:space="preserve"><value>It starts slowly</value></data>
+  <data name="SymptomTile_driveFull" xml:space="preserve"><value>The disk is full</value></data>
+  <data name="SymptomTile_loudOrHot" xml:space="preserve"><value>It is loud or hot</value></data>
+  <data name="SymptomTile_crashes" xml:space="preserve"><value>It crashes</value></data>
+  <data name="SymptomTile_batteryEmptiesFast" xml:space="preserve"><value>The battery empties fast</value></data>
+  <data name="SymptomTile_tooManyPrompts" xml:space="preserve"><value>Windows keeps asking things</value></data>
+  <data name="Checks_Title" xml:space="preserve"><value>Checks</value></data>
+  <data name="Checks_Fine" xml:space="preserve"><value>{0} of {1} checks are fine</value></data>
+  <data name="Checks_PartNotes" xml:space="preserve"><value>{0} worth a look</value></data>
+  <data name="Checks_PartReading" xml:space="preserve"><value>{0} not read yet</value></data>
+  <data name="Checks_PartUnread" xml:space="preserve"><value>{0} could not be read</value></data>
+  <data name="Checks_All" xml:space="preserve"><value>All</value></data>
+  <data name="Checks_Problem" xml:space="preserve"><value>Problems</value></data>
+  <data name="Checks_Note" xml:space="preserve"><value>Worth a look</value></data>
+  <data name="Checks_Reading" xml:space="preserve"><value>Not read yet</value></data>
+  <data name="Checks_Unread" xml:space="preserve"><value>Could not be read</value></data>
+  <data name="Checks_Passed" xml:space="preserve"><value>Fine</value></data>
+  <data name="Checks_ShowAll" xml:space="preserve"><value>See all checks</value></data>
+  <data name="Checks_Hide" xml:space="preserve"><value>Hide the checks</value></data>
 </root>

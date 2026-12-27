@@ -77,7 +77,7 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>
-    /// Only the findings changed (the background CPU sample): the finding lists, score and plan are built again, while
+    /// Only the findings changed (the background CPU sample): the finding lists and the plan are built again, while
     /// the tweak, game and hardware rows stay, so pages that show them need not draw again.
     /// </summary>
     private void RebuildFindings()
@@ -135,7 +135,7 @@ public sealed partial class MainViewModel
     /// </summary>
     private (IEnumerable<InspectorItem?> Games, IEnumerable<InspectorItem?> Others) AllRows()
     {
-        var others = Findings.Cast<InspectorItem?>().Concat(Filtered).Concat(IgnoredItems).Concat(Tweaks).Concat(SetRows.Concat(SetMoreRows).Concat(OtherChangedRows).Select(r => r.Tweak)).Append(GameAccess).Concat(Network.DnsOptions);
+        var others = Findings.Cast<InspectorItem?>().Concat(Checks).Concat(IgnoredItems).Concat(Tweaks).Concat(SetRows.Concat(SetMoreRows).Concat(OtherChangedRows).Select(r => r.Tweak)).Append(GameAccess).Concat(Network.DnsOptions);
         return (Games.DeviceTweaks.Cast<InspectorItem?>().Concat(Games.GpuTweaks),
             CurrentPage == Page.Health ? Health.AllRows.Concat(others) : others.Concat(Health.AllRows));
     }
@@ -161,20 +161,21 @@ public sealed partial class MainViewModel
     private TweakItemViewModel PaneRow(ProfiledTweak p) =>
         new(p.Status, Loc.Instance.Language, _services.Engine, this, profiled: p, profile: _state.Usage) { OffersIgnore = OffersIgnore(p, PlanTweakIds()) };
 
-    /// <summary>The results of the Overview, the score and the counts.</summary>
+    /// <summary>The results of the Overview and the counts.</summary>
     private void BuildFindingLists()
     {
         var lang = Loc.Instance.Language;
         _stepFacts = NewStepFacts();
         CountResults();
         FillFindings();
-        BuildGroups();
+        FillChecks();
         OnPropertyChanged(nameof(ShowsLists));
         var access = _state.ProfiledFindings.FirstOrDefault(f => f.Kind == FindingKind.GameAccess);
         GameAccess = access is null ? null : new FindingItemViewModel(access, lang, null, _state.Usage.Goal, _stepFacts);
         BuildIgnored(lang);
         BuildBiosVisit();
         BuildSymptoms();
+        BuildSymptomTiles();
         Performance.ResultsChanged();
         HiddenFindingsText = Numbers.Hidden > 0 ? Loc.Instance.Format("Findings_HiddenByProfile", Numbers.Hidden) : null;
         BuildSince();
@@ -185,6 +186,9 @@ public sealed partial class MainViewModel
 
     /// <summary>"Last scan today at 16:06": with the day, since the window can stay open over midnight (set again when the window or a page comes up).</summary>
     internal void ShowLastScan() => LastScanText = _state.LastScanTime is { } t ? Loc.Instance.Format("LastScan", VisitText.When(t, DateTime.Now)) : "";
+
+    /// <summary>The parts of the PC under the Overview's title, in the full view: the simple one keeps names of parts out of the way and has no line there (null).</summary>
+    public string? HeadlineShown => FullView ? Headline : null;
 
     /// <summary>The line under the Overview's title: processor, graphics card and Windows version; empty before the first result.</summary>
     internal static string HeadlineText(HardwareProfile? profile) => profile is null ? "" :
@@ -206,18 +210,20 @@ public sealed partial class MainViewModel
         }
     }
 
-    /// <summary>Why a result the user had ignored is back; null for every other one.</summary>
-    private string? ShownAgain(Finding f) => _state.ShownAgain.TryGetValue(IgnoredResults.Key(f), out var ignored) ? VisitText.ShownAgain(ignored, DateTimeOffset.Now) : null;
+    /// <summary>Why a result the user had ignored or solved is back; null for every other one.</summary>
+    private string? ShownAgain(Finding f) => _state.DoneOf(f) is { Back: true } done
+        ? Loc.Instance.Format("Step_Back", VisitText.Day(done.At.LocalDateTime, DateTime.Now), VisitText.Day(DateTime.SpecifyKind(f.LastSign ?? default, DateTimeKind.Utc).ToLocalTime(), DateTime.Now))
+        : _state.ShownAgain.TryGetValue(IgnoredResults.Key(f), out var ignored) ? VisitText.ShownAgain(ignored, DateTimeOffset.Now) : null;
 
     /// <summary>
-    /// Runtime fix of the finding, or the first catalog tweak that fixes it and is not on yet. None the user ignores or left
-    /// turned back: the checklist leaves it out, the sentence counts the problem as their own, and the row then shows how to
+    /// Runtime fix of the finding, or the first catalog tweak that fixes it and is not on yet. None the user ignores, undid or
+    /// left turned back: the checklist leaves it out, the sentence counts the problem as their own, and the row then shows how to
     /// solve it by hand.
     /// </summary>
     private TweakDefinition? FixFor(Finding f) =>
         f.Fix is { } fix
             ? ProfileView.RuntimeFixAllowed(fix, _state.Profiled) && (ExpertMode || fix.EffectiveRisk != Risk.Expert)
-              && !_state.Profiled.Any(p => p.Ignored && p.Tweak.Id == fix.Id) && _state.Left.All(d => d.Tweak.Id != fix.Id) ? fix : null
+              && !_state.Profiled.Any(p => p.Ignored && p.Tweak.Id == fix.Id) && _state.Left.All(d => d.Tweak.Id != fix.Id) && !_state.TakenBack.ContainsKey(fix.Id) ? fix : null
             : _state.Profiled.FirstOrDefault(p => !p.Ignored && !p.Status.LeftAsIs && p.CanFix(f.Id) && (ExpertMode || p.Tweak.EffectiveRisk != Risk.Expert))?.Tweak;
 
     /// <summary>The tweaks of the Overview's plan, fixes and what it leaves out included.</summary>
@@ -267,85 +273,6 @@ public sealed partial class MainViewModel
             .Select(p => new TweakItemViewModel(p.Status, Loc.Instance.Language, _services.Engine, this, profiled: p, profile: _state.Usage) { OffersIgnore = OffersIgnore(p, inPlan) })
             .ToList();
     }
-
-    private void BuildRecommendations()
-    {
-        BuildTiles();
-        var lang = Loc.Instance.Language;
-        string Titles(IEnumerable<Finding> findings) => string.Join("; ", findings.Select(f => FindingItemViewModel.TitleOf(f, lang)));
-        string Reason(RecommendedItem i) =>
-            Numbers.SolvedBy(i) is { Count: > 0 } solved ? Loc.Instance.Format("Rec_Fixes", Titles(solved))
-            : i.ReasonKey is { } k ? Labels.Current.Get(lang, k) : Loc.Instance["Rec_Matches"];
-        string Excluded(RecommendedItem i) =>
-            i.Blocked is { } b ? ChangeRunner.BlockText(b, lang)
-            : i.Tweak.EffectiveRisk == Risk.Expert ? Labels.Current.Get(lang, "risk.Expert")
-            : i.Tweak.AntiCheatSensitive ? Labels.Current.Get(lang, "badge.antiCheat")
-            : Labels.Current.Get(lang, $"reversibility.{i.Tweak.Reversibility}");
-        _solvedByLine.Clear();
-        // The eye ignores the line's tweak only, a fix's too: the problem it fixes stays listed and counted (its details can
-        // ignore it). A fix built for this PC has no button: it is no catalog tweak the Tweaks page could list again.
-        RecommendationLine Line(RecommendedItem i, string reason, bool alone)
-        {
-            var solved = Numbers.SolvedBy(i);
-            var line = new RecommendationLine(Runner.Title(i.Tweak), reason, i.Impact, i.Tweak, alone ? null : UpdatePrimary)
-            {
-                Solves = alone && solved.Count > 0 ? Loc.Instance.Format("Rec_Fixes", Titles(solved)) : null,
-                CanApply = alone && i.Blocked is null,
-                IgnoreTweakId = _state.Profiled.Any(p => p.Tweak.Id == i.Tweak.Id) ? i.Tweak.Id : null,
-            };
-            if (solved.Count > 0) _solvedByLine[line] = solved[0];
-            return line;
-        }
-        ShowPlan(Recommendations, _state.Plan.Items.Select(i => Line(i, Reason(i), alone: false)).ToList());
-        RecommendationsExcluded.Clear();
-        foreach (var i in _state.Plan.Excluded) RecommendationsExcluded.Add(Line(i, Excluded(i), alone: true));
-        // A fix that sets back what somebody may have set on purpose: no part of the plan, and nothing the user does by hand.
-        foreach (var f in Numbers.FixedAlone)
-            if (FixFor(f) is { } fix) RecommendationsExcluded.Add(Line(new RecommendedItem(fix, null, f, f.Impact ?? 0), Loc.Instance["Rec_LookFirst"], alone: true));
-        UpdateIgnoredTweaksText();
-        HasRecommendations = Recommendations.Count > 0;
-        OffersMeasureFirst = InGamingProfile && _state.Plan.Items.Any(i => i.Impact > 0
-            && (i.FixesFinding?.Effects ?? i.Tweak.Impact.Effect).Any(e => e is Effect.Fps or Effect.Lows or Effect.Stutter));
-        HasChecklist = HasRecommendations || RecommendationsExcluded.Count > 0;
-        RecommendationsIntro = Loc.Instance.Format("Rec_IntroProfile", ProfileName(_state.Usage));
-
-        // Changes on this PC that lower the profile's goal (for example a battery drain in the Battery profile).
-        AgainstProfile.Clear();
-        foreach (var p in _state.Profiled.Where(p => p.Flagged).OrderBy(p => p.Impact))
-            AgainstProfile.Add(new AgainstLine(p.Tweak.Id, Runner.Title(p.Tweak), p.ReasonKey is { } k ? Labels.Current.Get(lang, k) : "", p.Status.HasBackup));
-        HasAgainst = AgainstProfile.Count > 0;
-        AgainstTitle = Loc.Instance.Format("Rec_AgainstTitle", ProfileName(_state.Usage));
-        AgainstHint = AgainstHintText(AgainstProfile);
-        BuildVerdict();
-        BuildResultCard();
-    }
-
-    /// <summary>
-    /// The plan's lines anew, with the ticks the user took away: a rebuild (a switch on the page, the background CPU
-    /// sample) ticked them again, and the button then applied what was left out.
-    /// </summary>
-    internal static void ShowPlan(ICollection<RecommendationLine> shown, IReadOnlyList<RecommendationLine> lines)
-    {
-        var unticked = shown.Where(l => !l.IsSelected).Select(l => l.Tweak?.Id).ToHashSet(StringComparer.Ordinal);
-        shown.Clear();
-        foreach (var line in lines)
-        {
-            if (unticked.Contains(line.Tweak?.Id)) line.IsSelected = false;
-            shown.Add(line);
-        }
-    }
-
-    /// <summary>
-    /// The hint over the works-against lines. "In effect", not "on": a line can name a protection that is off. A button is
-    /// explained only when a line shows it: Undo for a change of this app, Details for a setting made elsewhere.
-    /// </summary>
-    internal static string AgainstHintText(IReadOnlyCollection<AgainstLine> lines) =>
-        string.Join(" ", new[]
-        {
-            Loc.Instance["Rec_AgainstHint"],
-            lines.Any(l => l.CanUndo) ? Loc.Instance["Rec_AgainstHintUndo"] : null,
-            lines.Any(l => l.SetOutside) ? Loc.Instance["Rec_AgainstHintDetails"] : null,
-        }.OfType<string>());
 
     /// <summary>"Ignored recommendations: 2": as many as the Tweaks page lists in the view the link opens.</summary>
     private void UpdateIgnoredTweaksText()
@@ -589,6 +516,7 @@ public sealed partial class MainViewModel
 
     private void AddBanners(List<Banner> shown)
     {
+
         var lang = Loc.Instance.Language;
         // First start: how the app works, until the user dismisses it. The card that offers the install says it itself.
         if (IntroNote is { } intro)
@@ -618,7 +546,7 @@ public sealed partial class MainViewModel
             shown.Add(CanUpdateInApp
                 ? new Banner(UpdateStatus!, false) { ActionText = Loc.Instance["Update_Install"], Action = UpdateNowCommand, ActionIcon = SymbolRegular.ArrowDownload20 }
                 : new Banner(UpdateStatus!, false) { ActionText = Loc.Instance["Update_Open"], Action = OpenReleasePageCommand, ActionIcon = SymbolRegular.Open20 });
-        if (_state.ProfileAutoSet) shown.Add(new Banner(Loc.Instance.Format("Profile_AutoSet", ProfileName(_state.Usage)), false));
+        if (_state.ProfileAutoSet && !GoalOpen) shown.Add(new Banner(Loc.Instance.Format("Profile_AutoSet", ProfileName(_state.Usage)), false));
         var pending = TweakStatesNow.Where(s => s.State is TweakState.PendingRestart or TweakState.UndoPendingRestart).Select(s => s.Tweak).ToList();
         // The result card says it with the button, until it is closed: for its own changes, not for another one that waits too.
         if (pending.Select(t => t.Id).Except(ResultCard?.Restart ?? []).Any())

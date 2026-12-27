@@ -77,7 +77,7 @@ public sealed class FirstStartTests : IDisposable
         Assert.DoesNotContain(Vm.Banners, b => b.Text.Contains(T("Intro_Text"), StringComparison.Ordinal));
         await Vm.OfferSetupAsync(plainStart: true);
         Assert.Equal((true, false, true), (Vm.InstallOffered, Vm.SetupShown, Vm.CanInstall));
-        Assert.Equal(T("Dash_VerdictOneSelf"), Vm.VerdictShown);
+        Assert.Equal(T("Dash_NeedYouOne"), Vm.VerdictShown);
         // How the app works stands over the verdict, the check for updates on the card below it.
         Assert.Equal((T("Intro_Text"), T("Setup_UpdateCheck")), (Vm.IntroLine, Vm.UpdateCheckNote));
         Assert.DoesNotContain(Vm.Banners, b => b.Text.Contains(T("Intro_Text"), StringComparison.Ordinal));
@@ -257,7 +257,7 @@ public sealed class FirstStartTests : IDisposable
         _window.Scan.Late = _ => answer.Task;
         await Vm.ScanAsync();
         Assert.Equal(Loc.Instance.Format("Scan_StillReadingParts", "drives"), Vm.StillReadingText);
-        Assert.Equal(T("Dash_VerdictOneSelf"), Vm.VerdictShown);
+        Assert.Equal(T("Dash_NeedYouSoFarOne"), Vm.VerdictShown);
         var row = Vm.Findings.Single(f => f.Finding.Id == "F18.trim");
         Assert.Equal((T("Scan_StillReading"), T("Scan_StillReadingDetails")), (row.StatusText, row.Summary));
         // The clock, as at the top of the page: a question mark means that nothing comes any more.
@@ -287,7 +287,7 @@ public sealed class FirstStartTests : IDisposable
         ChangeGate.Instance.Busy = false;
         await SingleThread.Until(() => Vm.Findings.Single(f => f.Finding.Id == "F18.trim").Finding.IsProblem, "the row");
         Assert.Null(Vm.StillReadingText);
-        Assert.Equal(T("Dash_VerdictOneSelf"), Vm.Verdict);
+        Assert.Equal(T("Dash_NeedYouOne"), Vm.Verdict);
     });
 
     /// <summary>Every group has its words in both languages (a missing one would show its key), and every part a group.</summary>
@@ -302,5 +302,152 @@ public sealed class FirstStartTests : IDisposable
         string[] windows = [ScanPart.Elevation, ScanPart.Managed, ScanPart.System, ScanPart.Virtualization, ScanPart.EventLogs, ScanPart.Devices, ScanPart.Usb];
         var parts = typeof(ScanPart).GetFields(BindingFlags.Public | BindingFlags.Static).Where(f => f.IsLiteral).Select(f => (string)f.GetRawConstantValue()!);
         Assert.Equal(windows.Order(StringComparer.Ordinal), parts.Where(p => ScanPart.GroupOf(p) == ScanGroup.Windows).Order(StringComparer.Ordinal));
+    }
+}
+
+/// <summary>
+/// "What is this PC for?": the one question of a first start, while the scan runs. An update keeps the goal it finds and asks
+/// nothing; "Change" opens the same question with a way back.
+/// </summary>
+[Collection(nameof(ChangeGateCollection))]
+public sealed class GoalQuestionTests : IDisposable
+{
+    private readonly string _language = Loc.Instance.Language;
+    private readonly List<OverviewPlace> _wanted = [];
+    private WindowFixture? _open;
+
+    public GoalQuestionTests() => Loc.Instance.SetLanguage("en");
+
+    public void Dispose()
+    {
+        Loc.Instance.SetLanguage(_language);
+        _open?.Dispose();
+    }
+
+    private WindowFixture Start(AppSettings settings)
+    {
+        _open = new WindowFixture(system => system, settings);
+        _open.Vm.OverviewWanted += (_, place) => _wanted.Add(place);
+        return _open;
+    }
+
+    private static (string? Chosen, string? Suggested) Marked(MainViewModel vm) => (vm.ChosenGoal?.Profile.Id, vm.Goals.SingleOrDefault(g => g.Fact is not null)?.Profile.Id);
+
+    /// <summary>The question is there at once, the scan answers what fits meanwhile, and one click goes on.</summary>
+    [Fact]
+    public void AFirstStartAsksWhatThePcIsFor() => SingleThread.Run(async () =>
+    {
+        var window = Start(AppSettings.ForNewFile());
+        var vm = window.Vm;
+        window.Scan.BaseFacts = SamplePc.Laptop();
+        var gate = window.Scan.Hold(1);
+        Assert.Equal((true, true, false), (vm.GoalOpen, vm.GoalFirst, vm.GoalChanges));
+        // Nothing is known yet: no answer is marked, and there is nothing to go on with.
+        Assert.Equal((null, null), Marked(vm));
+        Assert.False(vm.ConfirmGoalCommand.CanExecute(null));
+        var before = vm.Goals.Select(g => g.Profile.Id).ToList();
+        Assert.DoesNotContain("laptopGaming", before);
+
+        var scan = vm.ScanAsync();
+        await window.Scan.Started(1);
+        Assert.Equal("Meanwhile Tunero is looking at this PC.", vm.GoalScanText);
+        gate.SetResult();
+        await scan;
+        Assert.Equal(("laptopGaming", "laptopGaming"), Marked(vm));
+        Assert.Equal("Tunero has looked at this PC. The result comes next.", vm.GoalScanText);
+        // The answers that were there stay where they were.
+        Assert.Equal(before, vm.Goals.Select(g => g.Profile.Id).Take(before.Count));
+        Assert.DoesNotContain(vm.Banners, b => b.Text.StartsWith("The profile was set", StringComparison.Ordinal));
+
+        vm.ChosenGoal = vm.Goals.Single(g => g.Profile.Id == "office");
+        vm.ConfirmGoalCommand.Execute(null);
+        Assert.Equal((false, "office", true, true), (vm.GoalOpen, window.Settings.Profile, window.Settings.GoalAsked, window.Settings.IntroSeen));
+        Assert.Equal("Used for: Office", vm.UsedForText);
+        Assert.Equal([OverviewPlace.Top], _wanted);
+        // How the app works stood under the question: no note after it.
+        Assert.Empty(vm.Banners);
+    });
+
+    /// <summary>An answer before the scan is through counts, and the scan does not put its own suggestion in its place.</summary>
+    [Fact]
+    public void AnAnswerDuringTheScanStays() => SingleThread.Run(async () =>
+    {
+        var window = Start(AppSettings.ForNewFile());
+        var gate = window.Scan.Hold(1);
+        var scan = window.Vm.ScanAsync();
+        await window.Scan.Started(1);
+        window.Vm.ChosenGoal = window.Vm.Goals.Single(g => g.Profile.Id == "quiet");
+        window.Vm.ConfirmGoalCommand.Execute(null);
+        gate.SetResult();
+        await scan;
+        Assert.Equal(("quiet", "Used for: Quiet and cool", false), (window.Settings.Profile, window.Vm.UsedForText, window.Vm.GoalOpen));
+    });
+
+    /// <summary>Marked by the user before the suggestion was known: the suggestion says so on its tile and changes nothing.</summary>
+    [Fact]
+    public void TheSuggestionDoesNotMoveTheUsersMark() => SingleThread.Run(async () =>
+    {
+        var window = Start(AppSettings.ForNewFile());
+        window.Vm.ChosenGoal = window.Vm.Goals.Single(g => g.Profile.Id == "quiet");
+        await window.Vm.ScanAsync();
+        Assert.Equal(("quiet", "gaming"), Marked(window.Vm));
+        Assert.True(window.Vm.GoalOpen);
+    });
+
+    /// <summary>A settings file from before the question, with or without a profile in it.</summary>
+    [Theory]
+    [InlineData("office")]
+    [InlineData(null)]
+    public void AnUpdateAsksNothing(string? profile) => SingleThread.Run(async () =>
+    {
+        var window = Start(new AppSettings { Profile = profile, IntroSeen = true, MovedPagesSeen = true });
+        Assert.False(window.Vm.GoalOpen);
+        await window.Vm.ScanAsync();
+        Assert.False(window.Vm.GoalOpen);
+        Assert.Equal(profile ?? "gaming", window.Settings.Profile);
+    });
+
+    [Fact]
+    public void ChangeAsksAgainAndCanBeCancelled() => SingleThread.Run(async () =>
+    {
+        var window = Start(new AppSettings { Profile = "gaming", LastSeenWindowsVersion = "26300.1000", IntroSeen = true, MovedPagesSeen = true });
+        var vm = window.Vm;
+        await vm.ScanAsync();
+        vm.ChangeGoalCommand.Execute(null);
+        Assert.Equal((true, false, true), (vm.GoalOpen, vm.GoalFirst, vm.GoalChanges));
+        Assert.Equal(("gaming", "gaming"), Marked(vm));
+        vm.ChosenGoal = vm.Goals.Single(g => g.Profile.Id == "office");
+        vm.CancelGoalCommand.Execute(null);
+        Assert.Equal((false, "gaming"), (vm.GoalOpen, window.Settings.Profile));
+
+        vm.ChangeGoalCommand.Execute(null);
+        Assert.Equal("gaming", vm.ChosenGoal?.Profile.Id);
+        vm.ChosenGoal = vm.Goals.Single(g => g.Profile.Id == "office");
+        vm.ConfirmGoalCommand.Execute(null);
+        Assert.Equal(("office", "office"), (window.Settings.Profile, vm.SelectedProfile?.Id));
+        Assert.Equal([OverviewPlace.Profile, OverviewPlace.Top, OverviewPlace.Profile, OverviewPlace.Top], _wanted);
+    });
+
+    /// <summary>Two questions at once: the one about the Start menu came over the first one.</summary>
+    [Fact]
+    public void TheStartMenuIsAskedAboutAfterwards() => SingleThread.Run(async () =>
+    {
+        var window = Start(AppSettings.ForNewFile());
+        await window.Vm.ScanAsync();
+        var offer = window.Vm.OfferSetupAsync(plainStart: true);
+        await Task.Delay(50);
+        Assert.False(offer.IsCompleted);
+        window.Vm.ConfirmGoalCommand.Execute(null);
+        await offer;
+    });
+
+    /// <summary>Every profile has its answer in everyday words, in both languages.</summary>
+    [Fact]
+    public void EveryProfileIsAnAnswer()
+    {
+        var strings = new System.Resources.ResourceManager("Optimizer.App.Resources.Strings", typeof(Loc).Assembly);
+        foreach (var culture in new[] { System.Globalization.CultureInfo.InvariantCulture, System.Globalization.CultureInfo.GetCultureInfo("de") })
+            Assert.All(Optimizer.Core.Catalog.CatalogData.Current.Profiles.Profiles,
+                p => Assert.False(string.IsNullOrWhiteSpace(strings.GetResourceSet(culture, createIfNotExists: true, tryParents: false)?.GetString($"Goal_{p.Id}")), $"{p.Id} ({culture.Name})"));
     }
 }

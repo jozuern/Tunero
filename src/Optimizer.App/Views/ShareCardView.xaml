@@ -19,7 +19,7 @@
         </Style>
         <Style x:Key="Number" TargetType="TextBlock">
             <Setter Property="FontSize" Value="72" />
-            <Setter Property="FontWeight" Value="Light" />
+            <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="LineHeight" Value="80" />
             <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
         </Style>
@@ -42,37 +42,35 @@
         <WrapPanel x:Name="Parts" Grid.Row="1" Margin="0,16,-32,0" />
         <Grid Grid.Row="2" Margin="0,24,0,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="376" />
+                <ColumnDefinition x:Name="FirstColumn" Width="376" />
                 <ColumnDefinition Width="16" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="16" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <Border Style="{StaticResource Card}">
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock x:Name="FoundHeading" Style="{StaticResource Heading}" />
-                        <TextBlock x:Name="FoundValue" Style="{StaticResource Number}" />
-                        <TextBlock x:Name="FoundLabel" Style="{StaticResource Label}" />
-                    </StackPanel>
-                </Border>
-                <Border Grid.Row="2" Style="{StaticResource Card}">
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock x:Name="ChangedHeading" Style="{StaticResource Heading}" />
-                        <TextBlock x:Name="ChangedValue" Style="{StaticResource Number}" />
-                        <TextBlock x:Name="ChangedLabel" Style="{StaticResource Label}" />
-                        <TextBlock x:Name="FreedText" Style="{StaticResource Heading}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                    </StackPanel>
-                </Border>
-            </Grid>
-            <Border Grid.Column="2" Style="{StaticResource Card}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="16" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Border x:Name="FoundCard" Style="{StaticResource Card}">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="FoundHeading" Style="{StaticResource Heading}" />
+                    <TextBlock x:Name="FoundValue" Style="{StaticResource Number}" />
+                    <TextBlock x:Name="FoundLabel" Style="{StaticResource Label}" />
+                </StackPanel>
+            </Border>
+            <Border x:Name="ChangedCard" Grid.Row="2" Style="{StaticResource Card}">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="ChangedHeading" Style="{StaticResource Heading}" />
+                    <TextBlock x:Name="ChangedValue" Style="{StaticResource Number}" />
+                    <TextBlock x:Name="ChangedLabel" Style="{StaticResource Label}" />
+                    <TextBlock x:Name="FreedText" Style="{StaticResource Heading}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border x:Name="MeasuredCard" Grid.Column="2" Grid.RowSpan="3" Style="{StaticResource Card}">
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock x:Name="MeasuredHeading" Style="{StaticResource Heading}" />
                     <DockPanel Margin="0,4,0,0">
-                        <TextBlock x:Name="ChangeText" DockPanel.Dock="Right" FontSize="40" FontWeight="Light" Margin="16,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="ChangeText" DockPanel.Dock="Right" FontSize="40" FontWeight="SemiBold" Margin="16,0,0,0" VerticalAlignment="Center" />
                         <TextBlock x:Name="GameText" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="64" VerticalAlignment="Center" />
                     </DockPanel>
                     <StackPanel x:Name="Bars" />

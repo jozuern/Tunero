@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using Optimizer.App.Services;
 using Optimizer.Core.Logging;
+using Optimizer.Core.Profiles;
 using Optimizer.Core.Tweaks;
 using Wpf.Ui.Controls;
 
@@ -74,13 +75,10 @@ public sealed partial class MainViewModel
         }
     }
 
-    /// <summary>Picker entries in the current language: the profiles this PC offers (laptop profiles only on laptops).</summary>
+    /// <summary>The profiles in the current language: the profiles this PC offers (laptop profiles only on laptops).</summary>
     private void BuildProfileOptions()
     {
-        var options = _catalog.Profiles.Profiles.Where(p => p.IsAvailable(_state.Facts))
-            .Select(p => new ProfileOption(p.Id, ProfileName(p), Loc.Instance[$"ProfileDesc_{p.Id}"],
-                Enum.TryParse<SymbolRegular>(p.Icon, out var icon) ? icon : SymbolRegular.Games24))
-            .ToList();
+        var options = _catalog.Profiles.Profiles.Where(p => p.IsAvailable(_state.Facts)).Select(OptionOf).ToList();
         // Replacing the list while a combo box is changing its selection would blank it: only when the entries differ.
         if (!options.SequenceEqual(ProfileOptions))
         {
@@ -93,10 +91,11 @@ public sealed partial class MainViewModel
         _selectedProfile = ProfileOptions.FirstOrDefault(o => o.Id == _state.Usage.Id);
 #pragma warning restore MVVMTK0034
         OnPropertyChanged(nameof(SelectedProfile));
-        ProfileInfo = Loc.Instance[$"ProfileDesc_{_state.Usage.Id}"] + Environment.NewLine + Environment.NewLine
-            + ProfileWhy(_state.Usage.Id, _state.Suggested?.Id, desktop: _state.Facts.Get("system.laptop") is false);
-        SuggestedProfileText = _state.Suggested is { } s && s.Id != _state.Usage.Id && Profile is not null ? Loc.Instance.Format("Profile_Suggested", ProfileName(s)) : null;
+        BuildGoals();
     }
+
+    private static ProfileOption OptionOf(UsageProfile p) =>
+        new(p.Id, ProfileName(p), Loc.Instance[$"ProfileDesc_{p.Id}"], Enum.TryParse<SymbolRegular>(p.Icon, out var icon) ? icon : SymbolRegular.Games24);
 
     /// <summary>The changes no longer in place in one list with check boxes: apply again, or leave as they are.</summary>
     [RelayCommand(CanExecute = nameof(CanChange))]

@@ -531,14 +531,15 @@ public sealed class DriftChoiceTests : IDisposable
         await TurnedBack(fix);
         Vm.SelectedSymptom = Vm.SymptomChoices.Single(c => c.Id == "lowFrameRate");
         FindingItemViewModel[] Rows() => [Assert.Single(Vm.Findings), Assert.Single(Vm.Symptom!.Results)];
-        Assert.Equal([fix.Id], Vm.RecommendationsExcluded.Select(r => r.Tweak?.Id));
+        // Not one to apply together with others: the problem has a row of its own with this fix.
+        Assert.Equal(TodoKind.Decision, Vm.Todos.Single(r => r.Result?.Finding.Id == "F7.nvidiaGlobal").Kind);
         Assert.All(Rows(), r => Assert.Equal(fix.Id, r.Fix?.Id));
 
         await PressSecond();
         Assert.Empty(Vm.RecommendationsExcluded);
         Assert.DoesNotContain(Vm.Recommendations, r => r.Tweak?.Id == fix.Id);
         Assert.All(Rows(), r => Assert.Null(r.Fix));
-        Assert.Equal(["F7.nvidiaGlobal"], Vm.OwnSteps.Select(r => r.Finding.Id));
+        Assert.Equal(["F7.nvidiaGlobal"], Vm.Steps().Select(r => r.Finding.Id));
 
         await Press(Vm.ReapplyRecordCommand, fix.Id);
         Assert.Equal((true, false), (IsOn("a"), IsLeft("a")));

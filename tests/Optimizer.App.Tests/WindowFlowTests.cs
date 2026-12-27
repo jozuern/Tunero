@@ -66,10 +66,10 @@ public sealed class WindowFlowTests : IDisposable
         Assert.Equal(Loc.Instance["Dash_VerdictPending"], Vm.VerdictShown);
         await Vm.ScanAsync();
         // Two problems and two recommended changes; Tunero does all of it but the memory.
-        Assert.Equal(Loc.Instance.Format("Dash_VerdictMany", 4, 3), Vm.VerdictShown);
+        Assert.Equal((Loc.Instance["Dash_NeedYouOne"], Loc.Instance.Format("Dash_AlsoImprove", 3)), (Vm.VerdictShown, Vm.VerdictLine));
         Assert.Equal(["A.xmp", "F18.trim"], Vm.Findings.Select(f => f.Finding.Id));
-        Assert.Equal(["A.xmp"], Vm.OwnSteps.Select(f => f.Finding.Id));
-        Assert.Equal("4", Vm.OverviewBadge);
+        Assert.Equal(["A.xmp"], Vm.Steps().Select(f => f.Finding.Id));
+        Assert.Equal("1", Vm.OverviewBadge);
         Assert.Equal(Trim, Vm.Findings[1].Fix?.Id);
         Assert.Equal([Loc.Instance.Format("Scan_Announce", Vm.Verdict)], _window.Said);
         Assert.Equal((false, false), (ChangeGate.Instance.Scanning, ChangeGate.Instance.Refreshing));
@@ -101,8 +101,8 @@ public sealed class WindowFlowTests : IDisposable
         // The quick rescan: the slow parts of the last result are reused.
         Assert.Equal(2, Scan.Runs);
         Assert.NotNull(Scan.RunArgs[1].Previous);
-        Assert.Equal(Loc.Instance.Format("Dash_VerdictMany", 3, 2), Vm.VerdictShown);
-        Assert.Equal("3", Vm.OverviewBadge);
+        Assert.Equal((Loc.Instance["Dash_NeedYouOne"], Loc.Instance.Format("Dash_AlsoImprove", 2)), (Vm.VerdictShown, Vm.VerdictLine));
+        Assert.Equal("1", Vm.OverviewBadge);
         // "Applied: ..." has no full stop of its own.
         Assert.EndsWith(". " + Solved(TrimOff), Vm.ResultText);
         Assert.True(Vm.ResultShowsChanges);
@@ -152,7 +152,8 @@ public sealed class WindowFlowTests : IDisposable
     [Fact]
     public void ANewVerdictIsASentenceOfItsOwn() => SingleThread.Run(async () =>
     {
-        Scan.Findings = _ => [LowSpace];
+        // Nothing else needs the user: the sentence counts the settings, and one of them is done.
+        Scan.Findings = _ => [];
         await Vm.ScanAsync();
         _window.Said.Clear();
         await Vm.ToggleAsync(Row(GameMode), true);
@@ -175,7 +176,7 @@ public sealed class WindowFlowTests : IDisposable
         Assert.Equal((true, false), (HasBackup(Mouse), HasBackup(GameMode)));
         var left = Assert.Single(Vm.Recommendations);
         Assert.Equal((GameMode, false), (left.Tweak!.Id, left.IsSelected));
-        Assert.Equal(Loc.Instance["Dash_VerdictOne"], Vm.VerdictShown);
+        Assert.Equal(Loc.Instance["Dash_CanImproveOne"], Vm.VerdictShown);
         Assert.Equal(TweakState.Applied, Row(Mouse).Status_.State);
     });
 
@@ -303,8 +304,8 @@ public sealed class WindowFlowTests : IDisposable
         await _window.Settled();
         Assert.Equal((2, StaleParts.Current), (Scan.Runs, Scan.Stale[1]));
         Assert.NotNull(Scan.RunArgs[1].Previous);
-        // The two recommended changes are left.
-        Assert.Equal("2", Vm.OverviewBadge);
+        // The two recommended changes are left, and nothing that needs the user.
+        Assert.Equal((Loc.Instance.Format("Dash_CanImprove", 2), null), (Vm.Verdict, Vm.OverviewBadge));
         Assert.Equal($"{cleaned} {Solved(LowSpace)}", Vm.ResultText);
         Assert.Equal([Loc.Instance.Format("Scan_Now", Vm.ResultText, Vm.Verdict)], _window.Said);
 
@@ -420,7 +421,7 @@ public sealed class WindowFlowTests : IDisposable
 
         Vm.OpenSearchResultCommand.Execute(new SearchResultItem(new SearchResult(SearchKind.Finding, "Overview", Memory.Id, "", "", 1, null), ""));
         Assert.Equal(Page.Overview, Vm.CurrentPage);
-        Assert.Same(Vm.OwnSteps.Single(f => f.Finding.Id == Memory.Id), Vm.SelectedItem);
+        Assert.Same(Vm.Steps().Single(f => f.Finding.Id == Memory.Id), Vm.SelectedItem);
     });
 
     /// <summary>A check takes room only while it needs somebody: passed ones wait behind their count.</summary>
@@ -431,14 +432,14 @@ public sealed class WindowFlowTests : IDisposable
         Scan.Findings = _ => [Memory, Advice("A.rebar", FindingStatus.Ok), Advice("A.pcieLink", FindingStatus.Unknown), Advice("A.mixedRam", FindingStatus.Info)];
         await Vm.ScanAsync();
         Assert.Equal(["A.xmp", "A.mixedRam", "A.pcieLink"], Vm.Findings.Select(f => f.Finding.Id));
-        Vm.ShownResult = CheckResult.Passed;
-        Assert.Equal(["A.rebar"], Vm.Filtered.Select(f => f.Finding.Id));
+        Vm.CheckFilter.Key = nameof(CheckResult.Passed);
+        Assert.Equal(["A.rebar"], Vm.Checks.Select(f => f.Finding.Id));
 
         // Ignored: out of the list, the badge and the verdict.
-        Assert.Equal("3", Vm.OverviewBadge);
+        Assert.Equal("1", Vm.OverviewBadge);
         await Vm.IgnoreCommand.ExecuteAsync(Vm.Findings[0]);
         Assert.Equal(2, Vm.Findings.Count);
-        Assert.Equal("2", Vm.OverviewBadge);
+        Assert.Null(Vm.OverviewBadge);
         Assert.Equal(["A.xmp"], Vm.IgnoredItems.Select(f => f.Finding.Id));
     });
 
@@ -488,7 +489,7 @@ public sealed class WindowFlowTests : IDisposable
         await Task.Delay(20);
         Assert.Equal(key, Vm.SelectedItem?.Key);
         Assert.Same(Vm.Findings.Single(), Vm.SelectedItem);
-        Assert.Equal((Loc.Instance.Format("Dash_VerdictMany", 3, 2), false), (Vm.Verdict, Vm.Verdict == verdict));
+        Assert.Equal((Loc.Instance["Dash_NeedYouOne"], false), (Vm.Verdict, Vm.Verdict == verdict));
     });
 
     /// <summary>A link goes out through the window's launcher (recorded here); anything that is no web or Store address does not.</summary>

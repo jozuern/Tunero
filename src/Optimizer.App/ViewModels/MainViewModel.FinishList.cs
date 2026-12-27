@@ -78,7 +78,7 @@ public sealed partial class MainViewModel
             [
                 Counted(1, waiting, "Finish_Restart", "Finish_NoRestart") with { ActionText = Loc.Instance["Restart_Now"], Action = RestartWindowsCommand },
                 new(2, Loc.Instance["Finish_Drivers"]) { ActionText = Loc.Instance["Finish_OpenApps"], Action = OpenPageCommand, Parameter = Page.Apps },
-                Counted(3, Numbers.Problems.Count, "Finish_Problems", "Finish_NoProblems") with { ActionText = Loc.Instance["Finish_OpenOverview"], Action = OpenPageCommand, Parameter = Page.Overview },
+                Counted(3, Numbers.NeedsYou, "Finish_Problems", "Finish_NoProblems") with { ActionText = Loc.Instance["Finish_OpenOverview"], Action = OpenPageCommand, Parameter = Page.Overview },
                 Counted(4, recommended, "Finish_Recommended", "Finish_NoRecommended") with { ActionText = Loc.Instance["Finish_OpenOverview"], Action = OpenPageCommand, Parameter = Page.Overview },
             ];
         }

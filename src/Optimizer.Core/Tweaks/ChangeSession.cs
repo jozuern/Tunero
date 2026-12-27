@@ -54,6 +54,9 @@ public sealed record PcSnapshot(Facts Facts, IReadOnlyList<TweakStatus> States, 
 
     /// <summary>The ids of the changes somebody turned back and the user leaves so (<see cref="Backup.TweakBackup.LeftAt"/>).</summary>
     public IReadOnlySet<string> Left { get; init; } = new HashSet<string>();
+
+    /// <summary>The changes the user undid (<see cref="History.TakenBack"/>).</summary>
+    public IReadOnlyDictionary<string, DateTimeOffset> TakenBack { get; init; } = new Dictionary<string, DateTimeOffset>();
 }
 
 /// <summary>

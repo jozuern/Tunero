@@ -1,16 +1,152 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Optimizer.App.Services;
 using Optimizer.Core.Hardware;
+using Wpf.Ui.Controls;
 
 namespace Optimizer.App.ViewModels;
 
+/// <summary>One answer to "What is this PC for?": a usage profile in everyday words.</summary>
+public sealed partial class GoalChoice(ProfileOption profile) : ObservableObject
+{
+    public ProfileOption Profile { get; } = profile;
+    public string Name => Profile.Name;
+    public SymbolRegular Icon => Profile.Icon;
+
+    public string Text => Loc.Instance[$"Goal_{Profile.Id}"];
+
+    /// <summary>"Suggested for this PC", once the scan knows it; null for the others.</summary>
+    [ObservableProperty] private string? _fact;
+
+    /// <summary>Why it is the one that is suggested.</summary>
+    [ObservableProperty] private string? _why;
+
+    // What screen readers announce for this item in a list.
+    public override string ToString() => string.Join(". ", new[] { Name, Fact, Text }.OfType<string>());
+}
+
 /// <summary>
-/// What the Overview shows of the first minute: the parts that have not answered yet, and the offer to install this copy
-/// (<see cref="Views.FirstStartView"/>), which stays until it is answered.
+/// What the Overview shows of the first minute: what this PC is for (<see cref="Views.GoalView"/>), the parts that have not
+/// answered yet, and the offer to install this copy (<see cref="Views.FirstStartView"/>), which stays until it is answered.
 /// </summary>
 public sealed partial class MainViewModel
 {
+    // ---------------- what this PC is for ----------------
+
+    /// <summary>
+    /// The question stands in place of the page: at a first start until it is answered, while the scan already runs, and later
+    /// from "Change".
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(GoalFirst), nameof(GoalChanges), nameof(ShowsLists))]
+    private bool _goalOpen;
+
+    /// <summary>It was never answered: there is nothing to go back to.</summary>
+    public bool GoalFirst => GoalOpen && (!_settings.GoalAsked || _goalPreviewed);
+
+    public bool GoalChanges => GoalOpen && !GoalFirst;
+
+    private bool _goalPreviewed;
+
+    public ObservableCollection<GoalChoice> Goals { get; } = [];
+
+    /// <summary>The answer that is marked. Before the scan knows the PC there is none, unless the user has picked one.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ConfirmGoalCommand))]
+    private GoalChoice? _chosenGoal;
+
+    /// <summary>"Used for: Gaming", at the top of the page.</summary>
+    public string UsedForText => Loc.Instance.Format("Goal_UsedFor", ProfileName(_state.Usage));
+
+    private readonly TaskCompletionSource _goalAnswered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>
+    /// The answers this PC offers, with the suggested one marked as soon as the scan knows it. What the first scan adds (the
+    /// laptop's profiles) comes at the end, so nothing moves under a pointer that is on its way.
+    /// </summary>
+    private void BuildGoals()
+    {
+        OnPropertyChanged(nameof(UsedForText));
+        if (!GoalOpen) return;
+        var options = _catalog.Profiles.Profiles.Where(p => p.IsAvailable(_state.Facts)).Select(OptionOf).ToList();
+        var chosen = ChosenGoal?.Profile.Id;
+        // Another language: the same answers with other words.
+        if (Goals.Any(g => options.All(o => o != g.Profile))) Goals.Clear();
+        foreach (var option in options.Where(o => Goals.All(g => g.Profile != o))) Goals.Add(new GoalChoice(option));
+        var suggested = Profile is null ? null : _state.Suggested?.Id;
+        foreach (var goal in Goals)
+        {
+            goal.Fact = goal.Profile.Id == suggested ? Loc.Instance["Goal_Suggested"] : null;
+            goal.Why = goal.Profile.Id == suggested ? ProfileWhy(suggested, desktop: _state.Facts.Get("system.laptop") is false) : null;
+        }
+        chosen ??= GoalFirst ? suggested : _state.Usage.Id;
+        ChosenGoal = Goals.FirstOrDefault(g => g.Profile.Id == chosen);
+    }
+
+    /// <summary>"Change" beside "Used for: Gaming".</summary>
+    [RelayCommand]
+    private void ChangeGoal()
+    {
+        SelectedItem = null;
+        ChosenGoal = null;
+        GoalOpen = true;
+        BuildGoals();
+        OverviewWanted?.Invoke(this, OverviewPlace.Profile);
+    }
+
+    [RelayCommand]
+    private void CancelGoal() => CloseGoal();
+
+    private bool CanConfirmGoal() => ChosenGoal is not null;
+
+    [RelayCommand(CanExecute = nameof(CanConfirmGoal))]
+    private void ConfirmGoal()
+    {
+        if (ChosenGoal is not { } goal) return;
+        if (GoalFirst)
+        {
+            // How the app works stood under the question.
+            (_settings.GoalAsked, _settings.IntroSeen) = (true, true);
+            NotifySetupTexts();
+        }
+        _state.SetProfile(goal.Profile.Id, save: true);
+        CloseGoal();
+        Rebuild();
+        _goalAnswered.TrySetResult();
+    }
+
+    private void CloseGoal()
+    {
+        EndGoal();
+        // The button that was pressed went with the question.
+        Want(OverviewPlace.Top);
+    }
+
+    private void EndGoal()
+    {
+        GoalOpen = false;
+        Goals.Clear();
+        ChosenGoal = null;
+    }
+
+    /// <summary>What a first start says under the question: that nothing changes, and the one request nobody clicks for.</summary>
+    public string GoalNote => _settings.CheckForUpdates ? Loc.Instance["Intro_Text"] + " " + Loc.Instance["Setup_UpdateCheck"] : Loc.Instance["Intro_Text"];
+
+    /// <summary>The scan of a first start runs while the user reads the question.</summary>
+    public string GoalScanText => Loc.Instance[HasResult ? "Goal_Scanned" : ScanFailed && !IsScanning ? "Dash_VerdictFailed" : "Goal_Scanning"];
+
+    /// <summary>Developer aid (--overview-demo goal): the question as a first start gets it.</summary>
+    internal void PreviewGoal()
+    {
+        // First: what the page shows follows GoalOpen.
+        _goalPreviewed = true;
+        GoalOpen = true;
+        BuildGoals();
+    }
+
+    // ---------------- what has not answered yet ----------------
+
     /// <summary>For the developer runs, whose pictures and checks need the whole result (<see cref="ScanState.FollowingShown"/>).</summary>
     internal Task FollowingShown => _state.FollowingShown;
 
@@ -22,7 +158,7 @@ public sealed partial class MainViewModel
     private static string PartNames(IEnumerable<string> parts) => string.Join(", ", parts.Select(ScanPart.GroupOf).Distinct().Order().Select(PartName));
 
     /// <summary>The parts of the PC that have not answered while the others are shown; null when all have.</summary>
-    public string? StillReadingText => HasScore && _state.StillReading is { Count: > 0 } parts ? Loc.Instance.Format("Scan_StillReadingParts", PartNames(parts)) : null;
+    public string? StillReadingText => HasResult && _state.StillReading is { Count: > 0 } parts ? Loc.Instance.Format("Scan_StillReadingParts", PartNames(parts)) : null;
 
     private IReadOnlySet<string> _saidStillReading = new HashSet<string>();
 
@@ -123,7 +259,7 @@ public sealed partial class MainViewModel
 
     private void NotifySetupTexts()
     {
-        foreach (var name in new[] { nameof(InstallCardText), nameof(SetupStartMenuText), nameof(SetupProgramFilesHint), nameof(IntroNote), nameof(IntroLine), nameof(UpdateCheckNote), nameof(FreeText), nameof(StillReadingText) })
+        foreach (var name in new[] { nameof(InstallCardText), nameof(SetupStartMenuText), nameof(SetupProgramFilesHint), nameof(IntroNote), nameof(IntroLine), nameof(UpdateCheckNote), nameof(FreeText), nameof(StillReadingText), nameof(GoalNote), nameof(GoalScanText) })
             OnPropertyChanged(name);
     }
 }

@@ -195,7 +195,7 @@ public sealed class SearchResultsTests : IDisposable
         };
     });
 
-    /// <summary>Its details say why it is not for this PC. "Only shown: Passed" stood over a list without it.</summary>
+    /// <summary>Its details say why it is not for this PC. The list of passed checks opened without it.</summary>
     [Fact]
     public void ACheckThatIsNotForThisHardwareOpensItsDetails() => SingleThread.Run(async () =>
     {
@@ -203,7 +203,7 @@ public sealed class SearchResultsTests : IDisposable
         await Vm.ScanAsync();
         Vm.CurrentPage = Page.Tools;
         Vm.OpenSearchResultCommand.Execute(new SearchResultItem(new SearchResult(SearchKind.Finding, "Overview", "F30.batteryWear", "", "", 1, null), ""));
-        Assert.Equal((Page.Overview, null), (Vm.CurrentPage, Vm.ShownResult));
+        Assert.Equal((Page.Overview, false), (Vm.CurrentPage, Vm.ChecksOpen));
         Assert.Equal("F30.batteryWear", Assert.IsType<FindingItemViewModel>(Vm.SelectedItem).Finding.Id);
         // It stays open after the next scan, as a passed one does.
         await Vm.ScanAsync();

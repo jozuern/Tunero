@@ -149,6 +149,12 @@ public sealed class ProfileTweak
 /// </param>
 public sealed record ProfiledTweak(TweakStatus Status, int Impact, bool Relevant, bool Recommended, string? ReasonKey, bool Flagged = false, bool Ignored = false)
 {
+    /// <summary>
+    /// When the user undid this change: it would be recommended, or offered as the fix of a problem, but they have decided
+    /// (<see cref="Optimizer.Core.History.TakenBack"/>). It is <see cref="Ignored"/> then; null for every other one.
+    /// </summary>
+    public DateTimeOffset? TakenBack { get; init; }
+
     public TweakDefinition Tweak => Status.Tweak;
 
     /// <summary>Lowers the profile's goal (for example costs battery life in the Battery profile).</summary>

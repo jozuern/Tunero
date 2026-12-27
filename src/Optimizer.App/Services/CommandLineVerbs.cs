@@ -76,7 +76,7 @@ internal static class CommandLineVerbs
         new("--status", null, CliHelp.Readme, r => CommandLineApply.StatusAsync(r.Services, r.Result), HoldsSignOut: false),
         new("--apply-recommended", null, CliHelp.Readme,
             r => CommandLineApply.ApplyRecommendedAsync(r.Services, r.Args.Value(Profile), r.Settings.Profile, r.Settings.IgnoredFindings, r.Settings.IgnoredTweaks, r.Result, r.Args.Has(NoRestorePoint),
-                r.Settings.IgnoredSteps)),
+                r.Settings.IgnoredSteps, r.Settings.RecommendedAgain)),
         new("--export", "<file>", CliHelp.Readme, r => CommandLineApply.ExportAsync(r.Value!, r.Services, r.Result, r.Args.Value(Include), r.Settings.Profile), HoldsSignOut: false),
         new(Optimizer.Core.Tweaks.ReapplyTask.Argument, null, CliHelp.Readme, r => CommandLineApply.ReapplyAsync(r.Services, r.Result), HoldsSignOut: false),
         new("--undo-all", null, CliHelp.Readme, r => CommandLineApply.UndoAllAsync(r.Services, r.Result)),

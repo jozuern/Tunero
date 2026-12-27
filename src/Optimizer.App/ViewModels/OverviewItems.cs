@@ -8,11 +8,17 @@ namespace Optimizer.App.ViewModels;
 /// <summary>A part of the Overview another page or the search leads to: it scrolls into view and takes the keyboard focus.</summary>
 public enum OverviewPlace
 {
-    /// <summary>The profile picker.</summary>
+    /// <summary>The question what this PC is for.</summary>
     Profile,
 
-    /// <summary>"You change this yourself".</summary>
-    OwnSteps,
+    /// <summary>The sentence at the top.</summary>
+    Top,
+
+    /// <summary>"To do".</summary>
+    Todo,
+
+    /// <summary>The checks with their filters.</summary>
+    Checks,
 
     /// <summary>The card with what the last changes came to.</summary>
     Result,
@@ -28,28 +34,63 @@ public sealed record CheckBar(Finding Finding, CheckResult Result)
     public string Title => FindingItemViewModel.TitleOf(Finding, Loc.Instance.Language);
 }
 
-/// <summary>"Problems: 3" over the lists: how many checks came out this way, and the switch that shows only them.</summary>
-public sealed partial class ResultChip(CheckResult result, SymbolRegular icon, string brushKey, string textKey, Action<ResultChip> toggled) : ObservableObject
+/// <summary>
+/// One row of "To do" in words: a step of the user's own, a setting that does not fit what the PC is for, or what Tunero can
+/// improve, which opens to a list with check boxes. The row opens the details, its button does the next thing.
+/// </summary>
+public sealed partial class TodoRow : ObservableObject
 {
-    public CheckResult Result { get; } = result;
-    public SymbolRegular Icon { get; } = icon;
-    public string BrushKey { get; } = brushKey;
+    public required TodoKind Kind { get; init; }
 
+    /// <summary>The same row after the next scan.</summary>
+    public required string Key { get; init; }
+
+    public required string Title { get; init; }
+
+    /// <summary>One line: what it is about, how long it takes and what it costs, or why it is left to the user.</summary>
+    public string? Text { get; init; }
+
+    /// <summary>Why it is back; null for every other row.</summary>
+    public string? Again { get; init; }
+
+    public required SymbolRegular Symbol { get; init; }
+    public required string BrushKey { get; init; }
+
+    /// <summary>The result behind an own step or a decision, with its steps and its fix.</summary>
+    public FindingItemViewModel? Result { get; init; }
+
+    /// <summary>What works against the goal.</summary>
+    public AgainstLine? Setting { get; init; }
+
+    /// <summary>The key of what the details show for it, which marks the row while they are open.</summary>
+    internal string? OpensKey { get; init; }
+
+    /// <summary>What Tunero can improve: the row opens in its place.</summary>
+    public bool IsSettings => Kind == TodoKind.Settings;
+
+    /// <summary>The list under the row is open, or the details show it.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasAny), nameof(Text))]
-    private int _count;
+    [NotifyPropertyChangedFor(nameof(ButtonText), nameof(ButtonLabel), nameof(IsExpanded))]
+    private bool _isOpen;
 
-    [ObservableProperty] private bool _isOn;
+    public bool IsExpanded => IsSettings && IsOpen;
 
-    public bool HasAny => Count > 0;
-    public string Text => Loc.Instance.Format(textKey, Count);
+    public string ButtonText => Loc.Instance[Kind switch
+    {
+        TodoKind.OwnStep => "Todo_ShowHow",
+        TodoKind.Against when Setting is { CanUndo: true } => "Tweak_Undo",
+        TodoKind.Settings when IsOpen => "Todo_CloseList",
+        TodoKind.Settings => "Todo_LookAtThem",
+        _ => "Todo_LookAtIt",
+    }];
 
-    /// <summary>The same count in another language.</summary>
-    public void Relabel() => OnPropertyChanged(nameof(Text));
+    /// <summary>What a screen reader says for the button: "Show me how" alone does not tell which row it belongs to.</summary>
+    public string ButtonLabel => $"{ButtonText}: {Title}";
 
-    partial void OnIsOnChanged(bool value) => toggled(this);
+    public string SpokenText => string.Join(" ", new[] { Text, Result?.ImpactText, Again }.Where(t => !string.IsNullOrEmpty(t)).Select(t => t!.TrimEnd('.') + "."));
 
-    public override string ToString() => Text;
+    // What screen readers announce for this item in a list.
+    public override string ToString() => Title;
 }
 
 /// <summary>A line of a card that tells something: an icon for the eye, all of it in the text.</summary>
@@ -89,9 +130,9 @@ public sealed record NewsCard(string Title, IReadOnlyList<NewsRow> Rows);
 
 /// <summary>A number of this PC with the page behind it.</summary>
 /// <param name="Share">Used part of a whole, 0 to 1; null: there is none.</param>
-public sealed record FactTile(Page Page, string Caption, string Value, string Detail, double? Share = null)
+/// <param name="IsLow">The whole is nearly used up; the note says it in words.</param>
+public sealed record FactTile(Page Page, SymbolRegular Symbol, string Caption, string Value, string? Note, double? Share = null, bool IsLow = false)
 {
-    /// <summary>What a screen reader says for the tile.</summary>
-    public string Spoken => Detail.Length > 0 ? $"{Caption.TrimEnd(':')}: {Value}, {Detail}" : $"{Caption.TrimEnd(':')}: {Value}";
-    public override string ToString() => Spoken;
+    // What screen readers announce for this item in a list.
+    public override string ToString() => $"{Caption.TrimEnd(':')}: {Value}";
 }

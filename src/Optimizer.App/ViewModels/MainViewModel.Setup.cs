@@ -78,7 +78,10 @@ public sealed partial class MainViewModel
         InstallOffered = choice.Offer == SetupOffer.InstallCard;
         // The note for a first start waited for this.
         BuildBanners();
-        if (choice.Offer == SetupOffer.StartMenuQuestion) OfferStartMenuEntry();
+        if (choice.Offer != SetupOffer.StartMenuQuestion) return;
+        // One question at a time: a first start asks what this PC is for before anything else.
+        await _goalAnswered.Task;
+        OfferStartMenuEntry();
     }
 
     /// <summary>

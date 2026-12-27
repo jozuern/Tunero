@@ -127,7 +127,8 @@ public sealed class TweakItemViewModel : InspectorItem, IPickRow
         Rating = against ? null : Impact;
         MetaText = Meta(stateShown ? "" : StatusText, null, noEffect ? "" : EffectsText);
         if (OffersUndo) SwitchTip = $"{SwitchTip} {Loc.Instance["Tweak_LockedUndoTip"]}";
-        Note = SwitchTip;
+        TakenBack = profiled?.TakenBack;
+        Note = TakenBack is { } undone ? string.Join(" ", new[] { Loc.Instance.Format("Tweak_TakenBack", VisitText.Day(undone.LocalDateTime, DateTime.Now)), SwitchTip }.OfType<string>()) : SwitchTip;
         // Only real blocks are shown as a warning; "set outside this app" is part of the detail line.
         ToggleNote = canChange && !IsOn && hard.Count > 0 ? BlockText : null;
         Action = ActionFor(status.State, canChange, HasBackup);
@@ -349,6 +350,11 @@ public sealed class TweakItemViewModel : InspectorItem, IPickRow
     public bool OffersIgnore { get; init; }
 
     public string IgnoreText => Loc.Instance["Tweaks_Ignore"];
+
+    /// <summary>When the user undid it, which is why it is not recommended any more; null for every other tweak.</summary>
+    public DateTimeOffset? TakenBack { get; }
+
+    public string StopIgnoringText => Loc.Instance[TakenBack is null ? "Findings_StopIgnoring" : "Tweak_RecommendAgain"];
     public string? BlockText { get; }
     public bool IsOn { get; }
     public bool HasBackup { get; }

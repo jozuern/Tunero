@@ -301,7 +301,7 @@
                     <Setter.Value>
                         <ControlTemplate TargetType="v:PageHeader">
                             <StackPanel>
-                                <v:TitleRow>
+                                <v:TitleRow x:Name="Top">
                                     <ContentPresenter Content="{TemplateBinding Title}" VerticalAlignment="Center">
                                         <ContentPresenter.ContentTemplate>
                                             <DataTemplate>
@@ -311,8 +311,15 @@
                                     </ContentPresenter>
                                     <ContentPresenter VerticalAlignment="Center" />
                                 </v:TitleRow>
-                                <ContentControl Style="{StaticResource IntroInfo}" Content="{TemplateBinding Intro}" v:InfoTip.Text="{TemplateBinding IntroMore}" />
+                                <ContentControl x:Name="Line" Style="{StaticResource IntroInfo}" Content="{TemplateBinding Intro}" v:InfoTip.Text="{TemplateBinding IntroMore}" />
                             </StackPanel>
+                            <ControlTemplate.Triggers>
+                                <!-- No line at all, where an empty one keeps its place for a text that comes later -->
+                                <Trigger Property="Intro" Value="{x:Null}">
+                                    <Setter TargetName="Line" Property="Visibility" Value="Collapsed" />
+                                    <Setter TargetName="Top" Property="Margin" Value="0,0,0,16" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
@@ -537,7 +544,7 @@
                 <Setter Property="CornerRadius" Value="8" />
             </Style>
             <DataTemplate x:Key="HeroTitle">
-                <ui:TextBlock FontTypography="Title" Text="{Binding}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+                <ui:TextBlock FontTypography="Title" Text="{Binding}" TextWrapping="Wrap" Focusable="True" KeyboardNavigation.IsTabStop="False" AutomationProperties.HeadingLevel="Level2" />
             </DataTemplate>
             <DataTemplate x:Key="HeroText">
                 <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding}" TextWrapping="Wrap" />
@@ -559,11 +566,23 @@
                                         <Border x:Name="Ground" CornerRadius="16" Background="{DynamicResource TextFillColorSecondaryBrush}" Opacity="0.14" />
                                         <ui:SymbolIcon x:Name="Picture" Symbol="{TemplateBinding Symbol}" FontSize="32" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                     </Grid>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <ContentPresenter Content="{TemplateBinding Title}" ContentTemplate="{StaticResource HeroTitle}" />
-                                        <ContentPresenter x:Name="Line" Content="{TemplateBinding Text}" ContentTemplate="{StaticResource HeroText}" Margin="0,4,0,0" />
-                                        <ContentPresenter x:Name="More" Margin="0,16,0,0" />
-                                    </StackPanel>
+                                    <Grid Grid.Column="1" VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <StackPanel>
+                                            <ContentPresenter x:Name="PART_Title" Content="{TemplateBinding Title}" ContentTemplate="{StaticResource HeroTitle}" />
+                                            <ContentPresenter x:Name="Line" Content="{TemplateBinding Text}" ContentTemplate="{StaticResource HeroText}" Margin="0,4,0,0" />
+                                            <ContentPresenter x:Name="More" Margin="0,16,0,0" />
+                                        </StackPanel>
+                                        <!-- The page's one button: at the end, and under the text where the card is narrow -->
+                                        <ContentPresenter x:Name="Do" Grid.Column="1" Content="{TemplateBinding Action}" VerticalAlignment="Center" Margin="24,0,0,0" />
+                                    </Grid>
                                 </Grid>
                             </Border>
                             <ControlTemplate.Triggers>
@@ -579,6 +598,19 @@
                                 <Trigger Property="Symbol" Value="Empty">
                                     <Setter TargetName="Plate" Property="Visibility" Value="Collapsed" />
                                 </Trigger>
+                                <Trigger Property="Action" Value="{x:Null}">
+                                    <Setter TargetName="Do" Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                                <!-- A button that is not offered takes its gap with it -->
+                                <DataTrigger Binding="{Binding Action.Visibility, RelativeSource={RelativeSource Self}, FallbackValue=Visible}" Value="Collapsed">
+                                    <Setter TargetName="Do" Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource Self}, Converter={StaticResource WidthBelow}, ConverterParameter=720}" Value="True">
+                                    <Setter TargetName="Do" Property="Grid.Column" Value="0" />
+                                    <Setter TargetName="Do" Property="Grid.Row" Value="1" />
+                                    <Setter TargetName="Do" Property="HorizontalAlignment" Value="Left" />
+                                    <Setter TargetName="Do" Property="Margin" Value="0,16,0,0" />
+                                </DataTrigger>
                                 <Trigger Property="Tone" Value="Accent">
                                     <Setter TargetName="Ground" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
                                     <Setter TargetName="Picture" Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
@@ -1197,14 +1229,6 @@
                         <Setter TargetName="Row" Property="BorderThickness" Value="0" />
                     </DataTrigger>
                 </DataTemplate.Triggers>
-            </DataTemplate>
-
-            <!-- Profile picker entry (Overview) -->
-            <DataTemplate x:Key="ProfileItem">
-                <StackPanel Orientation="Horizontal">
-                    <ui:SymbolIcon Symbol="{Binding Icon}" Margin="0,0,8,0" />
-                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                </StackPanel>
             </DataTemplate>
 
             <!-- A tag: a short fact in a subtle frame (rows, the details pane, Tools) -->

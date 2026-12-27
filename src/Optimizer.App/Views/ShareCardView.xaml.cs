@@ -30,15 +30,32 @@ public partial class ShareCardView : UserControl
         (FoundHeading.Text, FoundValue.Text, FoundLabel.Text) = (card.Found.Heading, card.Found.Value, card.Found.Label);
         (ChangedHeading.Text, ChangedValue.Text, ChangedLabel.Text) = (card.Changed.Heading, card.Changed.Value, card.Changed.Label);
         Set(FreedText, card.Freed);
-        MeasuredHeading.Text = card.Measured.Heading;
-        GameText.Text = card.Measured.Game;
-        Set(ChangeText, card.Measured.Change);
-        ResultText.Text = card.Measured.Result;
-        Set(RunsText, card.Measured.Runs);
-        Set(DiffersText, card.Measured.Differs);
         SignatureText.Text = card.Signature;
-        var longest = card.Measured.Rows.SelectMany(r => new[] { r.AValue, r.BValue ?? 0 }).DefaultIfEmpty(0).Max();
-        foreach (var row in card.Measured.Rows)
+        if (card.Measured is { } measured) ShowMeasured(measured);
+        else ShareTheRoom();
+    }
+
+    /// <summary>Nothing was measured: the two numbers stand side by side in the room its card would take.</summary>
+    private void ShareTheRoom()
+    {
+        MeasuredCard.Visibility = Visibility.Collapsed;
+        FirstColumn.Width = new GridLength(1, GridUnitType.Star);
+        Grid.SetRowSpan(FoundCard, 3);
+        Grid.SetRow(ChangedCard, 0);
+        Grid.SetRowSpan(ChangedCard, 3);
+        Grid.SetColumn(ChangedCard, 2);
+    }
+
+    private void ShowMeasured(ShareMeasurement measured)
+    {
+        MeasuredHeading.Text = measured.Heading;
+        GameText.Text = measured.Game;
+        Set(ChangeText, measured.Change);
+        ResultText.Text = measured.Result;
+        Set(RunsText, measured.Runs);
+        Set(DiffersText, measured.Differs);
+        var longest = measured.Rows.SelectMany(r => new[] { r.AValue, r.BValue ?? 0 }).DefaultIfEmpty(0).Max();
+        foreach (var row in measured.Rows)
         {
             Bars.Children.Add(new TextBlock { Text = row.Label, FontSize = 18, Foreground = Quiet, Margin = new Thickness(0, 8, 0, 4) });
             Bars.Children.Add(Bar(row.B is null ? null : "A", row.AValue / longest, row.A, row.B is null ? After : Before));

@@ -253,8 +253,7 @@ public partial class App
     /// <summary>Every page and tab: opened, every folded part opened, scrolled to its end, its menu shown, and one row of each kind selected.</summary>
     private async Task SmokePagesAsync(MainViewModel vm, MainWindow window)
     {
-        vm.ShowUnread = true;
-        if (!vm.ShowAllNotes) vm.ToggleNotesCommand.Execute(null);
+        vm.ShowChecks(null);
         vm.ShowIgnored = true;
         // Everything the page can list, the Expert tweaks too (for this run only, nothing is saved).
         vm.SetExpertModeForSession(true);
@@ -590,19 +589,26 @@ public partial class App
                 await Settled();
                 vm.Changes.Problem = vm.Changes.Symptoms[0];
             });
-        foreach (var state in new[] { "done", "restart", "ineffect", "since", "update", "news" })
+        foreach (var state in new[] { "done", "restart", "ineffect", "since", "update", "news", "goal" })
             await StepAsync($"overview demo {state}", async () =>
             {
                 vm.CurrentPage = Page.Overview;
                 vm.PreviewOverview(state);
                 await SmokeViewAsync(window, PageRegistry.Of(Page.Overview));
             });
-        foreach (var chip in vm.Chips.Where(c => c.HasAny))
-            await StepAsync($"overview only {chip.Result}", async () =>
+        vm.CancelGoalCommand.Execute(null);
+        foreach (var chip in vm.CheckFilter.All.Where(c => c.IsShown))
+            await StepAsync($"overview only {chip.Key}", async () =>
             {
-                chip.IsOn = true;
+                vm.CheckFilter.Selected = chip;
                 await SmokeViewAsync(window, PageRegistry.Of(Page.Overview));
-                chip.IsOn = false;
+            });
+        // The row that opens in its place, and the longer list.
+        foreach (var row in vm.Todos.Where(t => t.IsSettings).ToList())
+            await StepAsync("overview settings open", async () =>
+            {
+                vm.OpenTodoCommand.Execute(row);
+                await SmokeViewAsync(window, PageRegistry.Of(Page.Overview));
             });
         await StepAsync("notices", async () =>
         {

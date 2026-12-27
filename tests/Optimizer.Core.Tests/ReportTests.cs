@@ -210,19 +210,21 @@ public sealed partial class ReportTests
         var input = ReportSamples.Input() with { Benchmark = ReportSamples.Benchmark(before, after) };
         Assert.Contains(expected, Build(input).Benchmark.Result, StringComparison.Ordinal);
         var card = ReportBuilder.Card(input, new ReportOptions("en"));
-        Assert.Contains(expected, card.Measured.Result, StringComparison.Ordinal);
+        Assert.Contains(expected, card.Measured!.Result, StringComparison.Ordinal);
         Assert.Equal(expected.StartsWith("No", StringComparison.Ordinal), card.Measured.Change is null);
     }
 
+    /// <summary>The report says that nothing was measured; the picture leaves the box out, which stood there empty.</summary>
     [Fact]
-    public void WithoutABenchmarkBothSayThatNothingWasMeasured()
+    public void WithoutABenchmarkTheReportSaysSoAndThePictureHasNoBoxForIt()
     {
         var report = Build(Empty);
         Assert.Empty(report.Benchmark.Lines);
         Assert.Contains("No benchmark", report.Benchmark.Result, StringComparison.Ordinal);
         var card = ReportBuilder.Card(Empty, new ReportOptions("en"));
-        Assert.Empty(card.Measured.Rows);
-        Assert.Contains("Nothing was measured", card.Measured.Result, StringComparison.Ordinal);
+        Assert.Null(card.Measured);
+        Assert.DoesNotContain("Benchmark", card.Text, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("measured", card.Text, StringComparison.OrdinalIgnoreCase);
         Assert.Null(card.Freed);
         Assert.Equal("0", card.Changed.Value);
     }
@@ -233,7 +235,7 @@ public sealed partial class ReportTests
         var both = ReportSamples.Benchmark(100, 110);
         var input = ReportSamples.Input() with { Benchmark = both with { Sets = [both.Sets[0]], After = null } };
         Assert.Equal("One set of runs, nothing to compare it with.", Build(input).Benchmark.Result);
-        Assert.All(ReportBuilder.Card(input, new ReportOptions("en")).Measured.Rows, r => Assert.Null(r.B));
+        Assert.All(ReportBuilder.Card(input, new ReportOptions("en")).Measured!.Rows, r => Assert.Null(r.B));
     }
 
     // ---------------- The files ----------------

@@ -42,6 +42,11 @@ public sealed class HistoryStore(string folder, bool secure, Func<DateTimeOffset
     /// <summary>Every readable record in the order it was written; empty when there is none or the file cannot be read now.</summary>
     public IReadOnlyList<HistoryRecord> Read() => Lines().Select(Parse).OfType<HistoryRecord>().ToList();
 
+    /// <summary>Like <see cref="Read"/>, without the scans: they are most of the file, and only the comparison of visits needs them.</summary>
+    public IReadOnlyList<HistoryRecord> ReadActions() => Lines().Where(l => !IsScan(l)).Select(Parse).OfType<HistoryRecord>().ToList();
+
+    private static bool IsScan(string line) => line.StartsWith("{\"kind\":\"scan\"", StringComparison.Ordinal);
+
     /// <summary>Adds the records as one write. False (logged) when that was not possible.</summary>
     public bool Append(IReadOnlyCollection<HistoryRecord> records) => records.Count == 0 || Locked("not written", () => Write(records));
 
@@ -123,7 +128,6 @@ public sealed class HistoryStore(string folder, bool secure, Func<DateTimeOffset
 
         static bool TooLarge(IReadOnlyList<string> lines) => lines.Sum(SizeOf) > MaxBytes;
         static long SizeOf(string line) => Utf8.GetByteCount(line) + 1;
-        static bool IsScan(string line) => line.StartsWith("{\"kind\":\"scan\"", StringComparison.Ordinal);
     }
 
     private void Write(IReadOnlyCollection<HistoryRecord> records, string? seeded = null)

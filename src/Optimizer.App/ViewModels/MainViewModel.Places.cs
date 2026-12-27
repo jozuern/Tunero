@@ -71,6 +71,10 @@ public sealed partial class MainViewModel
             OnPropertyChanged(nameof(ExpertMode));
             Rebuild();
         }
+        // The rows of the Overview have everyday words in one view and exact names in the other.
+        else RebuildFindings();
+        OnPropertyChanged(nameof(ShowsChecks));
+        OnPropertyChanged(nameof(HeadlineShown));
         ShowSections();
     }
 

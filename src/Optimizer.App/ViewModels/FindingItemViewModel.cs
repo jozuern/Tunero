@@ -14,10 +14,13 @@ public sealed class FindingItemViewModel : InspectorItem
     /// sentences for it (an office PC gets none about frame rates).
     /// </param>
     /// <param name="steps">What this PC has for a next step; null: no maker's program and no way into the BIOS (tests).</param>
-    public FindingItemViewModel(Finding finding, string lang, TweakDefinition? fix = null, string goal = "gaming", StepFacts? steps = null)
+    /// <param name="settled">Why a problem asks nothing of the user any more (<see cref="ScanState.SettledOf"/>): the row then looks like a note.</param>
+    public FindingItemViewModel(Finding finding, string lang, TweakDefinition? fix = null, string goal = "gaming", StepFacts? steps = null, Settled? settled = null)
     {
         Finding = finding;
         Fix = fix;
+        Settled = settled;
+        SettledText = settled is null ? null : Loc.Instance.Format($"Settled_{settled.By}", VisitText.Day(settled.At.LocalDateTime, DateTime.Now));
         var labels = Labels.Current;
         var page = DocStore.GetOrEnglish(finding.Id, lang);
         Title = TitleOf(finding, lang);
@@ -33,7 +36,7 @@ public sealed class FindingItemViewModel : InspectorItem
             : page is null ? $"# {finding.Id}\n\n{Loc.Instance["Details_NoPage"]}"
             : $"# {heading}\n\n" + DateText.Regional(DocStore.RenderFinding(page, finding, labels, goal, hasFix));
         // A fact with nothing to do counts as passed, and its row says so: "worth a look" stood in the list of passed checks.
-        var status = CheckResults.Of(finding, CatalogData.Current.Guide) == CheckResult.Passed ? FindingStatus.Ok : finding.Status;
+        var status = settled is not null ? FindingStatus.Info : CheckResults.Of(finding, CatalogData.Current.Guide) == CheckResult.Passed ? FindingStatus.Ok : finding.Status;
         StatusText = finding.StillReading ? Loc.Instance["Scan_StillReading"] : labels.Get(lang, $"status.{status}");
         Status = finding.StillReading ? StatusIcons.Reading : status.ToString();
         // Outside the gaming profiles a result has one effect, the profile's goal: "Affects: everyday use" on every row said
@@ -75,6 +78,7 @@ public sealed class FindingItemViewModel : InspectorItem
             EffortText = FindingGuide.Line(guide, labels, lang);
             Note = string.Join(" ", new[] { EffortText, FindingGuide.RiskLine(guide, finding, labels, lang), Loc.Instance["Details_TimeIsEstimate"] }.Where(x => x.Length > 0));
         }
+        if (SettledText is not null) Note = SettledText;
     }
 
     /// <summary>The title of a result with what it is about: "Display refresh rate below its maximum: DELL S2721DGF".</summary>
@@ -115,6 +119,19 @@ public sealed class FindingItemViewModel : InspectorItem
 
     public bool IsProblem => Finding.Status == FindingStatus.Problem;
 
+    public Settled? Settled { get; }
+
+    /// <summary>"You did this on December 3. ...": why the problem is not on the user's list; null when it is, and for everything else.</summary>
+    public string? SettledText { get; }
+
+    /// <summary>A step of the user's own that is still open: the details ask whether it is done.</summary>
+    public bool OffersDone => IsProblem && Settled is null && !IsIgnored && Fix is null;
+
+    /// <summary>The details lead back from "I have done this", or from an undone change.</summary>
+    public bool OffersPutBack => Settled is not null;
+
+    public string PutBackText => Loc.Instance[Settled?.By == SettledBy.TakenBack ? "Tweak_RecommendAgain" : "Step_PutBack"];
+
     /// <summary>
     /// The row keeps the button's place even without a button of its own: another row of its list has one, and the
     /// rating marks of a list stand in one column. Set before the row is added to its list.
@@ -130,10 +147,10 @@ public sealed class FindingItemViewModel : InspectorItem
     /// <summary>A result the user can ignore: a problem, a note or an unknown on the Overview (not a passed check).</summary>
     public bool CanIgnore => IgnoredResults.CanIgnore(Finding);
 
-    /// <summary>"Shown again: it got worse since you ignored it on December 3": why an ignored result is back; null otherwise.</summary>
+    /// <summary>"Shown again: it got worse since you ignored it on December 3", or that it happened again after the user solved it: why it is back; null otherwise.</summary>
     public string? ShownAgainText { get; init; }
 
-    public override string SpokenText => Sentences(MetaText, ImpactText, Summary, EffortText, ShownAgainText);
+    public override string SpokenText => Sentences(MetaText, ImpactText, SettledText ?? Summary, EffortText, ShownAgainText);
 
     /// <summary>Listed under "Ignored": the details pane offers Stop ignoring instead.</summary>
     public bool IsIgnored { get; init; }
@@ -141,6 +158,7 @@ public sealed class FindingItemViewModel : InspectorItem
     public bool OffersIgnore => CanIgnore && !IsIgnored;
 
     public string IgnoreText => Loc.Instance["Findings_Ignore"];
+    public string StopIgnoringText => Loc.Instance["Findings_StopIgnoring"];
     public override string Key => KeyOf(Finding);
     public override string? PageId => Finding.Id;
     protected override string DocumentKey { get; }

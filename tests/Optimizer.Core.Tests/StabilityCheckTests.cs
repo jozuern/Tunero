@@ -53,6 +53,24 @@ public class StabilityCheckTests
         Assert.Equal((FindingStatus.Ok, null), (quiet.Status, quiet.Variant));
     }
 
+    /// <summary>
+    /// These checks look back over a month: what was repaired today still reads like yesterday. The newest sign tells a fault
+    /// that is over from one that came back.
+    /// </summary>
+    [Fact]
+    public void AResultThatLooksBackKnowsItsNewestSign()
+    {
+        DateTime? Newest(IFindingCheck check, StabilityData data, IReadOnlyList<UnexpectedShutdown>? shutdowns = null) => Check(check, Pc(data, shutdowns)).LastSign;
+        Assert.Equal(Day(3), Newest(new HardwareErrorCheck(), Quiet with { HardwareErrors = [Error(HardwarePart.Processor, 9), Error(HardwarePart.Processor, 3)] }));
+        Assert.Equal(Day(2), Newest(new GraphicsResetCheck(), Quiet with { GraphicsEvents = [Reset(2), Reset(5), Reset(8)] }));
+        Assert.Equal(Day(4), Newest(new StorageErrorCheck(), Quiet with { DriveEvents = [new(Day(4), DriveEventKind.BadBlock, 0), new(Day(6), DriveEventKind.BadBlock, 0)] }));
+        Assert.Equal(Day(1), Newest(new DriverPolicyCheck(), Quiet with { RefusedDrivers = [new(Day(7), "Old.sys", null, DriverRefusal.Blocked), new(Day(1), "Old.sys", null, DriverRefusal.Blocked)] }));
+        Assert.Equal(Day(2), Newest(new UnexpectedRestartCheck(), Quiet, [Stop(0x124, 2), Stop(0x124, 6)]));
+        Assert.All(new IFindingCheck[] { new HardwareErrorCheck(), new GraphicsResetCheck(), new StorageErrorCheck(), new DriverPolicyCheck(), new UnexpectedRestartCheck() }, c => Assert.Null(Newest(c, Quiet)));
+        // A device that does not work is seen as it is now.
+        Assert.Null(Check(new ProblemDeviceCheck(), Pc(Quiet, devices: [Device("PCI\\VEN_8086&DEV_15F3", null, DeviceUse.Network, 28)])).LastSign);
+    }
+
     // ---------------- hardware errors ----------------
 
     private static HardwareError Error(HardwarePart part, int daysAgo, bool fatal = false, PciErrorDevice? device = null, double minutes = 0) => new(Day(daysAgo, minutes), part, fatal, device);

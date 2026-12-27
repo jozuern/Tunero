@@ -1094,6 +1094,7 @@ public sealed class ThrottleCheck : IFindingCheck
             Variant = stale ? Stale : charger ? "charger" : t.CpuThrottled ? "cpu" : gpuThermal ? "gpuThermal" : t.GpuSlowdown ? "gpuSlowdown"
                 // The missing half of the check before the power limit, or "passed" would hide it.
                 : !t.CpuKnown ? null : !t.CpuJudged ? "noLoad" : t.GpuPower ? p.IsLaptop ? "gpuPowerLaptop" : "gpuPower" : null,
+            LastSign = (game is not null && game.Measured > t.Measured ? game : t).Measured.UtcDateTime,
             Severity = status == FindingStatus.Problem ? SeverityOf(t) : null,
             Impact = 4,
             Effects = [Effect.Fps, Effect.Lows],

@@ -182,11 +182,13 @@ public static partial class CommandLineApply
     /// <param name="savedProfileId">The profile saved in the app, used without --profile; none saved, the one that fits this PC best; saved but no longer offered here, Gaming, as in the window.</param>
     /// <param name="ignored">The results ignored in the app: nothing is applied for them, as on the Overview.</param>
     /// <param name="ignoredSteps">How bad they were then: one that got worse since counts again, as on the Overview.</param>
+    /// <param name="recommendedAgain">The undone changes the user wants recommended again: the other undone ones are left out, as on the Overview.</param>
     public static async Task<int> ApplyRecommendedAsync(AppServices services, string? profileId, string? savedProfileId, IReadOnlyCollection<string> ignored,
-        IReadOnlyCollection<string> ignoredTweaks, CliLog? log, bool withoutRestorePoint, IReadOnlyDictionary<string, IgnoredStep>? ignoredSteps = null)
+        IReadOnlyCollection<string> ignoredTweaks, CliLog? log, bool withoutRestorePoint, IReadOnlyDictionary<string, IgnoredStep>? ignoredSteps = null,
+        IReadOnlyDictionary<string, DateTimeOffset>? recommendedAgain = null)
     {
         var report = new CliReport("--apply-recommended");
-        var code = await Locked(services, report.Lines, () => ApplyRecommendedCoreAsync(services, profileId, savedProfileId, ignored, ignoredSteps, ignoredTweaks, withoutRestorePoint, report));
+        var code = await Locked(services, report.Lines, () => ApplyRecommendedCoreAsync(services, profileId, savedProfileId, ignored, ignoredSteps, ignoredTweaks, recommendedAgain, withoutRestorePoint, report));
         Finish(report, code, log, services);
         return code;
     }
@@ -451,7 +453,7 @@ public static partial class CommandLineApply
     /// listed for the app.
     /// </summary>
     private static async Task<int> ApplyRecommendedCoreAsync(AppServices services, string? profileId, string? savedProfileId, IReadOnlyCollection<string> ignored,
-        IReadOnlyDictionary<string, IgnoredStep>? ignoredSteps, IReadOnlyCollection<string> ignoredTweaks, bool withoutRestorePoint, CliReport report)
+        IReadOnlyDictionary<string, IgnoredStep>? ignoredSteps, IReadOnlyCollection<string> ignoredTweaks, IReadOnlyDictionary<string, DateTimeOffset>? recommendedAgain, bool withoutRestorePoint, CliReport report)
     {
         if (!services.Elevation.IsElevated)
         {
@@ -459,7 +461,7 @@ public static partial class CommandLineApply
             return NotElevated;
         }
         if (StoppedBySearch(services, report)) return SearchRuns;
-        var pc = await ScanAsync(services, ignored, ignoredSteps);
+        var pc = await ScanAsync(services, ignored, ignoredSteps, recommendedAgain);
         return await ApplyRecommendedPlanAsync(pc, profileId, savedProfileId, Apply(services, pc.Facts, withoutRestorePoint), report, ignoredTweaks);
     }
 
@@ -510,7 +512,7 @@ public static partial class CommandLineApply
         if (newPc && profileId is not null) profileId = profiles.ForNewPc(profileId, pc.Facts);
         if (profiles.Choose(profileId, savedProfileId, pc.Facts) is not { } choice) return null;
         var profile = choice.Profile;
-        var plan = Recommendations.ForProfile(profile, pc.States, pc.Findings, pc.Facts, pc.Ignored, ignoredTweaks?.ToHashSet(StringComparer.Ordinal), pc.Left).Plan;
+        var plan = Recommendations.ForProfile(profile, pc.States, pc.Findings, pc.Facts, pc.Ignored, ignoredTweaks?.ToHashSet(StringComparer.Ordinal), pc.Left, pc.TakenBack).Plan;
         Log.Info("cli", "recommended plan", new { profile = profile.Id, source = choice.Source.ToString(), items = plan.Items.Count, excluded = plan.Excluded.Count });
         return new RecommendedSelection(profile, plan.Items.Select(i => i.Tweak).ToList(), plan.Excluded.Select(i => i.Tweak).ToList());
     }
@@ -549,8 +551,11 @@ public static partial class CommandLineApply
     }
 
     /// <summary>The scan the window runs: the facts decide what applies to this PC and what is on already.</summary>
-    private static Task<PcSnapshot> ScanAsync(AppServices services, IReadOnlyCollection<string>? ignored = null, IReadOnlyDictionary<string, IgnoredStep>? ignoredSteps = null) =>
-        ChangeSession.ScanAsync(CatalogData.Current, services.Catalog, services.Engine, services.Context.Registry, services.BcdValues, ignored, ignoredSteps);
+    /// <param name="recommendedAgain">The undone changes the user wants recommended again (<see cref="AppSettings.RecommendedAgain"/>).</param>
+    private static async Task<PcSnapshot> ScanAsync(AppServices services, IReadOnlyCollection<string>? ignored = null, IReadOnlyDictionary<string, IgnoredStep>? ignoredSteps = null,
+        IReadOnlyDictionary<string, DateTimeOffset>? recommendedAgain = null) =>
+        await ChangeSession.ScanAsync(CatalogData.Current, services.Catalog, services.Engine, services.Context.Registry, services.BcdValues, ignored, ignoredSteps)
+            with { TakenBack = Optimizer.Core.History.TakenBack.Of(services.History.ReadActions(), services.History.Account, recommendedAgain) };
 
     /// <summary>
     /// Applies a set in one go with one restore point. Without a restore point the run stops, unless --no-restore-point

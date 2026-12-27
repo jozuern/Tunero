@@ -19,8 +19,8 @@ using Optimizer.Core.Tweaks;
 namespace Optimizer.App.Tests;
 
 /// <summary>
-/// What the Overview shows besides its numbers (<see cref="OverviewNumbersTests"/>): the one primary action, the counts that
-/// filter, what the last changes came to, what is new, and where the search leads. The window's real view model on a fake
+/// What the Overview shows besides its numbers (<see cref="OverviewNumbersTests"/>): the one primary action, the list
+/// "To do", the filters of the checks, what the last changes came to, what is new, and where the search leads. The window's real view model on a fake
 /// PC; no window opens and nothing on this PC is read or changed.
 /// </summary>
 [Collection(nameof(ChangeGateCollection))]
@@ -92,9 +92,9 @@ public sealed class OverviewPageTests : IDisposable
         Assert.Null(Vm.PrimaryText);
         Scan.Findings = _ => [TrimOff, Memory];
         await Vm.ScanAsync();
-        Assert.Equal("Review and apply 3", Vm.PrimaryText);
+        Assert.Equal("Improve 3 settings", Vm.PrimaryText);
         Vm.Recommendations[0].IsSelected = false;
-        Assert.Equal("Review and apply 2", Vm.PrimaryText);
+        Assert.Equal("Improve 2 settings", Vm.PrimaryText);
         Vm.CurrentPage = Page.Overview;
         await Vm.TakePrimaryCommand.ExecuteAsync(null);
         await _window.Settled();
@@ -132,16 +132,19 @@ public sealed class OverviewPageTests : IDisposable
         Assert.Equal(["Bench_Title"], wanted);
     });
 
-    /// <summary>Nothing left that Tunero can do: the button opens the first of the user's own steps.</summary>
+    /// <summary>
+    /// Nothing left that Tunero can do: no big button. "Show the first step" looked like something Tunero does, and the list
+    /// right under it has the same step with a button of its own.
+    /// </summary>
     [Fact]
-    public void WithoutAChecklistTheButtonShowsTheFirstStep() => SingleThread.Run(async () =>
+    public void WithoutSettingsThereIsNoBigButton() => SingleThread.Run(async () =>
     {
         OnlyOpen();
         Scan.Findings = _ => [LowSpace, Memory];
         await Vm.ScanAsync();
-        Assert.False(Vm.HasChecklist);
-        Assert.Equal("Show the first step", Vm.PrimaryText);
-        await Vm.TakePrimaryCommand.ExecuteAsync(null);
+        Assert.Null(Vm.PrimaryText);
+        Assert.Equal([Memory.Id, LowSpace.Id], Vm.Steps().Select(r => r.Finding.Id));
+        await Vm.TakeTodoCommand.ExecuteAsync(Vm.Todos[0]);
         Assert.Equal(Memory.Id, Assert.IsType<FindingItemViewModel>(Vm.SelectedItem).Finding.Id);
     });
 
@@ -152,14 +155,12 @@ public sealed class OverviewPageTests : IDisposable
         OnlyOpen();
         Scan.Findings = _ => [TrimOn];
         await Vm.ScanAsync();
-        Assert.Equal(("Nothing to improve right now.", null, null, 100), (Vm.VerdictShown, Vm.PrimaryText, Vm.OverviewBadge, Vm.Score));
-        Assert.Equal((false, false), (Vm.HasChecklist, Vm.HasAgainst));
-        Assert.Empty(Vm.OwnSteps);
-        Assert.Empty(Vm.Notes);
-        Assert.Empty(Vm.Unread);
+        Assert.Equal(("Your PC is fine. Nothing to do.", null, null), (Vm.VerdictShown, Vm.PrimaryText, Vm.OverviewBadge));
+        Assert.Empty(Vm.Todos);
+        Assert.Null(Vm.TodosMoreText);
         Assert.Null(Vm.ResultCard);
         Assert.Null(Vm.Since);
-        Assert.Equal([CheckResult.Passed], Vm.Chips.Where(c => c.HasAny).Select(c => c.Result));
+        Assert.Equal("1 of 1 checks are fine.", Vm.ChecksText);
     });
 
     /// <summary>A failed first scan offers another one; after a good scan the old results stay, and the page says so.</summary>
@@ -168,14 +169,21 @@ public sealed class OverviewPageTests : IDisposable
     {
         Scan.Fails = run => run is 1 or 3;
         Scan.Findings = _ => [Memory];
+        // The complaints need no result: they stand there from the start.
+        Assert.Equal(6, Vm.SymptomTiles.Count);
+        var changed = new List<string?>();
+        Vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
         await Vm.ScanAsync();
         Assert.Equal(("The scan could not finish.", "Scan again", null), (Vm.VerdictShown, Vm.PrimaryText, Vm.ScanFailedNote));
+        // "Scanning" under the title goes with the scan.
+        Assert.Equal("", Vm.HeadlineShown);
+        Assert.True(changed.LastIndexOf(nameof(Vm.HeadlineShown)) > changed.LastIndexOf(nameof(Vm.Headline)));
         await Vm.TakePrimaryCommand.ExecuteAsync(null);
         Assert.Equal((2, null), (Scan.Runs, Vm.ScanFailedNote));
         var verdict = Vm.VerdictShown;
         await Vm.ScanAsync();
         Assert.Equal((verdict, Loc.Instance["Dash_VerdictFailedOld"]), (Vm.VerdictShown, Vm.ScanFailedNote));
-        Assert.Single(Vm.OwnSteps);
+        Assert.Single(Vm.Steps());
     });
 
     /// <summary>
@@ -201,20 +209,31 @@ public sealed class OverviewPageTests : IDisposable
     public void TheButtonShowsWithoutAResult() => SingleThread.Run(async () =>
     {
         var button = View("OverviewPage").Descendants().Single(e => (string?)e.Attribute("Command") == "{Binding TakePrimaryCommand}");
-        var conditions = button.Ancestors().Select(e => (string?)e.Attribute("Visibility")).OfType<string>().ToList();
-        Assert.Contains(conditions, c => c.Contains(nameof(Vm.HasActions), StringComparison.Ordinal));
-        Assert.DoesNotContain(conditions, c => c.Contains(nameof(Vm.HasScore), StringComparison.Ordinal));
+        // Only the question what the PC is for stands in front of it.
+        Assert.Equal(["{Binding PrimaryText, Converter={StaticResource NullToVisibility}}", "{Binding GoalOpen, Converter={StaticResource InverseBoolToVisibility}}"],
+            button.AncestorsAndSelf().Select(e => (string?)e.Attribute("Visibility")).OfType<string>());
 
-        Scan.Fails = run => run == 1;
-        OnlyOpen();
-        Scan.Findings = _ => [TrimOn];
-        Assert.False(Vm.HasActions);
+        Scan.Fails = _ => true;
         await Vm.ScanAsync();
-        Assert.Equal((true, false), (Vm.HasActions, Vm.HasScore));
-        // Nothing to do, but a result to share.
-        await Vm.ScanAsync();
-        Assert.Equal((true, null), (Vm.HasActions, Vm.PrimaryText));
+        Assert.Equal((false, "Scan again"), (Vm.HasResult, Vm.PrimaryText));
     });
+
+    /// <summary>
+    /// The number out of 100 is gone from the page in both views: "100 / 100" next to two things to do said the opposite of the
+    /// sentence. The command line keeps it.
+    /// </summary>
+    [Fact]
+    public void ThePageHasNoScore()
+    {
+        var texts = View("OverviewPage").Descendants().Attributes().Select(a => a.Value).ToList();
+        Assert.DoesNotContain(texts, t => t.Contains("Readiness", StringComparison.Ordinal) || t.Contains("ScoreHint", StringComparison.Ordinal) || t.Contains("Binding Score", StringComparison.Ordinal));
+        Assert.DoesNotContain(View("OverviewPage").Descendants().Attributes("FontWeight"), a => a.Value == "Light");
+        foreach (var lang in new[] { "en", "de" })
+        {
+            Loc.Instance.SetLanguage(lang);
+            Assert.DoesNotContain("100", MainViewModel.VerdictText(OverviewNumbers.None), StringComparison.Ordinal);
+        }
+    }
 
     /// <summary>
     /// With its fix ignored a problem stood under "You change this yourself" with a button that let Tunero change it. The row
@@ -226,63 +245,225 @@ public sealed class OverviewPageTests : IDisposable
         OnlyOpen();
         Scan.Findings = _ => [TrimOff];
         await Vm.ScanAsync();
-        Assert.Equal((1, 0), (Vm.Recommendations.Count, Vm.OwnSteps.Count));
+        Assert.Equal((1, 0), (Vm.Recommendations.Count, Vm.Steps().Count));
         Assert.NotNull(Vm.Findings.Single().Fix);
 
         Vm.IgnoreTweakCommand.Execute(Trim);
         await _window.Settled();
-        Assert.Equal((Loc.Instance["Dash_VerdictOneSelf"], 0), (Vm.VerdictShown, Vm.Recommendations.Count));
-        var row = Vm.OwnSteps.Single();
-        Assert.Null(row.Fix);
-        Assert.Equal((Loc.Instance["Step_ShowSteps"], true), (row.RowActionText, row.NextStep is not null));
-        await Vm.RunRowActionCommand.ExecuteAsync(row);
+        Assert.Equal(("One thing needs you. The rest is fine.", 0), (Vm.VerdictShown, Vm.Recommendations.Count));
+        var row = Vm.Todos.Single();
+        Assert.Equal((TodoKind.OwnStep, "Show me how"), (row.Kind, row.ButtonText));
+        Assert.Equal((null, true), (row.Result!.Fix, row.Result.NextStep is not null));
+        await Vm.TakeTodoCommand.ExecuteAsync(row);
         Assert.Empty(_window.App.Dialogs.ConfirmApplyRequests);
-        Assert.Same(row, Vm.SelectedItem);
+        Assert.Same(row.Result, Vm.SelectedItem);
 
         await Vm.StopIgnoringCommand.ExecuteAsync(Vm.Tweaks.Single(t => t.Tweak.Id == Trim));
         Assert.NotNull(Vm.Findings.Single().Fix);
     });
 
-    // The counts
+    // "To do"
 
+    /// <summary>What the user does and what Tunero can improve stand in one list, the most important first; the settings are one row.</summary>
     [Fact]
-    public void ACountShowsOnlyItsResults() => SingleThread.Run(async () =>
+    public void EverythingToDoIsOneList() => SingleThread.Run(async () =>
     {
-        Scan.Findings = _ => [LowSpace, Memory, Startup, TrimOn];
+        Scan.Findings = _ => [LowSpace with { Impact = 1 }, Memory, TrimOff];
+        Vm.ShowFullViewForSession(false);
         await Vm.ScanAsync();
-        Assert.Equal(["Problems: 2", "Worth a look: 1", "Passed: 1"], Vm.Chips.Where(c => c.HasAny).Select(c => c.Text));
-        Assert.Equal("Problems: 2, Worth a look: 1, Passed: 1", Vm.ChecksText);
-        _window.Said.Clear();
-        var (problems, passed) = (Vm.Chips.Single(c => c.Result == CheckResult.Problem), Vm.Chips.Single(c => c.Result == CheckResult.Passed));
-        problems.IsOn = true;
-        Assert.Equal((CheckResult.Problem, false), (Vm.ShownResult, Vm.ShowsLists));
-        Assert.Equal([Memory.Id, LowSpace.Id], Vm.Filtered.Select(r => r.Finding.Id));
-        Assert.Equal(["Only shown: Problems: 2"], _window.Said);
-        // One count at a time, and the same one again shows everything.
-        passed.IsOn = true;
-        Assert.Equal((false, CheckResult.Passed), (problems.IsOn, Vm.ShownResult));
-        Assert.Equal([TrimOn.Id], Vm.Filtered.Select(r => r.Finding.Id));
-        passed.IsOn = false;
-        Assert.Null(Vm.ShownResult);
-        Assert.True(Vm.ShowsLists);
+        Assert.Equal(["A.xmp", "settings", "F17.lowDiskSpace"], Vm.Todos.Select(r => r.Result?.Finding.Id ?? "settings"));
+        Assert.Equal(["Show me how", "Look at them", "Show me how"], Vm.Todos.Select(r => r.ButtonText));
+        // In plain words, what it is and what is behind it: how long it takes and what it costs stands with the steps.
+        var plain = PlainTexts.Of("A.xmp", "en")!;
+        Assert.Equal((plain.Title, plain.Notice), (Vm.Todos[0].Title, Vm.Todos[0].Text));
+        Assert.Equal("3 settings Tunero can improve", Vm.Todos[1].Title);
+        // It names the first ones and counts the rest: together they are the lines of the list it opens.
+        Assert.Equal(MainViewModel.Named([.. Vm.Recommendations.Select(l => l.Title)]), Vm.Todos[1].Text);
+        Assert.All(Vm.Todos, r => Assert.Equal($"{r.ButtonText}: {r.Title}", r.ButtonLabel));
+    });
 
-        // The last problem is solved while only problems show: the whole page is back.
-        problems.IsOn = true;
-        Scan.Findings = _ => [TrimOn];
+    /// <summary>The full view names the check beside the plain words: the same problem has one more name there, not another one.</summary>
+    [Fact]
+    public void TheFullViewAddsTheNameOfTheCheck() => SingleThread.Run(async () =>
+    {
+        OnlyOpen();
+        Scan.Findings = _ => [Memory];
+        Vm.ShowFullViewForSession(false);
         await Vm.ScanAsync();
-        Assert.Null(Vm.ShownResult);
-        Assert.False(problems.IsOn);
+        var plain = Vm.Todos.Single();
+        Vm.ShowFullViewForSession(true);
+        await _window.Settled();
+        var full = Vm.Todos.Single();
+        Assert.Equal(plain.Title, full.Title);
+        Assert.DoesNotContain(Title(Memory), plain.Text, StringComparison.Ordinal);
+        Assert.Equal($"{Title(Memory)}. {full.Result!.EffortText}", full.Text);
     });
 
     [Fact]
-    public void OnlyTheFirstNotesShowAtFirst() => SingleThread.Run(async () =>
+    public void ALongListStartsWithFiveRows() => SingleThread.Run(async () =>
     {
-        Scan.Findings = _ => [.. Enumerable.Range(0, 5).Select(i => Startup with { InstanceKey = $"{i}", Impact = i })];
+        OnlyOpen();
+        Scan.Findings = _ => [.. Enumerable.Range(0, 7).Select(i => LowSpace with { InstanceKey = $"{i}", Impact = 5 - i / 2 })];
         await Vm.ScanAsync();
-        Assert.Equal(["4", "3", "2"], Vm.Notes.Select(r => r.Finding.InstanceKey));
-        Assert.Equal("Show all (5)", Vm.NotesMoreText);
-        Vm.ToggleNotesCommand.Execute(null);
-        Assert.Equal((5, "Show fewer"), (Vm.Notes.Count, Vm.NotesMoreText));
+        Assert.Equal((5, "Show all 7", "7"), (Vm.Todos.Count, Vm.TodosMoreText, Vm.OverviewBadge));
+        Assert.Equal(["0", "1", "2", "3", "4"], Vm.Todos.Select(r => r.Result!.Finding.InstanceKey));
+        Vm.ToggleTodosCommand.Execute(null);
+        Assert.Equal((7, "Show fewer"), (Vm.Todos.Count, Vm.TodosMoreText));
+        // It stays open over a scan, and closes when there is no more to show.
+        await Vm.ScanAsync();
+        Assert.Equal(7, Vm.Todos.Count);
+        Scan.Findings = _ => [.. Enumerable.Range(0, 5).Select(i => LowSpace with { InstanceKey = $"{i}" })];
+        await Vm.ScanAsync();
+        Assert.Equal((5, null), (Vm.Todos.Count, Vm.TodosMoreText));
+    });
+
+    /// <summary>The names stay on one line of the row: long ones of the simple view are fewer.</summary>
+    [Fact]
+    public void TheRowNamesWhatFitsOnItsLine() => SingleThread.Run(() =>
+    {
+        var wide = new string('x', 60);
+        Assert.Equal("a", MainViewModel.Named(["a"]));
+        Assert.Equal("a; b; c", MainViewModel.Named(["a", "b", "c"]));
+        Assert.Equal("a; b; c and 2 more", MainViewModel.Named(["a", "b", "c", "d", "e"]));
+        Assert.Equal($"{wide} and 2 more", MainViewModel.Named([wide, wide, "c"]));
+        return Task.CompletedTask;
+    });
+
+    /// <summary>However much there is to do, the row that the big button is about shows without "Show all".</summary>
+    [Fact]
+    public void TheRowOfTheSettingsIsAlwaysAmongTheFirst() => SingleThread.Run(async () =>
+    {
+        Scan.Findings = _ => [.. Enumerable.Range(0, 7).Select(i => LowSpace with { InstanceKey = $"{i}", Impact = 4 })];
+        await Vm.ScanAsync();
+        Assert.Equal(["0", "1", "2", "3", "settings"], Vm.Todos.Select(r => r.Result?.Finding.InstanceKey ?? "settings"));
+        Assert.Equal("Show all 8", Vm.TodosMoreText);
+        Vm.ToggleTodosCommand.Execute(null);
+        Assert.Equal(TodoKind.Settings, Vm.Todos[7].Kind);
+    });
+
+    /// <summary>The row opens in its place to the check boxes, which the button at the top applies; the details mark the row they are about.</summary>
+    [Fact]
+    public void TheRowOfTheSettingsOpens() => SingleThread.Run(async () =>
+    {
+        Scan.Findings = _ => [Memory];
+        await Vm.ScanAsync();
+        var (step, settings) = (Vm.Todos.Single(r => !r.IsSettings), Vm.SettingsRow()!);
+        Vm.OpenTodoCommand.Execute(settings);
+        Assert.Equal((true, true, "Close the list"), (settings.IsOpen, settings.IsExpanded, settings.ButtonText));
+        Assert.Null(Vm.SelectedItem);
+        Vm.OpenTodoCommand.Execute(step);
+        Assert.Equal((true, false, true), (step.IsOpen, step.IsExpanded, settings.IsOpen));
+        Assert.Same(step.Result, Vm.SelectedItem);
+        Vm.SelectedItem = null;
+        Assert.False(step.IsOpen);
+
+        // Open over a scan, with the tick that was taken away.
+        Vm.Recommendations[0].IsSelected = false;
+        await Vm.ScanAsync();
+        Assert.Equal((true, false), (Vm.SettingsRow()!.IsOpen, Vm.Recommendations[0].IsSelected));
+        Assert.Equal("Improve one setting", Vm.PrimaryText);
+        await Vm.TakeTodoCommand.ExecuteAsync(Vm.SettingsRow());
+        Assert.False(Vm.SettingsRow()!.IsOpen);
+    });
+
+    /// <summary>A fix that needs a decision of its own is something for the user, and says why; what solves no problem stands with the settings.</summary>
+    [Fact]
+    public void ARiskyFixIsAskedAboutOnItsOwn()
+    {
+        var tweak = TweakCatalog.Current.Visible.First(t => t is { EffectiveRisk: Risk.Expert, Fixes.Count: 0 });
+        Assert.Equal(Loc.Instance["Todo_WhyRisky"], MainViewModel.WhyAlone(new RecommendedItem(tweak, null, null, 2)));
+        // Every change left out of the ones applied together has a reason of its own.
+        Assert.All(TweakCatalog.Current.Visible.Where(t => !t.IsBatchSafe && !t.Preview), t => Assert.NotEqual(Loc.Instance["Todo_WhyOther"], MainViewModel.WhyAlone(new RecommendedItem(t, null, null, 2))));
+    }
+
+    // The checks
+
+    [Fact]
+    public void AFilterShowsOnlyItsResults() => SingleThread.Run(async () =>
+    {
+        Scan.Findings = _ => [LowSpace, Memory, Startup, TrimOn];
+        await Vm.ScanAsync();
+        Assert.Equal(["All, 4", "Problems, 2", "Worth a look, 1", "Fine, 1"], Vm.CheckFilter.All.Where(c => c.IsShown).Select(c => c.ToString()));
+        Assert.Equal("1 of 4 checks are fine, 1 worth a look.", Vm.ChecksText);
+        // "To do" has the problems already: what is worth a look comes first here.
+        Assert.Equal((nameof(CheckResult.Note), Startup.Id), (Vm.CheckFilter.Key, Vm.Checks.Single().Finding.Id));
+        Vm.CheckFilter.Key = nameof(CheckResult.Problem);
+        Assert.Equal([Memory.Id, LowSpace.Id], Vm.Checks.Select(r => r.Finding.Id));
+        Vm.CheckFilter.Key = nameof(CheckResult.Passed);
+        Assert.Equal([TrimOn.Id], Vm.Checks.Select(r => r.Finding.Id));
+
+        // The last problem is solved while only problems show: all of them again instead of an empty list.
+        Vm.CheckFilter.Key = nameof(CheckResult.Problem);
+        Scan.Findings = _ => [TrimOn];
+        await Vm.ScanAsync();
+        Assert.Equal(("all", TrimOn.Id), (Vm.CheckFilter.Key, Vm.Checks.Single().Finding.Id));
+    });
+
+    [Fact]
+    public void OnlyTheFirstChecksShowAtFirst() => SingleThread.Run(async () =>
+    {
+        Scan.Findings = _ => [.. Enumerable.Range(0, 7).Select(i => Startup with { InstanceKey = $"{i}", Impact = i })];
+        await Vm.ScanAsync();
+        Assert.Equal(["6", "5", "4", "3", "2"], Vm.Checks.Select(r => r.Finding.InstanceKey));
+        Assert.Equal("Show all 7", Vm.ChecksMoreText);
+        Vm.ToggleAllChecksCommand.Execute(null);
+        Assert.Equal((7, "Show fewer"), (Vm.Checks.Count, Vm.ChecksMoreText));
+        // Another filter starts short again.
+        Vm.CheckFilter.Key = "all";
+        Assert.Equal(5, Vm.Checks.Count);
+    });
+
+    /// <summary>The simple view has one line for them; its link opens the same list as in the full view and leads there.</summary>
+    [Fact]
+    public void TheSimpleViewOpensTheChecks() => SingleThread.Run(async () =>
+    {
+        Scan.Findings = _ => [Startup, TrimOn];
+        Vm.ShowFullViewForSession(false);
+        await Vm.ScanAsync();
+        Assert.Equal((false, "See all checks"), (Vm.ShowsChecks, Vm.ChecksLinkText));
+        Vm.ToggleChecksCommand.Execute(null);
+        Assert.Equal((true, "Hide the checks"), (Vm.ShowsChecks, Vm.ChecksLinkText));
+        Assert.Equal([OverviewPlace.Checks], _wanted);
+        Vm.ToggleChecksCommand.Execute(null);
+        Assert.False(Vm.ShowsChecks);
+        Assert.Single(_wanted);
+        Vm.ShowFullViewForSession(true);
+        Assert.True(Vm.ShowsChecks);
+    });
+
+    // "Does something bother you?"
+
+    /// <summary>Six complaints; the one about games is the first where the PC is for games, and is left out where it is not.</summary>
+    [Theory]
+    [InlineData("gaming", false, "gamesStutter", "slowPc", "slowStart", "driveFull", "loudOrHot", "crashes")]
+    [InlineData("office", false, "slowPc", "slowStart", "driveFull", "loudOrHot", "crashes", "tooManyPrompts")]
+    [InlineData("office", true, "slowPc", "slowStart", "driveFull", "loudOrHot", "crashes", "batteryEmptiesFast")]
+    public void SixTilesForWhatBothers(string goal, bool laptop, params string[] expected)
+    {
+        Assert.Equal(expected, MainViewModel.SymptomsFor(goal, laptop));
+        // Each is a symptom of the catalog and has words in both languages.
+        Assert.All(expected, id => Assert.Contains(CatalogData.Current.Symptoms.Symptoms, s => s.Id == id));
+        foreach (var lang in new[] { "en", "de" })
+        {
+            Loc.Instance.SetLanguage(lang);
+            Assert.All(expected, id => Assert.NotEqual($"SymptomTile_{id}", Loc.Instance[$"SymptomTile_{id}"]));
+        }
+    }
+
+    [Fact]
+    public void TheTilesFollowTheGoalAndLeadToTheirPlace() => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        foreach (var (profile, first) in new[] { ("gaming", "gamesStutter"), ("office", "slowPc") })
+        {
+            Vm.SelectedProfile = Vm.ProfileOptions.Single(p => p.Id == profile);
+            await _window.Settled();
+            Assert.Equal((6, first), (Vm.SymptomTiles.Count, Vm.SymptomTiles[0].Id));
+        }
+        Assert.All(Vm.SymptomTiles, t => Assert.NotEqual(default, t.Symbol));
+        Vm.CurrentPage = Page.Overview;
+        Vm.OpenSymptomsCommand.Execute(Vm.SymptomTiles[0].Id);
+        Assert.Equal(Place.Fix, PlaceRegistry.At(Vm.CurrentPage).Place.Id);
     });
 
     // What the last changes came to
@@ -293,7 +474,6 @@ public sealed class OverviewPageTests : IDisposable
         Scan.Findings = run => run == 1 ? [TrimOff, LowSpace] : [TrimOn, LowSpace];
         await Vm.ScanAsync();
         Vm.CurrentPage = Page.Overview;
-        var before = Vm.Score;
         _window.Said.Clear();
         await Vm.TakePrimaryCommand.ExecuteAsync(null);
         await _window.Settled();
@@ -301,8 +481,8 @@ public sealed class OverviewPageTests : IDisposable
         var card = Vm.ResultCard!;
         Assert.Equal("Done: 3 changes applied", card.Title);
         Assert.Equal($"Solved: {Title(TrimOff)}", card.Lines[0].Text);
-        Assert.Equal($"Readiness: {Vm.Score}, before {before}", card.Lines[1].Text);
-        Assert.Equal("Still to improve: 1", card.Lines[^1].Text);
+        // What is left stands in the sentence above, and nowhere twice.
+        Assert.Equal("One thing needs you. The rest is fine.", Vm.Verdict);
         Assert.True(card is { HasChanges: true, OffersMeasure: true });
         // The card takes the place of the bar at the bottom, and the keyboard goes to it.
         Assert.False(Vm.ResultOpen);
@@ -320,7 +500,7 @@ public sealed class OverviewPageTests : IDisposable
 
     /// <summary>
     /// Three applied, one of them for the next restart, and one that failed (the made-up batch of --overview-demo): each has
-    /// its line, what is left stands last, and the restart is offered here instead of in a notice above.
+    /// its line, what failed stands last, and the restart is offered here instead of in a notice above.
     /// </summary>
     [Fact]
     public void TheCardNamesTheRestartAndWhatFailed() => SingleThread.Run(async () =>
@@ -331,9 +511,8 @@ public sealed class OverviewPageTests : IDisposable
         var card = Vm.ResultCard!;
         Assert.Equal(("Done: 3 changes applied", 1, true), (card.Title, card.Restart.Count, card.OffersRestart));
         var restart = Assert.Single(card.Lines, l => l.Text.StartsWith("Take effect after a restart: ", StringComparison.Ordinal));
-        Assert.True(card.Lines.ToList().IndexOf(restart) < card.Lines.Count - 1);
         Assert.Contains("0x80070005", Assert.Single(card.Lines, l => l.BrushKey == StatusIcons.BrushKey("Problem")).Text, StringComparison.Ordinal);
-        Assert.Equal($"Still to improve: {Vm.OverviewBadge}", card.Lines[^1].Text);
+        Assert.NotEqual(restart, card.Lines[^1]);
         // Read out as one text when the focus comes to it.
         Assert.StartsWith("Done: 3 changes applied. ", card.Spoken, StringComparison.Ordinal);
         Assert.All(card.Lines, l => Assert.Contains(l.Text.TrimEnd('.'), card.Spoken, StringComparison.Ordinal));
@@ -374,6 +553,11 @@ public sealed class OverviewPageTests : IDisposable
         await Vm.ScanAsync();
         Assert.Equal("Your 2 changes are now in effect.", Vm.ResultCard!.Title);
         Assert.Equal(2, Vm.ResultCard.Lines.Count);
+        // Called what the rows of the view call them.
+        Assert.Equal([.. Vm.ResultCard.Lines.Select(l => l.Text).Order()], new[] { GameMode, Mouse }.Select(id => ChangeRunner.TitleOf(TweakCatalog.Current.Get(id)!, "en")).Order());
+        Vm.ShowFullViewForSession(false);
+        Assert.Equal([.. Vm.ResultCard.Lines.Select(l => l.Text).Order()], new[] { GameMode, Mouse }.Select(id => PlainTexts.Of(id, "en")!.Title).Order());
+        Vm.ShowFullViewForSession(true);
         Assert.Empty(_window.Settings.AwaitingRestart);
         Vm.DismissResultCommand.Execute(null);
         await Vm.ScanAsync();
@@ -508,12 +692,9 @@ public sealed class OverviewPageTests : IDisposable
         await _window.Settled();
         Assert.Equal(2, Scan.Runs);
         Assert.Equal($"Solved: {Title(TrimOff)}", Vm.ResultCard!.Lines[0].Text);
-        Assert.StartsWith($"Readiness: {Vm.Score}, before ", Vm.ResultCard.Lines[1].Text, StringComparison.Ordinal);
 
         await Vm.ScanAsync();
         Assert.Equal($"Solved: {Title(TrimOff)}", Vm.ResultCard!.Lines[0].Text);
-        // The number above has moved on for another reason: the card does not name an older one beside it.
-        Assert.DoesNotContain(Vm.ResultCard.Lines, l => l.Text.StartsWith("Readiness: ", StringComparison.Ordinal));
 
         // The problem is back: it is not solved.
         await Vm.ScanAsync();
@@ -540,8 +721,6 @@ public sealed class OverviewPageTests : IDisposable
         await ApplyAsync(_window, Known(Trim), Known(Mouse));
         Assert.Equal(2, Scan.Runs);
         Assert.Equal($"Solved: {Title(TrimOff)}", Vm.ResultCard!.Lines[0].Text);
-        // Without the check its points are missing too: the number says nothing about the change yet.
-        Assert.DoesNotContain(Vm.ResultCard.Lines, l => l.Text.StartsWith("Readiness: ", StringComparison.Ordinal));
 
         if (answers) answer.SetResult(new LateHardware(Vm.Profile! with { StillReading = new HashSet<string>(), ProbeErrors = new Dictionary<string, string>() }, part, null));
         else
@@ -553,7 +732,6 @@ public sealed class OverviewPageTests : IDisposable
         await SingleThread.Until(() => Vm.ResultCard!.Lines[0].Text.Contains(Title(limits), StringComparison.Ordinal), "the processor's result");
         Assert.StartsWith("Solved: ", Vm.ResultCard!.Lines[0].Text, StringComparison.Ordinal);
         Assert.Contains(Title(TrimOff), Vm.ResultCard.Lines[0].Text, StringComparison.Ordinal);
-        Assert.StartsWith($"Readiness: {Vm.Score}, before ", Vm.ResultCard.Lines[1].Text, StringComparison.Ordinal);
 
         // A later scan without the part takes the line back instead of claiming it, and brings nothing new.
         Scan.Hardware = p => p with { ProbeErrors = new Dictionary<string, string> { [ScanPart.Cpu] = "no answer" } };
@@ -570,7 +748,7 @@ public sealed class OverviewPageTests : IDisposable
         var hidden = Result("F10.x3d");
         Scan.Findings = run => run == 1 ? [hidden, TrimOff] : [TrimOn];
         await Vm.ScanAsync();
-        Assert.DoesNotContain(Vm.OwnSteps, r => r.Finding.Id == hidden.Id);
+        Assert.DoesNotContain(Vm.Todos, r => r.Result?.Finding.Id == hidden.Id);
         Vm.CurrentPage = Page.Overview;
         await ApplyAsync(_window, Known(Trim), Known(Mouse));
         Assert.Equal($"Solved: {Title(TrimOff)}", Vm.ResultCard!.Lines[0].Text);
@@ -671,11 +849,10 @@ public sealed class OverviewPageTests : IDisposable
         foreach (var from in new[] { Page.Settings, Page.Overview })
         {
             Vm.CurrentPage = from;
-            Vm.ShownResult = CheckResult.Problem;
             _wanted.Clear();
             Vm.OpenSearchResultCommand.Execute(new SearchResultItem(new SearchResult(SearchKind.Tool, "Overview", "Advisor_Title", "", "", 1, null), ""));
-            Assert.Equal((Page.Overview, null), (Vm.CurrentPage, Vm.ShownResult));
-            Assert.Equal([OverviewPlace.OwnSteps], _wanted);
+            Assert.Equal(Page.Overview, Vm.CurrentPage);
+            Assert.Equal([OverviewPlace.Todo], _wanted);
         }
     });
 
@@ -686,7 +863,7 @@ public sealed class OverviewPageTests : IDisposable
         await Vm.ScanAsync();
         Vm.OpenCheckCommand.Execute(Vm.CheckBars[0]);
         // The row of the list, so the open details mark it.
-        Assert.Same(Vm.OwnSteps.Single(), Vm.SelectedItem);
+        Assert.Same(Vm.Steps().Single(), Vm.SelectedItem);
         // A passed check has no row and opens in the pane alone; it stays open over a scan.
         Vm.OpenCheckCommand.Execute(Vm.CheckBars[^1]);
         Assert.Equal(TrimOn.Id, Assert.IsType<FindingItemViewModel>(Vm.SelectedItem).Finding.Id);
@@ -700,18 +877,19 @@ public sealed class OverviewPageTests : IDisposable
     {
         Scan.Findings = _ => [Memory, TrimOff];
         await Vm.ScanAsync();
-        var row = Vm.OwnSteps.Single();
+        var row = Vm.Steps().Single();
         Assert.Contains(row.Summary.TrimEnd('.'), row.SpokenText, StringComparison.Ordinal);
         Assert.Contains(row.EffortText!.TrimEnd('.'), row.SpokenText, StringComparison.Ordinal);
         // The button on a BIOS setting shows its steps; it was read out as the restart, which only the details have.
         Assert.Equal((Loc.Instance["Step_ShowSteps"], $"{Loc.Instance["Step_ShowSteps"]}: {row.Title}"), (row.RowActionText, row.RowActionLabel));
         Assert.All(Vm.Recommendations, l => Assert.Contains(l.Reason.TrimEnd('.'), l.SpokenText, StringComparison.Ordinal));
+        // The full view names the problem the change fixes; the simple one says it in plain words.
         Assert.Contains($"Fixes: {Title(TrimOff)}.", Vm.Recommendations.Single(l => l.Tweak!.Id == Trim).SpokenText, StringComparison.Ordinal);
         var tweak = Vm.Tweaks.First(t => t.Tweak.Id == GameMode);
         Assert.Contains(tweak.Summary.TrimEnd('.'), tweak.SpokenText, StringComparison.Ordinal);
         // A rebuilt line is found again by its key, so the focus stays on it.
         Assert.Equal($"plan:{Trim}", RowFocus.KeyOf(Vm.Recommendations.Single(l => l.Tweak!.Id == Trim)));
-        Assert.Equal("against:x", RowFocus.KeyOf(new AgainstLine("x", "", "", true)));
+        Assert.Equal("todo:settings", RowFocus.KeyOf(Vm.SettingsRow()!));
     });
 
     // The keyboard focus
@@ -731,13 +909,13 @@ public sealed class OverviewPageTests : IDisposable
     /// top of the window.
     /// </summary>
     [Theory]
-    [InlineData("OverviewPage", 8)]
+    [InlineData("OverviewPage", 3)]
     [InlineData("SymptomsView", 2)]
     public void EveryListOfRowsKeepsTheFocus(string view, int count)
     {
         XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
         var lists = View(view).Descendants().Where(e => e.Name.LocalName == nameof(ItemList) && RowOf((string?)e.Attribute("ItemsSource")) is { } row
-            && (row.IsSubclassOf(typeof(InspectorItem)) || row == typeof(RecommendationLine) || row == typeof(AgainstLine) || row == typeof(SymptomStepRow))).ToList();
+            && (row.IsSubclassOf(typeof(InspectorItem)) || row == typeof(RecommendationLine) || row == typeof(TodoRow) || row == typeof(SymptomStepRow))).ToList();
         Assert.Equal(count, lists.Count);
         var kept = string.Concat(File.ReadLines(Path.Combine(RepoPaths.App, "Views", view + ".xaml.cs")).Where(l => l.Contains("RowFocus.Keep(", StringComparison.Ordinal)));
         Assert.All(lists, l => Assert.Matches($@"\b{(string?)l.Attribute(x + "Name") ?? "a name"}\b", kept));
@@ -787,12 +965,12 @@ public sealed class OverviewPageTests : IDisposable
         Scan.Sample = run => run == 1 ? sample.Task : null;
         Scan.Findings = _ => [Memory];
         await Vm.ScanAsync();
-        var row = Vm.OwnSteps.Single();
+        var row = Vm.Steps().Single();
         var steps = new List<string>();
-        Vm.Rebuilding += (_, _) => steps.Add(ReferenceEquals(row, Vm.OwnSteps.Single()) ? "before" : "too late");
-        Vm.Rebuilt += (_, _) => steps.Add(ReferenceEquals(row, Vm.OwnSteps.Single()) ? "too early" : "after");
+        Vm.Rebuilding += (_, _) => steps.Add(ReferenceEquals(row, Vm.Steps().Single()) ? "before" : "too late");
+        Vm.Rebuilt += (_, _) => steps.Add(ReferenceEquals(row, Vm.Steps().Single()) ? "too early" : "after");
         sample.SetResult([]);
-        await SingleThread.Until(() => !ReferenceEquals(row, Vm.OwnSteps.SingleOrDefault()), "the sample");
+        await SingleThread.Until(() => !ReferenceEquals(row, Vm.Steps().SingleOrDefault()), "the sample");
         await Task.Delay(1);
         Assert.Equal(["before", "after"], steps);
     });
@@ -806,7 +984,8 @@ public sealed class OverviewPageTests : IDisposable
         var unread = MainViewModel.FactTiles(new HardwareProfile { Os = os }, 0);
         Assert.Equal([Page.Cleanup, Page.Startup, Page.Health, Page.Changes], unread.Select(t => t.Page));
         Assert.Equal(["not readable", "not readable", "not readable", "0"], unread.Select(t => t.Value));
-        Assert.Null(unread[0].Share);
+        // No "in the last 30 days" under a number that nobody knows.
+        Assert.All(unread.Take(3), t => Assert.Equal((null, null), (t.Share, t.Note)));
 
         var read = MainViewModel.FactTiles(new HardwareProfile
         {
@@ -821,8 +1000,8 @@ public sealed class OverviewPageTests : IDisposable
         Assert.Equal([ByteSize.Format(100L << 30), "2", "2", "7"], read.Select(t => t.Value));
         Assert.Equal("Free on C:", read[0].Caption);
         Assert.Equal(0.75, read[0].Share);
-        Assert.StartsWith("Free on C: ", read[0].Spoken, StringComparison.Ordinal);
-        Assert.Equal("Free on C: not readable", unread[0].Spoken);
+        Assert.StartsWith("Free on C: ", read[0].ToString(), StringComparison.Ordinal);
+        Assert.Equal("Free on C: not readable", unread[0].ToString());
     }
 
     /// <summary>Shown while the startup programs follow the first result, and while a part hangs: nobody knows yet that it cannot be read.</summary>

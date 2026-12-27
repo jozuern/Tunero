@@ -88,6 +88,24 @@ public sealed class AppSettings
     /// <summary>Tweak ids whose recommendation the user ignores (<see cref="Optimizer.Core.Profiles.ProfiledTweak.Ignored"/>): never recommended or flagged.</summary>
     public List<string> IgnoredTweaks { get; set; } = [];
 
+    /// <summary>
+    /// "What is this PC for?" was answered. False only for a new settings file (<see cref="ForNewFile"/>): an update keeps the
+    /// profile it finds and asks nothing.
+    /// </summary>
+    public bool GoalAsked { get; set; } = true;
+
+    /// <summary>
+    /// Problems the user says they have solved, by <see cref="ViewModels.ScanState.ProblemKey"/>: a check that looks back over
+    /// the last weeks cannot see it yet, and its result leaves the list until a newer sign says that it is back.
+    /// </summary>
+    public Dictionary<string, ViewModels.DoneStep> DoneSteps { get; set; } = [];
+
+    /// <summary>
+    /// Changes the user undid and wants recommended again, with the time they said so. Without an entry an undone change is not
+    /// recommended any more (<see cref="Optimizer.Core.History.TakenBack"/>).
+    /// </summary>
+    public Dictionary<string, DateTimeOffset> RecommendedAgain { get; set; } = [];
+
     /// <summary>The opt-in sections of an export on the Changes page (removed apps, service start types, startup entries turned off).</summary>
     public bool ExportApps { get; set; }
     public bool ExportServices { get; set; }
@@ -150,9 +168,9 @@ public sealed class AppSettings
 
     /// <summary>
     /// The settings of a first start: as the initializers say, but with the check for a new version at start, with the simple
-    /// view and without the notes on moved pages and on what is new.
+    /// view, with the question what this PC is for and without the notes on moved pages and on what is new.
     /// </summary>
-    internal static AppSettings ForNewFile() => new() { CheckForUpdates = true, FullView = false, MovedPagesSeen = true, NewsSeenFor = Optimizer.Core.Platform.AppInfo.Minor };
+    internal static AppSettings ForNewFile() => new() { CheckForUpdates = true, FullView = false, GoalAsked = false, MovedPagesSeen = true, NewsSeenFor = Optimizer.Core.Platform.AppInfo.Minor };
 
     /// <summary>The file the last save could not write, or null: the window saves once more before the choice is lost (<see cref="SaveUnsaved"/>).</summary>
     private string? _unsaved;

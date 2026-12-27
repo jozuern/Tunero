@@ -8,7 +8,7 @@ using Optimizer.Core.Profiles;
 namespace Optimizer.App.ViewModels;
 
 /// <summary>
-/// Results the user ignores (<see cref="IgnoredResults"/>): an ignored result leaves the lists, the score, the problem
+/// Results the user ignores (<see cref="IgnoredResults"/>): an ignored result leaves the lists, the problem
 /// counts and the facts the recommendations read; it stays one click away under "Ignored" and comes back with Stop
 /// ignoring. Recommendations the user ignores (<see cref="ProfiledTweak.Ignored"/>, kept by tweak id in every profile):
 /// the tweak is no longer recommended, offered in the plan or flagged as working against the profile, and waits in the
@@ -54,6 +54,11 @@ public sealed partial class MainViewModel
     [RelayCommand]
     private async Task StopIgnoringAsync(InspectorItem? row)
     {
+        if (row is TweakItemViewModel { TakenBack: not null } undone)
+        {
+            RecommendAgain(undone.Tweak.Id, undone.Title);
+            return;
+        }
         if (row is TweakItemViewModel { IsIgnored: true } tweak)
         {
             // A change the user left turned back is ignored for that reason too: it is open again, on the Overview as well.
