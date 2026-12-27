@@ -237,6 +237,12 @@ public static class PageRegistry
             ViewModels = vm => [vm.Delays], Load = vm => vm.Delays.EnsureLoadedAsync(), Reload = null, Preload = null, BuildAhead = 16,
             FollowsScan = false, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
         },
+        new(Page.PowerPlan, typeof(PowerPlanPage))
+        {
+            // Reading the plan takes half a second and nobody needs it before the page is open.
+            ViewModels = vm => [vm.PowerPlan], Load = vm => vm.PowerPlan.EnsureLoadedAsync(), Reload = vm => vm.PowerPlan.RefreshCommand, Preload = null, BuildAhead = 17,
+            FollowsScan = true, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
+        },
     ];
 
     /// <summary>The pages with a place in the order of building ahead, in that order.</summary>

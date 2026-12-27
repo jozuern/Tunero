@@ -106,7 +106,7 @@ internal static class CommandLineVerbs
         "--driver-delays", "--driver-delays-out",
         "--expert", "--height", "--impact", "--import-shot", "--lang", "--laptop-demo", "--licenses-shot", "--list-search", "--measure-demo", "--media-demo",
         "--media-iso", "--message-shot", "--more-options", "--open-game", "--overview-demo", "--page", "--page-tab", "--pane", "--perf", "--pick",
-        "--play-demo", "--pm-demo", "--preview-drift", "--preview-uninstall", "--region", "--report", "--report-shot", "--results", "--results-demo",
+        "--play-demo", "--pm-demo", "--power-setting", "--preview-drift", "--preview-uninstall", "--region", "--report", "--report-shot", "--results", "--results-demo",
         "--scan-hangs", "--screenshot", "--script-shot", "--scroll", "--search", "--select", "--select-program", "--sensors", "--setup-shot", "--shot-scale",
         "--shot-scanning", "--smoke", "--splash-shot", "--steps", "--storage-compare", "--storage-out", "--storage-reader", "--storage-scan",
         "--storage-select", "--storage-since", "--storage-tab", "--storage-type", "--switch-theme", "--symptom", "--tab-order",

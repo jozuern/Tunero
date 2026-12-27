@@ -37,7 +37,7 @@ public sealed class SearchQueryTests : IDisposable
         de | einfache ansicht | Settings_View
         de | alles anzeigen | Settings_View
         de | expertenmodus | Settings_Expert
-        de | leistung | Place_Measure
+        de | leistung | Section_Speed
         de | platz schaffen | Place_Space
         de | problem lösen | Place_Fix
         de | dieser pc | Place_ThisPc
@@ -285,7 +285,7 @@ public sealed class SearchQueryTests : IDisposable
         de | pc verkaufen | PassOn_Title
         de | werkseinstellungen | PassOn_Title
         de | übersicht | Nav_Dashboard
-        de | leistung | Place_Measure
+        de | leistung | Section_Speed
         de | dienste | Section_Services
         de | einstellungen | Nav_Settings
         de | zustand | Place_ThisPc
@@ -345,6 +345,24 @@ public sealed class SearchQueryTests : IDisposable
         de | ein scharfes bild bei der anmeldung | personalize.logonBlurOff
         de | grafikkarte langsamer angebunden | A.pcieLink
         de | wenig arbeitsspeicher | F13.lowRam
+        en | driver delays | Delays_Title
+        en | dpc | Delays_Title
+        en | dpc latency | Delays_Title
+        en | latencymon | Delays_Title
+        en | audio dropouts | Delays_Title
+        de | treiberverzögerungen | Delays_Title
+        de | dpc latenz | Delays_Title
+        de | latencymon | Delays_Title
+        de | tonaussetzer | Delays_Title
+        en | power plan | Section_PowerPlan
+        en | power plan settings | Section_PowerPlan
+        en | processor minimum state | Section_PowerPlan
+        en | hidden power settings | Section_PowerPlan
+        en | powercfg | Section_PowerPlan
+        de | energieplan | Section_PowerPlan
+        de | minimaler leistungszustand | Section_PowerPlan
+        de | erweiterte energieeinstellungen | Section_PowerPlan
+        de | bester energiesparplan | power.gamingPlan
         """;
 
     public static TheoryData<string, string, string> Lines()
@@ -385,6 +403,25 @@ public sealed class SearchQueryTests : IDisposable
         var ids = TweakCatalog.Current.Visible.Select(t => t.Id).Concat(DocLint.RequiredDocIds());
         var missed = ids.Where(id => index.Find(PlainTexts.Of(id, language)!.Title, 3) is not { Match: SearchMatch.Found, Results: var found } || found.All(r => r.ItemId != id)).ToList();
         Assert.Empty(missed);
+    }
+
+    /// <summary>Words that have a tweak or a check of their own, which may come first: the page with the whole matter is right behind it.</summary>
+    [Theory]
+    [InlineData("en", "sound crackles", "Delays_Title")]
+    [InlineData("en", "latency", "Delays_Title")]
+    [InlineData("de", "ton knackt", "Delays_Title")]
+    [InlineData("de", "latenz", "Delays_Title")]
+    [InlineData("en", "core parking", "Section_PowerPlan")]
+    [InlineData("en", "usb selective suspend", "Section_PowerPlan")]
+    [InlineData("en", "pci express link state", "Section_PowerPlan")]
+    [InlineData("de", "energiesparplan", "Section_PowerPlan")]
+    [InlineData("de", "kernparken", "Section_PowerPlan")]
+    [InlineData("de", "usb energiesparen", "Section_PowerPlan")]
+    [InlineData("de", "pci express verbindungszustand", "Section_PowerPlan")]
+    public void ThePageIsAmongTheFirstResults(string language, string query, string expected)
+    {
+        var results = Index(language).Find(query, 20).Results;
+        Assert.True(results.Take(5).Any(r => Key(r) == expected), $"\"{query}\" ({language}) gives {string.Join(", ", results.Take(8).Select(r => $"{Key(r)} {r.Score}").DefaultIfEmpty("nothing"))}, without {expected}");
     }
 
     [Theory]

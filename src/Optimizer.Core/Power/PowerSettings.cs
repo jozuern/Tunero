@@ -1,5 +1,6 @@
 using System.Globalization;
 using Optimizer.Core.Actions;
+using Optimizer.Core.Backup;
 using Optimizer.Core.Docs;
 using Optimizer.Core.Hardware.Probes;
 using Optimizer.Core.Tools;
@@ -207,6 +208,24 @@ public static class PowerSettings
     /// <summary>What to say before this change is made: the cautions of the values it writes, on the page and in every other place that confirms it.</summary>
     public static IReadOnlyList<PowerCaution> CautionsOf(TweakDefinition t) =>
         t.Actions.OfType<PowerSettingAction>().SelectMany(a => Cautions.Where(c => c.Setting == a.SettingId && (a.Ac == c.Value || a.Dc == c.Value))).ToList();
+
+    /// <summary>
+    /// The change of this app that wrote a side of a setting and is not undone: the id of a tweak, of a change this page made
+    /// (<see cref="IsOwn"/>) or of a fix. Only what was written to this plan counts, since another plan has values of its own.
+    /// </summary>
+    public static IReadOnlyDictionary<(Guid Group, Guid Setting, bool Battery), string> ChangedBy(PowerPlan plan, IEnumerable<TweakBackup> backups)
+    {
+        var by = new Dictionary<(Guid, Guid, bool), string>();
+        foreach (var backup in backups)
+            foreach (var entry in backup.Entries.Where(e => e.TargetKey.StartsWith("pwr:", StringComparison.Ordinal)))
+            {
+                // A backup from before the plan was recorded stands for every plan, as in the conflict check.
+                if (TweakEngine.StoredAction(entry) is not PowerSettingAction action || (action.Scheme is { } scheme && scheme != plan.Id)) continue;
+                if (action.Ac is not null) by.TryAdd((action.GroupId, action.SettingId, false), backup.TweakId);
+                if (action.Dc is not null) by.TryAdd((action.GroupId, action.SettingId, true), backup.TweakId);
+            }
+        return by;
+    }
 
     private static PowerChoiceKind? ChoiceOf(PowerSettingInfo info)
     {

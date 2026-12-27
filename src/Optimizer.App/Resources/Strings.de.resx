@@ -3947,4 +3947,51 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Delays_DocFile" xml:space="preserve"><value>Datei</value></data>
   <data name="Delays_DocSource" xml:space="preserve"><value>Woher die Grenzwerte stammen</value></data>
   <data name="Delays_DocSourceText" xml:space="preserve"><value>Microsofts Anleitung für Treiberentwickler: {0}</value></data>
+  <data name="Section_PowerPlan" xml:space="preserve"><value>Energieplan</value></data>
+  <data name="PowerPlan_Hint" xml:space="preserve"><value>Jede Einstellung des aktiven Energieplans, auch die, die Windows verbirgt, und welche davon geändert wurden.</value></data>
+  <data name="PowerPlan_HintMore" xml:space="preserve"><value>Ein Energieplan legt zum Beispiel fest, wie der Prozessor auf Last reagiert, wann ein Laufwerk ruht und wann der PC in den Energiesparmodus wechselt. Namen und Beschreibungen kommen von Windows. Wenn dich an deinem PC nichts stört, gibt es hier nichts zu tun. Jede Änderung lässt sich rückgängig machen.</value></data>
+  <data name="PowerPlan_Active" xml:space="preserve"><value>Aktiver Plan: {0}</value></data>
+  <data name="PowerPlan_MadeBy" xml:space="preserve"><value>Tunero hat diesen Plan angelegt.</value></data>
+  <data name="PowerPlan_DefaultsFrom" xml:space="preserve"><value>Er ist aus dem Windows-Plan „{0}“ entstanden, deshalb gelten hier dessen Standardwerte.</value></data>
+  <data name="PowerPlan_NoDefaults" xml:space="preserve"><value>Für diesen Plan nennt Windows keine Standardwerte.</value></data>
+  <data name="PowerPlan_Choose" xml:space="preserve"><value>Anderen Plan wählen</value></data>
+  <data name="PowerPlan_PlansSearch" xml:space="preserve"><value>energiesparplan</value></data>
+  <data name="PowerPlan_Search" xml:space="preserve"><value>Einstellungen suchen</value></data>
+  <data name="PowerPlan_Loading" xml:space="preserve"><value>Tunero liest die Einstellungen des Energieplans.</value></data>
+  <data name="PowerPlan_None" xml:space="preserve"><value>Tunero konnte den aktiven Energieplan auf diesem PC nicht lesen.</value></data>
+  <data name="PowerPlan_Filters" xml:space="preserve"><value>Anzeigen</value></data>
+  <data name="PowerPlan_All" xml:space="preserve"><value>Alle</value></data>
+  <data name="PowerPlan_Mine" xml:space="preserve"><value>Von mir geändert</value></data>
+  <data name="PowerPlan_Differs" xml:space="preserve"><value>Anders als Windows</value></data>
+  <data name="PowerPlan_Hidden" xml:space="preserve"><value>Auch verborgene</value></data>
+  <data name="PowerPlan_HiddenTip" xml:space="preserve"><value>Einstellungen, die Windows in seinen eigenen Energieoptionen weglässt</value></data>
+  <data name="PowerPlan_HiddenMatches" xml:space="preserve"><value>Verborgene Treffer zeigen ({0})</value></data>
+  <data name="PowerPlan_HiddenBadge" xml:space="preserve"><value>Verborgen</value></data>
+  <data name="PowerPlan_HiddenBadgeTip" xml:space="preserve"><value>Windows lässt diese Einstellung in seinen eigenen Energieoptionen weg.</value></data>
+  <data name="PowerPlan_ColName" xml:space="preserve"><value>Einstellung</value></data>
+  <data name="PowerPlan_ColValue" xml:space="preserve"><value>Wert</value></data>
+  <data name="PowerPlan_ColDefault" xml:space="preserve"><value>Windows-Standard</value></data>
+  <data name="PowerPlan_ColBy" xml:space="preserve"><value>Geändert von</value></data>
+  <data name="PowerPlan_GroupOpen" xml:space="preserve"><value>Einstellungen: {0}. Aufgeklappt.</value></data>
+  <data name="PowerPlan_GroupClosed" xml:space="preserve"><value>Einstellungen: {0}. Zugeklappt.</value></data>
+  <data name="PowerPlan_ByPolicy" xml:space="preserve"><value>Eine Richtlinie</value></data>
+  <data name="PowerPlan_Unknown" xml:space="preserve"><value>Unbekannt</value></data>
+  <data name="PowerPlan_Now" xml:space="preserve"><value>Eingestellt: {0}</value></data>
+  <data name="PowerPlan_NowBoth" xml:space="preserve"><value>Netzbetrieb: {0}. Akkubetrieb: {1}</value></data>
+  <data name="PowerPlan_ChangedBy" xml:space="preserve"><value>Geändert von: {0}</value></data>
+  <data name="PowerPlan_ColumnIs" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="PowerPlan_NotRead" xml:space="preserve"><value>Tunero kann diesen Wert nicht lesen und könnte ihn deshalb nicht wiederherstellen. Tunero lässt ihn, wie er ist.</value></data>
+  <data name="PowerPlan_ValuesUnknown" xml:space="preserve"><value>Windows sagt nicht, welche Werte diese Einstellung annimmt. Tunero ändert sie deshalb nicht.</value></data>
+  <data name="PowerPlan_SetByOther" xml:space="preserve"><value>„{0}“ hat diesen Wert gesetzt. Mach diese Änderung zuerst rückgängig, wenn du hier einen anderen willst.</value></data>
+  <data name="PowerPlan_ShowOther" xml:space="preserve"><value>Diese Änderung zeigen</value></data>
+  <data name="PowerPlan_Range" xml:space="preserve"><value>{0} bis {1}</value></data>
+  <data name="PowerPlan_RangeUnit" xml:space="preserve"><value>{0} bis {1} ({2})</value></data>
+  <data name="PowerPlan_RangeSteps" xml:space="preserve"><value>{0} in Schritten von {1}</value></data>
+  <data name="PowerPlan_NotInRange" xml:space="preserve"><value>Gib eine ganze Zahl von {0} bis {1} ein.</value></data>
+  <data name="PowerPlan_NotInSteps" xml:space="preserve"><value>Gib eine ganze Zahl von {0} bis {1} in Schritten von {2} ein.</value></data>
+  <data name="PowerPlan_OtherPlan" xml:space="preserve"><value>Jetzt ist ein anderer Energieplan aktiv. Die Liste zeigt seine Werte; wähle den Wert noch einmal.</value></data>
+  <data name="PowerPlan_DocNoText" xml:space="preserve"><value>Windows hat zu dieser Einstellung keine Beschreibung.</value></data>
+  <data name="PowerPlan_DocValues" xml:space="preserve"><value>Mögliche Werte</value></data>
+  <data name="PowerPlan_DocIds" xml:space="preserve"><value>Kennungen für powercfg</value></data>
+  <data name="PowerPlan_DocGroup" xml:space="preserve"><value>Gruppe</value></data>
 </root>

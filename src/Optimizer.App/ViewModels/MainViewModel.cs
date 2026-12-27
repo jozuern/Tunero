@@ -119,6 +119,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             IsCheckOpen = id => IgnoredResults.Without(_state.Findings, _state.IgnoredKeys()).Any(f => f.Id == id && CheckResults.Of(f, CatalogData.Current.Guide) is CheckResult.Problem or CheckResult.Note),
         };
         Delays = new DriverDelaysViewModel(this) { CopyText = system.CopyText, Say = system.Say, OpenDrivers = () => OpenSection(Views.PlaceRegistry.Section("Drv_Title")!) };
+        PowerPlan = new PowerPlanViewModel(this) { Say = system.Say, OpenPlans = OpenPlanTweaks, OpenChange = ShowChange };
         Pages = Views.PageRegistry.All.SelectMany(p => p.ViewModels(this)).Distinct().ToList();
         WatchTabs();
         _virusTotalConfigured = !string.IsNullOrEmpty(settings.VirusTotalKey);
@@ -246,6 +247,9 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
 
     /// <summary>How long drivers hold up the processors: Measure, Driver delays.</summary>
     public DriverDelaysViewModel Delays { get; }
+
+    /// <summary>Every setting of the active power plan: Windows tweaks, Power plan.</summary>
+    public PowerPlanViewModel PowerPlan { get; }
 
     [ObservableProperty] private Page _currentPage = Page.Overview;
     [ObservableProperty] private bool _isScanning;

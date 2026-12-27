@@ -408,6 +408,8 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         var warnings = new List<string>();
         if (t.Preview) warnings.Add(labels.Get(lang, t.PreviewKey));
         if (t.IsBootCritical) warnings.Add(labels.Get(lang, "undo.bootCritical"));
+        // A power plan setting with a consequence people do not expect: said on its page, and here again for every other way to it.
+        warnings.AddRange(Optimizer.Core.Power.PowerSettings.CautionsOf(t).Select(c => labels.Get(lang, c.TextKey)));
         if (status.IgnoredByEdge) warnings.Add(Loc.Instance["Confirm_EdgeIgnores"]);
         // The footer promises undo for every change: a change that deletes data says here what undo cannot bring back.
         if (t.Reversibility == Reversibility.Permanent) warnings.Add(labels.Get(lang, "undo.permanent"));

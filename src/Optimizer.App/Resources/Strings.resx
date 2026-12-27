@@ -3947,4 +3947,51 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Delays_DocFile" xml:space="preserve"><value>File</value></data>
   <data name="Delays_DocSource" xml:space="preserve"><value>Where the limits come from</value></data>
   <data name="Delays_DocSourceText" xml:space="preserve"><value>Microsoft's guide for driver developers: {0}</value></data>
+  <data name="Section_PowerPlan" xml:space="preserve"><value>Power plan</value></data>
+  <data name="PowerPlan_Hint" xml:space="preserve"><value>Every setting of the active power plan, also those Windows hides, and which of them were changed.</value></data>
+  <data name="PowerPlan_HintMore" xml:space="preserve"><value>A power plan decides, for example, how the processor reacts to load, when a drive rests and when the PC goes to sleep. Names and descriptions come from Windows. If nothing about your PC bothers you, there is nothing to do here. Every change can be undone.</value></data>
+  <data name="PowerPlan_Active" xml:space="preserve"><value>Active plan: {0}</value></data>
+  <data name="PowerPlan_MadeBy" xml:space="preserve"><value>Tunero created this plan.</value></data>
+  <data name="PowerPlan_DefaultsFrom" xml:space="preserve"><value>It was made from Windows' plan "{0}", so the defaults shown are the ones of that plan.</value></data>
+  <data name="PowerPlan_NoDefaults" xml:space="preserve"><value>Windows names no default values for this plan.</value></data>
+  <data name="PowerPlan_Choose" xml:space="preserve"><value>Choose another plan</value></data>
+  <data name="PowerPlan_PlansSearch" xml:space="preserve"><value>power plan</value></data>
+  <data name="PowerPlan_Search" xml:space="preserve"><value>Search settings</value></data>
+  <data name="PowerPlan_Loading" xml:space="preserve"><value>Reading the settings of the power plan.</value></data>
+  <data name="PowerPlan_None" xml:space="preserve"><value>Tunero could not read the active power plan on this PC.</value></data>
+  <data name="PowerPlan_Filters" xml:space="preserve"><value>Show</value></data>
+  <data name="PowerPlan_All" xml:space="preserve"><value>All</value></data>
+  <data name="PowerPlan_Mine" xml:space="preserve"><value>Changed by me</value></data>
+  <data name="PowerPlan_Differs" xml:space="preserve"><value>Differs from Windows</value></data>
+  <data name="PowerPlan_Hidden" xml:space="preserve"><value>Hidden too</value></data>
+  <data name="PowerPlan_HiddenTip" xml:space="preserve"><value>Settings that Windows leaves out of its own power options</value></data>
+  <data name="PowerPlan_HiddenMatches" xml:space="preserve"><value>Show hidden matches ({0})</value></data>
+  <data name="PowerPlan_HiddenBadge" xml:space="preserve"><value>Hidden</value></data>
+  <data name="PowerPlan_HiddenBadgeTip" xml:space="preserve"><value>Windows leaves this setting out of its own power options.</value></data>
+  <data name="PowerPlan_ColName" xml:space="preserve"><value>Setting</value></data>
+  <data name="PowerPlan_ColValue" xml:space="preserve"><value>Value</value></data>
+  <data name="PowerPlan_ColDefault" xml:space="preserve"><value>Windows default</value></data>
+  <data name="PowerPlan_ColBy" xml:space="preserve"><value>Changed by</value></data>
+  <data name="PowerPlan_GroupOpen" xml:space="preserve"><value>Settings: {0}. Open.</value></data>
+  <data name="PowerPlan_GroupClosed" xml:space="preserve"><value>Settings: {0}. Closed.</value></data>
+  <data name="PowerPlan_ByPolicy" xml:space="preserve"><value>A policy</value></data>
+  <data name="PowerPlan_Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="PowerPlan_Now" xml:space="preserve"><value>Set to: {0}</value></data>
+  <data name="PowerPlan_NowBoth" xml:space="preserve"><value>Plugged in: {0}. On battery: {1}</value></data>
+  <data name="PowerPlan_ChangedBy" xml:space="preserve"><value>Changed by: {0}</value></data>
+  <data name="PowerPlan_ColumnIs" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="PowerPlan_NotRead" xml:space="preserve"><value>Tunero cannot read this value, so an undo would have nothing to go back to. Tunero leaves it as it is.</value></data>
+  <data name="PowerPlan_ValuesUnknown" xml:space="preserve"><value>Windows does not say which values this setting takes, so Tunero does not change it.</value></data>
+  <data name="PowerPlan_SetByOther" xml:space="preserve"><value>"{0}" set this value. Undo that change first if you want another one here.</value></data>
+  <data name="PowerPlan_ShowOther" xml:space="preserve"><value>Show that change</value></data>
+  <data name="PowerPlan_Range" xml:space="preserve"><value>{0} to {1}</value></data>
+  <data name="PowerPlan_RangeUnit" xml:space="preserve"><value>{0} to {1} ({2})</value></data>
+  <data name="PowerPlan_RangeSteps" xml:space="preserve"><value>{0} in steps of {1}</value></data>
+  <data name="PowerPlan_NotInRange" xml:space="preserve"><value>Enter a whole number from {0} to {1}.</value></data>
+  <data name="PowerPlan_NotInSteps" xml:space="preserve"><value>Enter a whole number from {0} to {1} in steps of {2}.</value></data>
+  <data name="PowerPlan_OtherPlan" xml:space="preserve"><value>Another power plan is active now. The list shows its values; choose the value again.</value></data>
+  <data name="PowerPlan_DocNoText" xml:space="preserve"><value>Windows has no description of this setting.</value></data>
+  <data name="PowerPlan_DocValues" xml:space="preserve"><value>Possible values</value></data>
+  <data name="PowerPlan_DocIds" xml:space="preserve"><value>Ids for powercfg</value></data>
+  <data name="PowerPlan_DocGroup" xml:space="preserve"><value>Group</value></data>
 </root>

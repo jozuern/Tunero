@@ -1,0 +1,119 @@
+<UserControl x:Class="Optimizer.App.Views.PowerPlanPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:l="clr-namespace:Optimizer.App.Services"
+             xmlns:v="clr-namespace:Optimizer.App.Views"
+             xmlns:vm="clr-namespace:Optimizer.App.ViewModels"
+             Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <Grid Style="{StaticResource PageRootWide}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <v:PageHeader Title="{l:Tr Section_PowerPlan}" Intro="{l:Tr PowerPlan_Hint}" IntroMore="{l:Tr PowerPlan_HintMore}">
+            <ui:Button Content="{l:Tr Common_Refresh}" Icon="{ui:SymbolIcon ArrowClockwise20}" Command="{Binding PowerPlan.RefreshCommand}" ToolTip="F5" />
+        </v:PageHeader>
+        <v:NoteBar Grid.Row="1" Title="" Message="{l:Tr Banner_AdminToApply}" Severity="Warning" IsClosable="False"
+                   IsOpen="{Binding PowerPlan.IsElevated, Mode=OneWay, Converter={StaticResource InverseBool}}" Margin="0,0,0,16" />
+
+        <!-- Which plan it is, whose defaults count, and the way to another one -->
+        <Border Grid.Row="2" v:HeadFold.Folds="True">
+            <StackPanel Margin="0,0,0,16" Visibility="{Binding PowerPlan.PlanText, Converter={StaticResource NullToVisibility}}">
+                <WrapPanel>
+                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding PowerPlan.PlanText}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <ui:HyperlinkButton Content="{l:Tr PowerPlan_Choose}" Command="{Binding PowerPlan.ChoosePlanCommand}" Padding="0" VerticalAlignment="Center" />
+                </WrapPanel>
+                <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding PowerPlan.PlanNote}" Margin="0,4,0,0" Visibility="{Binding PowerPlan.PlanNote, Converter={StaticResource NullToVisibility}}" />
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="3" Visibility="{Binding PowerPlan.NothingFound, Converter={StaticResource InverseBoolToVisibility}}">
+            <WrapPanel>
+                <ui:TextBox x:Name="SettingSearch" Width="260" PlaceholderText="{l:Tr PowerPlan_Search}" AutomationProperties.Name="{l:Tr PowerPlan_Search}" Margin="0,0,12,8"
+                            Text="{Binding PowerPlan.Search, UpdateSourceTrigger=PropertyChanged, Delay=200}" Icon="{ui:SymbolIcon Search20}" ClearButtonEnabled="True" />
+                <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding PowerPlan.Filters.All}" SelectedItem="{Binding PowerPlan.Filters.Selected}" AutomationProperties.Name="{l:Tr PowerPlan_Filters}" />
+                <CheckBox Content="{l:Tr PowerPlan_Hidden}" IsChecked="{Binding PowerPlan.ShowHidden}" ToolTip="{l:Tr PowerPlan_HiddenTip}" Margin="4,0,0,8" VerticalAlignment="Center" />
+            </WrapPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,8" Visibility="{Binding PowerPlan.IsLoading, Converter={StaticResource BoolToVisibility}}">
+                <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16" Margin="0,0,8,0" />
+                <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr PowerPlan_Loading}" VerticalAlignment="Center" />
+            </StackPanel>
+            <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr List_NoMatch}" Margin="0,8" Visibility="{Binding PowerPlan.NoMatch, Converter={StaticResource BoolToVisibility}}" />
+            <ui:HyperlinkButton Content="{Binding PowerPlan.HiddenMatches}" Command="{Binding PowerPlan.ShowHiddenMatchesCommand}" Click="HiddenMatches_Click" Padding="0" Margin="0,0,0,8"
+                                Visibility="{Binding PowerPlan.HiddenMatches, Converter={StaticResource NullToVisibility}}" />
+        </StackPanel>
+        <ui:TextBlock Grid.Row="3" Style="{StaticResource EmptyState}" Text="{l:Tr PowerPlan_None}" Visibility="{Binding PowerPlan.NothingFound, Converter={StaticResource BoolToVisibility}}" />
+
+        <v:TableList x:Name="Table" Grid.Row="4" ItemsSource="{Binding PowerPlan.Rows}" OpenItem="{Binding SelectedItem}" OpenCommand="{Binding PowerPlan.OpenCommand}" GroupCommand="{Binding PowerPlan.ToggleGroupCommand}"
+                     v:HeadFold.List="True" AutomationProperties.Name="{l:Tr Section_PowerPlan}" Visibility="{Binding PowerPlan.Rows.Count, Converter={StaticResource CountToVisibility}}">
+            <v:TableList.Columns>
+                <v:TableColumn Key="Mains" Width="168" From="0" />
+                <v:TableColumn Key="Default" Width="168" From="620" />
+                <v:TableColumn Key="By" Width="152" From="780" />
+            </v:TableList.Columns>
+            <v:TableList.Head>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="{DynamicResource Mains}" />
+                        <ColumnDefinition Width="{DynamicResource Battery}" />
+                        <ColumnDefinition Width="{DynamicResource Default}" />
+                        <ColumnDefinition Width="{DynamicResource By}" />
+                    </Grid.ColumnDefinitions>
+                    <v:SortHead Sort="{Binding PowerPlan.Sort}" Key="{x:Static vm:PowerPlanViewModel.ByName}" Text="{l:Tr PowerPlan_ColName}" />
+                    <ui:TextBlock Grid.Column="1" Style="{StaticResource TableHead}" Text="{Binding PowerPlan.MainsHead}" />
+                    <ui:TextBlock Grid.Column="2" Style="{StaticResource TableHead}" Text="{l:Tr PowerSleep_Battery}" Visibility="{DynamicResource BatteryShown}" />
+                    <ui:TextBlock Grid.Column="3" Style="{StaticResource TableHead}" Text="{l:Tr PowerPlan_ColDefault}" Visibility="{DynamicResource DefaultShown}" />
+                    <v:SortHead Grid.Column="4" Sort="{Binding PowerPlan.Sort}" Key="{x:Static vm:PowerPlanViewModel.ByChanged}" Text="{l:Tr PowerPlan_ColBy}" Visibility="{DynamicResource ByShown}" />
+                </Grid>
+            </v:TableList.Head>
+            <v:TableList.Resources>
+                <DataTemplate DataType="{x:Type vm:PowerGroupRow}">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                            <ui:SymbolIcon.Style>
+                                <Style TargetType="ui:SymbolIcon" BasedOn="{StaticResource {x:Type ui:SymbolIcon}}">
+                                    <Setter Property="Symbol" Value="ChevronRight20" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                            <Setter Property="Symbol" Value="ChevronDown20" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:SymbolIcon.Style>
+                        </ui:SymbolIcon>
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Count}" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type vm:PowerSettingRow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="{DynamicResource Mains}" />
+                            <ColumnDefinition Width="{DynamicResource Battery}" />
+                            <ColumnDefinition Width="{DynamicResource Default}" />
+                            <ColumnDefinition Width="{DynamicResource By}" />
+                        </Grid.ColumnDefinitions>
+                        <DockPanel Margin="0,0,12,0">
+                            <!-- Under its heading the row stands in a little; hidden ones have their mark behind the name -->
+                            <Border DockPanel.Dock="Left" Width="24" Visibility="{Binding ShownGroup, Converter={StaticResource VisibleWhenNull}}" />
+                            <ui:SymbolIcon DockPanel.Dock="Right" Symbol="EyeOff20" FontSize="16" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                           ToolTip="{l:Tr PowerPlan_HiddenBadgeTip}" Visibility="{Binding IsHidden, Converter={StaticResource BoolToVisibility}}" />
+                            <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Title}"><Run Text="{Binding Title, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding ShownGroup, Mode=OneWay}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" /></TextBlock>
+                        </DockPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding MainsText}" ToolTip="{Binding MainsText}" Margin="0,0,12,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="{Binding BatteryText}" ToolTip="{Binding BatteryText}" Margin="0,0,12,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Visibility="{DynamicResource BatteryShown}" />
+                        <TextBlock Grid.Column="3" Text="{Binding DefaultText}" ToolTip="{Binding DefaultText}" Margin="0,0,12,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   Visibility="{DynamicResource DefaultShown}" />
+                        <TextBlock Grid.Column="4" Text="{Binding ByText}" ToolTip="{Binding ByText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Visibility="{DynamicResource ByShown}" />
+                    </Grid>
+                </DataTemplate>
+            </v:TableList.Resources>
+        </v:TableList>
+    </Grid>
+</UserControl>

@@ -173,6 +173,12 @@ public partial class App
             vm.Delays.ShowDemo();
             if (delays == "row") vm.Delays.OpenCommand.Execute(vm.Delays.Rows[0]);
         }
+        // Developer aid: the details of one setting of the active power plan, by a part of its name; only read.
+        if (args.Value("--power-setting") is { } setting)
+        {
+            await vm.PowerPlan.EnsureLoadedAsync();
+            vm.PowerPlan.ShowSetting(setting);
+        }
         // Developer aid: a finished connection check of a made-up network on Tools, tab Network, or network drives there;
         // nothing is asked or sent.
         if (args.Value("--connection-demo") is { } connection)

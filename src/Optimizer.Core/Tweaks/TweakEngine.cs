@@ -1315,7 +1315,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         }
     }
 
-    private static TweakAction? StoredAction(BackupEntry entry)
+    internal static TweakAction? StoredAction(BackupEntry entry)
     {
         if (entry.Action is not { } json) return null;
         try

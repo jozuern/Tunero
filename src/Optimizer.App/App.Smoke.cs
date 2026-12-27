@@ -266,6 +266,9 @@ public partial class App
                 vm.CurrentPage = page.Id;
                 await PagesReadAsync(page.ViewModels(vm));
                 if (page.Id == Page.Tweaks) vm.OpenAllTweakGroupsCommand.Execute(null);
+                // A finished measurement of a made-up PC: this run records nothing, and without one there is no table.
+                if (page.Id == Page.DriverDelays) vm.Delays.ShowDemo();
+                if (page.Id == Page.PowerPlan) vm.PowerPlan.ShowHidden = true;
                 if (page.Tabs is null) await SmokeViewAsync(window, page);
             });
             for (var tab = 0; tab < page.Tabs?.Count; tab++)
@@ -320,12 +323,15 @@ public partial class App
             Page.Games => vm.Games.DeviceTweaks.Concat(vm.Games.GpuTweaks),
             Page.Tools => vm.Network.DnsOptions,
             Page.Health => vm.Health.AllRows,
+            Page.DriverDelays => vm.Delays.Rows,
+            Page.PowerPlan => vm.PowerPlan.Rows.OfType<PowerSettingRow>(),
             _ => [],
         };
         return rows.OfType<InspectorItem>().Select(row => (Kind: row switch
             {
                 FindingItemViewModel f => $"{f.Finding.Kind} {f.Finding.Status}{(f.Fix is null ? "" : " with a fix")}{(f.IsIgnored ? " ignored" : "")}",
                 TweakItemViewModel t => $"{t.Status_.State} {t.Tweak.EffectiveRisk}{(t.HasBackup ? " by Tunero" : "")}{(t.OffersWindowsDefault ? " with a default" : "")} {t.Tweak.Id.Split('.')[0]}",
+                PowerSettingRow { Sides: [var side, ..] } p => $"power setting {(side.IsNumber ? "number" : side.IsChoice ? "choice" : "read only")}{(p.IsMine ? " by Tunero" : "")}{(side.CanSetDefault ? " with a default" : "")}",
                 _ => row.GetType().Name,
             }, Row: row))
             .DistinctBy(x => x.Kind).ToList();

@@ -320,6 +320,23 @@ public sealed partial class MainViewModel
     [RelayCommand]
     private void OpenTweaksGraphics() => RevealTweakGroup("performance");
 
+    /// <summary>The power plan page names the active plan; the ones to choose from are tweaks, which the search on the Tweaks page lists together.</summary>
+    private void OpenPlanTweaks()
+    {
+        TweakImpactMin = 0;
+        ClearTweakFilters();
+        if (TweakViewMode != TweakView.Everything) TweakViewMode = TweakView.Applicable;
+        TweakSearch = Loc.Instance["PowerPlan_PlansSearch"];
+        CurrentPage = Page.Tweaks;
+    }
+
+    /// <summary>A change by its id: a tweak where it can be undone, a fix or anything else on the Changes page.</summary>
+    private void ShowChange(string id)
+    {
+        if (_services.Catalog.Get(id) is { Hidden: false }) RevealTweak(id);
+        else CurrentPage = Page.Changes;
+    }
+
     /// <summary>The other way: the driver's settings per game are in the rows of the Games page.</summary>
     [RelayCommand]
     private void OpenGameProfiles()

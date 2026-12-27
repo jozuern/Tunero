@@ -114,7 +114,7 @@ public sealed partial class MainViewModel
         var (games, others) = AllRows();
         SelectedItem = FindRow(key, CurrentPage == Page.Games, games, others) ?? HiddenByProfile(_state, f => FindingItemViewModel.KeyOf(f) == key)
             ?? (keepExpert && HiddenExpertTweak(_state.Profiled, key, ExpertMode) is { } p ? PaneRow(p) : (InspectorItem?)null)
-            ?? (CurrentPage == Page.Changes ? ChangeRowOf(key) : CurrentPage == Page.DriverDelays ? Delays.RowOf(key) : null)
+            ?? (CurrentPage == Page.Changes ? ChangeRowOf(key) : CurrentPage == Page.DriverDelays ? Delays.RowOf(key) : CurrentPage == Page.PowerPlan ? PowerPlan.RowOf(key) : null)
             ?? PassedRowOf(key);
     }
 

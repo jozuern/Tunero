@@ -261,6 +261,26 @@ public class PowerSettingsTests
         Assert.Equal(1, ChangeTransfer.Create([file.Tweaks.FirstOrDefault() ?? PowerSettings.IdFor(CheckTime(to).Info, false)], new HashSet<string>(), TweakCatalog.Current, [], "2.1.0", "1").PcSpecific);
     }
 
+    /// <summary>The page names who changed a value: per side, and only for the plan whose values it shows.</summary>
+    [Fact]
+    public async Task AChangeIsKnownByItsSideAndItsPlan()
+    {
+        using var fx = Fixture();
+        var plan = Read(fx);
+        Assert.Empty(PowerSettings.ChangedBy(plan, fx.Store.All()));
+
+        var own = PowerSettings.Tweak(Boost(fx), battery: true, 2)!;
+        var turbo = TweakCatalog.Current.Get("power.turboRestore")!;
+        foreach (var t in new[] { own, turbo }) Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(t, Pc, Options)).Outcome);
+        var by = PowerSettings.ChangedBy(plan, fx.Store.All());
+        Assert.Equal(own.Id, by[(FakePowerSettings.Processor, FakePowerSettings.Boost, true)]);
+        Assert.Equal(turbo.Id, by[(FakePowerSettings.Processor, FakePowerSettings.Boost, false)]);
+        Assert.False(by.ContainsKey((FakePowerSettings.Processor, FakePowerSettings.CheckTime, false)));
+
+        fx.Power.Active = FakePower.High;
+        Assert.Empty(PowerSettings.ChangedBy(Read(fx), fx.Store.All()));
+    }
+
     [Fact]
     public void TheOtherPcDecidesWhatItTakes()
     {

@@ -76,7 +76,7 @@ public abstract class InspectorItem : ObservableObject
     }
 
     protected Func<string> MarkdownFactory { init => _markdownFactory = value; }
-    public string StatusText { get; protected init; } = "";
+    public virtual string StatusText { get; protected init; } = "";
 
     /// <summary>Ok, Problem, Critical, Info, Unknown, Unsupported, Neutral: drives the Fluent status icon.</summary>
     public string Status { get; protected init; } = "";
@@ -121,6 +121,12 @@ public abstract class InspectorItem : ObservableObject
 
     /// <summary>Tags (Moderate risk, Restart, Preview): on the row and under the title in the details.</summary>
     public IReadOnlyList<Badge> Badges { get; protected init; } = [];
+
+    /// <summary>
+    /// Controls of its own for the details pane, between the state and the explanation: the window draws what this is with the
+    /// template for its type. Null for none.
+    /// </summary>
+    public virtual object? Editor => null;
 
     /// <summary>A sentence under the title in the details pane, for a state the row only hints at (set outside this app).</summary>
     public string? Note { get; protected init; }
