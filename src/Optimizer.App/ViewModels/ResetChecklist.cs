@@ -73,7 +73,7 @@ public sealed class ResetChecklist : ObservableObject
     private static string? NoteOf(TweakDefinition t, bool expertMode)
     {
         var sentences = new List<string>();
-        if (!t.IsBatchSafe) sentences.Add(Loc.Instance["Drift_OwnConfirmation"]);
+        if (ChangeRunner.AsksAlone(t)) sentences.Add(Loc.Instance["Drift_OwnConfirmation"]);
         if (t.EffectiveRisk == Risk.Expert && !expertMode) sentences.Add(Loc.Instance["Import_ExpertOff"]);
         return sentences.Count == 0 ? null : string.Join(". ", sentences);
     }

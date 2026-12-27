@@ -238,6 +238,8 @@ public sealed class DialogTextTests
         var batch = TweakCatalog.Current.Tweaks.Where(t => !t.Hidden && t.IsBatchSafe).ToList();
         Assert.Contains(batch, t => t.EffectiveRisk == Risk.Moderate && t.CanAffect.Count > 0);
         Assert.Contains(batch, t => t.EffectiveRisk == Risk.Safe);
+        // None of them loses its tick in "Apply recommended", also not one that writes a power setting with a caution.
+        Assert.DoesNotContain(batch, ChangeRunner.AsksAlone);
 
         var items = (await app.Runner.BatchRequestAsync(batch, "Title", "")).Items;
         foreach (var (t, item) in batch.Zip(items))

@@ -417,6 +417,11 @@ public sealed class ChangeSheetTests : IDisposable
         options = new ApplyOptions { Values = new Dictionary<string, long> { [select] = 32 } };
         await _app.Runner.ApplyAsync(Known(select), options);
         Assert.Equal(32, _app.Services.Engine.Detect(Known(select), _app.Host.Facts).NextValue);
+
+        // An import and a setup bring the number inside the change; the recommended one needs no tag.
+        async Task<string[]> Tags(TweakDefinition t) => [.. (await _app.Runner.BatchRequestAsync([t], "Title", "")).Sheet!.Rows[0].Tags.Select(b => b.Text)];
+        Assert.Contains(Known(select).Value!.Text(Loc.Instance.Language, 64), await Tags(Known(select).WithValue(64)));
+        Assert.DoesNotContain(Known(select).Value!.Text(Loc.Instance.Language, Known(select).RecommendedValue!.Value), await Tags(Known(select)));
     });
 
     [Fact]

@@ -148,17 +148,24 @@ public sealed partial class ChangeRunner
     private static TweakDefinition Numbered(TweakDefinition t, ApplyOptions options) =>
         options.Values.TryGetValue(t.Id, out var n) && t.Value?.Accepts(n) == true ? t.WithValue(n) : t;
 
+    /// <summary>The number to show with the change: the one asked for here, or the one an import or a setup brings; null for the recommended one.</summary>
+    private static long? NumberOf(TweakDefinition t, ApplyOptions options) =>
+        options.Values.TryGetValue(t.Id, out var n) ? n : t.WrittenValue is { } own && own != t.RecommendedValue ? own : null;
+
     /// <summary>
-    /// A row without a tick until the user gives it one: what has a confirmation of its own, and a power plan setting whose value
-    /// brings what people do not expect (no password after sleep). That one can still be written together with the others.
+    /// A change people have to say yes to by itself: its row carries its warnings as a question and starts without a tick, and
+    /// it is applied after the others. The one place that decides it, for the rows and for the run. Also a power plan setting
+    /// whose value brings what people do not expect (no password after sleep); a tweak of the catalog that writes such a value
+    /// says it in its own words and goes with the others.
     /// </summary>
-    private static bool AsksAlone(TweakDefinition t) => !t.IsBatchSafe || Optimizer.Core.Power.PowerSettings.CautionsOf(t).Count > 0;
+    internal static bool AsksAlone(TweakDefinition t) =>
+        !t.IsBatchSafe || (Optimizer.Core.Power.PowerSettings.IsOwn(t.Id) && Optimizer.Core.Power.PowerSettings.CautionsOf(t).Count > 0);
 
     /// <summary>A change to make, as a row. One that always asks on its own gets its warnings as that question and no tick.</summary>
     private SheetRow RowFor(TweakDefinition t, ApplyOptions options, string? group = null)
     {
         var values = services.Engine.Preview(Numbered(t, options));
-        long? number = options.Values.TryGetValue(t.Id, out var n) ? n : null;
+        var number = NumberOf(t, options);
         if (!AsksAlone(t)) return new SheetRow(t, ShownTitle(t)) { Notice = WillNotice(t), Tags = TagsOf(t, number), Values = values, Group = group };
         var request = ConfirmRequestFor(t, services.Engine.Detect(t, facts()), expertMode(), "", "", []);
         var asks = request.AntiCheatWarning is { } antiCheat ? [.. request.Warnings, antiCheat] : request.Warnings;
@@ -248,13 +255,13 @@ public sealed partial class ChangeRunner
         var (status, row) = await Task.Run(() =>
         {
             var numbered = Numbered(t, with);
-            return (services.Engine.Detect(t, currentFacts), new SheetRow(t, ShownTitle(t)) { Notice = WillNotice(t), Tags = TagsOf(t, with.Values.TryGetValue(t.Id, out var n) ? n : null), Values = services.Engine.Preview(numbered) });
+            return (services.Engine.Detect(t, currentFacts), new SheetRow(t, ShownTitle(t)) { Notice = WillNotice(t), Tags = TagsOf(t, NumberOf(t, with)), Values = services.Engine.Preview(numbered) });
         });
         // The simple view says what people notice; what the page's summary explains is one click away in the details.
         var plain = FullView() ? null : PlainTexts.Of(t.Id, Loc.Instance.Language)?.Notice;
         var request = ConfirmRequestFor(t, status, expertMode(), row.Title, plain ?? Summary(t), row.Values);
         if (plain is not null) request = request with { Badges = row.Tags };
-        else if (row.Tags is [{ Caution: false } number, ..] && with.Values.ContainsKey(t.Id)) request = request with { Badges = [number, .. request.Badges] };
+        else if (NumberOf(t, with) is not null && row.Tags is [var number, ..]) request = request with { Badges = [number, .. request.Badges] };
         // A service turned off takes the ones that need it along: named where it is decided, from what runs right now.
         if (t is { DocId: "service.change", Actions: [ServiceAction service] })
             request = request with { Warnings = [.. request.Warnings, .. await Task.Run(() => Optimizer.Core.Services.ServiceManager.Warnings(service, services.Context.Services, Loc.Instance.Language))] };
@@ -366,7 +373,7 @@ public sealed partial class ChangeRunner
     private async Task<BatchOutcome?> ApplyTogetherAsync(IReadOnlyList<TweakDefinition> tweaks, ApplyOptions options, Protection protection,
         IProgress<BatchStep> steps, CancellationToken stop)
     {
-        var (together, single) = (tweaks.Where(t => t.IsBatchSafe).ToList(), tweaks.Where(t => !t.IsBatchSafe).ToList());
+        var (together, single) = (tweaks.Where(t => !AsksAlone(t)).ToList(), tweaks.Where(AsksAlone).ToList());
         var outcome = new BatchOutcome([]);
         if (together.Count > 0)
         {
@@ -679,7 +686,7 @@ public sealed partial class ChangeRunner
         return outcome;
     }, null);
 
-    /// <summary>The question before a switch (also used by the --setup-shot developer switch).</summary>
+    /// <summary>The question before a switch (also used by the --confirm-as developer switch).</summary>
     /// <param name="takesBack">The changes to undo with their backups; null: read from this PC.</param>
     internal async Task<ConfirmRequest> SetupRequestAsync(SetupPlan plan, IReadOnlyList<(TweakDefinition Tweak, TweakBackup Backup)>? takesBack = null)
     {
@@ -718,7 +725,7 @@ public sealed partial class ChangeRunner
             if (list.NotTicked is { Count: > 0 } not) left = await RecordAsync(not.Select(r => r.Key).ToList(), true);
         }
         var ticked = list.Ticked.Select(r => r.Tweak).ToList();
-        var together = ticked.Where(t => t.IsBatchSafe).ToList();
+        var together = ticked.Where(t => !AsksAlone(t)).ToList();
         // The left ones are recorded before the window reads the PC again, so that it does not list them once more.
         if (together.Count == 0)
         {
@@ -727,7 +734,7 @@ public sealed partial class ChangeRunner
             request.Sheet!.Close();
         }
         else if (await RunBatchAsync(together, request.Sheet!, new ApplyOptions(), RecordLeftAsync) is null) return null;
-        return new ResetDecision(left, ticked.Where(t => !t.IsBatchSafe).ToList(), together.Count > 0);
+        return new ResetDecision(left, ticked.Where(AsksAlone).ToList(), together.Count > 0);
     }, null);
 
     /// <summary>The confirmation with the list of changes that are no longer in place and their values (also used by the --drift-shot developer switch).</summary>
