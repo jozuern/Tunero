@@ -11,7 +11,7 @@ public sealed partial class MainViewModel
     /// <summary>Windows tweaks, Setups; its list is also the menu beside the table's filter.</summary>
     public SetupsViewModel Setups { get; }
 
-    /// <summary>The setup whose content the ticks are; null once they were cleared or saved.</summary>
+    /// <summary>The setup whose content the ticks are; null once none is left (<see cref="UpdatePicks"/>).</summary>
     private Setup? _editedSetup;
 
     /// <summary>What of it has no row to tick here (another edition of Windows, risky while that is off): saving keeps it.</summary>

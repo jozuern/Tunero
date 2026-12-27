@@ -65,7 +65,10 @@ public sealed class ServiceAction : TweakAction
             false when IsAutomatic(changed) && !IsAutomatic(start) && c.Services.IsRunning(Name) == true => c.Services.TryStop(Name),
             _ => true,
         };
-        if (!done) Logging.Log.Info("services", $"{Name}: the start type is back, but it did not {(Part(original, RunningPart) == true ? "start" : "stop")}");
+        if (done) return;
+        var ran = Part(original, RunningPart) == true;
+        if (ran) c.NotStarted.Add(Name);
+        Logging.Log.Info("services", $"{Name}: the start type is back, but it did not {(ran ? "start" : "stop")}");
     }
 
     private static bool IsAutomatic(ServiceStart start) => start is ServiceStart.Automatic or ServiceStart.AutomaticDelayed;

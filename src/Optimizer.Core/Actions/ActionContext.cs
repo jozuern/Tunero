@@ -289,6 +289,9 @@ public sealed class ActionContext
     /// <summary>Where a deleted Startup file waits for its undo, below <see cref="ExportFolder"/> and as protected as it.</summary>
     public string KeptFolder => Path.Combine(ExportFolder, "kept");
 
+    /// <summary>The services an undo could not start again, for the end of a run that undoes several changes.</summary>
+    internal List<string> NotStarted { get; } = [];
+
     /// <summary>
     /// Whether a program may be started elevated without asking (a task of this app runs it at sign-in): only one in a
     /// folder users cannot change. Tests that register tasks with made-up paths pass their own.

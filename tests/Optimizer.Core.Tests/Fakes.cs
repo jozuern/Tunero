@@ -114,13 +114,16 @@ internal sealed class FakeServices : IServiceManager
 
     public bool TryStop(string name) => Control(name, running: false);
 
-    // Windows refuses to start a service that is turned off.
+    // Windows refuses to start a service that is turned off, or that needs one that is.
     private bool Control(string name, bool running)
     {
-        if (Stubborn.Contains(name) || !Start.TryGetValue(name, out var start) || (running && start == ServiceStart.Disabled)) return false;
+        if (Stubborn.Contains(name) || !Start.TryGetValue(name, out var start) || (running && (start == ServiceStart.Disabled || NeedsOneThatIsOff(name)))) return false;
         Running[name] = running;
         return true;
     }
+
+    private bool NeedsOneThatIsOff(string name) =>
+        Registered.Find(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase))?.DependsOn?.Any(d => GetStartType(d) == ServiceStart.Disabled) == true;
 
     /// <summary>Like the real adapter: a service that is not there (never seeded in <see cref="Start"/>) cannot be opened.</summary>
     public void SetStartType(string name, ServiceStart start)

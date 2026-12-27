@@ -356,11 +356,13 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
         using var journal = Journal(RunKind.Undo, tweaks);
         var steps = Journaled(journal, progress);
         var results = new List<(TweakDefinition, RevertResult)>();
+        engine.Context.NotStarted.Clear();
         foreach (var t in tweaks)
         {
             steps.Report(new BatchStep(results.Count, tweaks.Count, t) { Undone = results.Count == 0 ? null : results[^1] });
             results.Add((t, Undo(t)));
         }
+        engine.StartWhatWaited();
         return new UndoAllOutcome(results);
     }));
 

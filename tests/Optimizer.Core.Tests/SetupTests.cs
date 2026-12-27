@@ -104,6 +104,54 @@ public sealed class SetupTests : IDisposable
         Assert.Null(_fx.Store.Get(Updates)!.Setup);
     }
 
+    private Task ByHand(string id, long number) =>
+        _session.ApplyAsync(Catalog.Get(id)!, Facts, Options with { Values = new Dictionary<string, long> { [id] = number } }, () => RestorePointChoice.Continue);
+
+    private long? NumberOf(string id) => _fx.Engine.Detect(Catalog.Get(id)!, Facts).CurrentValue;
+
+    /// <summary>A setup may write its number over the user's, for as long as the PC is on it.</summary>
+    [Fact]
+    public async Task TheUsersOwnNumberComesBackWithASetupWithoutIt()
+    {
+        await ByHand(Updates, 14);
+        await Switch(new Setup("One", [new SetupChange(Updates, 5)]));
+        Assert.Equal(5, NumberOf(Updates));
+        await Switch(new Setup("Two", [new SetupChange(Updates, 9)]));
+        Assert.Equal(9, NumberOf(Updates));
+        var plan = SetupPlan.Read(Make("Three", Extensions), _fx.Engine, Catalog, Facts);
+        Assert.Equal([(Extensions, null), (Updates, 14L)], plan.Apply.Together.Select(t => (t.Id, t.WrittenValue)));
+        Assert.Empty(plan.Undo);
+        await Switch(Make("Three", Extensions));
+        Assert.Equal((14L, null, null), (NumberOf(Updates), _fx.Store.Get(Updates)!.Setup, _fx.Store.Get(Updates)!.OwnValue));
+        Assert.True(SetupPlan.Read(Make("Three", Extensions), _fx.Engine, Catalog, Facts).IsEmpty);
+        // Another number by hand is the new own one.
+        await Switch(new Setup("One", [new SetupChange(Updates, 5)]));
+        await ByHand(Updates, 21);
+        await Switch(Make("Three", Extensions));
+        Assert.Equal(21, NumberOf(Updates));
+    }
+
+    /// <summary>A run that fails and is rolled back leaves the change to the setup that made it.</summary>
+    [Fact]
+    public async Task AFailedChangeByHandDoesNotTakeItOutOfItsSetup()
+    {
+        await Switch(Make("One", EndTask, ThisPc));
+        var values = _fx.Store.Get(ThisPc)!;
+        var other = Catalog.Get(ThisPc)!.Actions.OfType<Actions.RegistryAction>().First();
+        // The same change with a second action that Windows refuses.
+        var changed = new TweakDefinition
+        {
+            Id = ThisPc, Docs = Catalog.Get(ThisPc)!.DocId, Category = "Explorer", Impact = Catalog.Get(ThisPc)!.Impact, Sources = ["https://example.com"],
+            Actions = [other, new Actions.ServiceAction { Name = "Refused", StartType = Actions.ServiceStart.Manual }],
+        };
+        _fx.Services.Start["Refused"] = Actions.ServiceStart.Automatic;
+        _fx.Services.FailOnWrite.Add("Refused");
+        Assert.Equal(ApplyOutcome.Failed, (await _fx.Engine.ApplyAsync(changed, Facts, Options)).Outcome);
+        Assert.Equal(("One", values.Entries.Count), (_fx.Store.Get(ThisPc)!.Setup, _fx.Store.Get(ThisPc)!.Entries.Count));
+        await Switch(Make("Two", EndTask));
+        Assert.False(IsOn(ThisPc));
+    }
+
     [Fact]
     public async Task TheNumberOfASetupIsWrittenAlsoOverAnother()
     {

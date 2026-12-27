@@ -194,6 +194,39 @@ public sealed class SetupsViewModelTests : IDisposable
         Assert.Equal([Mouse], Vm.PickedSetup().Changes.Select(c => c.TweakId));
     });
 
+    /// <summary>However the ticks of a setup went, the next ones are a new setup and never replace that one.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TicksAfterAnEditedSetupAreNotThatSetupsAnyMore(bool turnedOn) => SingleThread.Run(async () =>
+    {
+        await OpenAsync(new Setup("Work", [new(Extensions), new("a.tweakFromLater")]));
+        Setups.EditCommand.Execute(Setups.Own[0]);
+        if (turnedOn) await Vm.TurnOnPickedCommand.ExecuteAsync(null);
+        else Row(Extensions).IsPicked = false;
+        Assert.False(Vm.HasPicks);
+        Vm.CurrentPage = Page.Tweaks;
+        Row(Mouse).IsPicked = true;
+        Assert.Equal(("", Mouse), (Vm.PickedSetup().Name, Assert.Single(Vm.PickedSetup().Changes).TweakId));
+        await Vm.SavePickedAsSetupCommand.ExecuteAsync(null);
+        Assert.NotEqual("Work", Assert.Single(Dialogs.NameQuestions).Name);
+        Assert.Equal(2, Store.All().Count);
+    });
+
+    /// <summary>"Before and after" on Games: its buttons are off during a scan and must not stay so when it is over.</summary>
+    [Fact]
+    public void TheTestOnGamesCanGoOnAfterAScan() => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        Vm.CurrentPage = Page.Games;
+        var test = Vm.Games.BeforeAfter!;
+        var last = new Dictionary<string, bool>();
+        test.ChangeCommand.CanExecuteChanged += (_, _) => last["change"] = test.ChangeCommand.CanExecute(null);
+        test.TakeBackCommand.CanExecuteChanged += (_, _) => last["back"] = test.TakeBackCommand.CanExecute(null);
+        await Vm.ScanAsync();
+        Assert.Equal((true, true), (last["change"], last["back"]));
+    });
+
     /// <summary>A suggestion that is changed is saved as one of the user's own, under its name.</summary>
     [Fact]
     public void ASuggestionIsChangedIntoAnOwnOne() => SingleThread.Run(async () =>

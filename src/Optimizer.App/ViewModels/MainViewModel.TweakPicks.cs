@@ -107,6 +107,8 @@ public sealed partial class MainViewModel
 
     private void UpdatePicks()
     {
+        // However the last tick went (cleared, by hand, handled by a run): the next ticks are no edit of that setup.
+        if (_picks.Count == 0) (_editedSetup, _editedKept) = (null, []);
         PickedOnCount = Picked(PickKind.TurnOn).Count;
         PickedUndoCount = Picked(PickKind.Undo).Count;
         PickedDefaultCount = Picked(PickKind.Default).Count;
@@ -183,7 +185,6 @@ public sealed partial class MainViewModel
     private void ClearTweakPicks()
     {
         foreach (var row in _picks.Values.ToList()) Drop(row);
-        (_editedSetup, _editedKept) = (null, []);
         UpdatePicks();
     }
 

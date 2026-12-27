@@ -183,6 +183,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
                  })
             command.NotifyCanExecuteChanged();
         Changes.GateChanged();
+        Games.BeforeAfter?.GateChanged();
     }
 
     /// <summary>The search index in the UI language: done once the background has built it.</summary>

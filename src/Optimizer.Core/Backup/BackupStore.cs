@@ -97,6 +97,12 @@ public sealed class TweakBackup
     /// </summary>
     public string? Setup { get; set; }
 
+    /// <summary>
+    /// The number the user had chosen themselves when a setup wrote its own over it: switching to a setup without this change
+    /// brings it back. Null while theirs is in place, and for a change a setup turned on.
+    /// </summary>
+    public long? OwnValue { get; set; }
+
     /// <summary>Set for tweaks that take effect after a restart; cleared once the boot time changes.</summary>
     public DateTimeOffset? PendingRestartSince { get; set; }
 
@@ -116,6 +122,14 @@ public sealed class TweakBackup
     public string? Definition { get; set; }
 
     public BackupEntry? Entry(string targetKey) => Entries.FirstOrDefault(e => e.TargetKey == targetKey);
+}
+
+/// <summary>Whose change it is, as its backup says (<see cref="TweakBackup.Setup"/>, <see cref="TweakBackup.OwnValue"/>).</summary>
+public sealed record BackupOwner(string? Setup, long? OwnValue)
+{
+    public static BackupOwner Of(TweakBackup backup) => new(backup.Setup, backup.OwnValue);
+
+    internal void NoteIn(TweakBackup backup) => (backup.Setup, backup.OwnValue) = (Setup, OwnValue);
 }
 
 /// <summary>An undo whose restored values take effect after the next restart (<see cref="BackupStore.GetPendingUndo"/>).</summary>

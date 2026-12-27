@@ -128,6 +128,14 @@ public sealed record ApplyOptions
     public string? Setup { get; init; }
 
     /// <summary>
+    /// Whose the changes were before they were undone for a while, by tweak id: "Before and after" turns one off to measure
+    /// without it and on again, which makes it nobody else's.
+    /// </summary>
+    public IReadOnlyDictionary<string, BackupOwner> Owners { get; init; } = NoOwners;
+
+    private static readonly IReadOnlyDictionary<string, BackupOwner> NoOwners = new Dictionary<string, BackupOwner>();
+
+    /// <summary>
     /// The user ticked every change of the batch and confirmed them together by name (several services set to Disabled): the
     /// batch takes those too that "Apply recommended" leaves out (<see cref="TweakDefinition.CanBeChosenTogether"/>). An Expert
     /// one still needs <see cref="ExpertMode"/>.
@@ -814,7 +822,9 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
 
         var opened = OpenBackup(t, changes, out var backup);
         if (opened is not null) return opened;
-        NoteSetup(backup, options);
+        // Applied before: a run that fails leaves it whose it was.
+        var owner = backup.Entries.Count > 0 ? BackupOwner.Of(backup) : null;
+        NoteSetup(backup, t, options);
 
         // Exports before boot-critical or power-plan changes.
         List<string> runExports;
@@ -869,7 +879,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             }
             catch (Exception ex)
             {
-                return RollBack(t, changes, backup, done, a, ex, before, added, DropRunExports, options);
+                return RollBack(t, changes, backup, owner, done, a, ex, before, added, DropRunExports, options);
             }
         }
 
@@ -894,14 +904,16 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
 
     /// <summary>
     /// Notes the setup that turns the change on, before the first write. A change the user made stays the user's when a setup
-    /// contains it too, and one of a setup becomes the user's when they apply it by hand (another number): the next switch
-    /// then leaves it alone.
+    /// contains it too, with their number noted when the setup writes another, and one of a setup becomes the user's when they
+    /// apply it by hand (another number): the next switch then leaves it alone.
     /// </summary>
-    private static void NoteSetup(TweakBackup backup, ApplyOptions options)
+    private static void NoteSetup(TweakBackup backup, TweakDefinition t, ApplyOptions options)
     {
         if (options.Reapplies) return;
-        if (options.Setup is null) backup.Setup = null;
+        if (options.Owners.TryGetValue(t.Id, out var owner)) owner.NoteIn(backup);
+        else if (options.Setup is null) (backup.Setup, backup.OwnValue) = (null, null);
         else if (backup.Entries.Count == 0 || backup.Setup is not null) backup.Setup = options.Setup;
+        else if ((backup.OwnValue ?? backup.Value ?? t.RecommendedValue) is { } own) backup.OwnValue = own == t.WrittenValue ? null : own;
     }
 
     /// <summary>
@@ -1056,10 +1068,11 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     /// written part of its change, one adapter keyword or the mains side of a power setting), and keeps the backup only
     /// for targets that stay changed.
     /// </summary>
-    private ApplyResult RollBack(TweakDefinition t, IReadOnlyList<ChangeLine> changes, TweakBackup backup, List<TweakAction> done, TweakAction failed,
+    private ApplyResult RollBack(TweakDefinition t, IReadOnlyList<ChangeLine> changes, TweakBackup backup, BackupOwner? owner, List<TweakAction> done, TweakAction failed,
         Exception ex, Dictionary<string, StoredValue> before, HashSet<string> added, Action dropRunExports, ApplyOptions options)
     {
         Log.Error("engine", $"{t.Id}: {failed.TargetKey} failed, rolling back {done.Count} action(s) and the failed one", ex);
+        owner?.NoteIn(backup);
         // A target counts as stuck only when it no longer reads as before, so a write that Windows refused outright is
         // not reported as half-changed.
         var stuck = new List<TweakAction>();
@@ -1377,6 +1390,17 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     }
 
     /// <summary>
+    /// Several changes are undone: a service that did not start again because one it needs was still turned off gets a second
+    /// try after the last one (<see cref="ActionContext.NotStarted"/>).
+    /// </summary>
+    internal void StartWhatWaited()
+    {
+        foreach (var name in ctx.NotStarted.Distinct(StringComparer.OrdinalIgnoreCase).ToList())
+            if (ctx.Services.IsRunning(name) == false && ctx.Services.TryStart(name)) Log.Info("services", $"{name} runs again now that what it needs is back");
+        ctx.NotStarted.Clear();
+    }
+
+    /// <summary>
     /// Undoes every backed-up change: catalog tweaks and runtime tweaks (from their stored definition). Also the settings
     /// of "permanent" tweaks: what they deleted (Recall snapshots) does not come back, but their values do, as with their
     /// own Undo. A backup nothing describes any more is reported as failed with the reason, so "Undo all" never claims more
@@ -1386,6 +1410,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     public IReadOnlyList<(TweakDefinition Tweak, RevertResult Result)> RevertAll(IProgress<BatchStep>? progress = null, Func<TweakDefinition, RevertResult?>? instead = null)
     {
         var results = new List<(TweakDefinition, RevertResult)>();
+        ctx.NotStarted.Clear();
         var read = store.ReadAll();
         var total = read.Own.Count + read.Unreadable.Count;
         foreach (var b in read.Own)
@@ -1397,6 +1422,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             else
                 results.Add((t, instead?.Invoke(t) ?? Revert(t)));
         }
+        StartWhatWaited();
         // A backup file that cannot be read (damaged, locked, from a newer version) still stands for a change: it is
         // reported as not undone instead of being passed over.
         foreach (var u in read.Unreadable)

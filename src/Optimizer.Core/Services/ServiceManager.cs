@@ -230,7 +230,10 @@ public sealed class ServiceFacts(IReadOnlyList<ServiceConfig> configs, IEnumerab
     private readonly IReadOnlyDictionary<string, ServiceProtection> _protections = ServiceProtections.Of(configs, protectedServices ?? Catalog.CatalogData.Current.ProtectedServices);
     private readonly ServiceDependencies _dependencies = new(configs, running.ToHashSet(StringComparer.OrdinalIgnoreCase).Contains);
 
-    /// <summary>The row with these facts. The name of a per-user service loses the number of this sign-in.</summary>
+    /// <summary>
+    /// The row with these facts. The name of a per-user service loses the number of this sign-in, and its start type is the one
+    /// of the template: that is what a change writes, while the instance keeps its own until the next sign-in.
+    /// </summary>
     public ServiceRow AddTo(ServiceRow row)
     {
         var config = _byName.GetValueOrDefault(row.Name);
@@ -239,6 +242,7 @@ public sealed class ServiceFacts(IReadOnlyList<ServiceConfig> configs, IEnumerab
         return row with
         {
             DisplayName = perUser ? ServiceManager.BaseName(row.DisplayName) : row.DisplayName,
+            Start = perUser ? _byName.GetValueOrDefault(owner)?.Start ?? row.Start : row.Start,
             Protection = _protections.GetValueOrDefault(owner),
             Dependents = _dependencies.Of(owner),
             HasStartTrigger = (_byName.GetValueOrDefault(owner) ?? config)?.HasStartTrigger == true,

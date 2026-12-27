@@ -193,11 +193,34 @@ public class ServiceProtectionTests
         var action = Assert.IsType<ServiceAction>(Assert.Single(change.Actions));
         Assert.Equal(("cbdhsvc", false, true), (action.Name, action.StopNow, change.SignOut));
         Assert.Equal(ServiceManager.ChangeId("cbdhsvc"), change.Id);
+        // Changed: the instance keeps its start type until the next sign-in, and the row says what was chosen.
+        var after = new ServiceFacts([configs[0] with { Start = ServiceStart.Disabled }, configs[1]], [], Protected).AddTo(Windows("cbdhsvc_133537", ServiceStart.AutomaticDelayed));
+        Assert.Equal(ServiceStart.Disabled, after.Start);
+        Assert.NotNull(ServiceManager.Change(after, ServiceStart.AutomaticDelayed));
         // A protected one is known by its template.
         Assert.NotNull(Read("WpnUserService_133537", [new("WpnUserService", ServiceStart.Automatic, 0x60), new("WpnUserService_133537", ServiceStart.Automatic, 0xe0)]).Protection);
     }
 
     // ---------------- undo ----------------
+
+    /// <summary>The newest change goes back first: what needs the older one can only start once that is back too.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ServicesThatNeedEachOtherAllRunAgainAfterTheUndo(bool everything)
+    {
+        using var fx = new EngineFixture();
+        fx.Services.Registered.AddRange([Service("TermService"), Service("UmRdpService", "TermService")]);
+        foreach (var name in new[] { "TermService", "UmRdpService" }) (fx.Services.Start[name], fx.Services.Running[name]) = (ServiceStart.Manual, true);
+        var session = new ChangeSession(fx.Engine, fx.RestorePoints, fx.ChangeLock);
+        var off = new[] { "TermService", "UmRdpService" }.Select(n => ServiceManager.Change(Windows(n, ServiceStart.Manual), ServiceStart.Disabled)!).ToList();
+        foreach (var t in off) Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(t, Pc, Expert)).Outcome);
+        Assert.Equal((false, false), (fx.Services.Running["TermService"], fx.Services.Running["UmRdpService"]));
+
+        var undone = everything ? await session.UndoAllAsync() : await session.UndoSetAsync([off[1], off[0]]);
+        Assert.Equal(0, undone.Failed);
+        Assert.Equal((true, true), (fx.Services.Running["TermService"], fx.Services.Running["UmRdpService"]));
+    }
 
     [Fact]
     public async Task UndoPutsBackTheStartTypeTheDelayedFlagAndTheRunningService()

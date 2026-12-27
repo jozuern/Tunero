@@ -6,7 +6,8 @@ namespace Optimizer.Core.Setups;
 /// <summary>
 /// What switching to a setup would do: <paramref name="Apply"/> sorts its changes for this PC like an import (together, one
 /// by one, left out with the reason), and <paramref name="Undo"/> are the changes a setup turned on that are not in this
-/// one, the newest first. What the user turned on outside a setup is in neither: it stays.
+/// one, the newest first. What the user turned on outside a setup stays; where a setup wrote another number over theirs, their
+/// own comes back as one of the changes to apply.
 /// </summary>
 public sealed record SetupPlan(Setup Setup, ImportPlan Apply, IReadOnlyList<TweakDefinition> Undo)
 {
@@ -24,19 +25,27 @@ public sealed record SetupPlan(Setup Setup, ImportPlan Apply, IReadOnlyList<Twea
     {
         // A setup the user changed since counts like another one: what it turned on and no longer has goes back too. One the
         // user left turned back is not on any more, and nothing to say about.
-        var undo = backups.Where(b => b is { Setup: not null, LeftAt: null } && !target.Contains(b.TweakId))
+        var made = backups.ToList();
+        var undo = made.Where(b => b is { Setup: not null, LeftAt: null } && !target.Contains(b.TweakId))
             .OrderByDescending(b => b.LastApplied).Select(resolve).OfType<TweakDefinition>().ToList();
         var apply = ChangeTransfer.Plan(target.ToFile(catalog, "", ""), catalog, facts, applied, new TransferTargets(null, null, null) { Values = values }, leftToPolicy);
-        return new SetupPlan(target, apply, undo);
+        var own = made.Where(b => HasOwnNumberFor(target, b) && applied.Contains(b.TweakId) && values.GetValueOrDefault(b.TweakId) != b.OwnValue)
+            .Select(b => catalog.Get(b.TweakId) is { Value: { } value } t && value.Accepts(b.OwnValue!.Value) ? t.WithValue(b.OwnValue.Value) : null).OfType<TweakDefinition>().ToList();
+        return new SetupPlan(target, own.Count == 0 ? apply : apply with { Together = [.. apply.Together, .. own] }, undo);
     }
+
+    /// <summary>A setup wrote its number over the user's, and this one leaves the change alone.</summary>
+    private static bool HasOwnNumberFor(Setup target, TweakBackup b) => b is { OwnValue: not null, LeftAt: null } && !target.Contains(b.TweakId);
 
     /// <summary>The same, read from this PC now: only the setup's own tweaks and the backups, not a whole scan.</summary>
     public static SetupPlan Read(Setup target, TweakEngine engine, TweakCatalog catalog, Facts facts)
     {
-        var tweaks = target.Changes.Select(c => ChangeTransfer.Resolve(catalog, c.TweakId)).OfType<TweakDefinition>().DistinctBy(t => t.Id).ToList();
+        var backups = engine.Store.All();
+        var tweaks = target.Changes.Select(c => c.TweakId).Concat(backups.Where(b => HasOwnNumberFor(target, b)).Select(b => b.TweakId))
+            .Select(id => ChangeTransfer.Resolve(catalog, id)).OfType<TweakDefinition>().DistinctBy(t => t.Id).ToList();
         var states = engine.DetectAll(tweaks, facts);
         return Between(target, catalog, facts, states.Where(s => s.State is TweakState.Applied or TweakState.PendingRestart).Select(s => s.Tweak.Id).ToHashSet(StringComparer.Ordinal),
-            ChangeTransfer.ValuesOf(states), engine.Store.All(), engine.Resolve, t => engine.IsLeftToPolicy(t, facts));
+            ChangeTransfer.ValuesOf(states), backups, engine.Resolve, t => engine.IsLeftToPolicy(t, facts));
     }
 }
 

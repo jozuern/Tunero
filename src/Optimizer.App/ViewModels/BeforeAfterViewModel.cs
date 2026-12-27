@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Optimizer.App.Services;
+using Optimizer.Core.Backup;
 using Optimizer.Core.Docs;
 using Optimizer.Core.Findings;
 using Optimizer.Core.Measure;
@@ -126,6 +127,13 @@ public sealed partial class BeforeAfterViewModel : ObservableObject
     {
         base.OnPropertyChanged(e);
         if (string.IsNullOrEmpty(e.PropertyName)) NotifyCommands();
+    }
+
+    /// <summary>A scan or a change ended or began: the buttons that change something follow.</summary>
+    internal void GateChanged()
+    {
+        ChangeCommand.NotifyCanExecuteChanged();
+        TakeBackCommand.NotifyCanExecuteChanged();
     }
 
     private void NotifyCommands()
@@ -470,6 +478,19 @@ public sealed partial class BeforeAfterViewModel : ObservableObject
 
     private bool HasBackup(TweakDefinition t) => _owner.Services.Store.Exists(t.Id);
 
+    /// <summary>What turning a change off for the test takes with its backup: its number, and whose change it is.</summary>
+    private ApplyOptions _asBefore = new();
+
+    private ApplyOptions AsNow(IEnumerable<TweakDefinition> tweaks)
+    {
+        var backups = tweaks.Select(t => _owner.Services.Store.Get(t.Id)).OfType<TweakBackup>().ToList();
+        return new ApplyOptions
+        {
+            Values = backups.Where(b => b.Value is not null).ToDictionary(b => b.TweakId, b => b.Value!.Value, StringComparer.Ordinal),
+            Owners = backups.ToDictionary(b => b.TweakId, BackupOwner.Of, StringComparer.Ordinal),
+        };
+    }
+
     /// <summary>The changes of the test that are still as the test left them: one undone elsewhere meanwhile is no longer its own.</summary>
     private List<TweakDefinition> StillChanged() => [.. _changed.Where(t => _demo || HasBackup(t) != _off)];
 
@@ -482,7 +503,11 @@ public sealed partial class BeforeAfterViewModel : ObservableObject
         SetNote(null);
         // One that was changed on another page since then is not this test's.
         var open = _chosen.Where(t => HasBackup(t) == _off).ToList();
-        if (_off) await _owner.Runner.UndoBatchAsync(open, T("Trial_Title"));
+        if (_off)
+        {
+            _asBefore = AsNow(open);
+            await _owner.Runner.UndoBatchAsync(open, T("Trial_Title"));
+        }
         else await _owner.Runner.ApplyBatchAsync(open, T("Trial_Title"), T("Trial_ApplyIntro"));
         _changed = [.. open.Where(t => HasBackup(t) != _off)];
         if (_changed.Count > 0) Step = TrialStep.Ready;
@@ -524,7 +549,7 @@ public sealed partial class BeforeAfterViewModel : ObservableObject
     private Task TakeBackAsync() => _owner.Runner.InTurnAsync(async () =>
     {
         var open = StillChanged();
-        if (_off) await _owner.Runner.ApplyBatchAsync(open, T("Trial_Title"), T("Trial_ApplyBack"));
+        if (_off) await _owner.Runner.ApplyBatchAsync(open, T("Trial_Title"), T("Trial_ApplyBack"), _asBefore);
         else await _owner.Runner.UndoBatchAsync(open, T("Trial_Title"));
         var left = StillChanged();
         // Cancelled at the confirmation, or none of it worked, which the result line says: the choice stays.

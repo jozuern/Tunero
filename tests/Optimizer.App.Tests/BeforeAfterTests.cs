@@ -198,6 +198,23 @@ public sealed class BeforeAfterTests : IDisposable
         Assert.Equal(TrialStep.Ended, Test.Step);
     });
 
+    /// <summary>Turned off for the test and on again, a change still belongs to the setup that made it.</summary>
+    [Fact]
+    public void ATestDoesNotTakeAChangeOutOfItsSetup() => SingleThread.Run(async () =>
+    {
+        await _app.Runner.ApplyBatchAsync([TweakCatalog.Current.Get(Windowed)!], "", "", new ApplyOptions { Setup = "Play" });
+        Measures(100, 101, 99.5, 100.4, 99.8, 100.9);
+        await Setup();
+        Test.TurnsOff = true;
+        Test.Rows[0].IsTicked = true;
+        await Test.MeasureCommand.ExecuteAsync(null);
+        await Test.ChangeCommand.ExecuteAsync(null);
+        Assert.False(IsOn(Windowed));
+        await Test.MeasureAgainCommand.ExecuteAsync(null);
+        await Test.TakeBackCommand.ExecuteAsync(null);
+        Assert.Equal((true, "Play"), (IsOn(Windowed), _app.Services.Store.Get(Windowed)?.Setup));
+    });
+
     // ---------------- Stopped or gone wrong ----------------
 
     /// <summary>Stopped during the runs before the change: nothing was changed, and it says so.</summary>
