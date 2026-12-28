@@ -570,13 +570,13 @@
         {"kind": "tweak", "id": "privacy.suggestionsOff"},
         {"kind": "tweak", "id": "focus.finishSetupOff"},
         {"kind": "tweak", "id": "privacy.feedbackNotificationsOff"},
-        {"kind": "tweak", "id": "edge.setupPromptsOff"},
-        {"kind": "tweak", "id": "edge.promotionsOff"},
         {"kind": "tweak", "id": "explorer.openWithPromptsOff"},
         {"kind": "tweak", "id": "focus.updateNotificationsReduced"},
         {"kind": "tweak", "id": "updates.restartWhenYouChoose"},
         {"kind": "tweak", "id": "focus.toastsOff"},
         {"kind": "tweak", "id": "background.widgetsOff"},
+        {"kind": "tweak", "id": "edge.setupPromptsOff"},
+        {"kind": "tweak", "id": "edge.promotionsOff"},
         {"kind": "tweakGroup", "id": "background"}
       ]
     },

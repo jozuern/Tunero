@@ -126,6 +126,48 @@ public sealed class PageRefreshTests : IDisposable
         Assert.True(Assert.Single(page.Programs.Lines).Entry!.IsOn);
     }
 
+    /// <summary>
+    /// Task Manager turned a program off, the Services console a service, while Tunero was behind them: the list in front is read
+    /// again when the window comes back, another page's when it opens. Without a difference nothing is read again.
+    /// </summary>
+    [Fact]
+    public async Task WhatAnotherProgramChangedShowsWhenTheWindowIsBack()
+    {
+        const string approved = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+        RegistryValue.Write(_fx.Pc.Registry, Hive.User, Run, "Discord", "string", @"C:\Nowhere\Discord.exe");
+        AddService(ServiceStart.Automatic);
+        var startup = await Startup();
+        var services = await Services();
+        _fx.Host.CurrentPage = Page.Startup;
+
+        async Task Back()
+        {
+            var reads = (_startupReads, _servicesReads);
+            startup.WindowReturned();
+            services.WindowReturned();
+            // The comparison itself reads each list once.
+            await SingleThread.Until(() => _startupReads > reads._startupReads, "the comparison");
+            await Task.Delay(100);
+            await startup.Loading;
+        }
+
+        var row = Assert.Single(startup.Programs.Lines);
+        await Back();
+        Assert.Same(row, Assert.Single(startup.Programs.Lines));
+
+        RegistryValue.Write(_fx.Pc.Registry, Hive.User, approved, "Discord", "binary", "030000000000000000000000");
+        _fx.Pc.Services.Start[Service] = ServiceStart.Disabled;
+        ShowStart();
+        await Back();
+        await SingleThread.Until(() => startup.Programs.Lines is [{ Entry.IsOn: false }], "the list as it is now");
+
+        // Nobody looks at the services: they are compared when their page opens.
+        Assert.Equal(ServiceStart.Automatic, Assert.Single(services.ServiceTable.Lines).Service!.Row.Start);
+        _fx.Host.CurrentPage = Page.Services;
+        await services.EnsureLoadedAsync();
+        await SingleThread.Until(() => services.ServiceTable.Lines is [{ Service.Row.Start: ServiceStart.Disabled }], "the services as they are now");
+    }
+
     [Fact]
     public async Task OnlyChangesThatTouchTheListAreReadAgain()
     {

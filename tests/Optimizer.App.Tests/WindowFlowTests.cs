@@ -396,9 +396,12 @@ public sealed class WindowFlowTests : IDisposable
         Vm.WindowReturned();   // the first activation, at the start
         Vm.WindowLeft();
         _window.Now += TimeSpan.FromSeconds(seconds);
+        var reads = Scan.Reads.Count;
         Vm.WindowReturned();
         await _window.Settled();
         Assert.Equal(scans, Scan.Runs);
+        // Without a problem the settings are read again: another program can have changed one.
+        if (!problem) await SingleThread.Until(() => Scan.Reads.Count > reads, "the settings");
         Assert.Equal(scans == 2 ? Solved(LowSpace) : null, Vm.ResultText);
         // What another program can have changed is not taken from memory: the NVIDIA settings, the programs.
         if (scans == 2) Assert.Equal(StaleParts.Outside | StaleParts.Programs, Scan.Stale[^1] & (StaleParts.Outside | StaleParts.Programs));

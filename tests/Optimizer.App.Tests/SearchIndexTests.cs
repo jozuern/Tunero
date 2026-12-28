@@ -45,10 +45,10 @@ public sealed class SearchIndexTests
         Assert.Empty(missing);
     }
 
-    /// <summary>Every group of the Tweaks page is found by its name, and the entry names the group the page knows.</summary>
+    /// <summary>Every group of the Tweaks page is found by its name, also the one of Edge, and the entry names the group the page knows.</summary>
     [Fact]
     public void EveryTweakGroupHasAnEntry() =>
-        Assert.Equal(Optimizer.Core.Tweaks.TweakSections.All.Select(s => s.Key).Order(), SearchIndex.PageEntries.Where(e => e.TitleKey.StartsWith("Tweaks_Section", StringComparison.Ordinal))
+        Assert.Equal(Optimizer.Core.Tweaks.TweakSections.All.Select(s => s.Key).Append("edge").Order(), SearchIndex.PageEntries.Where(e => e.TitleKey.StartsWith("Tweaks_Section", StringComparison.Ordinal))
             .Select(e => e.TitleKey["Tweaks_Section".Length..].ToLowerInvariant()).Order());
 
     /// <summary>A result for Windows' own switch opens a page of Windows Settings and nothing else.</summary>

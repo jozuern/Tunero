@@ -691,6 +691,26 @@ public class UndoTests
         Assert.Equal("0", RegistryValue.Read(fx.Registry, Hive.Machine, key, "*EEE").Data);
     }
 
+    /// <summary>The question before an undo said "Restored: 5" also for a value somebody had changed since, which then stayed.</summary>
+    [Fact]
+    public async Task TheQuestionBeforeAnUndoSaysWhatStays()
+    {
+        using var fx = new EngineFixture();
+        const string path = @"SOFTWARE\TuneroTest\Undo";
+        RegistryAction Set(string name) => new() { Hive = Hive.Machine, Path = path, Name = name, Kind = "dword", Value = System.Text.Json.JsonSerializer.SerializeToElement(1) };
+        foreach (var name in new[] { "ours", "theirs", "back" }) RegistryValue.Write(fx.Registry, Hive.Machine, path, name, "dword", "5");
+        var t = Tweak("test.stays", Set("ours"), Set("theirs"), Set("back"));
+        await fx.Engine.ApplyAsync(t, Facts, Options);
+        RegistryValue.Write(fx.Registry, Hive.Machine, path, "theirs", "dword", "7");
+        RegistryValue.Write(fx.Registry, Hive.Machine, path, "back", "dword", "5");
+
+        Assert.Equal([("5", null, false), ("5", "7", false), ("5", null, true)], fx.Engine.UndoPreview(t, fx.Store.Get(t.Id)!).Select(l => (l.After, l.Since, l.AlreadyBack)));
+        var result = fx.Engine.Revert(t);
+        // The one that already was the original again did not stay as somebody set it.
+        Assert.Equal((2, 1, false), (result.AlreadyRevertedByWindows.Count, result.Stays, result.Kept));
+        Assert.Equal(["5", "7", "5"], new[] { "ours", "theirs", "back" }.Select(n => RegistryValue.Read(fx.Registry, Hive.Machine, path, n).Data));
+    }
+
     [Fact]
     public async Task VisualEffectsChangeOnlyTheirOwnBitsOfUserPreferencesMask()
     {

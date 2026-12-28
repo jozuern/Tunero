@@ -83,6 +83,14 @@ public sealed class ConfirmWindowTests(RealWindow real)
     private static List<CheckBox> Ticks(ConfirmWindow window) => [.. Shown<CheckBox>(window.ContentList).Where(c => c != window.AllRows)];
 
     [Fact]
+    public void AnUndoSaysWhichValuesStay()
+    {
+        var line = new ChangeLine(@"HKLM\SOFTWARE\TuneroTest\a", "1", "5");
+        var rows = ConfirmWindow.RowsOf([line with { Since = "7" }, line with { AlreadyBack = true }, line]);
+        Assert.Equal([("5", false), (T("Confirm_Stays", "7"), true), (T("Confirm_AlreadyBack"), true)], rows.Select(r => (r.After, r.Unchanged)));
+    }
+
+    [Fact]
     public void OneWindowFromTheQuestionToTheResult()
     {
         var sheet = Sheet(6);

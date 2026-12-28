@@ -193,6 +193,18 @@ public sealed partial class StartupViewModel : PageViewModel, IStartPage
         await ShowAsync(_found);
     }
 
+    /// <summary>What starts with Windows and whether it is on: Task Manager and the programs themselves change it too.</summary>
+    protected override Func<bool> OutsideCheck()
+    {
+        var shown = _all.Select(r => (r.Entry.Key, On: r.Entry.Enabled is null ? (bool?)null : r.IsOn)).ToHashSet();
+        return () =>
+        {
+            _services.Context.Tasks.ForgetList();
+            var scanner = new StartupScanner(_services.Context.Registry, _services.Context.Tasks, _services.ProfilePath);
+            return !shown.SetEquals(ReadEntries(scanner).Concat(TurnedOffServices(scanner)).Select(e => (e.Key, e.Enabled)));
+        };
+    }
+
     /// <summary>The entries and what Windows knows about them right now, for a background thread.</summary>
     private List<Found> Read(StartupScanner scanner)
     {

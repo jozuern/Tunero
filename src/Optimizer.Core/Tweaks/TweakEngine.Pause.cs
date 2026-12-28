@@ -163,6 +163,6 @@ public sealed partial class TweakEngine
                 TweakId = change.TweakId, UntilBoot = true, InEffect = true,
                 Entries = change.Entries.Select(e => new BackupEntry { TargetKey = e.TargetKey, Description = e.TargetKey, Original = e.Original, Applied = e.Applied, Action = e.Action }).ToList(),
             }), change.TweakId);
-        return result with { AlreadyRevertedByWindows = [], Restart = waits };
+        return result with { AlreadyRevertedByWindows = [], Stays = 0, Restart = waits };
     }
 }

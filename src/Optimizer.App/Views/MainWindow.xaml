@@ -111,7 +111,7 @@
                         <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding SearchNote}" TextWrapping="Wrap" Margin="12,8,12,4"
                                       Visibility="{Binding SearchNote, Converter={StaticResource NullToVisibility}}" />
                         <ListBox x:Name="SearchList" ItemsSource="{Binding SearchResults}" MaxHeight="440" BorderThickness="0" Background="Transparent"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewKeyDown="SearchList_PreviewKeyDown" MouseLeftButtonUp="SearchList_MouseLeftButtonUp"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewKeyDown="SearchList_PreviewKeyDown" PreviewTextInput="SearchList_PreviewTextInput" MouseLeftButtonUp="SearchList_MouseLeftButtonUp"
                                  AutomationProperties.Name="{l:Tr Search_Results}"
                                  Visibility="{Binding SearchEmpty, Converter={StaticResource InverseBoolToVisibility}}">
                             <!-- The chosen row is a light one with a mark, as in the navigation: on the accent color its gray words could not be read -->

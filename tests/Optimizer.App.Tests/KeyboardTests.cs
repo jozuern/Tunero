@@ -272,6 +272,41 @@ public sealed class KeyboardTests(RealWindow real)
         await Until(() => fixture.Vm.SearchResultsOpen, "the results after a click");
     });
 
+    /// <summary>After an arrow key went into the results, further letters and Backspace still mean the search.</summary>
+    [Fact]
+    public void TypingGoesOnInTheSearchBoxFromTheResults() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        await Press(Key.F, ModifierKeys.Control);
+        await Type("mouse");
+        await Until(() => fixture.Vm.SearchResultsOpen, "the results");
+        await Press(Key.Down);
+        await Until(() => Focus is System.Windows.Controls.ListBoxItem, "the first result");
+        await Type("s");
+        Assert.Equal(("mouses", 6), (window.SearchBox.Text, window.SearchBox.CaretIndex));
+        Assert.Same(window.SearchBox, Focus);
+
+        await Press(Key.Back);
+        await Press(Key.Down);
+        await Until(() => Focus is System.Windows.Controls.ListBoxItem, "the first result again");
+        await Press(Key.Back);
+        Assert.Equal("mous", window.SearchBox.Text);
+        Assert.Same(window.SearchBox, Focus);
+    });
+
+    /// <summary>Esc on "What is this PC for?" is its Cancel; at a first start there is nothing to go back to.</summary>
+    [Fact]
+    public void EscCancelsTheQuestionWhatThePcIsFor() => Open(async (window, fixture) =>
+    {
+        await fixture.Vm.ScanAsync();
+        fixture.Vm.ChangeGoalCommand.Execute(null);
+        await Until(() => Focus is System.Windows.Controls.ListBoxItem, "the marked answer");
+        var chosen = fixture.Vm.SelectedProfile!.Id;
+        await Press(Key.Down);
+        await Press(Key.Escape);
+        Assert.Equal((false, chosen), (fixture.Vm.GoalOpen, fixture.Vm.SelectedProfile?.Id));
+    });
+
     /// <summary>The way to a tweak far down the list opens its group and scrolls there, also in a table that was built just now and gets narrower as the details open.</summary>
     [Fact]
     public void AWayToATweakBringsItsRowIntoView() => Open(async (window, fixture) =>

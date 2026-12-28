@@ -161,12 +161,13 @@
                         <v:NoteBar Title="" Message="{Binding First}" Severity="Warning" IsClosable="False" Margin="0,8,0,0"
                                    IsOpen="{Binding First, Converter={StaticResource NullToBool}, Mode=OneWay}" />
                         <WrapPanel Margin="0,12,0,0">
-                            <ui:Button Content="{l:Tr Restart_Now}" Icon="{ui:SymbolIcon ArrowClockwise20}" Margin="0,0,8,4" Visibility="{Binding OffersRestart, Converter={StaticResource BoolToVisibility}}"
-                                       Command="{Binding DataContext.RestartWindowsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                             <ui:Button Content="{l:Tr Culprit_Gone}" Margin="0,0,8,4" Visibility="{Binding Asks, Converter={StaticResource BoolToVisibility}}"
                                        Command="{Binding DataContext.Changes.AnswerGoneCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                             <ui:Button Content="{l:Tr Culprit_StillThere}" Margin="0,0,8,4" Visibility="{Binding Asks, Converter={StaticResource BoolToVisibility}}"
                                        Command="{Binding DataContext.Changes.AnswerStillThereCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            <!-- After the answers, whose place it took once one was given: a second click or Enter hit it -->
+                            <ui:Button Content="{l:Tr Restart_Now}" Icon="{ui:SymbolIcon ArrowClockwise20}" Margin="0,0,8,4" Visibility="{Binding OffersRestart, Converter={StaticResource BoolToVisibility}}"
+                                       Command="{Binding DataContext.RestartWindowsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                             <ui:Button Content="{Binding RetryText}" Appearance="Primary" Margin="0,0,8,4" Visibility="{Binding RetryText, Converter={StaticResource NullToVisibility}}"
                                        Command="{Binding DataContext.Changes.RetrySearchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                             <ui:Button Content="{l:Tr Culprit_KeepOff}" Appearance="Primary" Icon="{ui:SymbolIcon ArrowUndo20}" Margin="0,0,8,4" Visibility="{Binding Found, Converter={StaticResource BoolToVisibility}}"

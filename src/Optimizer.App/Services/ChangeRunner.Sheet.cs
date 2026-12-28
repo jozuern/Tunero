@@ -103,7 +103,7 @@ public sealed partial class ChangeRunner
         // has no data to show there in the UI language (the result names the failures).
         foreach (var (t, result) in outcome.Results.Where(r => !r.Result.Success))
             Log.Warn("engine", $"undo of {t.Id} incomplete: {string.Join("; ", result.Errors)}");
-        if (outcome is { Failed: 0, Results: [var (tweak, only)] }) Report(UndoneText(ShownTitle(tweak), only), only.AlreadyRevertedByWindows.Count > 0 ? InfoBarSeverity.Informational : InfoBarSeverity.Success, sheet);
+        if (outcome is { Failed: 0, Results: [var (tweak, only)] }) Report(UndoneText(ShownTitle(tweak), only), only.Stays > 0 ? InfoBarSeverity.Informational : InfoBarSeverity.Success, sheet);
         else Report(UndoneText(outcome), outcome.Failed == 0 ? InfoBarSeverity.Success : InfoBarSeverity.Error, sheet);
     }
 
@@ -193,7 +193,7 @@ public sealed partial class ChangeRunner
     private SheetRow UndoRowFor(TweakDefinition t, TweakBackup backup, string? group = null) => new(t, ShownTitle(t), takesBack: true)
     {
         Notice = Loc.Instance.Format("Sheet_UndoNotice", DateText.DateAndClock(backup.LastApplied.LocalDateTime)),
-        Tags = UndoBadges([t]), Values = services.Engine.Saved(backup), Group = group,
+        Tags = UndoBadges([t]), Values = services.Engine.UndoPreview(t, backup), Group = group,
     };
 
     /// <summary>The lines of several changes, each with the title of its change on top.</summary>
@@ -477,7 +477,7 @@ public sealed partial class ChangeRunner
             var text = UndoneText(sheet.Rows[0].Title, result);
             if (sayLeft && result.Success)
                 text = $"{text.TrimEnd('.')}. {Loc.Instance.Format("Changes_Left", await Task.Run(() => services.Store.Active().Count))}";
-            Report(text, !result.Success ? InfoBarSeverity.Error : result.AlreadyRevertedByWindows.Count > 0 ? InfoBarSeverity.Informational : InfoBarSeverity.Success, sheet);
+            Report(text, !result.Success ? InfoBarSeverity.Error : result.Stays > 0 ? InfoBarSeverity.Informational : InfoBarSeverity.Success, sheet);
             sheet.Finish();
             return result.Success;
         }

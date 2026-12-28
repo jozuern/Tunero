@@ -146,6 +146,8 @@ public partial class ConfirmWindow : FluentWindow
     internal static List<Row> RowsOf(IEnumerable<ChangeLine> changes) => changes
         .Select(c => c.Kept
             ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), true, InWords(c), Kept: true)
+            : c.Since is { } since ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Loc.Instance.Format("Confirm_Stays", Show(since)), true, InWords(c))
+            : c.AlreadyBack ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Loc.Instance["Confirm_AlreadyBack"], true, InWords(c))
             : c.Unchanged
             ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Loc.Instance["Confirm_AlreadySet"], true, InWords(c))
             : new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), false, InWords(c)))

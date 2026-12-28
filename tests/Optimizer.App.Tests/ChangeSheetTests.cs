@@ -400,6 +400,33 @@ public sealed class ChangeSheetTests : IDisposable
         Assert.Equal((T("Sheet_DoneFailed"), RowMark.Failed), (Sheet.Headline, Sheet.Rows[0].Mark));
     });
 
+    /// <summary>"185 of 186 settings changed" named no fault and there was none: that one was set already.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void WhatWasSetAlreadyIsNamedAndNotMissing(int already)
+    {
+        var rows = Enumerable.Range(0, 4).Select(i => new SheetRow(Test($"{i}"), $"Row {i}")).ToList();
+        var sheet = new ChangeSheet(rows, isBatch: true);
+        sheet.Begin("Title");
+        foreach (var row in rows) row.Ended(new ApplyResult(rows.IndexOf(row) < 4 - already ? ApplyOutcome.Applied : ApplyOutcome.NothingToDo, []));
+        sheet.Finish();
+        Assert.Equal((T("Sheet_DoneChanged", 4 - already), true), (sheet.Headline, sheet.IsGood));
+        Assert.Equal(already == 1 ? T("Sheet_AlreadyOne", "Row 3") : T("Sheet_AlreadyMany", 2), sheet.DoneText);
+        Assert.Equal(RowMark.Skipped, sheet.Results[0].Mark);
+    }
+
+    /// <summary>The value was the original again before the undo: nothing stays as somebody else set it.</summary>
+    [Fact]
+    public void AnUndoOfWhatWasBackAlreadyIsAnUndo()
+    {
+        var row = new SheetRow(Test("a"), "A");
+        row.Ended(new RevertResult(true, ["a value"], []));
+        Assert.Equal((RowMark.Undone, T("Sheet_RowUndone")), (row.Mark, row.Result));
+        row.Ended(new RevertResult(true, ["a value"], []) { Stays = 1 });
+        Assert.Equal((RowMark.Undone, T("Sheet_RowUndoKept")), (row.Mark, row.Result));
+    }
+
     /// <summary>"Everything is as it was before" only where the engine put it back.</summary>
     [Fact]
     public void AFailureThatLeftSomethingChangedDoesNotSayThatNothingBroke()

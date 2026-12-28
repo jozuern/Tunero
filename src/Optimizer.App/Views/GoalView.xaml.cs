@@ -9,6 +9,13 @@ public partial class GoalView : UserControl
     public GoalView()
     {
         InitializeComponent();
+        KeyDown += (_, e) =>
+        {
+            // Esc is Cancel where there is one; at a first start there is nothing to go back to.
+            if (e.Key != Key.Escape || DataContext is not ViewModels.MainViewModel { GoalChanges: true } vm) return;
+            e.Handled = true;
+            vm.CancelGoalCommand.Execute(null);
+        };
         // Enter on an answer means it: the button is one Tab further.
         Answers.KeyDown += (_, e) =>
         {

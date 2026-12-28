@@ -106,6 +106,21 @@ public sealed class ServicesViewModel : PageViewModel, IServiceStartPage, IStart
         return row;
     }
 
+    /// <summary>
+    /// How the services start and which tasks are on: the Services console and Task Scheduler change them too. Not whether a service
+    /// runs: Windows starts and stops them all the time, and the list would be read again at each return.
+    /// </summary>
+    protected override Func<bool> OutsideCheck()
+    {
+        var services = (_serviceRows ?? []).Select(r => (r.Name, r.Start)).ToHashSet();
+        var tasks = _taskRows.Select(t => (t.Path, t.Task.Enabled)).ToHashSet();
+        return () =>
+        {
+            _services.Context.Tasks.ForgetList();
+            return !services.SetEquals(ReadServices().Select(r => (r.Name, r.Start))) || !tasks.SetEquals(_services.Context.Tasks.List().Select(t => (t.Path, t.Enabled)));
+        };
+    }
+
     /// <summary>The names and states first, then who signed the files: a line stays where it is when its signature arrives.</summary>
     protected override async Task LoadAsync()
     {

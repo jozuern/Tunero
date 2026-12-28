@@ -129,6 +129,12 @@ public sealed record ChangeLine(string Target, string Before, string After, Targ
     /// <summary>What was there before this app changed it, from the backup; null when it did not change it.</summary>
     public string? Original { get; init; }
 
+    /// <summary>At an undo: what is there now, set by somebody else since. It stays, and <see cref="After"/> does not come back.</summary>
+    public string? Since { get; init; }
+
+    /// <summary>At an undo: the original value is already back.</summary>
+    public bool AlreadyBack { get; init; }
+
     /// <summary>The value there is the one the change writes, by its data and its type; null where only the words are known.</summary>
     public bool? Same { get; init; }
 

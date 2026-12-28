@@ -36,6 +36,18 @@ public sealed class TweaksPageRulesTests
         Assert.Equal(section, MainViewModel.GroupKey(new ProfiledTweak(Status(TweakState.Applied), -1, true, false, null)));
     }
 
+    /// <summary>Whoever uses another browser meets its settings first: those of Edge stand in a closed group of their own, unless one is recommended or changed against the profile.</summary>
+    [Fact]
+    public void TheSettingsOfEdgeStandApart()
+    {
+        static ProfiledTweak Of(string id, bool recommended = false) =>
+            new(new TweakStatus(TweakCatalog.Current.Get(id)!, TweakState.NotApplied, 0, [], null, false, [], false), 0, true, recommended, null);
+        Assert.Equal("edge", MainViewModel.GroupKey(Of("edge.aiOff")));
+        Assert.Equal("recommended", MainViewModel.GroupKey(Of("edge.aiOff", recommended: true)));
+        Assert.Equal("browser", MainViewModel.GroupKey(Of(TweakCatalog.Current.Tweaks.First(t => t.Id.StartsWith("chrome.", StringComparison.Ordinal)).Id)));
+        Assert.False(MainViewModel.StartsOpen("edge", searching: false, openedBefore: false, closedBefore: false, fewTweaks: true));
+    }
+
     /// <summary>A short list opens every group but "Not for this profile"; a search or an earlier click opens it too.</summary>
     [Fact]
     public void NotForThisProfileStartsClosed()

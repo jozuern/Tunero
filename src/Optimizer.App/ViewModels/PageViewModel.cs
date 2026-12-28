@@ -56,6 +56,38 @@ public abstract partial class PageViewModel : ObservableObject
         if (_load is not null && ShownOn.Contains(Owner.CurrentPage)) EnsureLoadedAsync().Forget($"{GetType().Name} read again after a change");
     }
 
+    /// <summary>Another program was in front since the list was read, and nobody has looked yet what it changed.</summary>
+    private bool _lookOutside;
+
+    /// <summary>
+    /// For a list that other programs change too (Task Manager, the Services console): takes what the rows show now, and gives
+    /// back what says, on a background thread, whether this PC says something else. Cheap parts only: it runs each time the
+    /// window comes back. Null: nothing to compare.
+    /// </summary>
+    protected virtual Func<bool>? OutsideCheck() => null;
+
+    /// <summary>
+    /// The window is in front again: the list is compared with this PC, now when it is on screen, else when its page opens.
+    /// Otherwise a program turned off in Task Manager stood there as On, and its switch had nothing to change.
+    /// </summary>
+    public void WindowReturned()
+    {
+        _lookOutside = true;
+        if (ShownOn.Contains(Owner.CurrentPage)) LookOutsideAsync().Forget($"{GetType().Name} compared after coming back");
+    }
+
+    private async Task LookOutsideAsync()
+    {
+        // A load that runs reads this PC as it is now.
+        if (_load is null || !Loading.IsCompleted || !_lookOutside) return;
+        _lookOutside = false;
+        var drawn = _drawn;
+        if (OutsideCheck() is not { } differs || !await Task.Run(differs)) return;
+        // Drawn again or changed by a row meanwhile: what was compared is not what stands there now.
+        if (drawn == _drawn && _ownChanges == 0) ReadAgain();
+        else _lookOutside = true;
+    }
+
     /// <summary>Changes that rows or forms of this page make right now (<see cref="OwnChange"/>).</summary>
     private int _ownChanges;
 
@@ -95,7 +127,12 @@ public abstract partial class PageViewModel : ObservableObject
     [ObservableProperty] private bool _isWorking;
 
     /// <summary>Opening the page: the first time it reads, and again after a full load failed or a change elsewhere touched its list.</summary>
-    public Task EnsureLoadedAsync() => _load is null || _loadFailed || _readOnOpen ? _load = ReloadAsync() : _load;
+    public Task EnsureLoadedAsync()
+    {
+        if (_load is null || _loadFailed || _readOnOpen) return _load = ReloadAsync();
+        LookOutsideAsync().Forget($"{GetType().Name} compared when opened");
+        return _load;
+    }
 
     /// <summary>The last full load ended in an error (see <see cref="ShownOn"/>).</summary>
     private bool _loadFailed;
@@ -265,6 +302,7 @@ public abstract partial class PageViewModel : ObservableObject
             _dataStale = false;
             _readOnOpen = false;
             _loadFailed = false;
+            _lookOutside = false;
         }
         // Relabeling reads nothing: no loading state, the rows only change their text.
         if (fullLoad) IsLoading = true;

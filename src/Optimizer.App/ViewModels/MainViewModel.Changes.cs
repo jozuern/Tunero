@@ -432,14 +432,21 @@ public sealed partial class MainViewModel
 
     /// <summary>
     /// The window is in front again. Many problems are solved in Windows Settings or the driver's own program: with one
-    /// listed, the quick rescan looks whether it is still there. Not after a moment (a glance at another window), and not
-    /// while something else runs.
+    /// listed, the quick rescan looks whether it is still there. Without one only the settings are read again, which other
+    /// programs change too. Not after a moment (a glance at another window), and not while something else runs.
     /// </summary>
     public void WindowReturned()
     {
         var away = _leftAt is { } left ? _system.Now() - left : TimeSpan.Zero;
         _leftAt = null;
-        if (away <= AwayBeforeRescan || Numbers.Problems.Count == 0 || SetupShown || IsScanning || !CanScan()) return;
+        if (away > TimeSpan.Zero)
+            foreach (var page in Pages) page.WindowReturned();
+        if (away <= AwayBeforeRescan || SetupShown || IsScanning || !CanScan()) return;
+        if (Numbers.Problems.Count == 0)
+        {
+            _state.RefreshTweaksAsync().Forget("settings read again after coming back");
+            return;
+        }
         // The driver's own program and an uninstall are what the user may come back from: nothing of theirs from memory.
         _state.MarkStale(StaleParts.Outside | StaleParts.Programs);
         RescanAsync(afterChange: false).Forget("rescan after coming back");

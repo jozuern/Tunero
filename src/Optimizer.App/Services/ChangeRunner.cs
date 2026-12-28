@@ -478,7 +478,7 @@ public sealed partial class ChangeRunner(AppServices services, IDialogs dialogs,
     /// <summary>The result line of one undone change.</summary>
     internal static string UndoneText(string title, RevertResult result)
     {
-        var skipped = result.AlreadyRevertedByWindows.Count;
+        var skipped = result.Stays;
         var text = !result.Success ? Loc.Instance.Format("Result_UndoIncomplete", title, string.Join("; ", result.Errors.Select(e => e.In(Loc.Instance.Language))).TrimEnd('.'))
             : result.Kept ? Loc.Instance.Format("Result_UndoLeft", title)
             : skipped > 0 ? Loc.Instance.Format(skipped == 1 ? "Result_UndoneSkippedOne" : "Result_UndoneSkipped", title, skipped)

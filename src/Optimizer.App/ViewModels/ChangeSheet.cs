@@ -168,7 +168,8 @@ public sealed partial class SheetRow : ObservableObject
     internal void Ended(RevertResult result)
     {
         var lang = Loc.Instance.Language;
-        var kept = result.AlreadyRevertedByWindows.Count > 0 ? Loc.Instance["Sheet_RowUndoKept"] : null;
+        // A value that already was the original again did not stay as somebody else set it: it is undone like the others.
+        var kept = result.Stays > 0 ? Loc.Instance["Sheet_RowUndoKept"] : null;
         // Nothing went back: no tick, and the window does not call it undone.
         (Mark, Result, Details) = result.Kept ? (RowMark.Skipped, Loc.Instance["Sheet_RowUndoLeft"], null) : result.Success
             ? (TakesBack ? RowMark.Done : RowMark.Undone, kept ?? (TakesBack ? null : Loc.Instance["Sheet_RowUndone"]), null)
@@ -350,8 +351,8 @@ public sealed partial class ChangeSheet : ObservableObject
     /// <summary>The rows that were part of it: a row without a tick was left out and is not in the result.</summary>
     public IReadOnlyList<SheetRow> Shown => IsQuestion ? Rows : Rows.Where(r => r.Mark != RowMark.None).ToList();
 
-    /// <summary>The same for the result: what did not work or not as wanted stands first, so nobody has to look for it among forty.</summary>
-    public IReadOnlyList<SheetRow> Results => [.. Shown.OrderBy(r => r.Mark == RowMark.Failed ? 0 : r.NeedsLook ? 1 : 2)];
+    /// <summary>The same for the result: what did not work or not as wanted stands first, so nobody has to look for it among forty, then what had nothing to do.</summary>
+    public IReadOnlyList<SheetRow> Results => [.. Shown.OrderBy(r => r.Mark == RowMark.Failed ? 0 : r.NeedsLook ? 1 : r.Mark == RowMark.Skipped ? 2 : 3)];
 
     private List<SheetRow> Undoable => Rows.Where(r => r.CanUndo).ToList();
 
@@ -392,6 +393,8 @@ public sealed partial class ChangeSheet : ObservableObject
         var failed = shown.Count(r => r.Mark == RowMark.Failed);
         var open = shown.Count(r => r.Mark is RowMark.Failed or RowMark.Skipped);
         var look = shown.Exists(r => r.NeedsLook);
+        // Neither changed nor missing: "185 of 186 settings changed" sent people looking for a fault.
+        var already = _undoes || failed > 0 || look ? [] : shown.Where(r => r.Mark == RowMark.Skipped).ToList();
         var t = Loc.Instance;
         HasTrouble = failed > 0 || look || nothing is not null || _error is not null;
         IsGood = !HasTrouble && done + undone > 0;
@@ -403,9 +406,10 @@ public sealed partial class ChangeSheet : ObservableObject
             // Only with all of it in place: not after a stop, a block or an undo from here.
             : Setup is not null && failed == 0 && undone == 0 && !shown.Exists(r => r.IsLeftOut) ? t.Format("Sheet_DoneSetup", Setup)
             : _undoes ? open == 0 ? Count("Sheet_DoneUndone", done) : t.Format("Sheet_DoneUndoneSome", done, shown.Count)
-            : open > 0 ? t.Format("Sheet_DoneSome", done, shown.Count)
+            : open > already.Count ? t.Format("Sheet_DoneSome", done, shown.Count)
             : Count(Improves ? "Sheet_DoneImproved" : "Sheet_DoneChanged", done);
-        DoneText = _error ?? nothing ?? (done + undone == 0 ? null : failed > 0 ? t["Sheet_FailedFirst"] : look && shown.Count > 1 ? t["Sheet_LookFirst"] : null) ?? null;
+        DoneText = _error ?? nothing ?? (done + undone == 0 ? null : failed > 0 ? t["Sheet_FailedFirst"] : look && shown.Count > 1 ? t["Sheet_LookFirst"]
+            : already.Count == 1 ? t.Format("Sheet_AlreadyOne", already[0].Title) : already.Count > 1 ? t.Format("Sheet_AlreadyMany", already.Count) : null);
 
         var restart = shown.Where(r => r.Wait == RowWait.Restart).ToList();
         var signOut = restart.Count > 0 ? [] : shown.Where(r => r.Wait == RowWait.SignOut).ToList();

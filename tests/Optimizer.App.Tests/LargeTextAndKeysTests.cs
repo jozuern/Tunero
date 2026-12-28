@@ -170,7 +170,7 @@ public sealed class LargeTextAndKeysTests(RealWindow real)
             sheet.Show();
             sheet.Activate();
             if (!cancel) return new ConfirmResult(false);
-            sheet.Close();
+            Close(sheet);
             return null;
         };
         Switch().Focus();
@@ -186,8 +186,19 @@ public sealed class LargeTextAndKeysTests(RealWindow real)
         await fixture.Settled();
         await Settle();
         ((Button)sheet!.Content).Focus();
-        sheet.Close();
+        Close(sheet);
         await Settle();
         Assert.Same(Switch(), Focus);
+
+        // Windows makes the owner the active window again. On the hidden desktop of the tests it leaves that out while somebody
+        // works at this PC, so it is done here.
+        void Close(Window dialog)
+        {
+            dialog.Close();
+            SetActiveWindow(new System.Windows.Interop.WindowInteropHelper(window).Handle);
+        }
     });
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr SetActiveWindow(IntPtr window);
 }

@@ -1,55 +1,39 @@
 # Changelog
 
-## 2.0.0
+## 2.0.12
+
+Simple for everyone, every option for those who want it, and one place to undo it all.
 
 ### Added
 
 - **Two views:** Simple shows the essentials in everyday words, Full every option. An update from 1.x starts in Full.
 - **Fix a problem:** pick what you notice, such as stutter or no sound, and see what helps.
 - **Games:** drive, graphics card and anti-cheat of each game. "Before and after" measures what a change brings.
-- **Your own values** for eight tweaks and setups to switch between, both also on the command line, and scripts of your changes.
-- **Power plan:** every setting, also hidden ones, each with undo. **Driver delays:** which drivers hold up the processor.
+- **Setups** to switch between, your own values for eight tweaks, and moving to another PC.
+- **Power plan:** every setting, also hidden ones. **Driver delays:** which drivers hold up the processor.
 - **This PC:** crashes, protection, drives and battery.
-- **24 more tweaks,** an internet check, and moving to another PC.
+- **24 more tweaks** and an internet check.
 
 ### Changed
 
-- **The Overview** says in one sentence what needs you, with one list below.
+- **The Overview** says in one sentence what needs you.
 - **One window for every change,** from the question to the result with undo.
-- **Tweaks, startup, services and tasks** are tables: sort, filter, change several at once. Windows' own services can be changed too.
-- **Navigation** by what you want to do. The search finds the old names.
+- **Tweaks, startup, services and tasks** are tables: sort, filter, change several at once.
+- **Ratings** follow new tests, down as well as up. Where nobody measured it, the page says so.
+- **Update all apps** runs winget and Scoop inside Tunero and asks before it opens the Microsoft Store.
+- **Microsoft Edge** has its settings in a group of their own at the end of the list.
 - **"Expert mode"** is now "Allow risky changes".
-- **Ratings** follow new tests, down as well as up: one memory module costs 8 to 11 % in games but hardly anything with an X3D processor, and playing on battery costs the most. Where nobody measured it, the page says that the rating is our estimate.
-- **Plain words** name the thing: "Turbo is off" instead of "A setting slows the processor down". A fault of a part is no longer called free to fix.
-- **Anti-cheats:** what Vanguard, FACEIT, EA Javelin, Easy Anti-Cheat and BattlEye ask for is read again from their makers' pages.
-- **Update all apps** runs Scoop and the programs of your account inside Tunero too, and opens the Microsoft Store only when you say yes.
 - **The check for a new version at start** is on for new installations. Settings turns it off.
 
 ### Fixed
 
+- **Undo** says before which values stay because they were changed since, and brings startup files of any size back exactly.
 - **Work PCs:** policies of your organization stay as they are.
 - **Laptops:** "Hibernation off" is no longer offered: an empty battery could cost you unsaved work.
-- **Startup files** of any size come back exactly as they were.
-- **Startup and tasks:** names without long ids, for example "Microsoft Edge Update".
-- **Tweaks** no longer hangs at some window widths.
+- **Changes made elsewhere,** for example in Task Manager, show when you come back to Tunero.
 - **Clean up** empties the caches of every browser profile, not only the first one.
-- **Sign out:** the note about changes that wait for it stays after Tunero is closed.
-- **Links and Windows settings** open in front of Tunero, not behind it.
-- **Uninstall:** a program that another one took along counts as uninstalled, and Tunero says when nothing is left behind.
-- **Startup:** "Other vendors" leaves out Microsoft's own programs.
-- **Windows tweaks:** a new search starts from the filters you chose, also after "Show matches outside the filters" or a search result. Applying clears the selection, and it says how many selected rows are not in the list.
-- **Search:** the same words, or a click into the box, show their results again. Checks have the title of their result.
-- **"Not for this PC"** names the part it needs, for example another processor.
-- **Large text** no longer cuts headings and buttons, also makes tips and menus larger, and ratings 3, 4 and 5 have a word each.
-- **Gray text** is darker and easier to read.
-- **Keyboard:** Esc no longer changes a closed drop-down list, the arrow keys stay on the page, and after a change you are back at its row.
-- **Warnings** such as "Deletes data" stay on the row in a narrow window.
-- **No internet:** installs and updates say so in words, and the internet check comes first under "No internet".
-- **Find the cause** asks you to sign out where only startup programs are tested. "Files" also names a cloud program that no longer starts.
-- **Clearer words:** times in an import, a change that failed on the Overview, tasks this PC does not have, and all keys in the list of shortcuts.
-- **Programs busy in the background** no longer names the virus protection of Windows as something to close.
-- **Undo** brings a startup program back also after "Find the cause", and no longer says "undone" where another value was set since and stays.
-- **Undo** names power plans and times as the question before the change did.
+- **Keyboard and large text:** pages are easier to use without a mouse, headings and buttons are no longer cut off, and gray text is easier to read.
+- **No internet:** installs and updates say so in words.
 
 ## 1.8.5
 

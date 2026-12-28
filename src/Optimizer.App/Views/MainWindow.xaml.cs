@@ -376,6 +376,26 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             SearchBox.Focus();
             e.Handled = true;
         }
+        else if (e.Key == System.Windows.Input.Key.Back && SearchBox.Text.Length > 0)
+        {
+            TypeInSearchBox(SearchBox.Text[..^1]);
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>Whoever goes on typing after an arrow key means the search, not a row that starts with this letter.</summary>
+    private void SearchList_PreviewTextInput(object sender, System.Windows.Input.TextCompositionEventArgs e)
+    {
+        if (e.Text.Length == 0 || char.IsControl(e.Text[0])) return;
+        TypeInSearchBox(SearchBox.Text + e.Text);
+        e.Handled = true;
+    }
+
+    private void TypeInSearchBox(string text)
+    {
+        SearchBox.Focus();
+        SearchBox.Text = text;
+        SearchBox.CaretIndex = text.Length;
     }
 
     private void SearchList_MouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)

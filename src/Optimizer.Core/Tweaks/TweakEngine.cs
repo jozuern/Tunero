@@ -219,6 +219,9 @@ public sealed record RevertResult(bool Success, IReadOnlyList<string> AlreadyRev
     /// <summary>A restored value takes effect only after signing out and in again.</summary>
     public bool SignOut { get; init; }
 
+    /// <summary>How many targets keep a value, or a part of one, that was set since: not those that already had their original again.</summary>
+    public int Stays { get; init; }
+
     /// <summary>Nothing went back: you, Windows or another program had set another value since, and it stays. No success to report.</summary>
     public bool Kept { get; init; }
 }
@@ -807,6 +810,24 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         return new ChangeLine(e.Description, wrote, was, e.Label);
     })];
 
+    /// <summary>
+    /// <see cref="Saved"/> for the question before an undo, compared with this PC: a value set since stays, one that already is the
+    /// original again has nothing to do. Only for targets that are read quickly and go back as a whole; the others say nothing about it.
+    /// </summary>
+    public IReadOnlyList<ChangeLine> UndoPreview(TweakDefinition t, TweakBackup backup)
+    {
+        var lines = Saved(backup);
+        var current = new Dictionary<string, TweakAction>();
+        foreach (var a in Expand(t)) current.TryAdd(a.TargetKey, a);
+        return [.. backup.Entries.Zip(lines, (e, line) =>
+        {
+            var a = StoredAction(e);
+            if (e.Applied is null || a is not (RegistryAction { RemoveKeyOnUndo: null or "" } or ServiceAction or ScheduledTaskAction)) return line;
+            if (IsStillThisNumber(t, current.GetValueOrDefault(e.TargetKey)) || StillHoldsWhatWasWritten(a, e) || SafeRead(a) is not { } now) return line;
+            return a.HoldsSame(now, e.Original) ? line with { AlreadyBack = true } : line with { Since = a.InWords(ctx, now) };
+        })];
+    }
+
     // ---------------- apply ----------------
 
     /// <summary>
@@ -1257,7 +1278,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         var kept = new List<BackupEntry>();
         var restartBound = new List<BackupEntry>();
         // How many values went back (or were back already), and how many hold something else since.
-        var (back, foreign) = (0, 0);
+        var (back, foreign, partly) = (0, 0, 0);
         var pending = IsRestartPending(backup);
         // Applied and undone without a restart in between: the change never took effect, so nothing waits.
         var waitsForBoot = t.Restart && !(pending && BootTime() < backup.Created);
@@ -1291,7 +1312,11 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
                 }
                 back++;
                 // Parts changed since (one side of a power setting, one adapter keyword) keep the value set since.
-                if (outcome == RestoreOutcome.PartlyRestored) skipped.Add(entry.Description);
+                if (outcome == RestoreOutcome.PartlyRestored)
+                {
+                    skipped.Add(entry.Description);
+                    partly++;
+                }
                 // Also a value that is back at once but that Windows reads only at the start (HAGS): until then the change
                 // is still in effect.
                 if (a.TakesEffectAfterRestart || waitsForBoot) restartBound.Add(entry);
@@ -1322,6 +1347,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         return new RevertResult(errors.Count == 0, skipped, errors)
         {
             Restart = restartBound.Count > 0, SignOut = t.SignOut && skipped.Count < backup.Entries.Count, Kept = errors.Count == 0 && back == 0 && foreign > 0,
+            Stays = foreign + partly,
         };
     }
 

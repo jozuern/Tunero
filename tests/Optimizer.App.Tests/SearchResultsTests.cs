@@ -120,7 +120,7 @@ public sealed class SearchResultsTests : IDisposable
         var wanted = new List<string>();
         Vm.TweakGroupWanted += (_, key) => wanted.Add(key);
         var entries = SearchIndex.PageEntries.Where(e => e.TitleKey.StartsWith("Tweaks_Section", StringComparison.Ordinal)).ToList();
-        Assert.Equal(7, entries.Count);
+        Assert.Equal(Optimizer.Core.Tweaks.TweakSections.All.Count + 1, entries.Count);   // and Edge
         foreach (var entry in entries)
         {
             var result = new SearchResultItem(new SearchResult(entry.Kind, entry.Page, entry.TitleKey, "", "", 1, null), "");

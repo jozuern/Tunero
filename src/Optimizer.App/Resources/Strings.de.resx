@@ -288,7 +288,7 @@
   <data name="Interrupted_UndoIt" xml:space="preserve"><value>Änderungen rückgängig machen</value></data>
   <data name="Interrupted_UndoTitle" xml:space="preserve"><value>Änderungen dieses Durchgangs rückgängig machen</value></data>
   <data name="Interrupted_Leave" xml:space="preserve"><value>So lassen</value></data>
-  <data name="Changes_Empty" xml:space="preserve"><value>Noch keine Änderungen. Jede Einstellung, die Tunero an diesem PC ändert, erscheint hier.</value></data>
+  <data name="Changes_Empty" xml:space="preserve"><value>Gerade ist nichts geändert. Jede Einstellung, die Tunero an diesem PC ändert, erscheint hier.</value></data>
   <data name="Changes_UndoAll" xml:space="preserve"><value>Alles rückgängig</value></data>
   <data name="Changes_Entries" xml:space="preserve"><value>{0} Werte</value></data>
   <data name="Changes_EntriesOne" xml:space="preserve"><value>1 Wert</value></data>
@@ -395,6 +395,8 @@
   <data name="Confirm_Now" xml:space="preserve"><value>Jetzt</value></data>
   <data name="Confirm_New" xml:space="preserve"><value>Neu</value></data>
   <data name="Confirm_Restore" xml:space="preserve"><value>Wiederhergestellt</value></data>
+  <data name="Confirm_Stays" xml:space="preserve"><value>Bleibt {0} (seitdem geändert)</value></data>
+  <data name="Confirm_AlreadyBack" xml:space="preserve"><value>Schon wiederhergestellt</value></data>
   <data name="Confirm_AlreadySet" xml:space="preserve"><value>Schon eingestellt</value></data>
   <data name="Confirm_EdgeIgnores" xml:space="preserve"><value>Eines deiner Edge-Profile ist mit einem privaten Microsoft-Konto angemeldet. Dort ignoriert Edge diese Richtlinie und behält seine eigene Einstellung. Ändere sie in den Einstellungen von Edge.</value></data>
   <data name="Confirm_AntiCheatAck" xml:space="preserve"><value>Ich weiß, dass Spiele mit diesem Anti-Cheat eventuell nicht mehr starten.</value></data>
@@ -2311,6 +2313,7 @@ Andere Versionen: {1}</value></data>
   <data name="Tweaks_GroupWindows" xml:space="preserve"><value>In den Windows-Einstellungen ändern</value></data>
   <data name="Tweaks_GroupWindowsCount" xml:space="preserve"><value>Auf diesem PC kann Tunero sie nicht ändern: {0}</value></data>
   <data name="Tweaks_GroupAvoid" xml:space="preserve"><value>Nicht für dieses Profil</value></data>
+  <data name="Tweaks_SectionEdge" xml:space="preserve"><value>Microsoft Edge</value></data>
   <data name="Tweaks_GroupNotListed" xml:space="preserve"><value>Die Gruppe „{0}“ steht gerade nicht in der Liste. Entweder stehen ihre Tweaks in anderen Gruppen, oder keiner davon passt zu diesem PC und deinem Profil.</value></data>
   <data name="Tweaks_GroupCount" xml:space="preserve"><value>{1} von {0} eingestellt</value></data>
   <data name="Tweaks_GroupBest" xml:space="preserve"><value>Stärkster noch nicht eingestellter Tweak: Wirkung {0} von 5</value></data>
@@ -3911,6 +3914,8 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Sheet_DoneImprovedOne" xml:space="preserve"><value>1 Einstellung ist verbessert</value></data>
   <data name="Sheet_DoneChanged" xml:space="preserve"><value>{0} Einstellungen sind geändert</value></data>
   <data name="Sheet_DoneChangedOne" xml:space="preserve"><value>Die Einstellung ist geändert</value></data>
+  <data name="Sheet_AlreadyOne" xml:space="preserve"><value>War schon so eingestellt: {0}.</value></data>
+  <data name="Sheet_AlreadyMany" xml:space="preserve"><value>{0} weitere waren schon so eingestellt. Sie stehen in der Liste zuerst.</value></data>
   <data name="Sheet_DoneSome" xml:space="preserve"><value>{0} von {1} Einstellungen geändert</value></data>
   <data name="Sheet_DoneNothing" xml:space="preserve"><value>Es wurde nichts geändert</value></data>
   <data name="Sheet_DoneFailed" xml:space="preserve"><value>Das hat nicht geklappt</value></data>

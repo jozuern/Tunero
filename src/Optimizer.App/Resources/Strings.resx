@@ -288,7 +288,7 @@
   <data name="Interrupted_UndoIt" xml:space="preserve"><value>Undo what it did</value></data>
   <data name="Interrupted_UndoTitle" xml:space="preserve"><value>Undo what the run did</value></data>
   <data name="Interrupted_Leave" xml:space="preserve"><value>Leave it as it is</value></data>
-  <data name="Changes_Empty" xml:space="preserve"><value>No changes yet. Every setting Tunero changes on this PC shows up here.</value></data>
+  <data name="Changes_Empty" xml:space="preserve"><value>Nothing is changed right now. Every setting Tunero changes on this PC shows up here.</value></data>
   <data name="Changes_UndoAll" xml:space="preserve"><value>Undo all</value></data>
   <data name="Changes_Entries" xml:space="preserve"><value>{0} values</value></data>
   <data name="Changes_EntriesOne" xml:space="preserve"><value>1 value</value></data>
@@ -395,6 +395,8 @@
   <data name="Confirm_Now" xml:space="preserve"><value>Now</value></data>
   <data name="Confirm_New" xml:space="preserve"><value>New</value></data>
   <data name="Confirm_Restore" xml:space="preserve"><value>Restored</value></data>
+  <data name="Confirm_Stays" xml:space="preserve"><value>Stays {0} (changed since)</value></data>
+  <data name="Confirm_AlreadyBack" xml:space="preserve"><value>Already restored</value></data>
   <data name="Confirm_AlreadySet" xml:space="preserve"><value>Already set</value></data>
   <data name="Confirm_EdgeIgnores" xml:space="preserve"><value>One of your Edge profiles is signed in with a personal Microsoft account. Edge ignores this policy there and keeps its own setting; change it in the settings of Edge.</value></data>
   <data name="Confirm_AntiCheatAck" xml:space="preserve"><value>I understand that games using this anti-cheat may not start.</value></data>
@@ -1900,11 +1902,11 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
     <value>After the Windows update to {0}, these changes are no longer in place: {1}.</value>
   </data>
   <data name="Drift_BannerUpdateOne" xml:space="preserve"><value>After the Windows update to {0}, this change is no longer in place: {1}.</value></data>
-  <data name="Drift_BannerMixed" xml:space="preserve"><value>These changes are no longer in place. After the Windows update to {0}: {1}. Changed back by you, Windows or another program: {2}.</value></data>
+  <data name="Drift_BannerMixed" xml:space="preserve"><value>These changes are no longer in place. After the Windows update to {0}: {1}. Changed since by you, Windows or another program: {2}.</value></data>
   <data name="Drift_BannerOther" xml:space="preserve">
-    <value>These changes are no longer in place, changed back by you, Windows or another program: {0}.</value>
+    <value>These changes are no longer in place, changed since by you, Windows or another program: {0}.</value>
   </data>
-  <data name="Drift_BannerOtherOne" xml:space="preserve"><value>This change is no longer in place, changed back by you, Windows or another program: {0}.</value></data>
+  <data name="Drift_BannerOtherOne" xml:space="preserve"><value>This change is no longer in place, changed since by you, Windows or another program: {0}.</value></data>
   <data name="Drift_BannerSetBack" xml:space="preserve"><value>Windows was set back to an earlier version ({0}). These changes are no longer in place: {1}.</value></data>
   <data name="Drift_BannerSetBackOne" xml:space="preserve"><value>Windows was set back to an earlier version ({0}). This change is no longer in place: {1}.</value></data>
   <data name="Drift_Choose" xml:space="preserve"><value>Choose what to do</value></data>
@@ -1935,7 +1937,7 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   </data>
   <data name="Drift_ResetSetBack" xml:space="preserve"><value>No longer in place since Windows was set back to {0} (before: {1})</value></data>
   <data name="Drift_ResetOther" xml:space="preserve">
-    <value>Changed back by you, Windows or another program</value>
+    <value>Changed since by you, Windows or another program</value>
   </data>
   <data name="WinUpdated_AllGood" xml:space="preserve">
     <value>Windows was updated from {0} to {1}. The update reset none of the changes made by Tunero. Changes in place: {2}.</value>
@@ -2311,6 +2313,7 @@ Other versions: {1}</value></data>
   <data name="Tweaks_GroupWindows" xml:space="preserve"><value>Change these in Windows Settings</value></data>
   <data name="Tweaks_GroupWindowsCount" xml:space="preserve"><value>Tunero cannot change these on this PC: {0}</value></data>
   <data name="Tweaks_GroupAvoid" xml:space="preserve"><value>Not for this profile</value></data>
+  <data name="Tweaks_SectionEdge" xml:space="preserve"><value>Microsoft Edge</value></data>
   <data name="Tweaks_GroupNotListed" xml:space="preserve"><value>The group "{0}" is not in the list right now: its tweaks are in other groups, or none of them fits this PC and your profile.</value></data>
   <data name="Tweaks_GroupCount" xml:space="preserve"><value>{1} of {0} set</value></data>
   <data name="Tweaks_GroupBest" xml:space="preserve"><value>Strongest tweak not set yet: impact {0} of 5</value></data>
@@ -3911,6 +3914,8 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Sheet_DoneImprovedOne" xml:space="preserve"><value>1 setting is improved</value></data>
   <data name="Sheet_DoneChanged" xml:space="preserve"><value>{0} settings are changed</value></data>
   <data name="Sheet_DoneChangedOne" xml:space="preserve"><value>The setting is changed</value></data>
+  <data name="Sheet_AlreadyOne" xml:space="preserve"><value>Was set like this already: {0}.</value></data>
+  <data name="Sheet_AlreadyMany" xml:space="preserve"><value>{0} more were set like this already. They are first in the list.</value></data>
   <data name="Sheet_DoneSome" xml:space="preserve"><value>{0} of {1} settings changed</value></data>
   <data name="Sheet_DoneNothing" xml:space="preserve"><value>Nothing was changed</value></data>
   <data name="Sheet_DoneFailed" xml:space="preserve"><value>This did not work</value></data>

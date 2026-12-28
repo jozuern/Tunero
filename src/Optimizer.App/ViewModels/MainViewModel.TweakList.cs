@@ -45,6 +45,12 @@ public sealed partial class MainViewModel
     private const string GamesGroup = "games";
     private const string WindowsGroup = "windows";
     private const string AvoidGroup = "avoid";
+
+    /// <summary>
+    /// The settings of Microsoft Edge: two of three browser settings were its own and stood before those of the browser people
+    /// use. Windows' default browser says little (many never change it), so they stand apart for everybody.
+    /// </summary>
+    private const string EdgeGroup = "edge";
     private const string IgnoredGroup = "ignored";
 
     private readonly List<TweakGroupRow> _tweakGroups = [];
@@ -97,11 +103,11 @@ public sealed partial class MainViewModel
         : games && p.Impact > 0 ? GamesGroup
         : SectionKey(p);
 
-    private static string SectionKey(ProfiledTweak p) => TweakSections[SectionIndex(p.Tweak.Category)].Key;
+    private static string SectionKey(ProfiledTweak p) => p.Tweak.Id.StartsWith("edge.", StringComparison.Ordinal) ? EdgeGroup : TweakSections[SectionIndex(p.Tweak.Category)].Key;
 
-    /// <summary>Whether a group starts open: a search opens every group with a match, a short list every group but "Not for this profile" and the one for Windows Settings.</summary>
+    /// <summary>Whether a group starts open: a search opens every group with a match, a short list every group but "Not for this profile", Edge and the one for Windows Settings.</summary>
     internal static bool StartsOpen(string key, bool searching, bool openedBefore, bool closedBefore, bool fewTweaks) =>
-        searching || openedBefore || (fewTweaks && !closedBefore && key is not (AvoidGroup or WindowsGroup));
+        searching || openedBefore || (fewTweaks && !closedBefore && key is not (AvoidGroup or WindowsGroup or EdgeGroup));
 
     private readonly Dictionary<string, List<string>> _tweakWords = [];
 
@@ -183,6 +189,7 @@ public sealed partial class MainViewModel
             RecommendedGroup => -3,
             AgainstGroup => -2,
             GamesGroup => -1,
+            EdgeGroup => int.MaxValue - 3,
             WindowsGroup => int.MaxValue - 2,
             AvoidGroup => int.MaxValue - 1,
             IgnoredGroup => int.MaxValue,
@@ -295,6 +302,7 @@ public sealed partial class MainViewModel
         WindowsGroup => Loc.Instance["Tweaks_GroupWindows"],
         AvoidGroup => Loc.Instance["Tweaks_GroupAvoid"],
         IgnoredGroup => Loc.Instance["Tweaks_GroupIgnored"],
+        EdgeGroup => Loc.Instance["Tweaks_SectionEdge"],
         "performance" => Loc.Instance["Tweaks_SectionPerformance"],
         "network" => Loc.Instance["Tweaks_SectionNetwork"],
         "background" => Loc.Instance["Tweaks_SectionBackground"],
@@ -312,6 +320,7 @@ public sealed partial class MainViewModel
         WindowsGroup => SymbolRegular.Settings20,
         AvoidGroup => SymbolRegular.Warning20,
         IgnoredGroup => SymbolRegular.EyeOff20,
+        EdgeGroup => SymbolRegular.Globe20,
         _ => TweakSections.First(s => s.Key == key).Icon,
     };
 
