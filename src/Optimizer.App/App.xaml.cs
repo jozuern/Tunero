@@ -88,6 +88,8 @@ public partial class App : Application
         }
     }
 
+    static App() => TypedKeys.Register();
+
     protected override void OnStartup(StartupEventArgs e)
     {
         Mark("WPF started");
@@ -515,6 +517,7 @@ public partial class App : Application
         ApplicationAccentColorManager.Apply(accent, appTheme);
         ApplyTreemapColors(dark);
         if (!dark) ApplyLightLayers();
+        Views.SolidText.Apply(Resources, dark ? Views.SolidText.OnDark : Views.SolidText.OnLight);
         _appliedTheme = (dark, accent);
         // "System" follows Windows through our own hook, not WPF-UI's watcher: the watcher loads the theme with the
         // Windows accent, and it reads this process's HKCU, which is the admin's with a separate admin account.
@@ -544,6 +547,7 @@ public partial class App : Application
             // accent color does in Windows' own apps; leaving the contrast theme sets the accent again (ApplyTheme).
             foreach (var key in ContrastBrushKeys) Resources[key] = SystemColors.HotTrackBrush;
             foreach (var key in LightLayerKeys) Resources.Remove(key);
+            Views.SolidText.Remove(Resources);
             // Contrast themes have no colors for categories: the set stepped for a dark or light surface, by the theme's window color.
             var window = SystemColors.WindowColor;
             ApplyTreemapColors(window.R + window.G + window.B < 384);

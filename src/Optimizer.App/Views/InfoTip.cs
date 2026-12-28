@@ -12,7 +12,7 @@ namespace Optimizer.App.Views;
 /// The small "i" for what does not need to be read every time (a legend, how a list is counted, the rest of a page's
 /// intro), on a <see cref="Wpf.Ui.Controls.Button"/>: the styles IntroInfo and CaptionInfo in App.xaml put one right after
 /// a text. Its tooltip shows the text on hover, a
-/// click or Enter opens it for the keyboard and touch (text takes no focus), and screen readers get it as the button's
+/// click, Enter or the space bar keeps it open for the keyboard and touch (text takes no focus), and screen readers get it as the button's
 /// help text. WPF-UI's own button is kept: its style is found by type, which a subclass would not match; and a button inside the
 /// text's inlines made WPF draw the text smaller.
 /// </summary>
@@ -98,7 +98,10 @@ public static class InfoTip
         /// <summary>True when the tip is open now.</summary>
         public bool Toggle(Window? window)
         {
-            if (_tip.IsOpen) return _tip.IsOpen = false;
+            if (_tip.IsOpen && _by != OpenedBy.Nothing) return _tip.IsOpen = false;
+            // Opened by WPF because the focus or the pointer came: from now on it stays until Escape or the way on. Closed first,
+            // so that WPF no longer counts it as its own to close.
+            _tip.IsOpen = false;
             _by = InputManager.Current.MostRecentInputDevice is MouseDevice && Stylus.CurrentStylusDevice is null ? OpenedBy.Mouse : OpenedBy.KeyboardOrTouch;
             _place();
             _tip.IsOpen = true;

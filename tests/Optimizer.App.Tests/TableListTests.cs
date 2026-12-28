@@ -284,6 +284,35 @@ public sealed partial class TableListTests(RealWindow real)
         Assert.Empty(_opened);
     });
 
+    /// <summary>Windows sends Escape as a character too: to the search by typing every name started with it, and the focus went to the first row.</summary>
+    [Fact]
+    public void EscapeStaysOnTheRowAndLettersFindOne() => real.Run(() => Content(), async () =>
+    {
+        _table.FocusRow(3);
+        await Press(Key.Escape);
+        await Type("\u001b");
+        Assert.Equal("Cherry", Where());
+        await Type("e");
+        Assert.Equal("Elder", Where());
+    });
+
+    /// <summary>The same on a closed drop-down chose its first entry: a setting changed with a key that never changes one.</summary>
+    [Theory]
+    [InlineData("\u001b")]
+    [InlineData("\r")]
+    public void AKeyThatIsNoLetterLeavesADropDownAsItIs(string key)
+    {
+        ComboBox? box = null;
+        real.Run(() => box = new ComboBox { ItemsSource = new[] { "One", "Two", "Three" }, SelectedIndex = 2 }, async () =>
+        {
+            box!.Focus();
+            await Type(key);
+            Assert.Equal("Three", box.SelectedItem);
+            await Type("o");
+            Assert.Equal("One", box.SelectedItem);
+        });
+    }
+
     [Fact]
     public void ARangeTakesTheStateOfTheRowItStartsAt() => real.Run(() => Content(), async () =>
     {

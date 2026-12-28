@@ -39,8 +39,13 @@
 - **Windows tweaks:** a new search starts from the filters you chose, also after "Show matches outside the filters" or a search result. Applying clears the selection, and it says how many selected rows are not in the list.
 - **Search:** the same words, or a click into the box, show their results again. Checks have the title of their result.
 - **"Not for this PC"** names the part it needs, for example another processor.
-- **Large text** no longer cuts headings and buttons, and ratings 3, 4 and 5 have a word each.
-- **Clearer words:** a change that failed on the Overview, tasks this PC does not have, and all keys in the list of shortcuts.
+- **Large text** no longer cuts headings and buttons, also makes tips and menus larger, and ratings 3, 4 and 5 have a word each.
+- **Gray text** is darker and easier to read.
+- **Keyboard:** Esc no longer changes a closed drop-down list, the arrow keys stay on the page, and after a change you are back at its row.
+- **Warnings** such as "Deletes data" stay on the row in a narrow window.
+- **No internet:** installs and updates say so in words, and the internet check comes first under "No internet".
+- **Find the cause** asks you to sign out where only startup programs are tested. "Files" also names a cloud program that no longer starts.
+- **Clearer words:** times in an import, a change that failed on the Overview, tasks this PC does not have, and all keys in the list of shortcuts.
 - **Programs busy in the background** no longer names the virus protection of Windows as something to close.
 - **Undo** brings a startup program back also after "Find the cause", and no longer says "undone" where another value was set since and stays.
 - **Undo** names power plans and times as the question before the change did.

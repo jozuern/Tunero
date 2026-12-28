@@ -442,12 +442,12 @@
       "keywords": ["no internet", "internet not working", "internet down", "wifi not working", "wifi keeps disconnecting", "no connection", "kein internet", "internet geht nicht", "internet weg", "wlan geht nicht", "wlan bricht ab", "keine verbindung", "internet bricht ab"],
       "steps": [
         {"kind": "check", "id": "A.problemDevices", "device": "network"},
+        {"kind": "tool", "id": "Net_Check"},
         {"kind": "advice", "id": "wifiOn"},
         {"kind": "advice", "id": "restartRouter"},
         {"kind": "tool", "id": "Quick_IpRenew", "part": "first"},
         {"kind": "tool", "id": "Quick_Dns", "part": "first"},
         {"kind": "tweak", "id": "network.nicPowerSavingOff"},
-        {"kind": "tool", "id": "Net_Check"},
         {"kind": "tool", "id": "Quick_Winsock", "part": "later"},
         {"kind": "tool", "id": "Quick_TcpIpReset", "part": "later"}
       ]

@@ -114,6 +114,35 @@
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewKeyDown="SearchList_PreviewKeyDown" MouseLeftButtonUp="SearchList_MouseLeftButtonUp"
                                  AutomationProperties.Name="{l:Tr Search_Results}"
                                  Visibility="{Binding SearchEmpty, Converter={StaticResource InverseBoolToVisibility}}">
+                            <!-- The chosen row is a light one with a mark, as in the navigation: on the accent color its gray words could not be read -->
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                                    <Setter Property="FocusVisualStyle" Value="{StaticResource InsideFocusVisual}" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border x:Name="Ground" Background="Transparent" CornerRadius="4" Margin="0,1" SnapsToDevicePixels="True">
+                                                    <Grid>
+                                                        <Border x:Name="Mark" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Collapsed" />
+                                                        <ContentPresenter Margin="8" />
+                                                    </Grid>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Ground" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="Ground" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                                        <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <DockPanel Margin="4,0">

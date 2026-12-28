@@ -34,7 +34,20 @@ public static class TextScale
     {
         if (Math.Abs(factor - Factor) < 0.001) return;
         Factor = factor;
+        ScalePopups();
         Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// Tips and menus open in windows of their own, which the scaled content does not reach: their styles in App.xaml take
+    /// the size from this resource. A drop-down's list stands in the page and has it already.
+    /// </summary>
+    private static void ScalePopups()
+    {
+        if (Application.Current is not { } app) return;
+        var size = new ScaleTransform(Factor, Factor);
+        size.Freeze();
+        app.Resources["PopupScale"] = size;
     }
 
     /// <summary>

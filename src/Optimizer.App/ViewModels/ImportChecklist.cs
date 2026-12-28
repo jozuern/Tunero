@@ -108,7 +108,7 @@ public sealed class ImportChecklist : ObservableObject
     /// <summary>The value a power plan setting gets and the one it has: its name alone does not say what the file brings.</summary>
     private static string ValueText(TweakDefinition t, PowerPlan? plan)
     {
-        if (plan is null || PowerSettings.TextsOf(plan, t) is not { } texts) return "";
+        if (plan is null || PowerSettings.TextsOf(plan, t, PowerSettingRow.TextOf) is not { } texts) return "";
         return texts.Now is { } now ? Loc.Instance.Format("Import_PowerValue", texts.New, now) : texts.New;
     }
 

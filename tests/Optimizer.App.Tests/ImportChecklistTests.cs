@@ -141,6 +141,16 @@ public sealed class ImportChecklistTests : IDisposable
         Assert.True(HasBackup(change.Id));
     });
 
+    /// <summary>A time in the words of the page about the plan: "7200 Seconds (now: 0 Seconds)" had to be worked out.</summary>
+    [Fact]
+    public void ATimeIsNamedAsOnThePageAboutThePlan()
+    {
+        var standby = Optimizer.Core.Actions.PowerAliases.Resolve("STANDBYIDLE");
+        var info = new Optimizer.Core.Power.PowerSettingInfo(Guid.Empty, standby, "Sleep after", "", false, new(0, uint.MaxValue, 1, "Seconds"), []);
+        Assert.Equal((PowerSide.TextOf(true, 7200, Loc.Instance.Language), PowerSide.TextOf(true, 0, Loc.Instance.Language)), (PowerSettingRow.TextOf(info, 7200), PowerSettingRow.TextOf(info, 0)));
+        Assert.DoesNotContain("7200", PowerSettingRow.TextOf(info, 7200), StringComparison.Ordinal);
+    }
+
     private static string Key(string title) =>
         new[] { "Import_Profile", "Import_Changes", "Import_Existing", "Import_Own", "Import_Install", "Import_Unreviewed", "Import_Remove" }.First(k => Loc.Instance[k] == title);
 

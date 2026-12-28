@@ -444,8 +444,10 @@ public sealed class PowerSettingRow : InspectorItem, ITableRow
     }
 
     /// <summary>As Windows names the value; the times of Windows Settings in the words used there: "After 15 minutes" and "Never", not "900 Seconds" and "0 Seconds".</summary>
-    private string Text(uint? value) => value is not { } v ? Loc.Instance["PowerPlan_Unknown"]
-        : PowerAliases.IsTimeout(Setting.Info.Id) ? PowerSide.TextOf(isTime: true, v, Loc.Instance.Language) : Setting.Info.Text(v);
+    internal static string TextOf(PowerSettingInfo info, uint value) =>
+        PowerAliases.IsTimeout(info.Id) ? PowerSide.TextOf(isTime: true, value, Loc.Instance.Language) : info.Text(value);
+
+    private string Text(uint? value) => value is { } v ? TextOf(Setting.Info, v) : Loc.Instance["PowerPlan_Unknown"];
 
     /// <summary>What Windows says about the setting and what it takes, then the page about changing one; no value of now, which would grow old.</summary>
     private static string Document(PowerSettingInfo info, string lang)

@@ -91,6 +91,32 @@ public sealed class InstallManyTests : IDisposable
         Assert.Contains(Loc.Instance.Format("Apps_ManyFailed", $"{bad.Name} (0x00000643)"), text, StringComparison.Ordinal);
     });
 
+    /// <summary>
+    /// Without a connection the rows and the result say so in words and name the page that helps, by the titles it has there;
+    /// winget's code alone told nobody. An app that failed for another reason keeps its code.
+    /// </summary>
+    [Fact]
+    public void AMissingConnectionIsSaidInWords() => SingleThread.Run(async () =>
+    {
+        var page = Page();
+        var rows = Machine(page, 3);
+        foreach (var row in rows.Take(2)) _codes[row.App.Id] = unchecked((int)0x80072EE7);
+        _codes[rows[2].App.Id] = 1603;
+        foreach (var row in rows) row.IsSelected = true;
+        await page.InstallSelectedCommand.ExecuteAsync(null);
+
+        var why = Loc.Instance["Apps_NoConnection"];
+        Assert.All(rows.Take(2), r => Assert.Equal(why, r.StateText));
+        Assert.Equal(string.Join(" ", Loc.Instance.Format("Apps_ManyNotInstalled", $"{rows[0].Name}, {rows[1].Name}"), why, Loc.Instance.Format("Apps_ManyFailed", $"{rows[2].Name} (0x00000643)")), _fx.Host.Results[^1].Text);
+        var title = Optimizer.Core.Catalog.CatalogData.Current.Symptoms.Symptoms.Single(s => s.Id == "noInternet").Title;
+        foreach (var lang in new[] { "en", "de" })
+        {
+            var text = Loc.In(lang, "Apps_NoConnection");
+            Assert.Contains(title[lang], text, StringComparison.Ordinal);
+            Assert.Contains(Loc.In(lang, "Place_Fix"), text, StringComparison.Ordinal);
+        }
+    });
+
     [Fact]
     public void WithoutAYesNothingIsInstalled() => SingleThread.Run(async () =>
     {

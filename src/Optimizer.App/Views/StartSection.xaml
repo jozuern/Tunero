@@ -210,8 +210,9 @@
             Visibility="{Binding HasPicks, Converter={StaticResource BoolToVisibility}}">
         <DockPanel>
             <ui:Button DockPanel.Dock="Right" Appearance="Transparent" Icon="{ui:SymbolIcon Dismiss20}" Command="{Binding ClearPicksCommand}" ToolTip="{l:Tr Tweaks_PickNone}" AutomationProperties.Name="{l:Tr Tweaks_PickNone}" VerticalAlignment="Top" />
-            <ui:TextBlock FontTypography="BodyStrong" Text="{Binding PickedText}" VerticalAlignment="Center" Margin="0,0,16,0" />
-            <WrapPanel HorizontalAlignment="Right" Margin="0,-4,0,-4">
+            <v:TitleRow>
+            <ui:TextBlock FontTypography="BodyStrong" Text="{Binding PickedText}" VerticalAlignment="Center" />
+            <WrapPanel Margin="0,-4,0,-4">
                 <WrapPanel Visibility="{Binding CanSwitch, Converter={StaticResource BoolToVisibility}}" IsEnabled="{Binding CanChange, Source={x:Static s:ChangeGate.Instance}}">
                     <ui:Button Appearance="Primary" Content="{l:Tr Start_TurnOff}" Command="{Binding TurnOffCommand}" Margin="0,4,8,4" />
                     <ui:Button Content="{l:Tr Start_TurnOn}" Command="{Binding TurnOnCommand}" Margin="0,4,8,4" />
@@ -221,6 +222,7 @@
                 <ui:Button Content="{l:Tr Start_CheckSignatures}" Icon="{ui:SymbolIcon ShieldCheckmark20}" Command="{Binding CheckSignaturesCommand}" Margin="0,4,8,4" />
                 <ui:Button Content="{l:Tr Start_CopyList}" Icon="{ui:SymbolIcon Copy20}" Command="{Binding CopyListCommand}" Margin="0,4,8,4" />
             </WrapPanel>
+            </v:TitleRow>
         </DockPanel>
     </v:ActionBar>
 </Grid>

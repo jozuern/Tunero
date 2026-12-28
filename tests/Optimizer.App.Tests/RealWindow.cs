@@ -32,7 +32,8 @@ public sealed class RealWindow : IDisposable
         var desktop = IntPtr.Zero;
         try
         {
-            desktop = CreateDesktop("TuneroTests", IntPtr.Zero, IntPtr.Zero, 0, GenericAll, IntPtr.Zero);
+            // A name of its own: two runs at the same time would otherwise share the desktop and take each other's focus.
+            desktop = CreateDesktop($"TuneroTests{Environment.ProcessId}", IntPtr.Zero, IntPtr.Zero, 0, GenericAll, IntPtr.Zero);
             if (desktop == IntPtr.Zero) throw new System.ComponentModel.Win32Exception();
             if (!SetThreadDesktop(desktop)) throw new System.ComponentModel.Win32Exception();
             // Only now: a thread that starts as STA has a window of COM's already, and Windows moves no thread with a window.

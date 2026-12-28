@@ -46,7 +46,7 @@ public sealed partial class AppsViewModel
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or IOException or TimeoutException)
         {
-            SearchNote = Loc.Instance.Format("Result_Error", ex.Message);
+            SearchNote = WingetText.Failed("Result_Error", ex);
         }
         finally
         {

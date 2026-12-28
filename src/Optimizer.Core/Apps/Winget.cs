@@ -271,6 +271,17 @@ public static class Winget
         or unchecked((int)0x8A150109); // APPINSTALLER_CLI_ERROR_INSTALL_REBOOT_REQUIRED_TO_FINISH
 
     /// <summary>
+    /// Windows' codes for a server that cannot be reached, which winget passes on: the name has no address, no connection, no
+    /// answer in time, the connection broke off or was reset (https://learn.microsoft.com/windows/win32/wininet/wininet-errors).
+    /// </summary>
+    private static readonly int[] NoConnectionCodes = [.. new[] { 12007, 12029, 12002, 12030, 12031 }.Select(e => unchecked((int)0x80070000) | e)];
+
+    public static bool IsNoConnection(int exitCode) => NoConnectionCodes.Contains(exitCode);
+
+    /// <summary>The same for a run that only says it in its output: "0x80072ee7 : The server name or address could not be resolved".</summary>
+    public static bool SaysNoConnection(string output) => NoConnectionCodes.Any(c => output.Contains($"0x{c:x8}", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
     /// APPINSTALLER_CLI_ERROR_NO_APPLICABLE_INSTALLER: for an install with --scope, the package has no installer of that
     /// scope. Its listing may also name none at all (exe and msi installers): winget then refuses either scope and
     /// installs it only without one.
@@ -403,7 +414,7 @@ public static class Winget
         lock (output) text = output.ToString();
         var found = parse(text);
         if (found.Count == 0 && code is not (0 or NoPackagesFound))
-            throw new InvalidOperationException(text.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.Length > 0) ?? $"winget 0x{code:X8}");
+            throw new WingetException(text.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.Length > 0) ?? $"winget 0x{code:X8}", IsNoConnection(code) || SaysNoConnection(text));
         return found;
     }
 
@@ -412,6 +423,14 @@ public static class Winget
     {
         public void Report(string value) => report(value);
     }
+}
+
+/// <summary>winget ended with an error instead of its table.</summary>
+/// <param name="message">Its last line.</param>
+/// <param name="noConnection">Its server could not be reached.</param>
+public sealed class WingetException(string message, bool noConnection) : InvalidOperationException(message)
+{
+    public bool NoConnection => noConnection;
 }
 
 /// <summary>A package winget can update: its installed and its newest version.</summary>

@@ -101,8 +101,13 @@ public class ProcessRunnerFlowTests
     public async Task AFailedSearchSaysWhy()
     {
         var processes = new FakeProcesses { StreamHandler = (_, _) => (unchecked((int)0x8A15000F), ["Failed when searching source: winget", "Data required by the source is missing"]) };
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => Apps.Winget.SearchAsync(processes, Winget, "notepad", CancellationToken.None));
+        var error = await Assert.ThrowsAsync<Apps.WingetException>(() => Apps.Winget.SearchAsync(processes, Winget, "notepad", CancellationToken.None));
         Assert.Equal("Data required by the source is missing", error.Message);
+        Assert.False(error.NoConnection);
+
+        // Without a connection the exit code is about the source, and only the last line says why.
+        processes.StreamHandler = (_, _) => (unchecked((int)0x8A15000F), ["Failed when searching source: winget", "0x80072ee7 : The server name or address could not be resolved"]);
+        Assert.True((await Assert.ThrowsAsync<Apps.WingetException>(() => Apps.Winget.SearchAsync(processes, Winget, "notepad", CancellationToken.None))).NoConnection);
 
         processes.StreamHandler = (_, _) => (Apps.Winget.NoPackagesFound, ["No package found matching input criteria."]);
         Assert.Empty(await Apps.Winget.SearchAsync(processes, Winget, "nothing here", CancellationToken.None));

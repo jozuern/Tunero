@@ -1,6 +1,7 @@
 using Optimizer.Core.Actions;
 using Optimizer.Core.Backup;
 using Optimizer.Core.History;
+using Optimizer.Core.Startup;
 using Optimizer.Core.Tweaks;
 
 namespace Optimizer.Core.Tests;
@@ -630,6 +631,24 @@ public sealed class CulpritSearchTests : IDisposable
         Assert.Null(_fx.Store.Get(t.Id));
         Assert.NotNull(_fx.Store.GetPendingUndo(t.Id));
         await _session.SearchAsync(s => s.Cancel());
+    }
+
+    /// <summary>
+    /// A program that starts at sign-in, or no longer does, shows only after the next one whether it was the cause: the round asks
+    /// for it. The change by itself asks for no sign-out.
+    /// </summary>
+    [Fact]
+    public async Task AStartupProgramIsJudgedAfterTheNextSignIn()
+    {
+        var steam = StartupTweaks.Set(new StartupEntry(StartupKind.RunKey, "Steam", "steam.exe", null, "HKCU", Hive.User, true, "run:Steam")
+            { Target = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" }, enabled: false)!;
+        await Apply(steam);
+        Assert.False(steam.SignOut);
+        await Start();
+        Assert.True(OnDisk!.WaitsForSignOut(_boot));
+        Assert.False(OnDisk!.WaitsForRestart(_boot));
+        await _session.SearchAsync(s => s.Cancel());
+        Assert.Equal(TweakState.Applied, _fx.Engine.DetectState(steam, Facts));
     }
 
     /// <summary>

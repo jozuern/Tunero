@@ -735,7 +735,7 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
             var code = await Winget.InstallAsync(ToolRunner, winget, app, null, CancellationToken.None);
             installed = Winget.IsSuccess(code);
             if (installed) ShowPawnIo(true);
-            else PawnIoText = Loc.Instance.Format("Apps_Failed", $"0x{code:X8}");
+            else PawnIoText = WingetText.Failed("Apps_Failed", code);
             if (Winget.IsSuccess(code)) AppInstalled?.Invoke(app.Id);
         });
         if (installed && SensorsOn) await ReopenSensorsAsync();

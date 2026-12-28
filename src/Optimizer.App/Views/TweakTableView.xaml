@@ -56,6 +56,17 @@
             </Grid>
         </DataTemplate>
 
+        <!-- Beside the details or in a small window the name needs the room and the details have the tags: only a warning stays -->
+        <DataTemplate x:Key="RowBadge">
+            <Border x:Name="Room" Visibility="{DynamicResource TagsShown}">
+                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource BadgeTag}" />
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Caution}" Value="True">
+                    <Setter TargetName="Room" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
         <DataTemplate x:Key="TweakLine">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -82,11 +93,8 @@
                             <TextBlock Text="{Binding RiskText}" FontSize="12" Foreground="{DynamicResource SystemFillColorCautionBrush}" VerticalAlignment="Center" Margin="8,0,0,0" ToolTip="{Binding RiskTip}"
                                        Visibility="{Binding IsRisky, Converter={StaticResource BoolToVisibility}}" />
                         </Border>
-                        <!-- Beside the details or in a small window the name needs the room: the details have the tags -->
-                        <Border Visibility="{DynamicResource TagsShown}">
-                            <v:ItemList ItemsSource="{Binding RowBadges}" ItemTemplate="{StaticResource BadgeTag}" ItemsPanel="{StaticResource InLine}" Focusable="False" Margin="8,0,0,0"
-                                        Visibility="{Binding RowBadges.Count, Converter={StaticResource CountToVisibility}}" />
-                        </Border>
+                        <v:ItemList ItemsSource="{Binding RowBadges}" ItemTemplate="{StaticResource RowBadge}" ItemsPanel="{StaticResource InLine}" Focusable="False" Margin="8,0,0,0"
+                                    Visibility="{Binding RowBadges.Count, Converter={StaticResource CountToVisibility}}" />
                     </StackPanel>
                 </v:NameCell>
                 <Grid Grid.Column="2" Visibility="{DynamicResource ImpactShown}" ToolTip="{Binding ImpactTooltip}" Background="Transparent">
@@ -303,25 +311,26 @@
         <!-- What the ticked rows get: one confirmation each for applying, for undoing and for Windows' own values -->
         <v:ActionBar Grid.Row="2" Style="{StaticResource Surface}" BorderBrush="{DynamicResource AccentControlElevationBorderBrush}" Padding="16,12" Margin="0,8,0,0" x:Name="PickBar"
                 Visibility="{Binding HasPicks, Converter={StaticResource BoolToVisibility}}">
-            <DockPanel>
-                <WrapPanel DockPanel.Dock="Right" HorizontalAlignment="Right" x:Name="PickActions">
-                    <ui:Button Appearance="Primary" Content="{Binding TurnOnPickedText}" Icon="{ui:SymbolIcon Checkmark20}" Command="{Binding TurnOnPickedCommand}" Margin="0,0,8,0"
-                               ToolTip="{l:Tr Tweaks_PickedTurnOnTip}" Visibility="{Binding PickedOnCount, Converter={StaticResource CountToVisibility}}" />
-                    <ui:Button Content="{Binding UndoPickedText}" Icon="{ui:SymbolIcon ArrowUndo20}" Command="{Binding UndoPickedCommand}" Margin="0,0,8,0"
-                               Visibility="{Binding PickedUndoCount, Converter={StaticResource CountToVisibility}}" />
-                    <ui:Button Content="{Binding SetBackPickedText}" Icon="{ui:SymbolIcon ArrowReset20}" Command="{Binding SetBackPickedCommand}" Margin="0,0,8,0"
-                               ToolTip="{l:Tr Default_SetBackNote}" Visibility="{Binding PickedDefaultCount, Converter={StaticResource CountToVisibility}}" />
-                    <ui:Button Content="{l:Tr Tweaks_PickedScript}" Icon="{ui:SymbolIcon Code20}" Command="{Binding ShowPickedScriptCommand}" Margin="0,0,8,0" ToolTip="{l:Tr Tweak_ScriptTip}"
-                               Visibility="{Binding FullView, Converter={StaticResource BoolToVisibility}}" />
-                    <ui:Button Content="{l:Tr Setups_SaveTitle}" Icon="{ui:SymbolIcon Save20}" Command="{Binding SavePickedAsSetupCommand}" Margin="0,0,8,0" ToolTip="{l:Tr Setups_SavePickedTip}"
-                               Visibility="{Binding CanSavePicks, Converter={StaticResource BoolToVisibility}}" />
-                    <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Dismiss20}" Command="{Binding ClearTweakPicksCommand}" ToolTip="{l:Tr Tweaks_PickNone}" AutomationProperties.Name="{l:Tr Tweaks_PickNone}" />
-                </WrapPanel>
-                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+            <!-- The words over the buttons where they do not fit beside them: squeezed, they grew over the whole table with large text -->
+            <v:TitleRow>
+                <StackPanel VerticalAlignment="Center">
                     <ui:TextBlock FontTypography="BodyStrong" Text="{Binding TweaksPickedText}" />
-                    <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding PickedNote}" Visibility="{Binding PickedNote, Converter={StaticResource NullToVisibility}}" />
+                    <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding PickedNote}" TextWrapping="Wrap" Visibility="{Binding PickedNote, Converter={StaticResource NullToVisibility}}" />
                 </StackPanel>
-            </DockPanel>
+                <WrapPanel x:Name="PickActions" Margin="0,-4,0,-4">
+                    <ui:Button Appearance="Primary" Content="{Binding TurnOnPickedText}" Icon="{ui:SymbolIcon Checkmark20}" Command="{Binding TurnOnPickedCommand}" Margin="0,4,8,4"
+                               ToolTip="{l:Tr Tweaks_PickedTurnOnTip}" Visibility="{Binding PickedOnCount, Converter={StaticResource CountToVisibility}}" />
+                    <ui:Button Content="{Binding UndoPickedText}" Icon="{ui:SymbolIcon ArrowUndo20}" Command="{Binding UndoPickedCommand}" Margin="0,4,8,4"
+                               Visibility="{Binding PickedUndoCount, Converter={StaticResource CountToVisibility}}" />
+                    <ui:Button Content="{Binding SetBackPickedText}" Icon="{ui:SymbolIcon ArrowReset20}" Command="{Binding SetBackPickedCommand}" Margin="0,4,8,4"
+                               ToolTip="{l:Tr Default_SetBackNote}" Visibility="{Binding PickedDefaultCount, Converter={StaticResource CountToVisibility}}" />
+                    <ui:Button Content="{l:Tr Tweaks_PickedScript}" Icon="{ui:SymbolIcon Code20}" Command="{Binding ShowPickedScriptCommand}" Margin="0,4,8,4" ToolTip="{l:Tr Tweak_ScriptTip}"
+                               Visibility="{Binding FullView, Converter={StaticResource BoolToVisibility}}" />
+                    <ui:Button Content="{l:Tr Setups_SaveTitle}" Icon="{ui:SymbolIcon Save20}" Command="{Binding SavePickedAsSetupCommand}" Margin="0,4,8,4" ToolTip="{l:Tr Setups_SavePickedTip}"
+                               Visibility="{Binding CanSavePicks, Converter={StaticResource BoolToVisibility}}" />
+                    <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Dismiss20}" Command="{Binding ClearTweakPicksCommand}" Margin="0,4" ToolTip="{l:Tr Tweaks_PickNone}" AutomationProperties.Name="{l:Tr Tweaks_PickNone}" />
+                </WrapPanel>
+            </v:TitleRow>
         </v:ActionBar>
     </Grid>
 </UserControl>

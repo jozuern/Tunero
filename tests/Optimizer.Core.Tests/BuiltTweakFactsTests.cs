@@ -57,6 +57,25 @@ public class BuiltTweakFactsTests
         Assert.DoesNotContain(TweakCatalog.Current.Tweaks, t => SideEffects.Pages.Contains(t.DocId));
     }
 
+    /// <summary>
+    /// "Files, folders or cloud storage" named no change after OneDrive no longer started: a program that keeps a folder in step
+    /// with its cloud storage does so only while it runs.
+    /// </summary>
+    [Theory]
+    [InlineData("OneDrive", true)]
+    [InlineData("GoogleDriveFS", true)]
+    [InlineData("com.squirrel.Dropbox", true)]
+    [InlineData("Steam", false)]
+    public void ACloudProgramThatNoLongerStartsCanAffectFiles(string name, bool files)
+    {
+        foreach (var kind in new[] { StartupKind.RunKey, StartupKind.StartupFolder })
+        {
+            var entry = StartupEntries().First(e => e.Kind == kind) with { Name = name };
+            Assert.Equal(files, StartupTweaks.Set(entry, enabled: false)!.CanAffect.Contains(Symptom.Files));
+            Assert.Empty(StartupTweaks.Set(entry, enabled: true)!.CanAffect);
+        }
+    }
+
     /// <summary>One page, more than one kind of change: the values decide.</summary>
     [Fact]
     public void TheValuesDecideWhatAChangeCanAffect()

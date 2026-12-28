@@ -4,8 +4,9 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:l="clr-namespace:Optimizer.App.Services"
              xmlns:v="clr-namespace:Optimizer.App.Views"
-             Focusable="False"
+             Focusable="False" KeyboardNavigation.DirectionalNavigation="Contained"
              Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <!-- Contained: an arrow key with nothing more in its direction stays on the page, and does not go into the navigation -->
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />

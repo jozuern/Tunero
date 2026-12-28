@@ -77,7 +77,7 @@ public sealed class PackageUpdates(Launch launch, Optimizer.Core.Actions.IProces
                         {
                             if (pinned) await processes.RunAsync(m.Path, Winget.PinArguments("remove"), ToolTimeouts.PackageList, CancellationToken.None, null);
                         }
-                        results.Add(Winget.IsSuccess(code) ? l["Apps_UpdateAllDone"] : l.Format("Apps_UpdateFailed", $"0x{code:X8}"));
+                        results.Add(Winget.IsSuccess(code) ? l["Apps_UpdateAllDone"] : WingetText.Failed("Apps_UpdateFailed", code));
                     }
                     // Per-user programs update as the signed-in user, in a window of their own.
                     var user = m.Run == ManagerRun.AsUser ? m.Path : m.UserPath;

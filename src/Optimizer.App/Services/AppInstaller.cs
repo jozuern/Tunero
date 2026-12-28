@@ -26,7 +26,7 @@ public sealed record AppInstallResult(AppEntry App, AppInstallState State, int? 
         AppInstallState.Installed => Loc.Instance["Apps_Installed"],
         AppInstallState.NoAnswer => Loc.Instance["Apps_UserInstallUnknown"],
         AppInstallState.NotStarted => Loc.Instance["Apps_NotStarted"],
-        _ when Code is { } code => Loc.Instance.Format("Apps_Failed", $"0x{code:X8}"),
+        _ when Code is { } code => WingetText.Failed("Apps_Failed", code),
         _ => Loc.Instance.Format("Result_Error", Error ?? "winget"),
     };
 }
@@ -95,7 +95,11 @@ internal sealed class AppInstaller(AppServices services, string winget, string? 
             if (Names(state) is { Length: > 0 } names) parts.Add(Loc.Instance.Format(key, names));
         }
         Add("Apps_ManyInstalled", AppInstallState.Installed);
-        if (results.Where(r => r.State == AppInstallState.Failed).ToList() is { Count: > 0 } failed)
+        // Without a connection every app fails the same way: their names, and once why.
+        bool Unreached(AppInstallResult r) => r is { State: AppInstallState.Failed, Code: { } c } && Winget.IsNoConnection(c);
+        if (results.Where(Unreached).Select(r => r.App.Name).ToList() is { Count: > 0 } unreached)
+            parts.Add($"{Loc.Instance.Format("Apps_ManyNotInstalled", string.Join(", ", unreached))} {WingetText.NoConnection}");
+        if (results.Where(r => r.State == AppInstallState.Failed && !Unreached(r)).ToList() is { Count: > 0 } failed)
             parts.Add(Loc.Instance.Format("Apps_ManyFailed", string.Join(", ", failed.Select(r => $"{r.App.Name} ({(r.Code is { } c ? $"0x{c:X8}" : r.Error)})"))));
         Add("Apps_ManyNoAnswer", AppInstallState.NoAnswer);
         Add("Apps_ManyNotStarted", AppInstallState.NotStarted);

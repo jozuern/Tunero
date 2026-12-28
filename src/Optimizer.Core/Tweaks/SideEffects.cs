@@ -39,9 +39,9 @@ public static class SideEffects
         [PowerChoices.DocId] = t => t.Actions is [PowerSettingAction p] ? OfPowerChoice(p) : [],
         [Power.PowerSettings.DocId] = t => t.Actions is [PowerSettingAction p] ? OfPowerSetting(p) : [],
         [BrokenUninstall.DocId] = _ => [Symptom.Apps],
-        ["startup.runkey"] = t => TurnsOff(t) ? [Symptom.Apps] : [],
-        ["startup.startupfolder"] = t => TurnsOff(t) ? [Symptom.Apps] : [],
-        ["startup.logontask"] = t => TurnsOff(t) ? [Symptom.Apps, Symptom.Updates] : [],
+        ["startup.runkey"] = t => TurnsOff(t) ? OfProgram(t) : [],
+        ["startup.startupfolder"] = t => TurnsOff(t) ? OfProgram(t) : [],
+        ["startup.logontask"] = t => TurnsOff(t) ? [.. OfProgram(t), Symptom.Updates] : [],
         ["startup.service"] = t => TurnsOff(t) ? [Symptom.Apps] : [],
         // The value blocks the extension: deleting it turns the extension on.
         ["startup.shellextension"] = t => t.Actions.All(a => a is RegistryAction { Delete: true }) ? [] : [Symptom.Files, Symptom.Apps],
@@ -61,6 +61,13 @@ public static class SideEffects
     public static IReadOnlyCollection<string> Pages => ByPage.Keys;
 
     public static List<Symptom> Of(TweakDefinition t) => ByPage.TryGetValue(t.DocId, out var of) ? of(t) : [];
+
+    /// <summary>Programs that keep a folder in step with their cloud storage only while they run, as their entry is named.</summary>
+    private static readonly string[] CloudStorage = ["OneDrive", "GoogleDrive", "Google Drive", "Dropbox", "iCloud", "MEGAsync", "Nextcloud", "ownCloud", "pCloud", "Proton Drive"];
+
+    /// <summary>A program that no longer starts at sign-in: with one for cloud storage the files are no longer up to date.</summary>
+    private static List<Symptom> OfProgram(TweakDefinition t) =>
+        t.Subject is { } name && CloudStorage.Any(c => name.Contains(c, StringComparison.OrdinalIgnoreCase)) ? [Symptom.Files, Symptom.Apps] : [Symptom.Apps];
 
     private static List<Symptom> OfGameProfile(TweakDefinition t)
     {

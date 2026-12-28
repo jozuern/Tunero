@@ -275,7 +275,8 @@ public partial class MainWindow
     /// The control with the focus is gone (a card that was answered, a row that was deleted) or turned off while its work
     /// runs. WPF leaves the focus on what is around it then, in the end on the window: a screen reader falls silent, and the
     /// next Tab starts at the top. Turned off, the control gets it back when it can be used again; gone, the heading above its
-    /// place takes it. Nothing happens to somebody who went on meanwhile.
+    /// place takes it. A row that was only built again, behind the window with a change's result for example, gets it back.
+    /// Nothing happens to somebody who went on meanwhile.
     /// </summary>
     private void KeepPlace()
     {
@@ -290,6 +291,7 @@ public partial class MainWindow
             }
             if (control.Focus()) return;
         }
+        if (_lastOnPage is { Row: { } row } on && on.Page == _vm.CurrentPage && on.Control.TryGetTarget(out var was) && ReferenceEquals(was, last) && RowFocus.Show(ShownPage, row)) return;
         var left = above.OfType<UIElement>().FirstOrDefault(e => e.IsVisible && PartOf(e) is not null);
         if (left is not null && PartOf(left) == WindowPart.Details) FocusDetails();
         else if (left is null || PartOf(left) != WindowPart.Page) EnterPart(WindowPart.Page);

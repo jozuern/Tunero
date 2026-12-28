@@ -71,7 +71,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         catch (Exception ex) when (ex is InvalidOperationException or IOException or System.ComponentModel.Win32Exception or TimeoutException)
         {
             Optimizer.Core.Logging.Log.Warn("apps", $"update check failed: {ex.Message}");
-            UpdatesText = Loc.Instance.Format("Apps_CheckUpdatesFailed", ex.Message);
+            UpdatesText = WingetText.Failed("Apps_CheckUpdatesFailed", ex);
         }
         finally
         {
@@ -518,7 +518,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
                 {
                     var code = await Winget.InstallAsync(services.Context.Processes, winget, row.App, progress, CancellationToken.None);
                     if (Winget.IsSuccess(code)) ShowInstalled(row);
-                    else (row.Installed, row.StateText) = (false, Loc.Instance.Format("Apps_Failed", $"0x{code:X8}"));
+                    else (row.Installed, row.StateText) = (false, WingetText.Failed("Apps_Failed", code));
                 }))
                 row.StateText = "";
         }
@@ -552,7 +552,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
                     var code = await Winget.UpgradeAsync(services.Context.Processes, winget, row.App, progress, CancellationToken.None);
                     row.StateText = code == Winget.UpdateNotApplicable ? Loc.Instance["Apps_UpToDate"]
                         : Winget.IsSuccess(code) ? Loc.Instance["Apps_Updated"]
-                        : Loc.Instance.Format("Apps_UpdateFailed", $"0x{code:X8}");
+                        : WingetText.Failed("Apps_UpdateFailed", code);
                     // Updated (or nothing to update): the button goes; the line keeps what happened.
                     if (code == Winget.UpdateNotApplicable || Winget.IsSuccess(code))
                     {

@@ -228,12 +228,13 @@ public static class PowerSettings
         return by;
     }
 
-    /// <summary>What a change of one setting (<see cref="Tweak"/>) writes, and what this plan has there now, in Windows' words; null for any other change.</summary>
-    public static (string New, string? Now)? TextsOf(PowerPlan plan, TweakDefinition t)
+    /// <summary>What a change of one setting (<see cref="Tweak"/>) writes, and what this plan has there now; null for any other change.</summary>
+    /// <param name="text">The words for a value, as the page about the plan has them.</param>
+    public static (string New, string? Now)? TextsOf(PowerPlan plan, TweakDefinition t, Func<PowerSettingInfo, uint, string> text)
     {
         if (!IsOwn(t.Id) || t.Actions is not [PowerSettingAction action] || (action.Ac ?? action.Dc) is not { } value) return null;
         if (plan.Find(action.GroupId, action.SettingId) is not { } setting) return null;
-        return (setting.Info.Text(value), setting.Side(battery: action.Ac is null).Now is { } now ? setting.Info.Text(now) : null);
+        return (text(setting.Info, value), setting.Side(battery: action.Ac is null).Now is { } now ? text(setting.Info, now) : null);
     }
 
     private static PowerChoiceKind? ChoiceOf(PowerSettingInfo info)

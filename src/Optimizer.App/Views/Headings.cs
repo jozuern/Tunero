@@ -74,9 +74,13 @@ public static class Headings
         text.Focusable = true;
         KeyboardNavigation.SetIsTabStop(text, false);
         text.SetResourceReference(FrameworkElement.FocusVisualStyleProperty, "DefaultControlFocusVisualStyle");
+        // A place's title keeps the focus while the place changes: the text it was given for the one before is no longer true.
+        text.LostKeyboardFocus -= Clear;
+        if (GetHasOurHelp(text)) ForgetHelp(text);
         if (AutomationProperties.GetHelpText(text).Length == 0 && (help ?? Below(text)) is { Length: > 0 } more)
         {
             AutomationProperties.SetHelpText(text, more);
+            text.SetValue(HasOurHelpProperty, true);
             text.LostKeyboardFocus += Clear;
         }
         text.BringIntoView();
@@ -86,9 +90,20 @@ public static class Headings
         {
             var text = (TextBlock)sender;
             text.LostKeyboardFocus -= Clear;
+            ForgetHelp(text);
+        }
+
+        static void ForgetHelp(TextBlock text)
+        {
             text.ClearValue(AutomationProperties.HelpTextProperty);
+            text.ClearValue(HasOurHelpProperty);
         }
     }
+
+    /// <summary>The help text of a heading is the one <see cref="Focus"/> gave it, and none of its own.</summary>
+    private static readonly DependencyProperty HasOurHelpProperty = DependencyProperty.RegisterAttached("HasOurHelp", typeof(bool), typeof(Headings), new PropertyMetadata(false));
+
+    private static bool GetHasOurHelp(DependencyObject text) => (bool)text.GetValue(HasOurHelpProperty);
 
     /// <summary>The line under a heading ("Try them from top to bottom"): the next text of the same panel.</summary>
     private static string? Below(TextBlock heading)

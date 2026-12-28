@@ -992,6 +992,8 @@ These apps are removed for all users and new accounts. Their own data on this PC
   <data name="Apps_InstallManyText" xml:space="preserve"><value>winget downloads and installs one after the other: {0}. You can stop after any app.</value></data>
   <data name="Apps_InstallManyUser" xml:space="preserve"><value>Only for your account: {0}.</value></data>
   <data name="Apps_ManyInstalled" xml:space="preserve"><value>Installed: {0}.</value></data>
+  <data name="Apps_NoConnection" xml:space="preserve"><value>winget cannot reach its server, usually because there is no internet connection. "No internet" under "Fix a problem" helps.</value></data>
+  <data name="Apps_ManyNotInstalled" xml:space="preserve"><value>Not installed: {0}.</value></data>
   <data name="Apps_ManyFailed" xml:space="preserve"><value>Not installed, with the winget code: {0}.</value></data>
   <data name="Apps_ManyNoAnswer" xml:space="preserve"><value>winget did not report back for your account: {0}. Select Refresh to see whether they are there.</value></data>
   <data name="Apps_ManyNotStarted" xml:space="preserve"><value>Stopped before: {0}.</value></data>

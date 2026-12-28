@@ -992,6 +992,8 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Mit den Apps werd
   <data name="Apps_InstallManyText" xml:space="preserve"><value>winget lädt diese Apps herunter und installiert sie nacheinander: {0}. Du kannst nach jeder App stoppen.</value></data>
   <data name="Apps_InstallManyUser" xml:space="preserve"><value>Nur für dein Konto: {0}.</value></data>
   <data name="Apps_ManyInstalled" xml:space="preserve"><value>Installiert: {0}.</value></data>
+  <data name="Apps_NoConnection" xml:space="preserve"><value>winget erreicht seinen Server nicht, meist fehlt die Internetverbindung. Unter „Problem lösen“ hilft „Kein Internet“ weiter.</value></data>
+  <data name="Apps_ManyNotInstalled" xml:space="preserve"><value>Nicht installiert: {0}.</value></data>
   <data name="Apps_ManyFailed" xml:space="preserve"><value>Nicht installiert, mit winget-Code: {0}.</value></data>
   <data name="Apps_ManyNoAnswer" xml:space="preserve"><value>Für dein Konto kam von winget keine Rückmeldung: {0}. Wähle Neu laden, um zu sehen, ob sie da sind.</value></data>
   <data name="Apps_ManyNotStarted" xml:space="preserve"><value>Nicht mehr begonnen: {0}.</value></data>
@@ -1371,7 +1373,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Health_IdleScreen" xml:space="preserve"><value>Bildschirm aus nach {0}</value></data>
   <data name="Health_IdleScreenNever" xml:space="preserve"><value>Bildschirm bleibt an</value></data>
   <data name="Health_IdleSleep" xml:space="preserve"><value>Standby nach {0}</value></data>
-  <data name="Health_IdleSleepNever" xml:space="preserve"><value>kein Energiesparmodus</value></data>
+  <data name="Health_IdleSleepNever" xml:space="preserve"><value>kein Standby</value></data>
   <data name="Health_IdleHibernate" xml:space="preserve"><value>Ruhezustand nach {0}</value></data>
   <data name="Health_IdleHibernateNever" xml:space="preserve"><value>kein Ruhezustand</value></data>
   <data name="Health_IdleAdvice" xml:space="preserve"><value>Wenn du hier eine Zeit einstellst, spart das Akku, sobald du weggehst.</value></data>

@@ -58,9 +58,15 @@ public sealed partial class TweakEngine
         return entries.Count == 0 ? null : new PausedChange
         {
             TweakId = t.Id, Page = t.DocId == t.Id ? null : t.DocId, Subject = t.Subject, Restart = t.Restart || entries.Exists(e => ActionOf(e)?.TakesEffectAfterRestart == true),
-            SignOut = t.SignOut, Entries = entries, Order = backup.LastApplied, On = true, WasInEffect = !waits,
+            SignOut = t.SignOut || StartsAtSignIn(t), Entries = entries, Order = backup.LastApplied, On = true, WasInEffect = !waits,
         };
     }
+
+    /// <summary>
+    /// A program that starts at sign-in, or does not: applying that needs no sign-out, so the change itself asks for none. Whether
+    /// it causes a problem shows only after the next sign-in, as the program runs on (or is still missing) until then.
+    /// </summary>
+    private static bool StartsAtSignIn(TweakDefinition t) => t.DocId is "startup.runkey" or "startup.startupfolder" or "startup.logontask";
 
     private static TweakAction? ActionOf(PausedEntry e) =>
         StoredAction(new BackupEntry { TargetKey = e.TargetKey, Description = e.TargetKey, Original = e.Original, Action = e.Action });

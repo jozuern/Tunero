@@ -29,6 +29,15 @@
             <v:EdgeMarginConverter x:Key="EdgeSide" ToBottom="False" />
             <v:SameItemConverter x:Key="SameItem" />
 
+            <!-- Tips and menus as large as the page's text (TextScale) -->
+            <ScaleTransform x:Key="PopupScale" />
+            <Style TargetType="{x:Type ToolTip}" BasedOn="{StaticResource {x:Type ToolTip}}">
+                <Setter Property="LayoutTransform" Value="{DynamicResource PopupScale}" />
+            </Style>
+            <Style TargetType="{x:Type ContextMenu}" BasedOn="{StaticResource {x:Type ContextMenu}}">
+                <Setter Property="LayoutTransform" Value="{DynamicResource PopupScale}" />
+            </Style>
+
             <!-- Info bars whose message screen readers hear (NoteBar.cs). Implicit styles are found by the element's own
                  type, so the subclass needs this to look like WPF-UI's InfoBar. -->
             <Style TargetType="{x:Type v:NoteBar}" BasedOn="{StaticResource {x:Type ui:InfoBar}}" />
