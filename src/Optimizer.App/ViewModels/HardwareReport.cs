@@ -17,6 +17,9 @@ namespace Optimizer.App.ViewModels;
 /// </summary>
 public static class HardwareReport
 {
+    /// <summary>A line whose memory type may be empty, without the space or comma that was meant for it.</summary>
+    private static string WithoutGaps(string line) => line.Replace(" ,", ",").Trim(' ', ',') is { Length: > 0 } text ? char.ToUpperInvariant(text[0]) + text[1..] : "";
+
     public static List<HwSection> Build(HardwareProfile p, Loc l)
     {
         var f = new Fmt(l.Language);
@@ -101,8 +104,8 @@ public static class HardwareReport
             var items = new List<SummaryItem> { f.I("total", f.Gb(mem.TotalBytes)), f.I("usable", f.Gb(mem.UsableBytes)) };
             // The speed as the Memory tile and the XMP finding read it (an MHz value doubled); without one the row leaves it out.
             items.AddRange(mem.Modules.Select(m => new SummaryItem(mem.SlotOf(m), RamSpeed.NormalizeConfigured(m) is { } speed
-                ? f.F("moduleValue", f.Gb(m.CapacityBytes), m.Type, speed)
-                : f.F("moduleNoSpeedValue", f.Gb(m.CapacityBytes), m.Type))
+                ? WithoutGaps(f.F("moduleValue", f.Gb(m.CapacityBytes), m.KnownType, speed))
+                : WithoutGaps(f.F("moduleNoSpeedValue", f.Gb(m.CapacityBytes), m.KnownType)))
             {
                 Detail = string.Join(", ", new[] { $"{m.Manufacturer} {m.PartNumber.Trim()}".Trim(), m.SpeedMts is { } spd ? f.F("moduleRated", spd) : "", mem.SlotOf(m) == m.DeviceLocator ? m.BankLabel : "" }
                     .Where(s => s.Length > 0)),
@@ -287,8 +290,8 @@ public static class HardwareReport
             var first = m.Modules.FirstOrDefault();
             // Without a reported speed (virtual machines, some firmware) the line leaves it out instead of showing " MT/s".
             var detail = first is null ? "" : RamSpeed.NormalizeConfigured(first) is { } speed
-                ? f.F("memoryValue", first.Type, speed, m.Modules.Count)
-                : f.F("memoryNoSpeedValue", first.Type, m.Modules.Count);
+                ? WithoutGaps(f.F("memoryValue", first.KnownType, speed, m.Modules.Count))
+                : WithoutGaps(f.F("memoryNoSpeedValue", first.KnownType, m.Modules.Count));
             tiles.Add(new HwTile(l["Hw_Memory"], f.Gb(m.TotalBytes), detail, SymbolRegular.Ram20));
         }
         if (p.Displays is { Count: > 0 } d)

@@ -119,7 +119,6 @@ public sealed class KeyboardTests(RealWindow real)
         Assert.Equal(groups, reached.Where(groups.Contains));
     });
 
-    /// <summary>The window gets the key before the text: it must not take it for a page without sections.</summary>
     /// <summary>
     /// The table was scrolled before: from the title the first group comes first, not the first one in view, and up from the
     /// last one comes every group before the title.
@@ -165,6 +164,7 @@ public sealed class KeyboardTests(RealWindow real)
         Assert.Equal(groups[1], Heading());
     });
 
+    /// <summary>The window gets the key before the text: it must not take it for a page without sections.</summary>
     [Fact]
     public void CtrlDownAndCtrlUpGoThroughAnExplanation() => Open(async (window, fixture) =>
     {

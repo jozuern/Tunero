@@ -246,6 +246,17 @@ public sealed class CommandLineNamedTests : IDisposable
         Assert.Equal(CommandLineApply.Done, await Switch("Two", new SetupChange(Days, 14)));
     }
 
+    /// <summary>A setup is one list for different PCs: its change for laptops is named on a desktop, and the switch is done all the same.</summary>
+    [Fact]
+    public async Task WhatASetupHasForAnotherKindOfPcIsNoFailure()
+    {
+        var laptop = TweakCatalog.Current.Visible.First(t => t.IsBatchSafe && t.AppliesTo.FormFactor == "laptop");
+        var setup = new Setup("Both", [new SetupChange(laptop.Id), new SetupChange(Extensions)]);
+        Assert.Equal(CommandLineApply.Done, await CommandLineApply.SwitchCoreAsync(_fx.Services, _fx.Host.Facts, setup, new CliAllow(), withoutRestorePoint: true, _report));
+        Assert.Equal([(laptop.Id, "skipped"), (Extensions, "applied")], Results);
+        Assert.Contains(_report.Lines, l => l.Contains(ChangeRunner.TitleOf(laptop, "en"), StringComparison.Ordinal));
+    }
+
     /// <summary>No restore point: the other setup is not undone either, also when the new one has only what --allow covers.</summary>
     [Fact]
     public async Task WithoutARestorePointTheOtherSetupStays()
@@ -305,6 +316,8 @@ public sealed class CommandLineNamedTests : IDisposable
         foreach (var (usage, name) in CommandLineVerbs.Verbs.Select(v => (v.Usage, v.Name)).Concat(CommandLineVerbs.Switches.Select(s => (s.Usage, s.Name))))
         {
             Assert.Single(lines, l => l.StartsWith($"  {usage}  ", StringComparison.Ordinal));
+            // A terminal is 120 characters wide: a longer line wraps into the column of the names.
+            foreach (var lang in new[] { "en", "de" }) Assert.InRange(lines[2].IndexOf(Loc.Instance[CommandLineApply.HelpKey("--help")], StringComparison.Ordinal) + Loc.In(lang, CommandLineApply.HelpKey(name)).Length, 1, 119);
             foreach (var lang in new[] { "en", "de" }) Assert.NotEqual(CommandLineApply.HelpKey(name), Loc.In(lang, CommandLineApply.HelpKey(name)));
         }
     }

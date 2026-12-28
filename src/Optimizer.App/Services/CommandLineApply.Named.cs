@@ -154,7 +154,7 @@ public static partial class CommandLineApply
         var all = new BatchOutcome([.. outcome.Applied.Results, .. more]);
         if (plan.Undo.Count > 0) report.Lines.Add(Loc.Instance.Format("Cli_UndoSummary", outcome.Undone.Undone, outcome.Undone.Failed));
         report.Lines.Add(Loc.Instance.Format("Cli_Summary", all.Applied, all.Failed, all.Skipped + inApp.Count + plan.Apply.SetByPolicy, plan.Apply.AlreadyOn, plan.Apply.NotForThisPc, plan.Apply.Unknown));
-        return AsAsked(Done, report);
+        return AsAsked(Done, report, setup: true);
     }
 
     /// <param name="list">The value of --undo: ids with commas between them.</param>
@@ -204,10 +204,12 @@ public static partial class CommandLineApply
 
     /// <summary>
     /// <see cref="SomeFailed"/> when something named is not as asked for, whatever the reason: a script that names a change
-    /// wants to know. What was that way before counts as done.
+    /// wants to know. What was that way before counts as done. A <paramref name="setup"/> is one list for different PCs: what
+    /// does not exist on this one is named in the log and is no failure, or the same switch would end with 1 here every time.
     /// </summary>
-    private static int AsAsked(int code, CliReport report) =>
-        code == Done && report.Items.Any(i => i.Result is not ("applied" or "appliedIneffective" or "nothingToDo" or "undone") && i.Reason != CliReport.Word(SkipReason.AlreadySet)) ? SomeFailed : code;
+    private static int AsAsked(int code, CliReport report, bool setup = false) =>
+        code == Done && report.Items.Any(i => i.Result is not ("applied" or "appliedIneffective" or "nothingToDo" or "undone") && i.Reason != CliReport.Word(SkipReason.AlreadySet)
+            && !(setup && i.Reason == CliReport.Word(SkipReason.NotForThisPc))) ? SomeFailed : code;
 
     /// <summary>--list: every change of the catalog with what --set needs to know of it. It reads and changes nothing.</summary>
     public static async Task<int> ListAsync(AppServices services, CliLog? log)

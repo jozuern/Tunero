@@ -119,7 +119,6 @@ public static class PartsTable
     internal static string? MemoryName(MemoryInfo? memory)
     {
         if (memory?.Modules is not { Count: > 0 } modules || modules.Any(m => m.CapacityBytes != modules[0].CapacityBytes || m.Type != modules[0].Type)) return null;
-        var type = modules[0].Type == "Unknown" ? "" : " " + modules[0].Type;
-        return string.Create(CultureInfo.InvariantCulture, $"{modules.Count} x {modules[0].CapacityBytes >> 30} GB{type}");
+        return string.Create(CultureInfo.InvariantCulture, $"{modules.Count} x {modules[0].CapacityBytes >> 30} GB {modules[0].KnownType}").TrimEnd();
     }
 }

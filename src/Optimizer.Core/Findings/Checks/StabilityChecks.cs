@@ -84,8 +84,7 @@ public sealed class MixedMemoryCheck : IPhysicalHardwareCheck
             Effects = [Effect.Stability, Effect.Fps],
             Facts =
             [
-                .. modules.Select(m => new Fact("fact.ramModule",
-                    $"{p.Memory.SlotOf(m)}: {m.Manufacturer} {m.PartNumber.Trim()}, {m.CapacityBytes >> 30} GB {m.Type}")),
+                .. modules.Select(m => new Fact("fact.ramModule", p.Memory.Describe(m))),
             ],
         };
     }

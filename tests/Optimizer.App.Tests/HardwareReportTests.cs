@@ -50,6 +50,24 @@ public class HardwareReportTests
         finally { Loc.Instance.SetLanguage(before); }
     }
 
+    /// <summary>Firmware that names no memory type (virtual machines) leaves it out instead of an English "Unknown".</summary>
+    [Theory]
+    [InlineData(null, "Modules: 2", "4 GB")]
+    [InlineData(3200, "3200 MT/s, modules: 2", "4 GB, 3200 MT/s")]
+    public void MemoryOfAnUnknownTypeLeavesTheTypeOut(int? speed, string tile, string module)
+    {
+        var before = Loc.Instance.Language;
+        Loc.Instance.SetLanguage("en");
+        try
+        {
+            MemoryModule Module(string slot) => new(4L << 30, speed, speed, "", "", slot, "", 0, 8);
+            var pc = new HardwareProfile { Os = Os, Memory = new(8L << 30, [Module("M0"), Module("M1")]) };
+            Assert.Equal(tile, HardwareReport.Tiles(pc, Loc.Instance).Single(t => t.Icon == Wpf.Ui.Controls.SymbolRegular.Ram20).Detail);
+            Assert.Contains(HardwareReport.Build(pc, Loc.Instance).Single(s => s.Title == Loc.Instance["Hw_Memory"]).Items, i => i.Value == module);
+        }
+        finally { Loc.Instance.SetLanguage(before); }
+    }
+
     [Fact]
     public void LaptopPanelWithoutANameIsTheBuiltInDisplay()
     {

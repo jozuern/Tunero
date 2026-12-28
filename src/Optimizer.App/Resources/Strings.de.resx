@@ -3657,7 +3657,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Cli_Help_Help" xml:space="preserve"><value>Zeigt diese Liste.</value></data>
   <data name="Cli_Help_Set" xml:space="preserve"><value>Schaltet Änderungen ein, manche mit einer eigenen Zahl (=14).</value></data>
   <data name="Cli_Help_Undo" xml:space="preserve"><value>Macht diese Änderungen von Tunero rückgängig.</value></data>
-  <data name="Cli_Help_Setup" xml:space="preserve"><value>Wechselt zu einem Setup: macht rückgängig, was ein anderes eingeschaltet hat, und wendet seine Änderungen an.</value></data>
+  <data name="Cli_Help_Setup" xml:space="preserve"><value>Wechselt zu einem Setup und macht rückgängig, was ein anderes eingeschaltet hat.</value></data>
   <data name="Cli_Help_List" xml:space="preserve"><value>Listet alle Änderungen mit ID, Zustand, Risiko und Zahl. Ändert nichts.</value></data>
   <data name="Cli_Help_Apply" xml:space="preserve"><value>Wendet eine exportierte Änderungsdatei an.</value></data>
   <data name="Cli_Help_Plan" xml:space="preserve"><value>Sagt, was --apply mit der Datei tun würde. Ändert nichts.</value></data>
@@ -3668,7 +3668,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Cli_Help_UndoAll" xml:space="preserve"><value>Macht alle Änderungen von Tunero rückgängig.</value></data>
   <data name="Cli_Help_FirstSignIn" xml:space="preserve"><value>Nur für Installationsmedien von Tunero: die erste Anmeldung am neuen PC.</value></data>
   <data name="Cli_Help_BuildMedia" xml:space="preserve"><value>Für Entwickler: erstellt ein Installationsmedium aus einer Auftragsdatei.</value></data>
-  <data name="Cli_Help_Profile" xml:space="preserve"><value>Profil für --apply-recommended: gaming, laptopGaming, battery, office, quiet oder lowEnd.</value></data>
+  <data name="Cli_Help_Profile" xml:space="preserve"><value>Profil für --apply-recommended: gaming, laptopGaming, battery, office, quiet, lowEnd.</value></data>
   <data name="Cli_Help_Include" xml:space="preserve"><value>Nimmt Teile in --export auf: apps, services, startup, existing, installed, power.</value></data>
   <data name="Cli_Help_Allow" xml:space="preserve"><value>Erlaubt --apply, --set und --setup mehr: preview, expert, und --apply auch remove-apps.</value></data>
   <data name="Cli_Help_Uninstall" xml:space="preserve"><value>Öffnet das Fenster mit der Frage zum Deinstallieren von Tunero.</value></data>

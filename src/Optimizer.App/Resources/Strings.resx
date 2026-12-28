@@ -3668,7 +3668,7 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Cli_Help_UndoAll" xml:space="preserve"><value>Undoes every change of Tunero.</value></data>
   <data name="Cli_Help_FirstSignIn" xml:space="preserve"><value>Only for install media made with Tunero: the first sign-in on the new PC.</value></data>
   <data name="Cli_Help_BuildMedia" xml:space="preserve"><value>For developers: builds install media from a request file.</value></data>
-  <data name="Cli_Help_Profile" xml:space="preserve"><value>Profile for --apply-recommended: gaming, laptopGaming, battery, office, quiet or lowEnd.</value></data>
+  <data name="Cli_Help_Profile" xml:space="preserve"><value>Profile for --apply-recommended: gaming, laptopGaming, battery, office, quiet, lowEnd.</value></data>
   <data name="Cli_Help_Include" xml:space="preserve"><value>Adds parts to --export: apps, services, startup, existing, installed, power.</value></data>
   <data name="Cli_Help_Allow" xml:space="preserve"><value>Lets --apply, --set and --setup do more: preview, expert, and --apply also remove-apps.</value></data>
   <data name="Cli_Help_Uninstall" xml:space="preserve"><value>Opens the window with the question that uninstalls Tunero.</value></data>

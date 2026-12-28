@@ -17,6 +17,17 @@ public class PartsAndUpgradeTests
     private static CpuInfo Cpu(string name, Vendor vendor = Vendor.Intel, int family = 6, int model = 1) =>
         new(name, vendor, family, model, 1, 4, 8, 3600, "", null, null, "", [], new Dictionary<int, int>());
 
+    /// <summary>What the firmware does not name (the type and part number in a virtual machine) is left out, not written as "Unknown".</summary>
+    [Theory]
+    [InlineData("G.Skill", "F5-6000J3038F16G ", 34, "DIMM_A2: G.Skill F5-6000J3038F16G, 16 GB DDR5", "1 x 16 GB DDR5")]
+    [InlineData("", "", 0, "DIMM_A2: 16 GB", "1 x 16 GB")]
+    public void AMemoryModuleIsDescribedByWhatIsKnown(string maker, string part, int type, string line, string all)
+    {
+        var memory = new MemoryInfo(16L << 30, [new(16L << 30, null, null, part, maker, "DIMM_A2", "", type, 8)]);
+        Assert.Equal(line, memory.Describe(memory.Modules[0]));
+        Assert.Equal(all, PartsTable.MemoryName(memory));
+    }
+
     /// <summary>The names as the processors report them, against Microsoft's two lists for Windows 11.</summary>
     [Theory]
     [InlineData("Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz", TriState.Yes)]

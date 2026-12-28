@@ -220,11 +220,18 @@ public sealed record MemoryModule(
         30 => "LPDDR4",
         _ => "Unknown",
     };
+
+    /// <summary>The type for a line of text; empty when the firmware names none (virtual machines), so the line leaves it out.</summary>
+    public string KnownType => Type == "Unknown" ? "" : Type;
 }
 
 /// <param name="TotalBytes">The installed amount: what the profile rules and the low memory check go by.</param>
 public sealed record MemoryInfo(long TotalBytes, IReadOnlyList<MemoryModule> Modules)
 {
+    /// <summary>"DIMM_A2: G.Skill F5-6000J3038F16G, 16 GB DDR5", without what the firmware does not name.</summary>
+    public string Describe(MemoryModule module) => $"{SlotOf(module)}: " + string.Join(", ",
+        new[] { $"{module.Manufacturer} {module.PartNumber.Trim()}".Trim(), $"{module.CapacityBytes >> 30} GB {module.KnownType}".Trim() }.Where(part => part.Length > 0));
+
     /// <summary>What Windows can use of it; the rest is reserved by the hardware or lost (A.usableMemory). Null when not read.</summary>
     public long? UsableBytes { get; init; }
 
