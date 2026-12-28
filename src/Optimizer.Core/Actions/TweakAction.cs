@@ -28,7 +28,7 @@ public sealed record StoredValue(bool Existed, string? Kind = null, string? Data
         Startup.StartupFileMoveAction.FileKind => FormattableString.Invariant($"@file:{Platform.KeptFile.Parse(Data)?.Size ?? 0}"),
         "taskXml" => Startup.ScheduledTaskXml.Command(Data ?? "") ?? "@task",
         HibernationAction.FileKind => HibernationAction.Display(Data ?? ""),
-        _ when IsBytes(Kind) && Data is { Length: > 0 } && Data.Length % 2 == 0 => string.Join(' ', Data.Chunk(2).Select(b => new string(b))),
+        _ when IsBytes(Kind) && Data is { Length: > 0 } && Data.Length % 2 == 0 && Data.All(char.IsAsciiHexDigit) => string.Join(' ', Data.Chunk(2).Select(b => new string(b))),
         // A value that exists without data (the right-click menu switches write one) is not "no current value", which is "".
         _ => Data is { Length: > 0 } ? Data : "(empty)",
     };

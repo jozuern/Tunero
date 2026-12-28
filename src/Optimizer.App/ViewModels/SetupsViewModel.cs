@@ -42,9 +42,10 @@ public sealed partial class SetupRow : ObservableObject
         }).OrderBy(l => l.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
         var parts = new List<string> { Loc.Instance.Format("Setups_Count", Lines.Count) };
         if (toDo.Count > 0) parts.Add(Loc.Instance.Format("Setups_ToDo", toDo.Count));
-        else if (left.Count < Lines.Count) parts.Add(Loc.Instance[left.Count == 0 ? "Setups_AllOn" : "Setups_RestOn"]);
-        if (plan.Undo.Count > 0) parts.Add(Loc.Instance.Format("Setups_TakesBack", plan.Undo.Count));
+        // Before "The others are on.", which speaks of what is left.
         if (left.Count > 0) parts.Add(Loc.Instance.Format("Setups_NotHere", left.Count));
+        if (toDo.Count == 0 && left.Count < Lines.Count) parts.Add(Loc.Instance[left.Count == 0 ? "Setups_AllOn" : "Setups_RestOn"]);
+        if (plan.Undo.Count > 0) parts.Add(Loc.Instance.Format("Setups_TakesBack", plan.Undo.Count));
         Summary = string.Join(" ", parts);
     }
 

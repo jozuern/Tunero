@@ -31,6 +31,9 @@ public sealed class ValueTextTests
     [InlineData("none", "00000001", "00 00 00 01")]
     [InlineData("raw:7", "0A", "0A")]
     [InlineData("string", "9012038010000000", "9012038010000000 (0x2004669C49D280)")]
+    // The switch of a startup program keeps its bytes in the kind and the word for people in the data: "Di sa bl ed".
+    [InlineData("raw:030000007F91BA6A6496DD01", "Disabled", "Disabled")]
+    [InlineData("raw:", "Enabled", "Enabled")]
     public void BytesReadAsInTheRegistryEditor(string kind, string data, string shown) =>
         Assert.Equal(shown, Labels.Current.Display("en", new StoredValue(true, kind, data).Display));
 
