@@ -403,6 +403,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
 
     partial void OnTweakSearchChanged(string value)
     {
+        if (!_filling) TakeBackWidening(value);
         RefillTweaks();
         AnnounceTweakCount();
     }

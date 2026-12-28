@@ -104,19 +104,53 @@ public sealed partial class MainViewModel
         HiddenTweakMatches = count > 0 ? Loc.Instance.Format("List_HiddenMatches", count) : null;
     }
 
-    /// <summary>The same search in every tweak: the check boxes and the impact filter go, and the view widens as far as it needs to.</summary>
+    /// <summary>
+    /// The same search in every tweak: the check boxes and the impact filter go, and the view widens as far as it needs to.
+    /// For this search only (<see cref="TakeBackWidening"/>).
+    /// </summary>
     [RelayCommand]
     private void ShowHiddenTweakMatches()
     {
         if (HiddenTweakMatches is null) return;
+        var before = new Widening(TweakSearch, _hiddenMatchesView, TweakViewMode, TweakImpactMin, TweakFilters.Where(f => f.IsOn).ToList(), _onlySet);
         ShowTweaksUnfiltered(_hiddenMatchesView);
+        _widening = before;
         AnnounceTweakCount();
+    }
+
+    /// <summary>What "Show matches outside the filters" took away, and for which search.</summary>
+    private sealed record Widening(string Search, TweakView To, TweakView View, int ImpactMin, IReadOnlyList<TweakFilterOption> Filters, TweakSet? Only);
+
+    private Widening? _widening;
+
+    /// <summary>
+    /// Another search starts from the view and the filters chosen before: left at "Not for this PC", the next one found
+    /// nothing, and nobody had chosen that view. Not when something else was chosen since, nor while somebody types on.
+    /// </summary>
+    private void TakeBackWidening(string search)
+    {
+        if (_widening is not { } before || search.StartsWith(before.Search, StringComparison.CurrentCultureIgnoreCase)) return;
+        _widening = null;
+        if (TweakViewMode != before.To || HasTweakFilters) return;
+        _filling = true;
+        try
+        {
+            _onlySet = before.Only;
+            foreach (var f in before.Filters) f.IsOn = true;
+            TweakImpactMin = before.ImpactMin;
+            TweakViewMode = before.View;
+        }
+        finally
+        {
+            _filling = false;
+        }
     }
 
     /// <summary>A view without the check boxes, the impact filter and a set (but <paramref name="only"/>), filled once; the search stays.</summary>
     private void ShowTweaksUnfiltered(TweakView view, string? search = null, TweakSet? only = null)
     {
         _filling = true;
+        _widening = null;
         try
         {
             _onlySet = only;

@@ -33,6 +33,9 @@
 - **Clean up** empties the caches of every browser profile, not only the first one.
 - **Sign out:** the note about changes that wait for it stays after Tunero is closed.
 - **Links and Windows settings** open in front of Tunero, not behind it.
+- **Uninstall:** a program that another one took along counts as uninstalled, and Tunero says when nothing is left behind.
+- **Startup:** "Other vendors" leaves out Microsoft's own programs.
+- **Windows tweaks:** a new search starts from the filters you chose, also after "Show matches outside the filters".
 - **Programs busy in the background** no longer names the virus protection of Windows as something to close.
 - **Undo** names power plans and times as the question before the change did.
 

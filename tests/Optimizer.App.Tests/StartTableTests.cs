@@ -152,6 +152,21 @@ public sealed class StartTableTests : IDisposable
         Assert.Equal((1, 2), (page.Programs.Numbers()[StartTable.Unsigned], page.Programs.Numbers()[StartTable.Look]));
     }
 
+    /// <summary>
+    /// OneDrive stands among the programs, because somebody who looks for what to turn off looks for it there. The filter
+    /// "Other vendors" still leaves it out: Microsoft made it.
+    /// </summary>
+    [Fact]
+    public void OtherVendorsLeavesOutTheProgramsOfMicrosoft()
+    {
+        SignatureInfo microsoft = new(SignatureStatus.Signed, "Microsoft Corporation", Catalog: false, MicrosoftRoot: true);
+        var page = NewStartup();
+        page.ShowRows([Row(Entry(StartupKind.RunKey, "OneDrive"), microsoft), Row(Entry(StartupKind.RunKey, "Steam"), Vendor), Row(Entry(StartupKind.RunKey, "Plain"), Unsigned)]);
+        Assert.Equal(2, page.Programs.Numbers()[StartTable.Others]);
+        page.Programs.Chips.Key = StartTable.Others;
+        Assert.Equal(["Plain", "Steam"], page.Programs.Names().Order(StringComparer.Ordinal));
+    }
+
     [Fact]
     public async Task EveryColumnSortsAndWhatIsNotKnownComesLast()
     {

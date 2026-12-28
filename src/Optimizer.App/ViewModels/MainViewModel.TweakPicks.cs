@@ -124,7 +124,8 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>The box in the table's head: every row the heads of the groups can tick is ticked, none is, or some are (null).</summary>
-    public bool? AllPickState => _picks.Count == 0 ? false : _tweakGroups.SelectMany(g => g.Pickable).All(r => r.IsPicked) ? true : null;
+    /// <remarks>A list with nothing to tick is no list with everything ticked: the search can leave none of the ticked ones.</remarks>
+    public bool? AllPickState => _picks.Count == 0 ? false : _tweakGroups.SelectMany(g => g.Pickable).ToList() is { Count: > 0 } rows && rows.All(r => r.IsPicked) ? true : null;
 
     /// <summary>The box in the table's head: ticks what is left, or clears everything when nothing is left to tick.</summary>
     [RelayCommand]

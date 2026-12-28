@@ -455,7 +455,8 @@ public sealed partial class StartTable : ObservableObject
         Running => row.IsRunning == true,
         Automatic => row.IsAutomatic,
         // The rows of the group with that name: the chip counted one more, a driver of another maker that Windows brings along.
-        Others => !row.IsWindows,
+        // The programs have no such group: Microsoft's own, like OneDrive, stand among the others there.
+        Others => Tab == StartupTab.SignIn ? row.IsFromOthers : !row.IsWindows,
         Unsigned => row.LacksSignature,
         Look => row.NeedsAttention && _looksDiffer,
         Off => row.IsTurnedOff,

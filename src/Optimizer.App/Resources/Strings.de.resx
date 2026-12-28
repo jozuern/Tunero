@@ -2213,7 +2213,7 @@ Nein: Version {0} versucht es noch einmal.</value></data>
   <data name="Startup_DeleteHint" xml:space="preserve"><value>Entfernt diesen Eintrag (Registry-Wert oder -Schlüssel, Datei im Autostart-Ordner oder Aufgabe), so wie Autoruns. Vorher sichert Tunero ihn: Mit „Rückgängig“ auf der Seite „Änderungen“ kommt er zurück.</value></data>
   <data name="Startup_FileMissing" xml:space="preserve"><value>Die Datei dieses Eintrags existiert nicht.</value></data>
   <data name="Programs_Title" xml:space="preserve"><value>Installierte Programme</value></data>
-  <data name="Programs_Hint" xml:space="preserve"><value>Die auf diesem PC installierten Programme. Deinstallieren startet das Deinstallationsprogramm des Programms, danach zeigt Tunero, was übrig geblieben ist.</value></data>
+  <data name="Programs_Hint" xml:space="preserve"><value>Die auf diesem PC installierten Programme. Deinstallieren startet das Deinstallationsprogramm des Programms, danach zeigt Tunero, welche Programmordner und Verknüpfungen übrig sind.</value></data>
   <data name="Programs_Search" xml:space="preserve"><value>Programme suchen</value></data>
   <data name="Programs_SizeUnknown" xml:space="preserve"><value>Größe unbekannt</value></data>
   <data name="Hw_StorageLink" xml:space="preserve"><value>Sehen, was Platz braucht</value></data>
@@ -2235,6 +2235,7 @@ Nein: Version {0} versucht es noch einmal.</value></data>
   <data name="Programs_Running" xml:space="preserve"><value>Deinstallation läuft.</value></data>
   <data name="Programs_StartedAsUser" xml:space="preserve"><value>Deinstallationsprogramm gestartet. Wähle danach Neu laden.</value></data>
   <data name="Programs_RemovedName" xml:space="preserve"><value>{0} wurde deinstalliert.</value></data>
+  <data name="Programs_NothingLeft" xml:space="preserve"><value>Kein Programmordner und keine Verknüpfung zum Aufräumen gefunden. Einstellungen und Daten, die ein Programm in AppData speichert, gehören nicht zu dieser Suche.</value></data>
   <data name="Programs_StillThere" xml:space="preserve"><value>Das Programm steht noch in der Liste (Code {0}). Die Deinstallation wurde eventuell abgebrochen oder braucht einen Neustart.</value></data>
   <data name="Programs_NoUninstaller" xml:space="preserve"><value>Für dieses Programm gibt es keinen Deinstallationsbefehl, den Windows ausführen kann.</value></data>
   <data name="Programs_ProblemNoCommand" xml:space="preserve"><value>Dieses Programm hat kein Deinstallationsprogramm, das Windows starten kann. Tunero kann es aus dieser Liste nehmen und suchen, was von ihm übrig ist.</value></data>

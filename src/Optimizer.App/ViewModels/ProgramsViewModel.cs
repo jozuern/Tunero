@@ -278,7 +278,7 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
         RecordAsync(gone).Forget("uninstall in the history");
         if (gone.Count == 1) ProgramsText = Loc.Instance.Format("Programs_RemovedName", gone[0].Name);
         // Not awaited: the folders can take up to a minute to settle, and this read also runs inside the page load.
-        SearchLeftoversAsync(gone).Forget("leftovers after uninstall");
+        LookForLeftoversAsync(gone).Forget("leftovers after uninstall");
     }
 
     /// <summary>Programs that are gone after their uninstaller ran, for the history.</summary>
@@ -288,6 +288,18 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
     });
 
     private Task SearchLeftoversAsync(IReadOnlyList<DesktopProgram> removed) => (LeftoverSearch ?? FindLeftoversAsync)(removed);
+
+    /// <summary>
+    /// After an uninstall. The page promises to show what is left, so it also says when nothing was found, and what this
+    /// search does not look at: a folder in AppData that somebody finds later looked like one Tunero had missed.
+    /// </summary>
+    private async Task LookForLeftoversAsync(IReadOnlyList<DesktopProgram> removed)
+    {
+        await SearchLeftoversAsync(removed);
+        if (Leftovers.Any(l => removed.Any(p => p.Name == l.ProgramName))) return;
+        var nothing = Loc.Instance["Programs_NothingLeft"];
+        ProgramsText = removed.Count == 1 ? $"{Loc.Instance.Format("Programs_RemovedName", removed[0].Name)} {nothing}" : nothing;
+    }
 
     /// <summary>Runs the program's own uninstaller (see <see cref="Programs.Command"/> for when it runs elevated).</summary>
     [RelayCommand]
@@ -382,7 +394,7 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
         }
         // After the work and not awaited: the folders can take up to a minute to settle, and until the command ends its button
         // is off on every row.
-        if (removed is not null) SearchLeftoversAsync([removed]).Forget("leftovers after uninstall");
+        if (removed is not null) LookForLeftoversAsync([removed]).Forget("leftovers after uninstall");
     }
 
     /// <summary>
@@ -530,10 +542,19 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
             QueueText = "";
         }
         if (started == 0) return;
+        var waited = _awaitingRemoval.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
         await LoadProgramsAsync();
-        Owner.ShowResult(Loc.Instance.Format("Programs_BulkDone", removed.Count, queue.Count),
-            removed.Count == queue.Count ? Wpf.Ui.Controls.InfoBarSeverity.Success : Wpf.Ui.Controls.InfoBarSeverity.Warning);
-        if (removed.Count > 0) SearchLeftoversAsync(removed).Forget("leftovers after uninstall");
+        // Gone, though its own uninstaller did not take it away: another one of the queue did (Firefox and its maintenance
+        // service). What the read above waited for is in the history and searched already.
+        var listed = _allPrograms.Select(r => r.Program.RegistryKey).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var gone = queue.Take(started).Select(q => q.Row.Program).Where(p => !listed.Contains(p.RegistryKey)).ToList();
+        var along = gone.Where(p => !waited.Contains(p.RegistryKey) && removed.All(r => !r.RegistryKey.Equals(p.RegistryKey, StringComparison.OrdinalIgnoreCase))).ToList();
+        removed.AddRange(along);
+        await RecordAsync(along);
+        var count = Math.Max(gone.Count, removed.Count);
+        Owner.ShowResult(Loc.Instance.Format("Programs_BulkDone", count, queue.Count),
+            count == queue.Count ? Wpf.Ui.Controls.InfoBarSeverity.Success : Wpf.Ui.Controls.InfoBarSeverity.Warning);
+        if (removed.Count > 0) LookForLeftoversAsync(removed).Forget("leftovers after uninstall");
     }
 
     private async Task WaitUntilGoneAsync(DesktopProgram program, CancellationToken stop)

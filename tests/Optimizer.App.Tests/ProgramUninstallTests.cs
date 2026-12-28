@@ -114,11 +114,40 @@ public sealed class ProgramUninstallTests : IDisposable
         await page.LoadProgramsCommand.ExecuteAsync(null);
         var searched = Assert.Single(_leftoverSearches);
         Assert.Equal("Contoso Tool", Assert.Single(searched).Name);
-        Assert.Equal(Loc.Instance.Format("Programs_RemovedName", "Contoso Tool"), page.ProgramsText);
+        Assert.Equal($"{Loc.Instance.Format("Programs_RemovedName", "Contoso Tool")} {Loc.Instance["Programs_NothingLeft"]}", page.ProgramsText);
 
         // Once only.
         await page.LoadProgramsCommand.ExecuteAsync(null);
         Assert.Single(_leftoverSearches);
+    }
+
+    /// <summary>
+    /// Firefox takes its maintenance service along: when the queue gets to the service, its uninstaller is gone. Both are
+    /// uninstalled, and both count. What was found left behind is listed; that nothing was found is said.
+    /// </summary>
+    [Fact]
+    public async Task AProgramThatAnotherOneOfTheQueueTookAlongCountsAsUninstalled()
+    {
+        Install("Browser");
+        Install("Browser Service");
+        var page = await Page((command, _) =>
+        {
+            if (!command.File.Contains("Browser Service", StringComparison.Ordinal))
+            {
+                Remove("Browser");
+                return Task.FromResult<int?>(0);
+            }
+            // Its files are gone, its entry follows a moment later.
+            Remove("Browser Service");
+            throw new System.ComponentModel.Win32Exception(2);
+        });
+        foreach (var row in page.ProgramRows) row.IsSelected = true;
+        await page.UninstallSelectedCommand.ExecuteAsync(null);
+
+        Assert.Empty(page.ProgramRows);
+        Assert.Contains((Loc.Instance.Format("Programs_BulkDone", 2, 2), InfoBarSeverity.Success), _fx.Host.Results);
+        Assert.Equal(["Browser", "Browser Service"], Assert.Single(_leftoverSearches).Select(p => p.Name));
+        Assert.Equal(Loc.Instance["Programs_NothingLeft"], page.ProgramsText);
     }
 
     /// <summary>

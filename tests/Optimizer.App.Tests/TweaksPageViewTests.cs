@@ -100,6 +100,41 @@ public sealed class TweaksPageViewTests : IDisposable
         Assert.Null(Vm.HiddenTweakMatches);
     });
 
+    /// <summary>
+    /// "Show matches outside the filters" is about one search: another one starts from the view and the filters that were
+    /// chosen before, unless something else was chosen since. Typing on in the same search changes nothing.
+    /// </summary>
+    [Fact]
+    public void TheNextSearchHasTheChosenViewAgain() => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        var title = Row(Extensions).Title;
+        void Widen()
+        {
+            Vm.TweakSearch = title[..^1];
+            Vm.ShowHiddenTweakMatchesCommand.Execute(null);
+            Assert.Equal((TweakView.All, 0, false), (Vm.TweakViewMode, Vm.TweakImpactMin, Vm.HasTweakFilters));
+        }
+
+        Vm.TweakViewMode = TweakView.Changed;
+        Vm.TweakImpactMin = 5;
+        Filter("signOut").IsOn = true;
+        Widen();
+        Vm.TweakSearch = title;
+        Assert.Equal([Extensions], Listed);
+        Vm.TweakSearch = "mouse";
+        Assert.Equal((TweakView.Changed, 5, true), (Vm.TweakViewMode, Vm.TweakImpactMin, Filter("signOut").IsOn));
+
+        Widen();
+        Vm.TweakSearch = "";
+        Assert.Equal((TweakView.Changed, 5, true), (Vm.TweakViewMode, Vm.TweakImpactMin, Filter("signOut").IsOn));
+
+        Widen();
+        Vm.TweakViewMode = TweakView.NotSet;
+        Vm.TweakSearch = "";
+        Assert.Equal((TweakView.NotSet, false), (Vm.TweakViewMode, Vm.HasTweakFilters));
+    });
+
     /// <summary>What Windows keeps from working here is listed closed at the end, is never counted as set, and opens Windows Settings from the row and the details.</summary>
     [Fact]
     public void WhatTuneroCannotChangeLeadsToWindowsSettings() => SingleThread.Run(async () =>
@@ -319,6 +354,12 @@ public sealed class TweaksPageViewTests : IDisposable
         Assert.True(Vm.AllPickState);
         Assert.Equal((3, 0), (Vm.PickedOnCount, Vm.PickedUndoCount));
         Assert.Null(Vm.PickedNote);
+
+        // Nothing listed, or nothing listed that can be ticked: "Select all shown" is not ticked for what is ticked elsewhere.
+        Vm.TweakSearch = "no such tweak";
+        Assert.Null(Vm.AllPickState);
+        Vm.TweakSearch = "";
+        Assert.True(Vm.AllPickState);
 
         Row(Mouse).IsPicked = false;
         Assert.Null(Vm.AllPickState);
