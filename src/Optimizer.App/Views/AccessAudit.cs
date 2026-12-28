@@ -80,6 +80,9 @@ internal static class AccessAudit
 
     private static void Walk(AutomationPeer peer, List<Heard> heard, HashSet<DependencyObject> known)
     {
+        // WPF keeps the children it once told and asks again only while another program (a screen reader) reads the window:
+        // without one, on a build server, the page before would be read again and again.
+        peer.ResetChildrenCache();
         // A list can report a change of itself while it is read; the next page reads it again.
         foreach (var child in peer.GetChildren() ?? []) Add(child, heard, known);
     }

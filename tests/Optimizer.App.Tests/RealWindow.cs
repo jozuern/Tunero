@@ -19,6 +19,7 @@ namespace Optimizer.App.Tests;
 public sealed class RealWindow : IDisposable
 {
     private readonly Thread _thread;
+    private static IntPtr _desktop;
     private readonly TaskCompletionSource<(Dispatcher Dispatcher, App App)> _started = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public RealWindow()
@@ -36,6 +37,7 @@ public sealed class RealWindow : IDisposable
             desktop = CreateDesktop($"TuneroTests{Environment.ProcessId}", IntPtr.Zero, IntPtr.Zero, 0, GenericAll, IntPtr.Zero);
             if (desktop == IntPtr.Zero) throw new System.ComponentModel.Win32Exception();
             if (!SetThreadDesktop(desktop)) throw new System.ComponentModel.Win32Exception();
+            _desktop = desktop;
             // Only now: a thread that starts as STA has a window of COM's already, and Windows moves no thread with a window.
             Thread.CurrentThread.TrySetApartmentState(ApartmentState.Unknown);
             Thread.CurrentThread.SetApartmentState(ApartmentState.STA);
@@ -109,6 +111,25 @@ public sealed class RealWindow : IDisposable
             Marshal.WriteInt32(lParam, maxTrackSize + 4, 8000);
         }
         return IntPtr.Zero;
+    }
+
+    /// <summary>Asks the window from outside, as a screen reader does: on a thread of its own, through Windows, while the window lives on.</summary>
+    internal static Task<T> FromOutside<T>(Func<T> ask)
+    {
+        var answer = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        new Thread(() =>
+        {
+            try
+            {
+                if (!SetThreadDesktop(_desktop)) throw new System.ComponentModel.Win32Exception();
+                answer.SetResult(ask());
+            }
+            catch (Exception ex)
+            {
+                answer.SetException(ex);
+            }
+        }) { IsBackground = true, Name = "screen reader" }.Start();
+        return answer.Task;
     }
 
     /// <summary>The same for one control in a window of its own, with the app's styles.</summary>

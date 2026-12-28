@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -32,6 +33,41 @@ public sealed class GuidesByKeyboardTests(RealWindow real)
     private static FrameworkElement View(MainWindow window, Page page) => (FrameworkElement)window.GetService(PageRegistry.Of(page).View)!;
     private static IEnumerable<T> Shown<T>(DependencyObject under) => Headings.Under(under).OfType<T>();
     private static DependencyObject? Focus => Keyboard.FocusedElement as DependencyObject;
+
+    /// <summary>
+    /// The smoke run reads page after page in the same window. WPF keeps what it told about a part's content, and where no
+    /// other program listens (a build server) it never asked again: every page after the first had nothing but unknown stops.
+    /// </summary>
+    [Fact]
+    public void TheCheckReadsThePageThatIsOpenNow() => Open(async (window, fixture) =>
+    {
+        foreach (var page in new[] { Page.Overview, Page.Games, Page.Tweaks, Page.Symptoms })
+        {
+            fixture.Vm.CurrentPage = page;
+            await Settle();
+            var heard = AccessAudit.Read(window.Area);
+            Assert.Contains(heard, h => h.Element is { } e && View(window, page).IsAncestorOf(e));
+            Assert.DoesNotContain(heard, h => h.Type == "nothing");
+        }
+    });
+
+    /// <summary>A screen reader that is there from the start finds each page's own controls after the page opens, not those of the page before.</summary>
+    [Fact]
+    public void AScreenReaderFindsThePageThatIsOpenNow() => Open(async (window, fixture) =>
+    {
+        var handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+        var buttons = new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button);
+        foreach (var page in new[] { Page.Overview, Page.Games, Page.Symptoms })
+        {
+            fixture.Vm.CurrentPage = page;
+            await Settle();
+            var found = await FromOutside(() => AutomationElement.FromHandle(handle).FindAll(TreeScope.Descendants, buttons).Cast<AutomationElement>().Select(b => b.Current.Name).ToList());
+            // Asked only now: the check's own look would bring WPF's answers up to date.
+            var own = AccessAudit.Read(window.Area).Where(h => h is { Type: "Button", IsStop: true, Name.Length: > 0, Element: { } e } && View(window, page).IsAncestorOf(e)).Select(h => h.Name).ToList();
+            Assert.NotEmpty(own);
+            Assert.Empty(own.Except(found));
+        }
+    });
 
     /// <summary>A symptom opens with Enter and the way back has the focus; back at the tiles it is on the one that was open.</summary>
     [Fact]
