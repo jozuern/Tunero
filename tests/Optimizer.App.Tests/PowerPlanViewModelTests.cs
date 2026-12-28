@@ -207,6 +207,29 @@ public sealed class PowerPlanViewModelTests : IDisposable
         Assert.DoesNotContain(_fx.Services.Store.All(), b => PowerSettings.IsOwn(b.TweakId));
     });
 
+    /// <summary>
+    /// Another program can write a value Windows does not list. Undo treats it as any value changed since: it stays, the
+    /// change is no longer listed and the result says so. The button did nothing at all.
+    /// </summary>
+    [Fact]
+    public void UndoAlsoAnswersWhenAnotherProgramWroteAValueWindowsDoesNotList() => SingleThread.Run(async () =>
+    {
+        var page = await Open();
+        var side = Side(page, FakePowerSettings.Boost);
+        Choose(side, 2);
+        await Apply(page, side);
+        Set(FakePowerSettings.Boost, 99, 0);
+        await page.ReloadAsync();
+        side = Side(page, FakePowerSettings.Boost);
+        Assert.Equal((99u, true), (side.Now, side.CanUndo));
+
+        await page.UndoCommand.ExecuteAsync(side);
+        await page.Loading;
+        Assert.Equal((99u, false), (Mains(FakePowerSettings.Boost), Side(page, FakePowerSettings.Boost).CanUndo));
+        Assert.DoesNotContain(_fx.Services.Store.All(), b => PowerSettings.IsOwn(b.TweakId));
+        Assert.Contains("left as it is", _fx.Host.Results[^1].Text);
+    });
+
     /// <summary>The value from before is the undo: nothing stays listed on the Changes page.</summary>
     [Fact]
     public void TheOldValueChosenAgainIsAnUndo() => SingleThread.Run(async () =>

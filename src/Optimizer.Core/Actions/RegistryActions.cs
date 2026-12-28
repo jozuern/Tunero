@@ -280,6 +280,8 @@ public sealed class RegistryBitsAction : TweakAction
             RegistryValue.Delete(c.Registry, Hive, Path, Name);
             RegistryValue.DeleteCreatedKeys(c.Registry, Hive, Path, original);
         }
+        // The value as it was, with the type another program gave it, unless other bits of it changed since.
+        else if (original is { Existed: true, Kind: { } kind, Data: { } data } && restored == originalBits) RegistryValue.Write(c.Registry, Hive, Path, Name, kind, data);
         else RegistryValue.Write(c.Registry, Hive, Path, Name, "dword", restored.ToString(CultureInfo.InvariantCulture));
     }
 }

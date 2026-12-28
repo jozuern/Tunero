@@ -126,6 +126,25 @@ public class EngineTests
         Assert.True(!final.Existed || final.Data == "0"); // 0 = Windows default (all IPv6 components enabled)
     }
 
+    /// <summary>A value another program stored as text comes back as text, unless other bits of it changed since.</summary>
+    [Fact]
+    public async Task ABitmaskOfAnotherTypeComesBackAsItWas()
+    {
+        using var fx = new EngineFixture();
+        const string path = @"SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters";
+        RegistryValue.Write(fx.Registry, Hive.Machine, path, "DisabledComponents", "string", "69");
+        var t = T("network.preferIpv4");
+        await fx.Engine.ApplyAsync(t, Facts(), Expert);
+        Assert.Equal(("dword", "101"), (Reg(fx, Hive.Machine, path, "DisabledComponents").Kind, Reg(fx, Hive.Machine, path, "DisabledComponents").Data)); // 0x45 | 0x20
+        fx.Engine.Revert(t);
+        Assert.Equal(("string", "69"), (Reg(fx, Hive.Machine, path, "DisabledComponents").Kind, Reg(fx, Hive.Machine, path, "DisabledComponents").Data));
+
+        await fx.Engine.ApplyAsync(t, Facts(), Expert);
+        RegistryValue.Write(fx.Registry, Hive.Machine, path, "DisabledComponents", "dword", "109"); // another program sets 0x08
+        fx.Engine.Revert(t);
+        Assert.Equal(("dword", "77"), (Reg(fx, Hive.Machine, path, "DisabledComponents").Kind, Reg(fx, Hive.Machine, path, "DisabledComponents").Data));
+    }
+
     [Fact]
     public async Task TokenListKeepsOtherTokens()
     {

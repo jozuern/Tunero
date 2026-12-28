@@ -177,6 +177,23 @@ public partial class ScriptSetTests
         Assert.Contains("Spooler", reg.Text);
     }
 
+    /// <summary>Tunero stops a service it turns off; the script only sets the start type, so the service runs until the next restart.</summary>
+    [Theory]
+    [InlineData(ServiceStart.Disabled, true)]
+    [InlineData(ServiceStart.Manual, false)]
+    public async Task AScriptThatTurnsAServiceOffNamesTheRestart(ServiceStart start, bool restart)
+    {
+        using var fx = new EngineFixture();
+        fx.RestorePoints.Enabled = false;
+        fx.Services.Start["Spooler"] = ServiceStart.Automatic;
+        var change = Tweak("test.service", new ServiceAction { Name = "Spooler", StartType = start, StopNow = start == ServiceStart.Disabled });
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(change, Pc, Options)).Outcome);
+
+        var set = fx.Engine.ScriptsForChanges();
+        foreach (var undo in new[] { false, true })
+            Assert.Equal(restart, Write(set, ScriptFormat.PowerShell, undo).Text.Contains("# Some of the changes take effect after a restart.", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void AChangeWithAPartNoScriptCanDoIsLeftOutWhole()
     {

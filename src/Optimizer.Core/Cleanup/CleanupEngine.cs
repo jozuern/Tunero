@@ -83,11 +83,9 @@ public static class CleanupEngine
             list.Add(new("cleanup.crashDumps", [Path.Combine(local, "CrashDumps")], MinAge: CrashEvidenceAge, WarningKey: "cleanup.warn.crashDumps"));
             list.Add(new("cleanup.browserCache",
             [
-                Path.Combine(local, @"Microsoft\Edge\User Data\Default\Cache"),
-                Path.Combine(local, @"Microsoft\Edge\User Data\Default\Code Cache"),
-                Path.Combine(local, @"Google\Chrome\User Data\Default\Cache"),
-                Path.Combine(local, @"Google\Chrome\User Data\Default\Code Cache"),
-                Path.Combine(local, @"BraveSoftware\Brave-Browser\User Data\Default\Cache"),
+                .. ChromiumCaches(Path.Combine(local, @"Microsoft\Edge\User Data")),
+                .. ChromiumCaches(Path.Combine(local, @"Google\Chrome\User Data")),
+                .. ChromiumCaches(Path.Combine(local, @"BraveSoftware\Brave-Browser\User Data")),
                 .. FirefoxCaches(local),
             ], DefaultSelected: false, WarningKey: "cleanup.warn.browser"));
             // Shader caches: deleting them makes games recompile shaders (stutter on the next start). Never preselected.
@@ -136,6 +134,28 @@ public static class CleanupEngine
             }
         }
         return list;
+    }
+
+    /// <summary>
+    /// The caches of every profile of a browser built on Chromium: "Default", "Profile 1" and so on, and the one of its guest
+    /// window. The other folders in User Data belong to the browser itself and stay.
+    /// </summary>
+    private static IEnumerable<string> ChromiumCaches(string userData)
+    {
+        if (!Directory.Exists(userData)) return [];
+        try
+        {
+            return Directory.GetDirectories(userData).Where(d => IsProfile(Path.GetFileName(d)))
+                .SelectMany(d => new[] { Path.Combine(d, "Cache"), Path.Combine(d, "Code Cache") }).ToList();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return [];
+        }
+
+        static bool IsProfile(string name) =>
+            name.Equals("Default", StringComparison.OrdinalIgnoreCase) || name.Equals("Guest Profile", StringComparison.OrdinalIgnoreCase)
+            || (name.StartsWith("Profile ", StringComparison.OrdinalIgnoreCase) && int.TryParse(name["Profile ".Length..], NumberStyles.None, CultureInfo.InvariantCulture, out _));
     }
 
     private static IEnumerable<string> FirefoxCaches(string local)
@@ -217,8 +237,9 @@ public static class CleanupEngine
                 {
                     var length = f.Length;
                     // Through a handle, after checking it still resolves to this path (a folder may have been swapped
-                    // for a junction since the scan).
-                    SafeDelete.DeleteFile(f.FullName);
+                    // for a junction since the scan). The entry itself, not its path as text: that would name another
+                    // file when the name ends in a dot or a space.
+                    SafeDelete.DeleteEntry(f);
                     freed += length;
                     deleted++;
                 }
@@ -308,7 +329,7 @@ public static class CleanupEngine
             try
             {
                 if (minAge is { } age && utcNow - d.CreationTimeUtc < age) continue;
-                if (!d.EnumerateFileSystemInfos().Any()) SafeDelete.DeleteEmptyDirectory(d.FullName);
+                if (!d.EnumerateFileSystemInfos().Any()) SafeDelete.DeleteEntry(d);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

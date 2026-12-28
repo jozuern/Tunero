@@ -352,7 +352,8 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
 
     /// <summary>Undoes a set as one run, in the given order (the newest change first).</summary>
     /// <param name="setup">The setup this makes room for (<see cref="SwitchSetupAsync"/>): a run that is cut off is finished by switching to it.</param>
-    public Task<UndoAllOutcome> UndoSetAsync(IReadOnlyList<TweakDefinition> tweaks, IProgress<BatchStep>? progress = null, string? setup = null) => Locked(() => Task.Run(() =>
+    /// <param name="stop">Ends it before the next undo: the changes after the last result stay as they are.</param>
+    public Task<UndoAllOutcome> UndoSetAsync(IReadOnlyList<TweakDefinition> tweaks, IProgress<BatchStep>? progress = null, string? setup = null, CancellationToken stop = default) => Locked(() => Task.Run(() =>
     {
         using var journal = Journal(RunKind.Undo, tweaks, setup is null ? null : new ApplyOptions { Setup = setup });
         var steps = Journaled(journal, progress);
@@ -360,6 +361,7 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
         engine.Context.NotStarted.Clear();
         foreach (var t in tweaks)
         {
+            if (stop.IsCancellationRequested) break;
             steps.Report(new BatchStep(results.Count, tweaks.Count, t) { Undone = results.Count == 0 ? null : results[^1] });
             results.Add((t, Undo(t)));
         }
@@ -390,10 +392,11 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
             options = again;
             if (!await RestorePointReady(options)) return Setups.SetupOutcome.Nothing with { Refused = new Block(NoRestorePointBlock) };
         }
-        var undone = plan.Undo.Count == 0 ? new UndoAllOutcome([]) : await UndoSetAsync(plan.Undo, progress, plan.Setup.Name);
+        var undone = plan.Undo.Count == 0 ? new UndoAllOutcome([]) : await UndoSetAsync(plan.Undo, progress, plan.Setup.Name, stop);
         // What the setup before turned on is gone; until this one is complete, none is in use.
         Setups.SetupStore.NoteLeft(engine.Store, plan.Setup.Name);
-        var applied = plan.Apply.Together.Count == 0 ? new BatchOutcome([]) : await ApplyBatchAsync(plan.Apply.Together, facts, options, decide, progress, stop);
+        var applied = undone.Results.Count < plan.Undo.Count ? new BatchOutcome([]) { Stopped = true }
+            : plan.Apply.Together.Count == 0 ? new BatchOutcome([]) : await ApplyBatchAsync(plan.Apply.Together, facts, options, decide, progress, stop);
         if (!applied.Stopped && plan.Apply.OneByOne.Count == 0) NoteSwitched(plan.Setup.Name);
         Logging.Log.Info("setups", $"switched to \"{plan.Setup.Name}\"", new { undone = undone.Undone, applied = applied.Applied, failed = undone.Failed + applied.Failed });
         return new Setups.SetupOutcome(undone, applied);

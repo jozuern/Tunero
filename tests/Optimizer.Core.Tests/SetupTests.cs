@@ -298,6 +298,26 @@ public sealed class SetupTests : IDisposable
         Assert.Equal(("undo", "Two"), (run.RootElement.GetProperty("Kind").GetString(), run.RootElement.GetProperty("Setup").GetString()));
     }
 
+    /// <summary>Stop ends a switch after the change that is running, also while it still takes back the setup before.</summary>
+    [Fact]
+    public async Task StopEndsASwitchWhileItStillUndoes()
+    {
+        await Switch(Make("One", Extensions, EndTask, ThisPc));
+        using var stop = new CancellationTokenSource();
+        var plan = SetupPlan.Read(Make("Two", Dark), _fx.Engine, Catalog, Facts);
+        Assert.Equal(3, plan.Undo.Count);
+        var outcome = await _session.SwitchSetupAsync(plan, Facts, Options, () => RestorePointChoice.Continue, new Now(_ => stop.Cancel()), stop.Token);
+
+        Assert.True(outcome.Applied.Stopped);
+        Assert.Single(outcome.Undone.Results);
+        Assert.Equal(2, new[] { Extensions, EndTask, ThisPc }.Count(IsOn));
+        Assert.False(IsOn(Dark));
+        // Neither setup is complete, so none is the one in use; the next switch does the rest.
+        Assert.Null(_setups.Current);
+        await Switch(Make("Two", Dark));
+        Assert.Equal((0, true, "Two"), (new[] { Extensions, EndTask, ThisPc }.Count(IsOn), IsOn(Dark), _setups.Current));
+    }
+
     private sealed class Now(Action<BatchStep> see) : IProgress<BatchStep>
     {
         public void Report(BatchStep value) => see(value);

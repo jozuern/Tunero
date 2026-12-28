@@ -271,9 +271,10 @@ public sealed partial class PowerPlanViewModel : PageViewModel
     private Task SetDefaultAsync(PowerSideEditor? side) => side is { CanSetDefault: true, Default: { } value } ? WriteAsync(side, value) : Task.CompletedTask;
 
     [RelayCommand]
-    private Task UndoAsync(PowerSideEditor? side) => side is not { CanUndo: true, Now: { } now } ? Task.CompletedTask : InTurnAsync(async () =>
+    private Task UndoAsync(PowerSideEditor? side) => side is not { CanUndo: true } ? Task.CompletedTask : InTurnAsync(async () =>
     {
-        if (PowerSettings.Tweak(side.Setting, side.Battery, now) is { } change) await Owner.Runner.UndoAsync(change);
+        // The change as it was stored: the value set now can be one Windows does not list, which no change can be made of.
+        if (Owner.Services.Engine.Resolve(PowerSettings.IdFor(side.Setting.Info, side.Battery)) is { } change) await Owner.Runner.UndoAsync(change);
     });
 
     [RelayCommand]

@@ -196,6 +196,56 @@ public class CleanupStorageTests : IDisposable
         Assert.True(Directory.Exists(temp));             // root kept
     }
 
+    /// <summary>A second profile of Edge, Chrome or Brave has a cache of its own, often the larger one.</summary>
+    [Fact]
+    public void EveryProfileOfABrowserIsCleaned()
+    {
+        foreach (var browser in new[] { @"Microsoft\Edge", @"Google\Chrome", @"BraveSoftware\Brave-Browser" })
+            foreach (var profile in new[] { "Default", "Profile 1", "Profile 12", "Guest Profile" })
+                foreach (var cache in new[] { "Cache", "Code Cache" })
+                    File($@"AppData\Local\{browser}\User Data\{profile}\{cache}\data_1", 10);
+        // Folders beside the profiles that are none, and what a profile holds besides its caches
+        var kept = new[]
+        {
+            File(@"AppData\Local\Google\Chrome\User Data\Profiles backup\Cache\data_1", 10),
+            File(@"AppData\Local\Google\Chrome\User Data\Safe Browsing\Cache\data_1", 10),
+            File(@"AppData\Local\Google\Chrome\User Data\Profile 1\Login Data", 10),
+            File(@"AppData\Local\Google\Chrome\User Data\Profile 1\History", 10),
+        };
+
+        var category = CleanupEngine.Categories(_root, null, Path.Combine(_root, "Windows")).Single(c => c.Id == "cleanup.browserCache");
+        Assert.Equal(24, CleanupEngine.Scan(category).Files);
+        Assert.Equal(24, CleanupEngine.Clean(category).Deleted);
+        Assert.All(kept, f => Assert.True(System.IO.File.Exists(f), f));
+    }
+
+    /// <summary>
+    /// Windows' normal paths drop a dot or a space at the end of a name: the old "abc." must not take the new "abc" with it.
+    /// </summary>
+    [Fact]
+    public void ANameThatEndsInADotOrASpaceIsNotMistakenForItsNeighbour()
+    {
+        var folder = Path.Combine(_root, "temp");
+        Directory.CreateDirectory(folder);
+        void Make(string name, int days)
+        {
+            var path = $@"\\?\{folder}\{name}";
+            System.IO.File.WriteAllText(path, name);
+            var at = DateTime.UtcNow.AddDays(-days);
+            System.IO.File.SetCreationTimeUtc(path, at);
+            System.IO.File.SetLastWriteTimeUtc(path, at);
+        }
+        Make("abc", 0);
+        Make("abc.", 30);
+        Make("sp", 0);
+        Make("sp ", 30);
+        Make("lone.", 30);
+
+        var result = CleanupEngine.Clean(new CleanupCategory("temp", [folder], MinAge: CleanupEngine.TempMinAge));
+        Assert.Equal((3, 0), (result.Deleted, result.Skipped));
+        Assert.Equal(["abc", "sp"], new DirectoryInfo(folder).EnumerateFiles().Select(f => f.Name).Order());
+    }
+
     /// <summary>Crash reports and dumps are what says why something crashed: those of the last 30 days, the window of the stability checks, stay.</summary>
     [Fact]
     public void CrashEvidenceOfTheLastMonthStays()

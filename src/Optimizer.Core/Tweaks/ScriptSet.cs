@@ -93,7 +93,8 @@ public sealed record ScriptSet(IReadOnlyList<ScriptChange> Changes)
         Comment(Text(undo ? "script.titleUndo" : "script.title", appVersion));
         Comment(Text(undo ? "script.noteUndo" : "script.note"));
         if (user) Comment(Text("script.user"));
-        if (written.Any(t => t.Restart)) Comment(Text("script.restart"));
+        // Tunero stops a service it turns off; the script only sets the start type.
+        if (written.Any(t => t.Restart || t.Actions.Any(a => a is ServiceAction { StopNow: true }))) Comment(Text("script.restart"));
         if (written.Any(t => t is { SignOut: true, Restart: false })) Comment(Text("script.signOut"));
         if (format == ScriptFormat.Reg && keysStay) Comment(Text("script.keysStay"));
         foreach (var (_, reason) in left) Comment(reason);
