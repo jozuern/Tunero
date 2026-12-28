@@ -137,7 +137,7 @@ test.describe('Start search finds what visitors type', () => {
 test('a tweak and a finding show their sources and their explanation page', async ({ page }) => {
   await visit(page, { saved: seen });
   await scan(page);
-  await tunero(page).getByRole('button', { name: /^Show me how/ }).click();
+  await tunero(page).getByRole('button', { name: /^What can I do/ }).click();
   await expect(tunero(page).locator('.own').getByRole('link', { name: 'The whole explanation' })).toHaveAttribute('href', '/checks/A.xmp/');
   // In the simple view the details unfold under the row; in the full one they stand beside the table.
   for (const [view, set, id] of [['Simple', '[data-auto="set:ads"]', 'privacy.suggestionsOff'], ['Full', '', 'power.turboRestore']]) {

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO;
 using System.Resources;
+using System.Text.RegularExpressions;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Optimizer.App.Services;
@@ -87,6 +88,46 @@ public sealed class PlaceTests
         fixture.Vm.FullView = true;
         Assert.Equal(Enum.GetValues<Place>(), fixture.Vm.ShownPlaces.Select(p => p.Id));
         Assert.True(fixture.Settings.FullView);
+    });
+
+    /// <summary>How the backup's files lie on the drive and what a registry value is interests somebody in the full view.</summary>
+    [Fact]
+    public void TheChangesPageSpeaksPlainlyInTheSimpleView() => With(full: false, fixture =>
+    {
+        string[] Texts() => [fixture.Vm.ChangesHint, fixture.Vm.BackupsHint, fixture.Vm.NewAccountsHint];
+        var plain = Texts();
+        Assert.All(plain, t => Assert.DoesNotMatch("JSON|registry|Registrierung", t));
+        var told = new List<string?>();
+        fixture.Vm.PropertyChanged += (_, e) => told.Add(e.PropertyName);
+        fixture.Vm.FullView = true;
+        Assert.All(Texts().Zip(plain), t => Assert.NotEqual(t.First, t.Second));
+        Assert.All(new[] { "ChangesHint", "BackupsHint", "NewAccountsHint" }, name => Assert.Contains(name, told));
+    });
+
+    /// <summary>The window lists by hand which of its texts change with the language: one left out would stay in the old one until the view changes.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void EveryTextOfTheWindowFollowsTheLanguage(bool full) => With(full, fixture =>
+    {
+        var xaml = string.Concat(Directory.EnumerateFiles(Path.Combine(CommandLineVerbsTests.Root, "src", "Optimizer.App", "Views"), "*.xaml", SearchOption.AllDirectories).Select(File.ReadAllText));
+        var shown = typeof(MainViewModel).GetProperties().Where(p => p.PropertyType == typeof(string) && Regex.IsMatch(xaml, $@"\b{p.Name}\b")).ToList();
+        string?[] Texts() => [.. shown.Select(p => (string?)p.GetValue(fixture.Vm))];
+        var before = Texts();
+        var told = new HashSet<string?>();
+        fixture.Vm.PropertyChanged += (_, e) => told.Add(e.PropertyName);
+        var language = Loc.Instance.Language;
+        try
+        {
+            Loc.Instance.SetLanguage(language == "de" ? "en" : "de");
+            var changed = shown.Zip(before, Texts()).Where(t => t.Second != t.Third).Select(t => t.First.Name).ToList();
+            Assert.Contains(nameof(MainViewModel.BackupsHint), changed);
+            Assert.Equal([], changed.Where(name => !told.Contains(name)));
+        }
+        finally
+        {
+            Loc.Instance.SetLanguage(language);
+        }
     });
 
     /// <summary>A link or the search can open a place the simple navigation does not list: while it is open it stands there, marked.</summary>

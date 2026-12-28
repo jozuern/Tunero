@@ -37,8 +37,8 @@ const de: Strings = {
     demo: 'Demo-PC öffnen',
     sections: { label: 'Auf dieser Seite', download: 'Download', trust: 'Vertrauen', ratings: 'Wertungen', faq: 'Fragen' },
     shot: {
-      alt: 'Die Übersicht von Tunero nach einem Scan: ein Satz dazu, was auf dich wartet, eine Schaltfläche für die Einstellungen, die Tunero verbessern kann, und eine Liste mit allem, was noch zu tun ist.',
-      caption: 'Die Übersicht nach einem Scan auf unserem Test-PC, einer VM (daher die Hyper-V-Grafik).',
+      alt: 'Die Übersicht von Tunero nach einem Scan: ein Satz dazu, was auf dich wartet, eine Schaltfläche für die Einstellungen, die Tunero verbessern kann, eine Liste mit allem, was noch zu tun ist, und Kacheln für das, was dich stört, zum Beispiel ruckelnde Spiele.',
+      caption: 'Die Übersicht nach einem Scan auf unserem Test-PC, einer VM.',
       full: 'In voller Größe öffnen',
     },
     languages: 'Sprache',

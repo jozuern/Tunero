@@ -7,6 +7,7 @@ test('the numbers of the undo test come from the test plan', () => {
   assert.match(run.date, /^\d{4}-\d\d-\d\d$/);
   assert.ok(run.applied > 100 && run.values > 100);
   assert.ok(run.later.date > run.date);
+  assert.ok(run.later.applied > run.applied && run.later.values > 100);
 });
 
 test('a test plan that says something else stops the build', () => {

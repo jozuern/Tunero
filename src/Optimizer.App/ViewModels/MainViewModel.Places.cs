@@ -63,7 +63,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(FullView));
         OnPropertyChanged(nameof(SimpleView));
         OnPaneChanged();
-        OnPropertyChanged(nameof(ChangesHint));
+        ShowChangesTexts();
         OnPropertyChanged(nameof(ShowsReapply));
         _tableWanted = false;
         TweakTableChanged();
@@ -144,6 +144,18 @@ public sealed partial class MainViewModel
 
     /// <summary>What the Changes page is for: who wants to undo something is told that they can, the full view names the values.</summary>
     public string ChangesHint => Loc.Instance[FullView ? "Changes_Hint" : "Changes_HintPlain"];
+
+    /// <summary>What the backup is; how its files lie on the drive only in the full view.</summary>
+    public string BackupsHint => Loc.Instance[FullView ? "Changes_BackupsText" : "Changes_BackupsPlain"];
+    public string NewAccountsHint => Loc.Instance[FullView ? "NewUsers_Text" : "NewUsers_TextPlain"];
+
+    /// <summary>After a switch of the view or the language.</summary>
+    private void ShowChangesTexts()
+    {
+        OnPropertyChanged(nameof(ChangesHint));
+        OnPropertyChanged(nameof(BackupsHint));
+        OnPropertyChanged(nameof(NewAccountsHint));
+    }
 
     /// <summary>The section each place was left at, for this session.</summary>
     private readonly Dictionary<Place, PlaceSection> _lastSections = [];

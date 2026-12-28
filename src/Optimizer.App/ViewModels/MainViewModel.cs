@@ -201,6 +201,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         OnPropertyChanged(nameof(ShowsReapply));
         OnPropertyChanged(nameof(PassOnSteps));
         OnPropertyChanged(nameof(StartMenuHint));
+        ShowChangesTexts();
         ShowSections();
         // The setup screen is built once, with the window: its computed text follows the language here.
         OnPropertyChanged(nameof(SetupProgramFilesHint));

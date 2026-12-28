@@ -4389,4 +4389,6 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Confirm_RestorePointMaybe" xml:space="preserve"><value>Tunero sichert jeden Wert, bevor es ihn ändert. Ist der Computerschutz an, legt Windows vorher zusätzlich eine eigene Sicherung an. Das kann eine Minute dauern.</value></data>
   <data name="Boot_Parts" xml:space="preserve"><value>Letzter Start, wie Windows ihn aufteilt: {0} Sekunden für den Hauptteil und {1} Sekunden danach (MainPathBootTime und BootPostBootTime in der Aufzeichnung).</value></data>
   <data name="Symptom_HonestFound" xml:space="preserve"><value>Was der Scan gefunden hat, kann die Ursache sein, muss es aber nicht. Geh von oben nach unten vor und hör auf, sobald es weg ist.</value></data>
+  <data name="Changes_BackupsPlain" xml:space="preserve"><value>Wie jede Einstellung war, bevor Tunero sie geändert hat. „Rückgängig“ holt es von hier.</value></data>
+  <data name="NewUsers_TextPlain" xml:space="preserve"><value>Konten, die später auf diesem PC angelegt werden, bekommen die Einstellungen, die du für deines geändert hast, soweit sie sich kopieren lassen. Vorhandene Konten behalten ihre. Das kannst du auf dieser Seite rückgängig machen.</value></data>
 </root>

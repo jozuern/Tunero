@@ -286,7 +286,7 @@ public sealed partial class CommandLineVerbsTests
         Assert.Equal([], codes.Where(c => c != CommandLineApply.MediaBuildFailed && !Regex.IsMatch(line, $@"(?:: |, ){c} [A-Za-z]")));
     }
 
-    private static string Root { get; } = FindRoot();
+    internal static string Root { get; } = FindRoot();
 
     private static string FindRoot()
     {

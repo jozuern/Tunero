@@ -8,7 +8,7 @@ Tunero finds what really costs your games frame rate, fixes what it can and tell
 
 **Website: [tunero.dev](https://tunero.dev)**, in English and German: a demo PC to try the scan and the fixes on, how every tweak rates for games, and a page for [every tweak](https://tunero.dev/tweaks/) and [every check](https://tunero.dev/checks/) with its sources.
 
-<p align="center"><img src="docs/screenshots/flow.gif" width="800" alt="The scan, the confirmation of the recommended changes, the progress while a restore point is created, the result, the Changes page, and Undo all with the exact values"></p>
+<p align="center"><img src="docs/screenshots/flow.gif" width="800" alt="The Overview after a scan, the confirmation of the recommended changes, the progress while a restore point is created, the result, the Changes page, and Undo all with the exact values"></p>
 
 ## Download
 
@@ -24,11 +24,11 @@ The exe asks for administrator rights because it changes system settings. Releas
 
 ## Screenshots
 
-<p align="center"><img src="docs/screenshots/overview-en-dark.png" width="800" alt="Overview page: the result of the scan in one sentence, and one list with what to do yourself and what Tunero can improve"></p>
+<p align="center"><img src="docs/screenshots/overview-en-dark.png" width="800" alt="The Overview in the simple view: the result of the scan in one sentence with a button to improve 3 settings, a list of what is left to do, and tiles for what bothers you, such as Games stutter or The drive is full"></p>
 
-<p align="center"><img src="docs/screenshots/tweaks-en-dark.png" width="800" alt="Tweaks page: the Show filter, groups with Apply, rows with their impact rating, and the explanation of the selected tweak"></p>
+<p align="center"><img src="docs/screenshots/tweaks-en-dark.png" width="800" alt="Windows tweaks in the simple view: four sets, such as Better for games and Less advertising, and the settings of the chosen one, each with a switch and a line on what you will notice"></p>
 
-<p align="center"><img src="docs/screenshots/system-info-en-dark.png" width="800" alt="System info page: summary tiles and one card per area"></p>
+<p align="center"><img src="docs/screenshots/system-info-en-dark.png" width="800" alt="This PC in the full view, section Hardware: whether the parts run as they should, tiles for processor, memory, display, mainboard and Windows, and the details below"></p>
 
 <p align="center"><img src="docs/screenshots/search-en-dark.png" width="800" alt="Search for defender: the reason why turning off Defender is not offered comes first, then what the app offers for Defender"></p>
 
@@ -169,14 +169,14 @@ Give full paths: a run started as administrator may not begin in your folder. Wi
 | `--uninstall` | Opens the window with Settings > Uninstall's question; Uninstall under Windows' Installed apps starts this. |
 | `--no-restore-point` | Continues when no restore point can be created (System Protection off); without it, nothing is changed then. |
 | `--log <file>` | Also writes the result to a new text file (see above). |
-| `--json` | Gives the result as JSON for scripts ([format](CONTRIBUTING.md#changes-file-and-json-result)): in the file of `--log`, or without one in the terminal, for example for `ConvertFrom-Json`. |
+| `--json` | Gives the result as JSON for scripts ([format](CONTRIBUTING.md#changes-file-and-json-result)): in the file of `--log`, or without one in the terminal. PowerShell waits for Tunero and gets its output only through a pipe: `$r = .\Tunero.exe --status --json \| ConvertFrom-Json`. |
 | `--help` | Prints every switch with one line, and changes nothing. |
 
 While `--apply`, `--apply-recommended`, `--set`, `--setup`, `--undo` or `--undo-all` changes the PC, a small Tunero window shows in the corner of the screen, so a sign-out or shutdown waits for the run instead of ending it halfway. `--reapply`, `--export`, `--plan`, `--status` and `--list` show no window.
 
 More switches, such as `--report` for a scan as a Markdown file and `--build-media` with its exit code 11, are in [CONTRIBUTING](CONTRIBUTING.md#build-and-run).
 
-Exit codes: 0 done (what was left out is in the log), 1 some changes failed, or with `--set`, `--undo` and `--setup` something they name was not done, 2 not a valid changes file, or `--export` could not write its file (an existing file is never overwritten), 3 no administrator rights, 4 no restore point, 5 another Tunero window or run was changing the PC for 5 minutes, 6 unexpected error (details in the log), 7 Windows version not supported, 8 the start was refused for safety (a profiler variable, or a data or runtime folder that other accounts can change), 9 unknown profile or one this PC does not offer (a laptop profile on a desktop), 10 unknown part for `--include` or unknown kind for `--allow`, 12 a search for the cause of a problem is running in Tunero, so nothing was changed, 13 the file of `--log` exists or cannot be created, so nothing was done, 14 a switch this version does not know, so nothing was started, 15 an unknown id for `--set` or `--undo` or an unknown setup, so nothing was changed, 16 a number that the change does not take, so nothing was changed.
+Exit codes: 0 done (what was left out is in the log), 1 some changes failed, or with `--set`, `--undo` and `--setup` something they name was not done (what a setup has for other PCs does not count), 2 not a valid changes file, or `--export` could not write its file (an existing file is never overwritten), 3 no administrator rights, 4 no restore point, 5 another Tunero window or run was changing the PC for 5 minutes, 6 unexpected error (details in the log), 7 Windows version not supported, 8 the start was refused for safety (a profiler variable, or a data or runtime folder that other accounts can change), 9 unknown profile or one this PC does not offer (a laptop profile on a desktop), 10 unknown part for `--include` or unknown kind for `--allow`, 12 a search for the cause of a problem is running in Tunero, so nothing was changed, 13 the file of `--log` exists or cannot be created, so nothing was done, 14 a switch this version does not know, so nothing was started, 15 an unknown id for `--set` or `--undo` or an unknown setup, so nothing was changed, 16 a number that the change does not take, so nothing was changed.
 
 ## Building and contributing
 

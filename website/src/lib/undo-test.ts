@@ -15,8 +15,8 @@ export interface UndoTest {
   notHere: number;
   values: number;
   alternatives: number;
-  /** A later run of the same list, whose values were not compared one by one. */
-  later: { date: string; version: string; applied: number; undone: number };
+  /** The newest run over all tweaks, on another virtual machine: Tunero read every value before and after. */
+  later: { date: string; version: string; applied: number; values: number };
 }
 
 export function undoTest(plan = read('docs/vm-test-plan.md')): UndoTest {
@@ -31,7 +31,10 @@ export function undoTest(plan = read('docs/vm-test-plan.md')): UndoTest {
   );
   if (run[6] !== run[10]) throw new Error(`The undo test applied ${run[6]} tweaks and undid ${run[10]}: the page's lead says all of them`);
   const alternatives = find(/The (\d+) alternatives[^|]*?applied and undone one by one/, 'the alternatives');
-  const later = find(/(\d{4}-\d\d-\d\d) \([^)]*, (\d+\.\d+\.\d+)\): the run from a scheduled task in the session applied (\d+) and `--undo-all` undid (\d+), both with exit 0/, 'the later run');
+  const later = find(
+    /OK (\d{4}-\d\d-\d\d) \([^)]*, (\d+\.\d+\.\d+)\), all \d+ tweaks with `--set`[^|:]*: (\d+) applied in \d+ seconds, 0 failed,[^|]*?`--undo-all` undid them \(exit 0\): all (\d+) values the tweaks change read as before the run, also after one more restart/,
+    'the later run',
+  );
   return {
     date: run[1],
     edition: run[2],
@@ -44,6 +47,6 @@ export function undoTest(plan = read('docs/vm-test-plan.md')): UndoTest {
     notHere: Number(run[9]),
     values: Number(run[11]),
     alternatives: Number(alternatives[1]),
-    later: { date: later[1], version: later[2], applied: Number(later[3]), undone: Number(later[4]) },
+    later: { date: later[1], version: later[2], applied: Number(later[3]), values: Number(later[4]) },
   };
 }

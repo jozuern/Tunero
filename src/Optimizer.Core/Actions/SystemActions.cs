@@ -726,8 +726,11 @@ public static class PowerAliases
         ("SUB_BUTTONS", "PBUTTONACTION", false), ("SUB_BUTTONS", "SBUTTONACTION", false), ("SUB_BUTTONS", "LIDACTION", false),
     ];
 
-    /// <summary>One of the times of Windows Settings: seconds without input, and 0 for never.</summary>
-    public static bool IsTimeout(Guid setting) => UserSettings.Any(s => s.IsTime && Resolve(s.Setting) == setting);
+    /// <summary>"Turn off hard disk after" (DISKIDLE): https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/disk-settings-disk-idle-timeout</summary>
+    private static readonly Guid DiskIdle = new("6738e2c4-e8a5-4a42-b16a-e040e769756e");
+
+    /// <summary>One of the times of Windows Settings or the one of the hard disks: seconds without use, and 0 for never.</summary>
+    public static bool IsTimeout(Guid setting) => setting == DiskIdle || UserSettings.Any(s => s.IsTime && Resolve(s.Setting) == setting);
 
     private static readonly Dictionary<string, Guid> Map = new(StringComparer.OrdinalIgnoreCase)
     {

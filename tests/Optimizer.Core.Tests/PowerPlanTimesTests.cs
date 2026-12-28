@@ -170,4 +170,11 @@ public class PowerPlanTimesTests
         Assert.Equal("1", Value(fx, "HibernateEnabled"));
         Assert.Equal(2, fx.Processes.Calls.Count);
     }
+
+    /// <summary>The list of the power plan says "After 20 minutes" and "Never" for these; other numbers stay with the unit Windows gives them.</summary>
+    [Theory]
+    [InlineData("6738e2c4-e8a5-4a42-b16a-e040e769756e", true)] // Turn off hard disk after
+    [InlineData("29f6c1db-86da-48c5-9fdb-f2b67b1f44da", true)] // Sleep after
+    [InlineData("4d2b0152-7d5c-498b-88e2-34345392a2c5", false)] // Processor performance time check interval
+    public void OnlyTimesWithoutUseReadAsTimes(string setting, bool isTime) => Assert.Equal(isTime, PowerAliases.IsTimeout(new Guid(setting)));
 }

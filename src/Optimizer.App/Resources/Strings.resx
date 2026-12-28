@@ -4389,4 +4389,6 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Confirm_RestorePointMaybe" xml:space="preserve"><value>Tunero saves every value before it changes it. If System Protection is on, Windows first makes a backup of its own as well, which can take a minute.</value></data>
   <data name="Boot_Parts" xml:space="preserve"><value>Last start, as Windows splits it: {0} seconds for the main part and {1} seconds after it (MainPathBootTime and BootPostBootTime in its log).</value></data>
   <data name="Symptom_HonestFound" xml:space="preserve"><value>What the scan found can be the cause, but it does not have to be. Go from top to bottom and stop when it is gone.</value></data>
+  <data name="Changes_BackupsPlain" xml:space="preserve"><value>How every setting was before Tunero changed it. Undo takes it from here.</value></data>
+  <data name="NewUsers_TextPlain" xml:space="preserve"><value>Accounts created later on this PC get the settings you changed for yours, as far as they can be copied. Existing accounts keep theirs. You can undo this on this page.</value></data>
 </root>

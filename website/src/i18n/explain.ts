@@ -174,7 +174,7 @@ const en = {
       'It is our own test. Everything it needs is public, so anyone can repeat it.',
     ],
     laterTitle: 'A later run',
-    later: (r: { date: string; version: string; applied: number; undone: number }) => `On ${r.date}, version ${r.version} turned on ${r.applied} tweaks on the same test PC and undid ${r.undone} changes, both without an error. The values were not compared one by one that time.`,
+    later: (r: { date: string; version: string; applied: number; values: number }) => `On ${r.date}, version ${r.version} turned on ${r.applied} tweaks on another virtual machine, all without an error, and undid them after a restart. This time Tunero itself read the ${r.values} values its tweaks can change, before and after: all of them were as before, also after one more restart.`,
     plan: 'The test plan with the results so far, on GitHub',
   },
 };
@@ -348,7 +348,7 @@ const de: ExplainCopy = {
       'Es ist unser eigener Test. Alles, was man dafür braucht, ist öffentlich, also kann ihn jeder wiederholen.',
     ],
     laterTitle: 'Ein späterer Durchgang',
-    later: (r) => `Am ${r.date} hat Version ${r.version} auf demselben Test-PC ${r.applied} Tweaks eingeschaltet und ${r.undone} Änderungen rückgängig gemacht, beides ohne Fehler. Die Werte haben wir dabei nicht einzeln verglichen.`,
+    later: (r) => `Am ${r.date} hat Version ${r.version} auf einer anderen virtuellen Maschine ${r.applied} Tweaks eingeschaltet, alle ohne Fehler, und sie nach einem Neustart rückgängig gemacht. Die ${r.values} Werte, die seine Tweaks ändern können, hat Tunero dabei selbst vorher und nachher gelesen: Alle waren wie vorher, auch nach einem weiteren Neustart.`,
     plan: 'Der Testplan mit den bisherigen Ergebnissen auf GitHub (Englisch)',
   },
 };
