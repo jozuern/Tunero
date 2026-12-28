@@ -211,8 +211,8 @@ public class SelfUninstallTests
         };
         ProcessHardening.Apply(psi); // as the app starts it
         using var p = Process.Start(psi)!;
-        // The first powershell.exe on a cold CI runner took over a minute just to start (2026-10-13, twice); the script
-        // itself runs in seconds.
+        // Without PowerShell's list of modules a start reads all of them, over a minute on a CI runner (its workflow puts
+        // the list in place); the script itself runs in seconds.
         var finished = p.WaitForExit(180_000);
         var worked = finished ? "" : $"{p.TotalProcessorTime.TotalSeconds:0.0} s of processor time, {p.Threads.Count} threads";
         if (!finished) ProcessHardening.KillTree(p);

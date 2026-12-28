@@ -88,19 +88,30 @@ jobs:
     - name: Build
       run: dotnet build Tunero.sln --configuration Release --no-restore
 
-    # Some tests run Windows PowerShell. Its first start on a fresh runner took minutes while the tests used every core,
-    # longer than those tests wait; the starts after it take a second. So the first one happens here, alone.
-    - name: First start of Windows PowerShell
-      timeout-minutes: 10
+    # Some tests run Windows PowerShell as the app does: without PSModuleAnalysisCachePath, which could name a file of
+    # somebody else's (ProcessHardening). The runner has PowerShell's list of all modules only there. Without the list every
+    # start reads the runner's many modules, over 30 s while the tests use every core. So the list goes to its usual place.
+    - name: PowerShell's list of modules in its usual place
+      timeout-minutes: 5
       shell: pwsh
       run: |
-        foreach ($run in 1, 2) {
-          $time = Measure-Command { & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "Get-Process -Id `$PID | Out-Null; Test-Path C:\ | Out-Null" }
-          "start ${run}: {0:0.0} s" -f $time.TotalSeconds
+        $list = "$env:LOCALAPPDATA\Microsoft\Windows\PowerShell\ModuleAnalysisCache"
+        New-Item -ItemType Directory -Force (Split-Path $list) | Out-Null
+        $machine = $env:PSModuleAnalysisCachePath
+        if ($machine -and (Test-Path -LiteralPath $machine -PathType Leaf)) { Copy-Item -LiteralPath $machine $list -Force }
+        Remove-Item Env:PSModuleAnalysisCachePath -ErrorAction SilentlyContinue
+        $env:PSModulePath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\Modules"
+        $exe = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+        function Start-Once { (Measure-Command { & $exe -NoProfile -NonInteractive -Command "Get-Item C:\Windows | Out-Null" }).TotalSeconds }
+        "start: {0:0.0} s, again: {1:0.0} s" -f (Start-Once), ($again = Start-Once)
+        if ($again -gt 2) {
+          # PowerShell writes the list ten seconds after it has read the modules.
+          & $exe -NoProfile -NonInteractive -Command "Get-Module -ListAvailable | Out-Null; Start-Sleep 15"
+          "with a new list: {0:0.0} s" -f (Start-Once)
         }
 
     - name: Test
-      run: dotnet test Tunero.sln --configuration Release --no-build --filter "Category!=Hardware" --logger "trx;LogFileName=results.trx" --results-directory TestResults
+      run: dotnet test Tunero.sln --configuration Release --no-build --filter "Category!=Hardware" --logger "trx;LogFilePrefix=results" --results-directory TestResults
 
     # The only step that creates the window: every page, tab, row kind and dialog, both themes and languages, once started in
     # each language. It reads the runner and changes nothing. Exit code 1 with an unhandled exception, an error the window
