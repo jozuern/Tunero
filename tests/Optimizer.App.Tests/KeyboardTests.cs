@@ -585,15 +585,16 @@ public sealed class KeyboardTests(RealWindow real)
         await GoTo(window, fixture, Page.Tweaks);
         fixture.Vm.ShowResult("What was done before.");
         await Settle();
-        // The page slides in for a moment when it opens: until it stands still, every text is still on its way.
+        // The page slides in for a moment when it opens: until it stands still, every text is still on its way. On a busy PC
+        // two looks can fall between two pictures of the slide and see the same, so it has to stand still for several.
         var before = Places();
-        for (var tries = 0; tries < 40; tries++)
+        for (int tries = 0, still = 0; tries < 80 && still < 5; tries++)
         {
             await Task.Delay(50);
             await Settle();
             var last = before;
             before = Places();
-            if (before.Count == last.Count && before.All(b => last.TryGetValue(b.Key, out var y) && y.Equals(b.Value))) break;
+            still = before.Count == last.Count && before.All(b => last.TryGetValue(b.Key, out var y) && y.Equals(b.Value)) ? still + 1 : 0;
         }
         Assert.True(before.Count > 10, $"{before.Count} texts in view");
         using (fixture.Vm.Runner.Work.Begin("A long task", duration: Durations.Minutes))

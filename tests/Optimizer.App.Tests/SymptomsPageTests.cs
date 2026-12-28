@@ -65,6 +65,7 @@ public sealed class SymptomsPageTests : IDisposable
         // Problems before notes; the Wi-Fi has nothing to do with it.
         Assert.Equal(["F13.lowRam", "F14.overlays"], Guide.Results.Select(r => r.Row.Finding.Id));
         Assert.Null(Guide.ResultsText);
+        Assert.Equal(Loc.Instance["Symptom_HonestFound"], Guide.CauseText);
         Assert.Equal(Loc.Instance.Format("Symptom_Passed", 1), Guide.PassedText);
         Assert.NotNull(Guide.UnreadText);
         // The same rows as in the lists of the Overview, so opening one marks it in both places.
@@ -75,7 +76,7 @@ public sealed class SymptomsPageTests : IDisposable
         await Scan(Result("F13.lowRam", FindingStatus.Ok));
         Assert.Equal("gamesStutter", Guide.Id);
         Assert.Empty(Guide.Results);
-        Assert.Equal(Loc.Instance["Symptom_NoResults"], Guide.ResultsText);
+        Assert.Equal((Loc.Instance["Symptom_NoResults"], Loc.Instance["Symptom_Honest"]), (Guide.ResultsText, Guide.CauseText));
 
         Vm.Symptoms.BackCommand.Execute(null);
         Assert.True(Vm.Symptoms.ShowsTiles);

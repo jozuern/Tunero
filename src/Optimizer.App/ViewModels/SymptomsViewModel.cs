@@ -98,6 +98,9 @@ public sealed record SymptomGuide(string Id, SymbolRegular Icon, string Title, s
     public SymptomPartView? Measure { get; init; }
     public SymptomPartView? Later { get; init; }
 
+    /// <summary>What Tunero knows about the cause: nothing, or that what the scan found can be it.</summary>
+    public string CauseText => Loc.Instance[Results.Count > 0 ? "Symptom_HonestFound" : "Symptom_Honest"];
+
     /// <summary>What a screen reader hears when it opens: the title and what the scan found.</summary>
     public string Spoken => string.Join(" ", new[] { $"{Title}.", Results.Count > 0 ? $"{Loc.Instance["Symptom_Found"]}: {Results.Count}." : ResultsText, UnreadText }.Where(t => !string.IsNullOrEmpty(t)));
 }

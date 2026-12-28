@@ -3951,8 +3951,8 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Setups_RestOn" xml:space="preserve"><value>The others are on.</value></data>
   <data name="Setups_TakesBack" xml:space="preserve"><value>Taken back by a switch: {0}.</value></data>
   <data name="Setups_NotHere" xml:space="preserve"><value>Left out on this PC: {0}.</value></data>
-  <data name="Setups_LineOn" xml:space="preserve"><value>On</value></data>
-  <data name="Setups_LineToDo" xml:space="preserve"><value>Not like this yet</value></data>
+  <data name="Setups_LineOn" xml:space="preserve"><value>Set</value></data>
+  <data name="Setups_LineToDo" xml:space="preserve"><value>Not set</value></data>
   <data name="Setups_Edit" xml:space="preserve"><value>Change its tweaks</value></data>
   <data name="Setups_Rename" xml:space="preserve"><value>Rename</value></data>
   <data name="Setups_Export" xml:space="preserve"><value>Export</value></data>
@@ -3975,7 +3975,7 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Setups_EditingKept" xml:space="preserve"><value>The tweaks of “{0}” are ticked. Change the ticks, then choose “Save as setup” below the list. Without a row here, kept in the setup: {1}.</value></data>
   <data name="Setups_MenuManage" xml:space="preserve"><value>Manage setups</value></data>
   <data name="Setups_SavePickedTip" xml:space="preserve"><value>A group of tweaks to switch to later, also on another PC. Nothing changes now.</value></data>
-  <data name="Setups_IsOn" xml:space="preserve"><value>All on</value></data>
+  <data name="Setups_IsOn" xml:space="preserve"><value>All set</value></data>
   <data name="Step_Done" xml:space="preserve"><value>I have done this</value></data>
   <data name="Step_DoneTip" xml:space="preserve"><value>Tunero looks again. What it cannot see from here leaves your list until it happens again.</value></data>
   <data name="Step_PutBack" xml:space="preserve"><value>Put it back on the list</value></data>
@@ -4388,4 +4388,5 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Delays_HintPlain" xml:space="preserve"><value>Measures for 30 seconds which driver keeps the processor busy for too long. It changes nothing.</value></data>
   <data name="Confirm_RestorePointMaybe" xml:space="preserve"><value>Tunero saves every value before it changes it. If System Protection is on, Windows first makes a backup of its own as well, which can take a minute.</value></data>
   <data name="Boot_Parts" xml:space="preserve"><value>Last start, as Windows splits it: {0} seconds for the main part and {1} seconds after it (MainPathBootTime and BootPostBootTime in its log).</value></data>
+  <data name="Symptom_HonestFound" xml:space="preserve"><value>What the scan found can be the cause, but it does not have to be. Go from top to bottom and stop when it is gone.</value></data>
 </root>

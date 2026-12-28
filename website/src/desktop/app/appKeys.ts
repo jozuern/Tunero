@@ -25,6 +25,7 @@ export const appKeys = [
   'Section_SymptomsHint',
   'Symptom_Back',
   'Symptom_Honest',
+  'Symptom_HonestFound',
   'Symptom_Found',
   'Symptom_FoundHint',
   'Symptom_NoResults',
@@ -162,7 +163,7 @@ export const appKeys = [
   'Impact_Large',
   'Impact_Disputed',
   // The window for every change
-  'Confirm_RestorePointFirst',
+  'Confirm_RestorePointOn',
   'Confirm_ShowChanges',
   'Confirm_Backup',
   'Confirm_UndoKeeps',

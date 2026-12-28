@@ -40,7 +40,7 @@
       <h2>{symptom.title}</h2>
       <p>{symptom.sentence}</p>
       {#if found.length === 0}<p>{app.Symptom_NoResults}</p>{/if}
-      <p>{app.Symptom_Honest}</p>
+      <p>{found.length === 0 ? app.Symptom_Honest : app.Symptom_HonestFound}</p>
     </div>
   </section>
 

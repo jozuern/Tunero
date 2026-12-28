@@ -193,7 +193,7 @@
                         <!-- Nothing open: said here, so the first part follows at once -->
                         <ui:TextBlock FontTypography="Body" Text="{Binding Symptoms.Guide.ResultsText}" TextWrapping="Wrap" Margin="0,0,0,4"
                                       Visibility="{Binding Symptoms.Guide.ResultsText, Converter={StaticResource NullToVisibility}, FallbackValue=Collapsed}" />
-                        <ui:TextBlock FontTypography="Body" Text="{l:Tr Symptom_Honest}" TextWrapping="Wrap" />
+                        <ui:TextBlock FontTypography="Body" Text="{Binding Symptoms.Guide.CauseText}" TextWrapping="Wrap" />
                         <ContentControl Style="{StaticResource CaptionInfo}" Content="{Binding Symptoms.Guide.PassedText}" v:InfoTip.Text="{Binding Symptoms.Guide.PassedNames}" Margin="0,8,0,0"
                                         Visibility="{Binding Symptoms.Guide.PassedText, Converter={StaticResource NullToVisibility}, FallbackValue=Collapsed}" />
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Symptoms.Guide.UnreadText}" Margin="0,4,0,0"

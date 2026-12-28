@@ -93,11 +93,11 @@ export const leftOutGerman: Record<string, { of: string; text: string }> = {
     text: 'Microsoft warnt, dass ein Prozess mit Echtzeit-Priorität auch Threads von Windows verdrängt. Dann kann es passieren, dass Datenträgerpuffer nicht mehr geschrieben werden oder die Maus nicht mehr reagiert [1].',
   },
   searchIndexingOff: {
-    of: '882ee7d48bfc',
+    of: '1cfef28a3131',
     text: 'Die Indizierung bremst sich selbst, wenn der PC beschäftigt ist, außer eine Richtlinie schaltet das ab [1]. Keine Messung zeigt einen Gewinn in Spielen, und die Suche im Startmenü und im Explorer wird langsamer. Auf der Seite Dienste kannst du Windows Search trotzdem auf Manuell stellen, mit einer Warnung.',
   },
   resetBase: {
-    of: '34a7f5099e61',
+    of: '1060a79e48ff',
     text: 'Nach /ResetBase lassen sich installierte Updates nicht mehr deinstallieren [1]. Die Seite Bereinigen führt die Komponentenbereinigung ohne diese Option aus.',
   },
   standbyNetworkOff: {
@@ -205,7 +205,7 @@ export const leftOutGerman: Record<string, { of: string; text: string }> = {
     text: 'In einem Test von Linus Tech Tips lief Forza Horizon 5 mit und ohne Xbox-Modus im Schnitt mit 123 FPS, und andere Spiele zeigten dasselbe Bild. Windows belegte 4.493 statt 5.101 MB Arbeitsspeicher [1]. Der Modus ist für Controller gemacht, und du schaltest ihn unter Einstellungen > Spielen > Xbox-Modus ein [2].',
   },
   turnOffWindowsCopilot: {
-    of: '4b56409e6e51',
+    of: 'aaf16d718401',
     text: 'Microsoft führt die Richtlinie als veraltet und schreibt, dass sie nicht für das neue Copilot gedacht ist [1]. Auf der Seite Apps von Windows entfernst du die Copilot-App.',
   },
   viveTool: {
@@ -229,7 +229,7 @@ export const leftOutGerman: Record<string, { of: string; text: string }> = {
     text: 'Jeder einzelne Chip verträgt andere Spannungen und Taktraten. Werte von einer fremden Karte funktionieren auf deiner vielleicht nicht, und geänderte Werte können Abstürze und Einfrieren verursachen [1]. Ein stabiler Wert braucht kleine Schritte und 30 bis 60 Minuten Test in einem Spiel [2].',
   },
   serviceLists: {
-    of: 'cd78583d8af7',
+    of: '8a38be15a58a',
     text: 'In der Anleitung für Windows Server empfiehlt Microsoft, Dienste auf dem Standard zu lassen, wenn die Folgen des Abschaltens nicht vollständig geprüft sind [1]. Nach einem solchen Durchlauf schlugen Downloads im Store fehl, und Updates wurden zurückgenommen, weil Dienste abgeschaltet waren [2]. Die Seite Dienste erklärt die Dienste einzeln.',
   },
   errorReportingSpeed: {

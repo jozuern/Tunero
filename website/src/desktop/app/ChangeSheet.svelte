@@ -152,7 +152,7 @@
         <p class="text">{text}</p>
         {#if !undoing && afterSignOut(demo, ticked).length > 0}<p class="tags"><span class="tag">{demo.signOutTag}</span></p>{/if}
         {#if looks.length > 0}<p class="looks"><Icon name="desktop" size={20} />{fill(app.Sheet_Looks, looks.join(', '))}</p>{/if}
-        {#if sheet.first}<p class="note"><Icon name="info" size={16} />{app.Confirm_RestorePointFirst}</p>{/if}
+        {#if sheet.first}<p class="note"><Icon name="info" size={16} />{app.Confirm_RestorePointOn}</p>{/if}
         {#if gone.length > 0}<p class="note"><Icon name="info" size={16} />{fill(app.Sheet_AppsGone, gone.join(', '))}</p>{/if}
         {#if several}
           <div class="all">

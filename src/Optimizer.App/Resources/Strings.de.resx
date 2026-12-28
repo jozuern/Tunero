@@ -3951,8 +3951,8 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Setups_RestOn" xml:space="preserve"><value>Die anderen sind an.</value></data>
   <data name="Setups_TakesBack" xml:space="preserve"><value>Beim Wechsel zurückgenommen: {0}.</value></data>
   <data name="Setups_NotHere" xml:space="preserve"><value>Auf diesem PC ausgelassen: {0}.</value></data>
-  <data name="Setups_LineOn" xml:space="preserve"><value>An</value></data>
-  <data name="Setups_LineToDo" xml:space="preserve"><value>Noch nicht so</value></data>
+  <data name="Setups_LineOn" xml:space="preserve"><value>Eingestellt</value></data>
+  <data name="Setups_LineToDo" xml:space="preserve"><value>Nicht eingestellt</value></data>
   <data name="Setups_Edit" xml:space="preserve"><value>Tweaks ändern</value></data>
   <data name="Setups_Rename" xml:space="preserve"><value>Umbenennen</value></data>
   <data name="Setups_Export" xml:space="preserve"><value>Exportieren</value></data>
@@ -3975,7 +3975,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Setups_EditingKept" xml:space="preserve"><value>Die Tweaks von „{0}“ sind angehakt. Ändere die Häkchen und wähle dann unter der Liste „Als Setup speichern“. Hier ohne Zeile, bleibt im Setup: {1}.</value></data>
   <data name="Setups_MenuManage" xml:space="preserve"><value>Setups verwalten</value></data>
   <data name="Setups_SavePickedTip" xml:space="preserve"><value>Eine Gruppe von Tweaks, zu der du später wechseln kannst, auch auf einem anderen PC. Jetzt ändert sich nichts.</value></data>
-  <data name="Setups_IsOn" xml:space="preserve"><value>Alles an</value></data>
+  <data name="Setups_IsOn" xml:space="preserve"><value>Alles eingestellt</value></data>
   <data name="Step_Done" xml:space="preserve"><value>Das habe ich erledigt</value></data>
   <data name="Step_DoneTip" xml:space="preserve"><value>Tunero sieht noch einmal nach. Was es von hier aus nicht sehen kann, verschwindet von deiner Liste, bis es wieder passiert.</value></data>
   <data name="Step_PutBack" xml:space="preserve"><value>Zurück auf die Liste</value></data>
@@ -4388,4 +4388,5 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Delays_HintPlain" xml:space="preserve"><value>Misst 30 Sekunden lang, welcher Treiber den Prozessor zu lange beschäftigt. Dabei ändert sich nichts.</value></data>
   <data name="Confirm_RestorePointMaybe" xml:space="preserve"><value>Tunero sichert jeden Wert, bevor es ihn ändert. Ist der Computerschutz an, legt Windows vorher zusätzlich eine eigene Sicherung an. Das kann eine Minute dauern.</value></data>
   <data name="Boot_Parts" xml:space="preserve"><value>Letzter Start, wie Windows ihn aufteilt: {0} Sekunden für den Hauptteil und {1} Sekunden danach (MainPathBootTime und BootPostBootTime in der Aufzeichnung).</value></data>
+  <data name="Symptom_HonestFound" xml:space="preserve"><value>Was der Scan gefunden hat, kann die Ursache sein, muss es aber nicht. Geh von oben nach unten vor und hör auf, sobald es weg ist.</value></data>
 </root>
