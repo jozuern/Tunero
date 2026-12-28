@@ -473,6 +473,8 @@ public sealed class ChangesPageTests : IDisposable
             new JsonSerializerOptions { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter(JsonNamingPolicy.CamelCase) } }));
         var run = _window.App.Services.Session.InterruptedRun();
         Assert.NotNull(run);
+        // As after a start: the window keeps it, so a refresh in the background shows the card again instead of taking it away.
+        Vm.Interrupted = run;
         Page.ShowRunning(null, run);
     }
 
