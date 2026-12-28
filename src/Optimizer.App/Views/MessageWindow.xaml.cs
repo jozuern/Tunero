@@ -85,8 +85,14 @@ public partial class MessageWindow : FluentWindow
         // IsDefault: a question that removes something (WithSafeFocus) must not take Enter from elsewhere either.
         Loaded += (_, _) =>
         {
-            if (_question is null) FocusedButton?.Focus();
-            else InputBox.Focus();
+            if (_question is null)
+            {
+                FocusedButton?.Focus();
+                return;
+            }
+            InputBox.Focus();
+            // After the focus: WPF-UI's box puts the caret at the end as it takes it, and the selection was gone.
+            InputBox.SelectAll();
         };
         // Escape closes the dialog like the window's close button: no choice made (-1).
         PreviewKeyDown += (_, e) =>
@@ -151,7 +157,6 @@ public partial class MessageWindow : FluentWindow
         InputBox.MaxLength = Optimizer.Core.Setups.Setup.MaxNameLength;
         InputBox.TextChanged += (_, _) => Judge();
         InputBox.Text = question.Name;
-        InputBox.SelectAll();
         Judge();
         InputBox.PreviewKeyDown += (_, e) =>
         {

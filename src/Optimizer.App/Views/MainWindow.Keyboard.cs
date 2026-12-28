@@ -117,8 +117,10 @@ public partial class MainWindow
         switch (part)
         {
             case WindowPart.Search:
+                if (!TakesFocus(SearchBox)) return false;
+                // After the focus: WPF-UI's box puts the caret at the end as it takes it, and the selection was gone.
                 SearchBox.SelectAll();
-                return TakesFocus(SearchBox);
+                return true;
             case WindowPart.Navigation:
                 // Opened from the search in the simple view, a part of the full view has no item there.
                 return (OpenPlaceItem() is { IsVisible: true } item ? item : PlaceItems.FirstOrDefault(i => i.IsVisible)) is { } to && TakesFocus(to);

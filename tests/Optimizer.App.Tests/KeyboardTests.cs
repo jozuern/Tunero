@@ -619,6 +619,32 @@ public sealed class KeyboardTests(RealWindow real)
         double Bottom(FrameworkElement e) => Top(e) + e.ActualHeight;
     });
 
+    /// <summary>
+    /// A name to change, or an old search, is selected when its box takes the focus, so typing replaces it as everywhere in
+    /// Windows. WPF-UI's box puts the caret at the end as it takes the focus: a selection made before that was gone.
+    /// </summary>
+    [Fact]
+    public void ABoxWithTextIsSelectedWhenItTakesTheFocus() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        window.SearchBox.Text = "mouse";
+        await Press(Key.F, ModifierKeys.Control);
+        Assert.Equal("mouse", window.SearchBox.SelectedText);
+        await Press(Key.F6);
+        Assert.NotSame(window.SearchBox, Focus);
+        await Press(Key.F6, ModifierKeys.Shift);
+        Assert.Same(window.SearchBox, Focus);
+        Assert.Equal("mouse", window.SearchBox.SelectedText);
+
+        var dialog = new MessageWindow("Rename", "", "Cancel", "Rename") { Owner = window }.WithInput(new NameQuestion("Rename", null, "Name", "Work 2", "Rename", _ => new NameCheck(true)));
+        dialog.Show();
+        await Until(() => dialog.InputBox.IsFocused, "the box");
+        await Settle();
+        var selected = dialog.InputBox.SelectedText;
+        dialog.Close();
+        Assert.Equal("Work 2", selected);
+    });
+
     /// <summary>The bar stands under the page: up from it comes the page's last heading, and down there is nothing more.</summary>
     [Fact]
     public void FromTheBarTheKeysGoBackToThePage() => Open(async (window, fixture) =>
