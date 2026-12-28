@@ -100,7 +100,8 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
 
     /// <summary>
     /// Every package manager Update all may run, one after the other (<see cref="PackageUpdates"/>): winget, Chocolatey from
-    /// its checked folder, Scoop as the signed-in user, then the Store's updates page. One question names them all.
+    /// its checked folder, Scoop as the signed-in user. One question names them all. The Store installs its updates itself: its
+    /// page opens only after a question of its own, which comes when it has some or does not say.
     /// </summary>
     [RelayCommand]
     private async Task UpdateAllAsync()
@@ -113,8 +114,9 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
             return;
         }
         if (RefusedAsBusy()) return;
-        // The question names what winget leaves out: a pin can come from a terminal too, so it is read now.
-        if (!_managerDemo && _winget is { } pinned && plan.Any(m => m.Kind == ManagerKind.Winget)) await ReadLeftOutAsync(pinned);
+        // The question names what winget leaves out: a pin can come from a terminal too, so it is read now. Without internet winget
+        // tries its source for 10 to 20 seconds first, and the click seemed to do nothing: then the question names what is known.
+        if (!_managerDemo && _winget is { } pinned && plan.Any(m => m.Kind == ManagerKind.Winget)) await ReadLeftOutAsync(pinned, LeftOutLimit);
         if (!dialogs.Ask(Loc.Instance["Apps_UpdateAllTitle"], PackageUpdates.ConfirmText(plan, [.. _leftOut.Select(p => p.Name)]), Loc.Instance["Apps_UpdateAll"])) return;
         // The screenshot demo's managers are not this PC's: nothing runs.
         if (_managerDemo) return;
@@ -128,6 +130,8 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
             if (ToolProgress.WingetPackage(l) is var (done, total)) banner?.Step(done, total, l[(l.IndexOf(')') + 1)..].Trim());
         });
         var ran = false;
+        var hasStore = plan.Any(m => m.Kind == ManagerKind.Store);
+        StoreAnswer? store = null;
         try
         {
             // No Stop: ending a package manager in the middle of an installer can leave a program half updated.
@@ -135,6 +139,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
             {
                 banner = work;
                 output.AddRange(await PackageRuns.RunAllAsync(plan, output.Progress));
+                if (hasStore) store = await PackageRuns.AskStoreAsync();
             }, slow: true);
         }
         finally
@@ -152,7 +157,21 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         }
         // The new versions in Installed programs and the search.
         if (ran) ReadProgramsAfterInstall();
+        if (ran && hasStore) output.Add(OfferStore(store ?? new(null)));
     }
+
+    /// <summary>Whether to open the Store, and the line that stays: opened, nothing to update there, or what waits there.</summary>
+    private string OfferStore(StoreAnswer store)
+    {
+        var l = Loc.Instance;
+        if (store.Offline) return l["Apps_StoreOffline"];
+        if (store.Count == 0) return l["Apps_StoreNone"];
+        var why = store.Count is { } count ? l.Format("Apps_StoreWaiting", count) : l["Apps_StoreUnknown"];
+        return dialogs.Ask(l["Apps_StoreAskTitle"], $"{why} {l["Apps_StoreAskText"]}", l["Apps_StoreAskOpen"]) ? PackageRuns.OpenStore() : why;
+    }
+
+    /// <summary>How long the question waits for the names of what winget leaves out (0.4 to 2.4 s with internet).</summary>
+    private static readonly TimeSpan LeftOutLimit = TimeSpan.FromSeconds(5);
 
     /// <summary>The lines an output box of this page keeps (install, update, Update all, Chocolatey); older ones go.</summary>
     private const int OutputMax = 40;
@@ -496,14 +515,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
     private async Task InstallAsync(object? item)
     {
         if (item is not AppRow row) return;
-        if (row.PerUser)
-        {
-            if (_wingetForUser is null) return;
-            var path = Winget.InstallForUser(_wingetForUser, row.App, services.Elevation);
-            row.StateText = path == DeElevatedLauncher.Path.Failed ? Loc.Instance.Format("Result_Error", "winget") : Loc.Instance["Apps_StartedForUser"];
-            return;
-        }
-        if (_winget is null)
+        if ((row.PerUser ? _wingetForUser : _winget) is not { } found)
         {
             row.StateText = Loc.Instance["Apps_NoWinget"];
             return;
@@ -513,12 +525,12 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         var progress = new LiveOutput(text => Output = text, OutputMax).Progress;
         try
         {
-            var winget = _winget;
+            var installer = new AppInstaller(services, _winget ?? found, _wingetForUser, InstallAsUser);
             if (!await RunWorkAsync($"install {row.App.Id}", async () =>
                 {
-                    var code = await Winget.InstallAsync(services.Context.Processes, winget, row.App, progress, CancellationToken.None);
-                    if (Winget.IsSuccess(code)) ShowInstalled(row);
-                    else (row.Installed, row.StateText) = (false, WingetText.Failed("Apps_Failed", code));
+                    var result = await installer.InstallAsync(row.App, reviewed: true, progress);
+                    if (result.State == AppInstallState.Installed) ShowInstalled(row);
+                    else (row.Installed, row.StateText) = (false, result.Text);
                 }))
                 row.StateText = "";
         }

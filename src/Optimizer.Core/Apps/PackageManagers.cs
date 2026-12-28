@@ -395,14 +395,13 @@ public static partial class PackageManagers
     // ---------------- Scoop and the Store ----------------
 
     /// <summary>
-    /// PowerShell arguments for Scoop's window, started as the signed-in user (never elevated): Scoop updates itself and
-    /// its buckets, then every app, and the window waits with <paramref name="doneText"/> so its output stays readable.
-    /// scoop.ps1 is a script, which the default execution policy would refuse: the policy is lifted for this PowerShell only.
+    /// Scoop's update as a script for the signed-in user, never elevated (<see cref="UserRun"/>): Scoop updates itself and its
+    /// buckets, then every app.
     /// </summary>
-    public static string ScoopUpdateArguments(string scoopPs1, string doneText)
+    public static string ScoopUpdateScript(string scoopPs1)
     {
         var scoop = PowerShellScript.Quote(scoopPs1);
-        return PowerShellScript.Command($"& {scoop} update; & {scoop} update *; Read-Host {PowerShellScript.Quote(doneText)}", interactive: true, bypassPolicy: true);
+        return $"& {scoop} update; & {scoop} update *";
     }
 
     /// <summary>"Microsoft.WindowsStore_22608.1401.7.0_x64__8wekyb3d8bbwe" -> 22608.1401.7.0; bundles and other packages -> null.</summary>

@@ -978,9 +978,6 @@ These apps are removed for all users and new accounts. Their own data on this PC
   <data name="Apps_Installing" xml:space="preserve">
     <value>Installing</value>
   </data>
-  <data name="Apps_StartedForUser" xml:space="preserve">
-    <value>Started for your account. When it is done, select Refresh.</value>
-  </data>
   <data name="Apps_UserInstallUnknown" xml:space="preserve"><value>winget did not start or did not finish for your account. Select Refresh to see whether the app is there.</value></data>
   <data name="Apps_Failed" xml:space="preserve">
     <value>Install failed (winget code {0}).</value>
@@ -2256,8 +2253,8 @@ No: version {0} tries again.</value></data>
   <data name="Apps_UpdateAll" xml:space="preserve"><value>Update all apps</value></data>
   <data name="Apps_UpdateAllTitle" xml:space="preserve"><value>Update all apps?</value></data>
   <data name="Apps_UpdateAllDone" xml:space="preserve"><value>winget finished updating.</value></data>
-  <data name="Apps_UpdateAllUser" xml:space="preserve"><value>Programs installed only for your account are updating in a winget window of their own.</value></data>
-  <data name="Apps_UpdateAllUserNotStarted" xml:space="preserve"><value>winget could not open its window for the programs installed only for your account. Run winget upgrade --all in a terminal.</value></data>
+  <data name="Apps_UpdateAllUser" xml:space="preserve"><value>winget finished updating the programs installed only for your account.</value></data>
+  <data name="Apps_UpdateAllUserNotStarted" xml:space="preserve"><value>winget did not report back on the programs installed only for your account. "Check for updates" shows what is left.</value></data>
   <data name="Apps_UpdateFailed" xml:space="preserve"><value>Update failed (winget code {0}).</value></data>
   <data name="Net_UseFastest" xml:space="preserve"><value>Use the fastest: {0}</value></data>
   <data name="Changes_OpenRestore" xml:space="preserve"><value>Open System Restore</value></data>
@@ -3300,30 +3297,38 @@ In a table the arrow keys move between rows and Enter opens one. Space ticks a r
   <data name="Media_FirstSignInBusy" xml:space="preserve"><value>Another change was running, so Tunero changed nothing at this first sign-in. When it has finished, apply the recommended changes on the Overview.</value></data>
   <data name="Media_FirstSignInError" xml:space="preserve"><value>Setting up this PC with the {0} profile stopped with an error: {1}. The changes made before it are listed here, and each one can be undone. You can apply the rest on the Overview.</value></data>
   <data name="Apps_UpdateAllRuns" xml:space="preserve"><value>Runs one after the other: {0}.</value></data>
-  <data name="Apps_UpdateAllWinget" xml:space="preserve"><value>winget updates every program it knows a newer version for in its source, without asking per program. Programs installed for the whole PC update here; programs installed only for your account update in a winget window of their own.</value></data>
+  <data name="Apps_UpdateAllWinget" xml:space="preserve"><value>winget updates every program it knows a newer version for: first those for the whole PC, then those only for your account.</value></data>
   <data name="Apps_UpdateAllChoco" xml:space="preserve"><value>Chocolatey updates every outdated package here, with administrator rights. Tunero itself is left out: it updates through Update now in Settings.</value></data>
-  <data name="Apps_UpdateAllScoop" xml:space="preserve"><value>Scoop updates itself and then every app in a window of its own, without administrator rights.</value></data>
-  <data name="Apps_UpdateAllStore" xml:space="preserve"><value>The Microsoft Store opens its page for updates; select Get updates there.</value></data>
+  <data name="Apps_UpdateAllScoop" xml:space="preserve"><value>Scoop updates itself and its buckets, then every app, without administrator rights.</value></data>
+  <data name="Apps_UpdateAllStore" xml:space="preserve"><value>Tunero then looks for updates in the Microsoft Store and asks before it opens it.</value></data>
   <data name="Apps_UpdateAllRestart" xml:space="preserve"><value>Programs that are open may need a restart.</value></data>
   <data name="Apps_UpdateAllLeftOut" xml:space="preserve"><value>Left out for good, as you chose: {0}.</value></data>
   <data name="Apps_ChocoDone" xml:space="preserve"><value>Chocolatey finished updating.</value></data>
   <data name="Apps_ChocoUpdateFailed" xml:space="preserve"><value>Chocolatey update failed (code {0}).</value></data>
-  <data name="Apps_ScoopStarted" xml:space="preserve"><value>Scoop is updating in a window of its own, as your account.</value></data>
-  <data name="Apps_ScoopNotStarted" xml:space="preserve"><value>Scoop could not be started. Run scoop update * in a terminal.</value></data>
-  <data name="Apps_ScoopWindowDone" xml:space="preserve"><value>Scoop is done. Press Enter to close this window.</value></data>
+  <data name="Apps_ScoopNotStarted" xml:space="preserve"><value>Scoop did not report back. Run scoop status in a terminal to see what is left.</value></data>
+  <data name="Apps_UpdateAllUserFailed" xml:space="preserve"><value>Updating the programs installed only for your account failed (winget code {0}).</value></data>
+  <data name="Apps_ScoopDone" xml:space="preserve"><value>Scoop finished updating.</value></data>
+  <data name="Apps_ScoopFailed" xml:space="preserve"><value>Scoop update failed (code {0}).</value></data>
+  <data name="Apps_StoreNone" xml:space="preserve"><value>The Microsoft Store has no updates waiting.</value></data>
+  <data name="Apps_StoreWaiting" xml:space="preserve"><value>Updates waiting in the Microsoft Store: {0}.</value></data>
+  <data name="Apps_StoreOffline" xml:space="preserve"><value>The Microsoft Store was not asked for updates: there is no internet connection.</value></data>
+  <data name="Apps_StoreUnknown" xml:space="preserve"><value>Tunero could not see whether updates are waiting in the Microsoft Store.</value></data>
+  <data name="Apps_StoreAskTitle" xml:space="preserve"><value>Open the Microsoft Store?</value></data>
+  <data name="Apps_StoreAskText" xml:space="preserve"><value>It opens on its page for updates. Select Get updates there.</value></data>
+  <data name="Apps_StoreAskOpen" xml:space="preserve"><value>Open Store</value></data>
   <data name="Apps_StoreOpened" xml:space="preserve"><value>The Microsoft Store shows its page for updates: select Get updates there.</value></data>
   <data name="Apps_StoreNotOpened" xml:space="preserve"><value>The Microsoft Store could not be opened.</value></data>
   <data name="Apps_ManagersTitle" xml:space="preserve"><value>Package managers</value></data>
-  <data name="Apps_ManagersHint" xml:space="preserve"><value>Update all apps runs every package manager marked “Part of Update all”, one after the other, and then opens the Store's page for updates. Each one downloads from its own sources.</value></data>
+  <data name="Apps_ManagersHint" xml:space="preserve"><value>Update all apps runs every package manager marked “Part of Update all”, one after the other, and asks before it opens the Microsoft Store. Each one downloads from its own sources.</value></data>
   <data name="Apps_ManagerVersion" xml:space="preserve"><value>Version {0}</value></data>
   <data name="Apps_ManagerIncluded" xml:space="preserve"><value>Part of Update all</value></data>
   <data name="Apps_ManagerExcluded" xml:space="preserve"><value>Not part of Update all</value></data>
-  <data name="Apps_HowWinget" xml:space="preserve"><value>Programs for the whole PC update inside Tunero, programs for your account in a separate window.</value></data>
-  <data name="Apps_HowWingetUser" xml:space="preserve"><value>Updates the programs for your account in a window of its own.</value></data>
-  <data name="Apps_HowChoco" xml:space="preserve"><value>Updates every outdated package inside Tunero, with administrator rights.</value></data>
+  <data name="Apps_HowWinget" xml:space="preserve"><value>Updates the programs for the whole PC, then those only for your account.</value></data>
+  <data name="Apps_HowWingetUser" xml:space="preserve"><value>Updates the programs only for your account.</value></data>
+  <data name="Apps_HowChoco" xml:space="preserve"><value>Updates every outdated package, with administrator rights.</value></data>
   <data name="Apps_HowChocoUntrusted" xml:space="preserve"><value>Its folder, or a folder it loads scripts from, can be changed without administrator rights, so Tunero does not run it with them. If you trust it, run choco upgrade all in a terminal yourself.</value></data>
-  <data name="Apps_HowScoop" xml:space="preserve"><value>Updates itself and its apps in a window of its own, without administrator rights.</value></data>
-  <data name="Apps_HowStore" xml:space="preserve"><value>Opens the Store's page for updates; select Get updates there.</value></data>
+  <data name="Apps_HowScoop" xml:space="preserve"><value>Updates itself, its buckets and its apps, without administrator rights.</value></data>
+  <data name="Apps_HowStore" xml:space="preserve"><value>Tunero looks for updates and asks before it opens the Store.</value></data>
   <data name="Apps_DevToolsTitle" xml:space="preserve"><value>Developer tools</value></data>
   <data name="Apps_DevToolsHint" xml:space="preserve"><value>Tunero does not run these. Copy the command and run it in a terminal of your own.</value></data>
   <data name="Apps_DevNpm" xml:space="preserve"><value>Updates the global npm packages within their major version. For a new major version, use npm install -g with the package name.</value></data>
@@ -3340,12 +3345,12 @@ In a table the arrow keys move between rows and Enter opens one. Space ticks a r
   <data name="Apps_ChocoCount" xml:space="preserve"><value>Updates from Chocolatey: {0}</value></data>
   <data name="Apps_ChocoCheckFailed" xml:space="preserve"><value>Chocolatey could not check for updates.</value></data>
   <data name="Apps_ChocoMeta" xml:space="preserve"><value>Chocolatey, {0} to {1}</value></data>
-  <data name="Apps_UpdateAllWingetMachine" xml:space="preserve"><value>winget updates every program installed for the whole PC that it knows a newer version for in its source, here and without asking per program.</value></data>
-  <data name="Apps_UpdateAllWingetUser" xml:space="preserve"><value>winget updates the programs installed for your account in a window of its own.</value></data>
-  <data name="Apps_HowWingetMachine" xml:space="preserve"><value>Updates the programs for the whole PC inside Tunero.</value></data>
+  <data name="Apps_UpdateAllWingetMachine" xml:space="preserve"><value>winget updates every program for the whole PC that it knows a newer version for.</value></data>
+  <data name="Apps_UpdateAllWingetUser" xml:space="preserve"><value>winget updates every program for your account that it knows a newer version for.</value></data>
+  <data name="Apps_HowWingetMachine" xml:space="preserve"><value>Updates the programs for the whole PC.</value></data>
   <data name="Apps_ChocoTimeout" xml:space="preserve"><value>Chocolatey did not answer within 2 minutes. Try again later.</value></data>
   <data name="Apps_DevInCommandPrompt" xml:space="preserve"><value>Run it in Command Prompt.</value></data>
-  <data name="Apps_ManagerOpensPage" xml:space="preserve"><value>Opens its page</value></data>
+  <data name="Apps_ManagerOpensPage" xml:space="preserve"><value>Asks first</value></data>
   <data name="Apps_PythonVersion" xml:space="preserve"><value>Python {0}</value></data>
   <data name="Apps_ManagersSummary" xml:space="preserve"><value>{0}; developer tools: {1}</value></data>
   <data name="Apps_DevToolsSummary" xml:space="preserve"><value>Developer tools: {0}</value></data>

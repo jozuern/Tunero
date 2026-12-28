@@ -171,8 +171,8 @@ public static class Winget
     public const string PinsArguments = "pin list --source winget --accept-source-agreements --disable-interactivity";
 
     /// <summary>The pinned packages (name, id, version), read from the table winget pin list prints; none without a pin.</summary>
-    public static Task<IReadOnlyList<WingetSearchResult>> ListPinsAsync(IProcessRunner processes, string winget, CancellationToken ct) =>
-        RunTableAsync(processes, winget, PinsArguments, ParseSearch, ct);
+    public static Task<IReadOnlyList<WingetSearchResult>> ListPinsAsync(IProcessRunner processes, string winget, CancellationToken ct, TimeSpan? limit = null) =>
+        RunTableAsync(processes, winget, PinsArguments, ParseSearch, ct, limit);
 
     /// <summary>The installed programs winget knows from its community repository: name, id and version. Installs nothing.</summary>
     public const string InstalledArguments = "list --source winget --accept-source-agreements --disable-interactivity";
@@ -199,17 +199,19 @@ public static class Winget
         lines.Any(l => l.Contains(Updates.WingetPackage.Id, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
-    /// <see cref="UpgradeAllArguments"/> in a PowerShell window, for a run from a winget copy of Tunero: pin Tunero, update
-    /// the rest, and remove the pin again only when there was none before (a pin the user set stays).
+    /// <see cref="UpgradeAllArguments"/> for the signed-in user's own programs, as a script (<see cref="Platform.UserRun"/>). From a
+    /// winget copy of Tunero it pins Tunero, updates the rest, and removes the pin again only when there was none before (a pin the
+    /// user set stays); the exit code is the update's in both.
     /// </summary>
-    public static string UpgradeAllWithoutTuneroArguments(string winget, string scope)
+    public static string UpgradeAllScript(string winget, bool withoutTunero)
     {
         var w = Platform.PowerShellScript.Quote(winget);
-        return Platform.PowerShellScript.Command(
-            $"$pinned = -not ((& {w} {PinArguments("list")}) -like '*{Updates.WingetPackage.Id}*'); " +
-            $"if ($pinned) {{ & {w} {PinArguments("add")} | Out-Null }}; " +
-            $"& {w} {UpgradeAllArguments(scope)}; " +
-            $"if ($pinned) {{ & {w} {PinArguments("remove")} | Out-Null }}", interactive: true);
+        var update = $"& {w} {UpgradeAllArguments("user")}";
+        return !withoutTunero ? update
+            : $"$pinned = -not ((& {w} {PinArguments("list")}) -like '*{Updates.WingetPackage.Id}*'); " +
+              $"if ($pinned) {{ & {w} {PinArguments("add")} | Out-Null }}; " +
+              $"{update}; $code = $LASTEXITCODE; " +
+              $"if ($pinned) {{ & {w} {PinArguments("remove")} | Out-Null }}; $global:LASTEXITCODE = $code";
     }
 
     /// <summary>Only the two values winget documents; anything else is left out.</summary>
@@ -227,12 +229,10 @@ public static class Winget
         return processes.RunAsync(winget, InstallArguments(app.Id, app.WingetScope, app.InstallerType), limit, ct, lines);
     }
 
-    /// <summary>Starts a per-user installer as the signed-in user (window visible; the result shows on the next scan).</summary>
-    public static DeElevatedLauncher.Path InstallForUser(string winget, AppEntry app, ElevationInfo? elevation)
-    {
-        if (!IsSafeId(app.Id)) throw new ArgumentException($"invalid winget id \"{app.Id}\"");
-        return DeElevatedLauncher.Open(winget, InstallArguments(app.Id, app.WingetScope, app.InstallerType), elevation);
-    }
+    /// <summary>Installs a per-user app, as a script for the signed-in user (<see cref="Platform.UserRun"/>).</summary>
+    public static string InstallScript(string winget, AppEntry app) => IsSafeId(app.Id)
+        ? $"& {Platform.PowerShellScript.Quote(winget)} {InstallArguments(app.Id, app.WingetScope, app.InstallerType)}"
+        : throw new ArgumentException($"invalid winget id \"{app.Id}\"");
 
     /// <summary>
     /// Installs a per-user app for the signed-in user and waits for winget: run directly when this process is not elevated
@@ -406,10 +406,10 @@ public static class Winget
     /// Runs a winget command that prints a table and parses it. Nothing found with an exit code other than success or
     /// "no packages found" is a failure, reported with winget's last line.
     /// </summary>
-    private static async Task<IReadOnlyList<T>> RunTableAsync<T>(IProcessRunner processes, string winget, string arguments, Func<string, IReadOnlyList<T>> parse, CancellationToken ct)
+    private static async Task<IReadOnlyList<T>> RunTableAsync<T>(IProcessRunner processes, string winget, string arguments, Func<string, IReadOnlyList<T>> parse, CancellationToken ct, TimeSpan? limit = null)
     {
         var output = new System.Text.StringBuilder();
-        var code = await processes.RunAsync(winget, arguments, ToolTimeouts.PackageList, ct, new SynchronousProgress(l => { lock (output) output.AppendLine(l); }));
+        var code = await processes.RunAsync(winget, arguments, limit ?? ToolTimeouts.PackageList, ct, new SynchronousProgress(l => { lock (output) output.AppendLine(l); }));
         string text;
         lock (output) text = output.ToString();
         var found = parse(text);

@@ -442,16 +442,8 @@ public sealed class PackageManagersTests : IDisposable
     // ---------------- Scoop and the Store ----------------
 
     [Fact]
-    public void ScoopUpdatesItselfThenEveryAppAndKeepsTheWindowOpen()
-    {
-        var args = PackageManagers.ScoopUpdateArguments(@"C:\Users\a\scoop\shims\scoop.ps1", "Done. Press Enter.");
-        Assert.StartsWith("-NoProfile -ExecutionPolicy Bypass -Command \"", args);
-        Assert.Equal(2, args.Count(c => c == '"'));
-        var self = args.IndexOf(@"& 'C:\Users\a\scoop\shims\scoop.ps1' update;", StringComparison.Ordinal);
-        var all = args.IndexOf(@"& 'C:\Users\a\scoop\shims\scoop.ps1' update *;", StringComparison.Ordinal);
-        var wait = args.IndexOf("Read-Host 'Done. Press Enter.'", StringComparison.Ordinal);
-        Assert.True(self > 0 && all > self && wait > all, args);
-    }
+    public void ScoopUpdatesItselfWithItsBucketsThenEveryApp() =>
+        Assert.Equal(@"& 'C:\Users\it''s\scoop.ps1' update; & 'C:\Users\it''s\scoop.ps1' update *", PackageManagers.ScoopUpdateScript(@"C:\Users\it's\scoop.ps1"));
 
     [Fact]
     public void TheStoreOpensItsUpdatesPage()

@@ -39,11 +39,12 @@ public sealed partial class AppsViewModel
     public bool CanLeaveOut => !services.Elevation.UserMismatch;
 
     /// <summary>Reads winget's pins. A failure leaves the list as it was: the check itself has worked.</summary>
-    private async Task ReadLeftOutAsync(string winget)
+    /// <param name="limit">How long winget may take; null: as long as for every list.</param>
+    private async Task ReadLeftOutAsync(string winget, TimeSpan? limit = null)
     {
         try
         {
-            var pins = await Task.Run(() => Winget.ListPinsAsync(services.Context.Processes, winget, CancellationToken.None));
+            var pins = await Task.Run(() => Winget.ListPinsAsync(services.Context.Processes, winget, CancellationToken.None, limit));
             _leftOut = [.. pins.Where(p => !p.Id.Equals(Optimizer.Core.Updates.WingetPackage.Id, StringComparison.OrdinalIgnoreCase))];
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or System.ComponentModel.Win32Exception or TimeoutException)

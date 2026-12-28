@@ -49,7 +49,7 @@ internal sealed class AppInstaller(AppServices services, string winget, string? 
         try
         {
             var code = !reviewed ? await InstallAnyAsync(app, lines)
-                : app.Scope == AppScope.User ? await AsUserAsync(app)
+                : app.Scope == AppScope.User ? await AsUserAsync(app, lines)
                 : await Winget.InstallAsync(services.Context.Processes, winget, app, lines, CancellationToken.None);
             var state = code is not { } done ? AppInstallState.NoAnswer : Winget.IsSuccess(done) ? AppInstallState.Installed : AppInstallState.Failed;
             Log.Info("apps", $"install {app.Id}: {state}", new { code });
@@ -107,16 +107,16 @@ internal sealed class AppInstaller(AppServices services, string winget, string? 
             results.All(r => r.State == AppInstallState.Installed) ? Wpf.Ui.Controls.InfoBarSeverity.Success : Wpf.Ui.Controls.InfoBarSeverity.Warning);
     }
 
-    private Task<int?> AsUserAsync(AppEntry app) =>
+    private Task<int?> AsUserAsync(AppEntry app, IProgress<string> lines) =>
         wingetForUser is not { } forUser ? Task.FromResult<int?>(null)
-        : asUser?.Invoke(forUser, app) ?? Winget.InstallForUserAndWaitAsync(services.Context.Processes, forUser, app, services.Elevation, UserInstallLimit, CancellationToken.None);
+        : asUser?.Invoke(forUser, app) ?? new Launch().RunAsUser(Winget.InstallScript(forUser, app), services.Elevation, lines, UserInstallLimit);
 
     private async Task<int?> InstallAnyAsync(AppEntry app, IProgress<string> lines)
     {
         int? code = await Winget.InstallAsync(services.Context.Processes, winget, new AppEntry { Id = app.Id, Name = app.Name, WingetScope = "machine" }, lines, CancellationToken.None);
         if (code != Winget.NoApplicableInstaller || wingetForUser is null) return code;
         // No installer for the whole PC: one for the user's own account runs as that user.
-        Task<int?> AsUser(string? scope) => AsUserAsync(new AppEntry { Id = app.Id, Name = app.Name, Scope = AppScope.User, WingetScope = scope });
+        Task<int?> AsUser(string? scope) => AsUserAsync(new AppEntry { Id = app.Id, Name = app.Name, Scope = AppScope.User, WingetScope = scope }, lines);
         code = await AsUser("user");
         if (code != Winget.NoApplicableInstaller) return code;
         // Not that either: the package's listing names no scope, and winget refuses it whenever one is asked for. Its

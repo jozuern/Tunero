@@ -51,6 +51,9 @@ internal sealed class FakeShell : IShell
 internal sealed class FakeDialogs : IDialogs
 {
     public bool Answer { get; set; } = true;
+
+    /// <summary>The one question that gets a no while the others get <see cref="Answer"/>.</summary>
+    public string? No { get; set; }
     public UninstallChoice Uninstall { get; set; } = UninstallChoice.Cancel;
     public List<string> Asked { get; } = [];
     public List<Optimizer.Core.Backup.BackupCounts> Uninstalls { get; } = [];
@@ -122,7 +125,7 @@ internal sealed class FakeDialogs : IDialogs
         Asked.Add(title);
         AskedTexts.Add(text);
         Asking?.Invoke();
-        return Answer;
+        return title != No && Answer;
     }
 
     /// <summary>What the user types when asked for a name (null: cancelled), and the questions so far.</summary>

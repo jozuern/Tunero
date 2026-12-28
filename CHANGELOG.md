@@ -22,6 +22,7 @@
 - **Ratings** follow new tests, down as well as up: one memory module costs 8 to 11 % in games but hardly anything with an X3D processor, and playing on battery costs the most. Where nobody measured it, the page says that the rating is our estimate.
 - **Plain words** name the thing: "Turbo is off" instead of "A setting slows the processor down". A fault of a part is no longer called free to fix.
 - **Anti-cheats:** what Vanguard, FACEIT, EA Javelin, Easy Anti-Cheat and BattlEye ask for is read again from their makers' pages.
+- **Update all apps** runs Scoop and the programs of your account inside Tunero too, and opens the Microsoft Store only when you say yes.
 - **The check for a new version at start** is on for new installations. Settings turns it off.
 
 ### Fixed

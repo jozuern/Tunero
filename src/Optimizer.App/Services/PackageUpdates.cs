@@ -8,8 +8,9 @@ namespace Optimizer.App.Services;
 
 /// <summary>
 /// "Update all apps" over every package manager it may run, and Chocolatey's update list. Elevated runs (winget for the
-/// whole PC, Chocolatey from its checked folder with its hardened environment) stream their output; Scoop, winget's
-/// per-user packages and the Store open as the signed-in user, never elevated. Tests replace <see cref="Launch"/>.
+/// whole PC, Chocolatey from its checked folder with its hardened environment) and the runs as the signed-in user (Scoop and
+/// winget's per-user packages, never elevated) stream their output. The Store is asked for its updates and opened only after a
+/// question of its own. Tests replace <see cref="Launch"/>.
 /// </summary>
 /// <param name="processes">
 /// Runs the elevated managers in this process's rights with their output read line by line
@@ -32,11 +33,11 @@ public sealed class PackageUpdates(Launch launch, Optimizer.Core.Actions.IProces
     {
         var l = Loc.Instance;
         // Several package managers, each downloading and installing: "This can take several minutes" belongs to the run.
-        var parts = new List<string> { Durations.WithSentence(l.Format("Apps_UpdateAllRuns", string.Join(", ", plan.Select(m => m.Name)))) };
+        var parts = new List<string> { Durations.WithSentence(l.Format("Apps_UpdateAllRuns", string.Join(", ", plan.Where(m => m.Kind != ManagerKind.Store).Select(m => m.Name)))) };
         foreach (var m in plan)
             parts.Add(m.Kind switch
             {
-                // winget for the whole PC and the user's window, the whole PC alone (no winget for the user), or the window alone.
+                // winget for the whole PC and the user's own programs, the whole PC alone (no winget for the user), or those alone.
                 ManagerKind.Winget when m.Run == ManagerRun.AsUser => l["Apps_UpdateAllWingetUser"],
                 ManagerKind.Winget when m.UserPath is null => l["Apps_UpdateAllWingetMachine"],
                 ManagerKind.Winget => l["Apps_UpdateAllWinget"],
@@ -51,8 +52,8 @@ public sealed class PackageUpdates(Launch launch, Optimizer.Core.Actions.IProces
 
     /// <summary>
     /// Runs the plan one manager after the other and returns one result line per run (two for winget: the whole PC, then
-    /// the user's window). <paramref name="lines"/> gets the output of the elevated runs. Nothing outside the plan's
-    /// runs starts: an untrusted Chocolatey and the developer tools are skipped here too.
+    /// the user's own programs). <paramref name="lines"/> gets their output. Nothing outside the plan's runs starts: an untrusted
+    /// Chocolatey and the developer tools are skipped here too, and the Store has its own step (<see cref="AskStoreAsync"/>).
     /// </summary>
     public async Task<IReadOnlyList<string>> RunAllAsync(IReadOnlyList<PackageManagerInfo> plan, IProgress<string> lines)
     {
@@ -79,16 +80,13 @@ public sealed class PackageUpdates(Launch launch, Optimizer.Core.Actions.IProces
                         }
                         results.Add(Winget.IsSuccess(code) ? l["Apps_UpdateAllDone"] : WingetText.Failed("Apps_UpdateFailed", code));
                     }
-                    // Per-user programs update as the signed-in user, in a window of their own.
-                    var user = m.Run == ManagerRun.AsUser ? m.Path : m.UserPath;
-                    // A window that did not open says so, as Scoop and the Store do: the question promised it.
-                    if (user is not null)
-                    {
-                        var opened = SelfIsWingetCopy
-                            ? launch.OpenAsUser(PowerShellScript.ExePath, Winget.UpgradeAllWithoutTuneroArguments(user, "user"), elevation)
-                            : launch.OpenAsUser(user, Winget.UpgradeAllArguments("user"), elevation);
-                        results.Add(opened ? l["Apps_UpdateAllUser"] : l["Apps_UpdateAllUserNotStarted"]);
-                    }
+                    if ((m.Run == ManagerRun.AsUser ? m.Path : m.UserPath) is { } user)
+                        results.Add(await launch.RunAsUser(Winget.UpgradeAllScript(user, SelfIsWingetCopy), elevation, lines, null) switch
+                        {
+                            null => l["Apps_UpdateAllUserNotStarted"],
+                            { } done when Winget.IsSuccess(done) => l["Apps_UpdateAllUser"],
+                            { } failed => WingetText.Failed("Apps_UpdateAllUserFailed", failed),
+                        });
                     break;
                 case ManagerKind.Chocolatey when m.Run == ManagerRun.Elevated && m.Root is { } root:
                     var choco = await processes.RunAsync(m.Path, Chocolatey.UpgradeAllArguments, null, CancellationToken.None, lines, ChocolateyRun(root));
@@ -96,16 +94,29 @@ public sealed class PackageUpdates(Launch launch, Optimizer.Core.Actions.IProces
                     results.Add(Chocolatey.IsSuccess(choco) ? l["Apps_ChocoDone"] : l.Format("Apps_ChocoUpdateFailed", choco));
                     break;
                 case ManagerKind.Scoop when m.Run == ManagerRun.AsUser:
-                    var scoop = launch.OpenAsUser(PowerShellScript.ExePath, PackageManagers.ScoopUpdateArguments(m.Path, l["Apps_ScoopWindowDone"]), elevation);
-                    results.Add(scoop ? l["Apps_ScoopStarted"] : l["Apps_ScoopNotStarted"]);
-                    break;
-                case ManagerKind.Store:
-                    results.Add(launch.OpenAsUser(PackageManagers.StoreUpdatesLink, null, elevation) ? l["Apps_StoreOpened"] : l["Apps_StoreNotOpened"]);
+                    var scoop = await launch.RunAsUser(PackageManagers.ScoopUpdateScript(m.Path), elevation, lines, null);
+                    Log.Info("apps", "scoop update all", new { exitCode = scoop });
+                    results.Add(scoop switch { null => l["Apps_ScoopNotStarted"], 0 => l["Apps_ScoopDone"], { } code => l.Format("Apps_ScoopFailed", code) });
                     break;
             }
         }
-        return results;
+        // Two runs that failed for one reason (winget without internet) say it once.
+        return [.. results.Distinct()];
     }
+
+    /// <summary>
+    /// How many apps have an update waiting in the Store, as its own command line says. It only looks.
+    /// </summary>
+    public async Task<StoreAnswer> AskStoreAsync()
+    {
+        var lines = new List<string>();
+        var code = await launch.RunAsUser(StoreUpdates.Script, elevation, new Collect(lines), StoreUpdates.Limit);
+        Log.Info("apps", "asked the Store for updates", new { exitCode = code });
+        lock (lines) return new(code == 0 ? StoreUpdates.CountOf(lines) : null, code == StoreUpdates.Offline);
+    }
+
+    /// <summary>The Store's page for updates, for somebody who said yes to it; the line says whether it opened.</summary>
+    public string OpenStore() => Loc.Instance[launch.OpenAsUser(PackageManagers.StoreUpdatesLink, null, elevation) ? "Apps_StoreOpened" : "Apps_StoreNotOpened"];
 
     private async Task<bool> HasTuneroPinAsync(string winget)
     {
@@ -172,3 +183,8 @@ public sealed class PackageUpdates(Launch launch, Optimizer.Core.Actions.IProces
         }
     }
 }
+
+/// <summary>What the Store says about its updates.</summary>
+/// <param name="Count">How many apps have one; null when it did not say (an older Store).</param>
+/// <param name="Offline">Nobody asked it: there is no internet connection.</param>
+public sealed record StoreAnswer(int? Count, bool Offline = false);

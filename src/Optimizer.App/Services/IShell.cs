@@ -63,4 +63,12 @@ public sealed class Launch
     /// <summary>Opens a program as the signed-in user (<see cref="DeElevatedLauncher"/>); false when that failed.</summary>
     public Func<string, string?, ElevationInfo?, bool> OpenAsUser { get; init; } =
         (file, arguments, elevation) => DeElevatedLauncher.Open(file, arguments, elevation) != DeElevatedLauncher.Path.Failed;
+
+    /// <summary>
+    /// Runs a PowerShell script as the signed-in user without a window and reads what it prints (<see cref="UserRun"/>). Its exit
+    /// code; null when it did not start or did not end within the limit (null: none).
+    /// </summary>
+    public Func<string, ElevationInfo?, IProgress<string>?, TimeSpan?, Task<int?>> RunAsUser { get; init; } =
+        (script, elevation, lines, limit) => Task.Run(() => UserRun.RunAsync(
+            (file, arguments) => DeElevatedLauncher.Open(file, arguments, elevation) != DeElevatedLauncher.Path.Failed, script, elevation?.SessionUserSid, lines, limit, CancellationToken.None));
 }

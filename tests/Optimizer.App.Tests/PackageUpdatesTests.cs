@@ -35,6 +35,11 @@ public sealed class PackageUpdatesTests : IDisposable
     private readonly Dictionary<string, string[]> _printed = new(StringComparer.OrdinalIgnoreCase);
     private bool _openFails;
 
+    /// <summary>The scripts run as the signed-in user, with the exit code for each by a word in it (0 when none fits; null: no answer).</summary>
+    private readonly List<string> _asUser = [];
+    private readonly Dictionary<string, int?> _userCodes = [];
+    private string[] _userPrints = [];
+
     public PackageUpdatesTests()
     {
         // What a user could have set: the elevated Chocolatey must not take its root or tools from there.
@@ -49,6 +54,14 @@ public sealed class PackageUpdatesTests : IDisposable
         {
             _opened.Add((file, arguments));
             return !_openFails;
+        },
+        RunAsUser = (script, _, lines, limit) =>
+        {
+            _asUser.Add(script);
+            // Updates have no time limit here either; only the question to the Store has one.
+            Assert.Equal(script == StoreUpdates.Script ? StoreUpdates.Limit : null, limit);
+            foreach (var line in _userPrints) lines?.Report(line);
+            return Task.FromResult(_userCodes.FirstOrDefault(c => script.Contains(c.Key, StringComparison.Ordinal), new("", 0)).Value);
         },
     }, _tools, null) { OutdatedTimeout = limit ?? TimeSpan.FromMinutes(2), SelfIsWingetCopy = wingetCopy };
 
@@ -67,7 +80,9 @@ public sealed class PackageUpdatesTests : IDisposable
     [Fact]
     public async Task UpdateAllRunsEachManagerItsOwnWay()
     {
-        var results = await Updates().RunAllAsync([Winget(), Choco(), ScoopManager, Store], new Lines());
+        _userPrints = ["from the user's run"];
+        var lines = new Lines();
+        var results = await Updates().RunAllAsync([Winget(), Choco(), ScoopManager, Store], lines);
 
         // Elevated with the output read: winget for the whole PC, then Chocolatey from its checked folder.
         Assert.Equal([WingetExe, Path.Combine(ChocoRoot, "choco.exe")], _runs.Select(r => r.File));
@@ -80,22 +95,41 @@ public sealed class PackageUpdatesTests : IDisposable
         // Updates have no time limit: an installer ended halfway can leave a program half updated.
         Assert.All(_runs, r => Assert.Null(r.Timeout));
 
-        // As the signed-in user: winget's per-user packages, Scoop in its window, the Store's updates page.
-        Assert.Equal(3, _opened.Count);
-        Assert.Equal((WingetUser, Optimizer.Core.Apps.Winget.UpgradeAllArguments("user")), _opened[0]);
-        Assert.Equal(WingetPackageExe, _opened[1].File);
-        Assert.Contains($"& '{Scoop}' update *", _opened[1].Arguments);
-        Assert.Equal((PackageManagers.StoreUpdatesLink, null), _opened[2]);
+        // As the signed-in user, with the output here too and no window: winget's per-user packages, then Scoop with its buckets.
+        Assert.Equal([$"& '{WingetUser}' {Optimizer.Core.Apps.Winget.UpgradeAllArguments("user")}", $"& '{Scoop}' update; & '{Scoop}' update *"], _asUser);
+        Assert.Equal(["from the user's run", "from the user's run"], lines.All);
+        // The Store opens for nobody who was not asked.
+        Assert.Empty(_opened);
 
-        Assert.Equal([Loc.Instance["Apps_UpdateAllDone"], Loc.Instance["Apps_UpdateAllUser"], Loc.Instance["Apps_ChocoDone"],
-            Loc.Instance["Apps_ScoopStarted"], Loc.Instance["Apps_StoreOpened"]], results);
+        Assert.Equal([Loc.Instance["Apps_UpdateAllDone"], Loc.Instance["Apps_UpdateAllUser"], Loc.Instance["Apps_ChocoDone"], Loc.Instance["Apps_ScoopDone"]], results);
     }
 
-    private static string WingetPackageExe => Optimizer.Core.Platform.PowerShellScript.ExePath;
+    /// <summary>The Store is asked first: with nothing to update there is no question, and it opens only after a yes.</summary>
+    [Theory]
+    [InlineData(0, 0, true, false, "Apps_StoreNone")]
+    [InlineData(0, 4, true, true, "Apps_StoreOpened")]
+    [InlineData(0, 4, false, false, "Apps_StoreWaiting")]
+    [InlineData(1, 0, false, false, "Apps_StoreUnknown")]
+    [InlineData(null, 0, true, true, "Apps_StoreOpened")]
+    [InlineData(StoreUpdates.Offline, 0, true, false, "Apps_StoreOffline")]
+    public void TheStoreOpensOnlyAfterAYes(int? code, int count, bool yes, bool opens, string says) => SingleThread.Run(async () =>
+    {
+        _userCodes["store.exe"] = code;
+        _userPrints = [$$$"""{"type":"completed","data":{"status":"succeeded","count":{{{count}}},"partial":false}}"""];
+        App.Dialogs.No = yes ? null : Loc.Instance["Apps_StoreAskTitle"];
+        var page = Page(Store);
+        await page.UpdateAllCommand.ExecuteAsync(null);
+
+        var asked = says is not ("Apps_StoreNone" or "Apps_StoreOffline");
+        Assert.Equal(asked ? [Loc.Instance["Apps_UpdateAllTitle"], Loc.Instance["Apps_StoreAskTitle"]] : [Loc.Instance["Apps_UpdateAllTitle"]], App.Dialogs.Asked);
+        if (asked) Assert.StartsWith(code == 0 ? Loc.Instance.Format("Apps_StoreWaiting", count) : Loc.Instance["Apps_StoreUnknown"], App.Dialogs.AskedTexts[^1], StringComparison.Ordinal);
+        Assert.Equal(opens ? [(PackageManagers.StoreUpdatesLink, null)] : [], _opened);
+        Assert.EndsWith(Loc.Instance.Format(says, count), page.ManagerOutput, StringComparison.Ordinal);
+    });
 
     /// <summary>
     /// Started from a winget copy of Tunero: winget cannot replace the running exe, so both runs pin Tunero and remove the
-    /// pin again, the elevated one here and the user's in its PowerShell window. A pin the user already had stays: pin add
+    /// pin again, the elevated one and the user's. A pin the user already had stays: pin add
     /// answers it with exit code 0 too, so only pin list before the run tells.
     /// </summary>
     [Fact]
@@ -107,9 +141,10 @@ public sealed class PackageUpdatesTests : IDisposable
             Optimizer.Core.Apps.Winget.UpgradeAllArguments("machine"), Optimizer.Core.Apps.Winget.PinArguments("remove")], _runs.Select(r => r.Arguments));
         Assert.All(_runs, r => Assert.Equal(WingetExe, r.File));
         Assert.Contains("pin add --id jozuern.Tunero --exact", _runs[1].Arguments);
-        var (file, arguments) = Assert.Single(_opened);
-        Assert.Equal(WingetPackageExe, file);
-        Assert.Equal(Optimizer.Core.Apps.Winget.UpgradeAllWithoutTuneroArguments(WingetUser, "user"), arguments);
+        var arguments = Assert.Single(_asUser);
+        Assert.Equal(Optimizer.Core.Apps.Winget.UpgradeAllScript(WingetUser, withoutTunero: true), arguments);
+        // The exit code is the update's, not the one of the pin's removal.
+        Assert.EndsWith("$global:LASTEXITCODE = $code", arguments, StringComparison.Ordinal);
         Assert.Contains($"$pinned = -not ((& '{WingetUser}' pin list --id jozuern.Tunero", arguments);
         Assert.Contains("if ($pinned) {", arguments);
         Assert.Equal([Loc.Instance["Apps_UpdateAllDone"], Loc.Instance["Apps_UpdateAllUser"]], results);
@@ -133,16 +168,21 @@ public sealed class PackageUpdatesTests : IDisposable
     {
         _codes["winget.exe"] = 1;
         _codes["choco.exe"] = 1;
-        _openFails = true;
-        var results = await Updates().RunAllAsync([Winget(user: null), Choco(), ScoopManager, Store], new Lines());
+        _userCodes["scoop.ps1"] = 1;
+        var results = await Updates().RunAllAsync([Winget(user: null), Choco(), ScoopManager], new Lines());
         Assert.Equal([Loc.Instance.Format("Apps_UpdateFailed", "0x00000001"), Loc.Instance.Format("Apps_ChocoUpdateFailed", 1),
-            Loc.Instance["Apps_ScoopNotStarted"], Loc.Instance["Apps_StoreNotOpened"]], results);
+            Loc.Instance.Format("Apps_ScoopFailed", 1)], results);
+        _openFails = true;
+        Assert.Equal(Loc.Instance["Apps_StoreNotOpened"], Updates().OpenStore());
 
-        // winget's window for the user's own programs that does not open says so too, for the whole PC and for the user alone.
-        _codes["winget.exe"] = 0;
+        // No answer from a run as the user says so too, for the whole PC and for the user alone.
+        (_codes["winget.exe"], _userCodes["winget.exe"], _userCodes["scoop.ps1"]) = (0, null, null);
+        Assert.Equal([Loc.Instance["Apps_ScoopNotStarted"]], await Updates().RunAllAsync([ScoopManager], new Lines()));
         Assert.Equal([Loc.Instance["Apps_UpdateAllDone"], Loc.Instance["Apps_UpdateAllUserNotStarted"]], await Updates().RunAllAsync([Winget()], new Lines()));
         Assert.Equal([Loc.Instance["Apps_UpdateAllUserNotStarted"]],
             await Updates().RunAllAsync([new PackageManagerInfo(ManagerKind.Winget, "winget", WingetUser, ManagerRun.AsUser)], new Lines()));
+        _userCodes["winget.exe"] = unchecked((int)0x80072EE7);
+        Assert.Equal([Loc.Instance["Apps_UpdateAllDone"], Loc.Instance["Apps_NoConnection"]], await Updates().RunAllAsync([Winget()], new Lines()));
     }
 
     /// <summary>A reboot request (3010) and "nothing to do" (2, enhanced exit codes) are no failures.</summary>
@@ -165,13 +205,13 @@ public sealed class PackageUpdatesTests : IDisposable
         Assert.Empty(results);
     }
 
-    /// <summary>winget found only as the user's alias: its window for the user's packages, nothing elevated.</summary>
+    /// <summary>winget found only as the user's alias: the user's packages, nothing elevated.</summary>
     [Fact]
     public async Task WingetForTheUserOnly()
     {
         var results = await Updates().RunAllAsync([new PackageManagerInfo(ManagerKind.Winget, "winget", WingetUser, ManagerRun.AsUser)], new Lines());
         Assert.Empty(_runs);
-        Assert.Equal([(WingetUser, Optimizer.Core.Apps.Winget.UpgradeAllArguments("user"))], _opened);
+        Assert.Equal([Optimizer.Core.Apps.Winget.UpgradeAllScript(WingetUser, withoutTunero: false)], _asUser);
         Assert.Equal([Loc.Instance["Apps_UpdateAllUser"]], results);
     }
 
@@ -179,13 +219,13 @@ public sealed class PackageUpdatesTests : IDisposable
     public void TheQuestionNamesWhatRuns()
     {
         var all = PackageUpdates.ConfirmText([Winget(), Choco(), ScoopManager, Store]);
-        Assert.StartsWith(Loc.Instance.Format("Apps_UpdateAllRuns", "winget, Chocolatey, Scoop, Microsoft Store"), all);
+        Assert.StartsWith(Loc.Instance.Format("Apps_UpdateAllRuns", "winget, Chocolatey, Scoop"), all);
         foreach (var key in new[] { "Apps_UpdateAllWinget", "Apps_UpdateAllChoco", "Apps_UpdateAllScoop", "Apps_UpdateAllStore", "Apps_UpdateAllRestart" })
             Assert.Contains(Loc.Instance[key], all);
         // Several package managers in turn: the question says it can take minutes, as the card and the banner do.
         Assert.Contains(Loc.Instance["Hint_TakesMinutesSentence"], all);
 
-        // winget's sentence says what runs: the whole PC and the user's window, the whole PC alone, or the user's window alone.
+        // winget's sentence says what runs: the whole PC and the user's own programs, or one of them alone.
         Assert.DoesNotContain(Loc.Instance["Apps_UpdateAllWingetMachine"], all);
         var machineOnly = PackageUpdates.ConfirmText([Winget(user: null)]);
         Assert.Contains(Loc.Instance["Apps_UpdateAllWingetMachine"], machineOnly);
@@ -320,6 +360,18 @@ public sealed class PackageUpdatesTests : IDisposable
         Assert.Equal(Loc.Instance.Format("Apps_PythonVersion", "3.13.1"), page.DeveloperTools[0].VersionText);
         Assert.DoesNotContain(Loc.Instance["Apps_DevInCommandPrompt"], page.DeveloperTools[0].Meta);
         Assert.Contains(Loc.Instance["Apps_DevInCommandPrompt"], page.DeveloperTools[1].Meta);
+    }
+
+    /// <summary>Without internet winget looks for its source for 10 to 20 seconds, and nothing on the page said so: the question comes after 5.</summary>
+    [Fact]
+    public async Task TheQuestionDoesNotWaitForWingetsSource()
+    {
+        var page = Page(Winget());
+        page.UseWinget(WingetExe, null);
+        App.Pc.Processes.StreamHandler = (_, arguments) => arguments == Optimizer.Core.Apps.Winget.PinsArguments ? throw new TimeoutException() : (0, []);
+        await page.UpdateAllCommand.ExecuteAsync(null);
+        Assert.Equal(TimeSpan.FromSeconds(5), Assert.Single(App.Pc.Processes.Streams, r => r.Arguments == Optimizer.Core.Apps.Winget.PinsArguments).Timeout);
+        Assert.Equal([Loc.Instance["Apps_UpdateAllTitle"]], App.Dialogs.Asked);
     }
 
     /// <summary>Update all writes its output and each manager's result to the card: it unfolds, so a failure is seen.</summary>
