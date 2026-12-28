@@ -106,6 +106,18 @@ public class HardwareSmokeTests(ITestOutputHelper output)
         Assert.All(samples, s => Assert.True(s.Percent > 0));
     }
 
+    /// <summary>The account that runs the tests signed in after the PC was set up and before now.</summary>
+    [Fact]
+    [Trait("Category", "Hardware")]
+    public void WindowsSaysWhenTheAccountSignedIn()
+    {
+        var at = Optimizer.Core.Platform.SignInTime.Read();
+        output.WriteLine($"{at}");
+        // A session without a sign-in (a service, a build machine) has no time.
+        if (at is not { } time) return;
+        Assert.InRange(time, DateTimeOffset.Now.AddYears(-1), DateTimeOffset.Now);
+    }
+
     /// <summary>
     /// The drive cards of Live readings come from LibreHardwareMonitor; their identifiers must carry the Windows disk number
     /// the disk trace reports (Win32_DiskDrive.Index). Storage only, read-only.

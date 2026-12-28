@@ -1226,11 +1226,12 @@ public sealed class DiskHealthCheck : IPhysicalHardwareCheck
 
 /// <summary>
 /// F11: programs using noticeable processor time in the background (<see cref="Tools.BackgroundLoad"/>: sampled for 3
-/// seconds after the scan, twice when a program was busy). Essential Windows processes are not listed.
+/// seconds after the scan, twice when a program was busy). Essential Windows processes are not listed. Where only the
+/// virus protection, the search index or an update of Windows was busy there is nothing to close: that is no problem.
 /// </summary>
 public sealed class BackgroundCpuCheck : IFindingCheck
 {
-    public const string Id = "F11.backgroundCpu";
+    public const string Id = "F11.backgroundCpu", OnlyWindows = "windows";
     public IReadOnlyList<string> DocIds => [Id];
 
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
@@ -1238,6 +1239,8 @@ public sealed class BackgroundCpuCheck : IFindingCheck
         if (p.Extras?.BackgroundCpu is not { } sample) yield break;
         var threads = p.Cpu?.Threads;
         var hogs = sample.Where(x => Tools.BackgroundLoad.IsBusy(x, threads)).Take(8).ToList();
+        var programs = hogs.Where(h => !Tools.BackgroundLoad.IsMaintenance(h.Name)).ToList();
+        var onlyWindows = hogs.Count > 0 && programs.Count == 0;
         // The share of all threads looks small on a processor with many of them, so the threads it stands for are named too.
         string Load(Tools.ProcessCpu h) => threads is { } n
             ? Docs.Labels.Compose("backgroundLoad", h.Name, $"{h.CpuShare * 100:0.#}", $"{h.CpuShare * n:0.0}", n.ToString(CultureInfo.InvariantCulture))
@@ -1246,7 +1249,8 @@ public sealed class BackgroundCpuCheck : IFindingCheck
         {
             Id = Id,
             Kind = FindingKind.Finding,
-            Status = hogs.Count > 0 ? FindingStatus.Info : FindingStatus.Ok,
+            Status = programs.Count > 0 ? FindingStatus.Info : FindingStatus.Ok,
+            Variant = onlyWindows ? OnlyWindows : null,
             Impact = 2,
             Effects = [Effect.Lows, Effect.Stutter],
             Facts = hogs.Count > 0
@@ -1254,7 +1258,7 @@ public sealed class BackgroundCpuCheck : IFindingCheck
                 : [new Fact("fact.backgroundProcess", "@none")],
             Params = new Dictionary<string, string>
             {
-                ["names"] = string.Join(", ", hogs.Select(h => h.Name)),
+                ["names"] = string.Join(", ", (onlyWindows ? hogs : programs).Select(h => h.Name)),
                 ["defender"] = hogs.Any(h => h.Name.Equals("MsMpEng", StringComparison.OrdinalIgnoreCase)) ? "yes" : "",
             },
         };

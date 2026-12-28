@@ -187,7 +187,18 @@ internal static partial class Native
     [LibraryImport("wtsapi32.dll")]
     internal static partial void WTSFreeMemory(IntPtr memory);
 
-    internal const int WtsCurrentSession = -1, WtsUserName = 5, WtsDomainName = 7;
+    internal const int WtsCurrentSession = -1, WtsUserName = 5, WtsDomainName = 7, WtsSessionInfo = 24;
+
+    /// <summary>WTSINFOW: the names are three fixed arrays of 32, 17 and 21 characters, the times are FILETIME values.</summary>
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    internal struct WTSINFO
+    {
+        public int State, SessionId, IncomingBytes, OutgoingBytes, IncomingFrames, OutgoingFrames, IncomingCompressedBytes, OutgoingCompressedBytes;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string WinStationName;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 17)] public string Domain;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 21)] public string UserName;
+        public long ConnectTime, DisconnectTime, LastInputTime, LogonTime, CurrentTime;
+    }
 
     [LibraryImport("netapi32.dll", StringMarshalling = StringMarshalling.Utf16)]
     internal static partial int NetGetJoinInformation(string? server, out IntPtr nameBuffer, out int bufferType);
@@ -196,6 +207,14 @@ internal static partial class Native
     internal static partial int NetApiBufferFree(IntPtr buffer);
 
     internal const int NetSetupDomainName = 3;
+
+    // ---------- user32: which program may come to the front ----------
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool AllowSetForegroundWindow(int processId);
+
+    /// <summary>ASFW_ANY: until the next click or key press.</summary>
+    internal const int AnyProcess = -1;
 
     // ---------- user32: display configuration (CCD API) ----------
     internal const uint QdcOnlyActivePaths = 0x2;

@@ -194,8 +194,8 @@ public class BenchmarkHealthTests
         var sample = new[] { new ProcessCpu("MsMpEng", 1, 0.12, 1), new ProcessCpu("OneDrive", 2, 0.06, 1), new ProcessCpu("dwm", 3, 0.2, 1), new ProcessCpu("tiny", 4, 0.01, 1) };
         var f11 = new BackgroundCpuCheck().Evaluate(P(new HardwareExtras { BackgroundCpu = sample }), CatalogData.Current).Single();
         Assert.Equal(FindingStatus.Info, f11.Status);
-        Assert.Equal("MsMpEng, OneDrive", f11.Params["names"]);
-        Assert.Equal("yes", f11.Params["defender"]);
+        // The virus protection is in the facts, not among the programs to close.
+        Assert.Equal(("OneDrive", "yes", 2), (f11.Params["names"], f11.Params["defender"], f11.Facts.Count));
         AssertRenders(f11);
     }
 

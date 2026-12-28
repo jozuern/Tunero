@@ -19,6 +19,15 @@ public static class BackgroundLoad
         "WmiPrvSE", "taskhostw", "RuntimeBroker", "sihost", "dllhost", "conhost", "spoolsv", "Tunero", "PCOptimizer",
     };
 
+    // What each of them does: Activity.ProgramRules, with its sources.
+    private static readonly HashSet<string> Maintenance = new(StringComparer.OrdinalIgnoreCase) { "MsMpEng", "SearchIndexer", "TiWorker", "TrustedInstaller" };
+
+    /// <summary>
+    /// The virus protection, the search index and updates of Windows: they stop on their own, and nobody should be told to
+    /// close them.
+    /// </summary>
+    public static bool IsMaintenance(string name) => Maintenance.Contains(name);
+
     /// <param name="threads">Threads of the processor; null when not known, then only the share counts.</param>
     public static bool IsBusy(ProcessCpu process, int? threads) =>
         !Essential.Contains(process.Name) && (process.CpuShare >= Share || process.CpuShare * (threads ?? 0) >= Threads);

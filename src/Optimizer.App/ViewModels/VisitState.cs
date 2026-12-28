@@ -19,7 +19,8 @@ internal sealed record ReapplyNotice(DateTimeOffset At, string Windows, IReadOnl
 internal sealed class VisitState(HistoryRecorder history, AppSettings settings, Action saveSettings)
 {
     /// <summary>What the history held before this visit's first scan.</summary>
-    internal sealed record Earlier(ScanRecord? LastScan, IReadOnlyList<ReapplyRecord> AtSignIn);
+    /// <param name="Changes">What was changed and undone for this account, oldest first.</param>
+    internal sealed record Earlier(ScanRecord? LastScan, IReadOnlyList<ReapplyRecord> AtSignIn, IReadOnlyList<TweakRecord> Changes);
 
     private bool _begun;
     private ScanRecord? _lastVisit;
@@ -30,13 +31,17 @@ internal sealed class VisitState(HistoryRecorder history, AppSettings settings, 
     /// <summary>Set by the first scan of a start when the task ran since the last one; stays for this start only.</summary>
     public ReapplyNotice? Reapplied { get; private set; }
 
+    /// <summary>What was changed and undone for this account before this start, oldest first.</summary>
+    public IReadOnlyList<TweakRecord> Changes { get; private set; } = [];
+
     /// <summary>Reads the history once per start; null when it was read before.</summary>
     public Earlier? ReadEarlier()
     {
         if (_begun) return null;
         history.Prepare();
         var records = history.Read();
-        return new Earlier(history.LastScan(records), records.OfType<ReapplyRecord>().Where(r => r.Source == HistorySource.SignInTask && r.Account == history.Account).ToList());
+        var changes = records.OfType<TweakRecord>().Where(r => r.Account == history.Account).ToList();
+        return new Earlier(history.LastScan(records), changes.OfType<ReapplyRecord>().Where(r => r.Source == HistorySource.SignInTask).ToList(), changes);
     }
 
     /// <summary>Takes over what <see cref="ReadEarlier"/> read. The baseline stays for the whole visit: F5 does not make "since your last visit" mean "since a minute ago".</summary>
@@ -45,6 +50,7 @@ internal sealed class VisitState(HistoryRecorder history, AppSettings settings, 
         if (earlier is null || _begun) return;
         _begun = true;
         _lastVisit = earlier.LastScan;
+        Changes = earlier.Changes;
         var account = history.Account ?? "";
         var seen = settings.ReapplySeen.TryGetValue(account, out var at) ? at : DateTimeOffset.MinValue;
         // The latest word on each change: one that failed first and worked at the next sign-in was applied.

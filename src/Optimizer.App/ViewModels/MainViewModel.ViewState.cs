@@ -553,10 +553,11 @@ public sealed partial class MainViewModel
                 ? new Banner(UpdateStatus!, false) { ActionText = Loc.Instance["Update_Install"], Action = UpdateNowCommand, ActionIcon = SymbolRegular.ArrowDownload20 }
                 : new Banner(UpdateStatus!, false) { ActionText = Loc.Instance["Update_Open"], Action = OpenReleasePageCommand, ActionIcon = SymbolRegular.Open20 });
         if (_state.ProfileAutoSet && !GoalOpen) shown.Add(new Banner(Loc.Instance.Format("Profile_AutoSet", ProfileName(_state.Usage)), false));
-        var pending = TweakStatesNow.Where(s => s.State is TweakState.PendingRestart or TweakState.UndoPendingRestart).Select(s => s.Tweak).ToList();
+        var pending = TweakStatesNow.Where(s => s.State == TweakState.PendingRestart).Select(s => s.Tweak).ToList();
+        var pendingUndo = TweakStatesNow.Where(s => s.State == TweakState.UndoPendingRestart).Select(s => s.Tweak).ToList();
         // The result card says it with the button, until it is closed: for its own changes, not for another one that waits too.
-        if (pending.Select(t => t.Id).Except(ResultCard?.Restart ?? []).Any())
-            shown.Add(new Banner(Loc.Instance.Format("Banner_Restart", WaitingNames(pending)), true) { ActionText = Loc.Instance["Restart_Now"], Action = RestartWindowsCommand, ActionIcon = SymbolRegular.ArrowClockwise20 });
+        if (pending.Concat(pendingUndo).Select(t => t.Id).Except(ResultCard?.Restart ?? []).Any())
+            shown.Add(new Banner(WaitingText("Banner_Restart", pending, "Banner_RestartUndone", pendingUndo), true) { ActionText = Loc.Instance["Restart_Now"], Action = RestartWindowsCommand, ActionIcon = SymbolRegular.ArrowClockwise20 });
         if (Runner.WaitForSignIn > 0) shown.Add(SignOutBanner());
         var os = Profile!.Os;
         var gate = OsGate.Evaluate(os.Build, os.NativeArchitecture);

@@ -15,7 +15,7 @@ namespace Optimizer.App.Tests;
 [Collection(nameof(ChangeGateCollection))]
 public sealed class WaitingBannersTests : IDisposable
 {
-    private const string Mouse = "input.mouseAccelOff", GameMode = "gpu.gameMode";
+    private const string Mouse = "input.mouseAccelOff", GameMode = "gpu.gameMode", SignOutTweak = "explorer.fullPathTitle";
     private const string TestKey = @"SOFTWARE\TuneroTest\Waiting";
 
     private readonly WindowFixture _window = new(Mouse, GameMode);
@@ -87,6 +87,42 @@ public sealed class WaitingBannersTests : IDisposable
         await Vm.Runner.UndoAsync(t);
         await _window.Settled();
         Assert.Null(BannerWith(Vm.SignOutCommand));
+    });
+
+    /// <summary>Tunero was closed without signing out: the note was gone at the next start, though the change still waited.</summary>
+    [Theory]
+    [InlineData(-1, false, "Banner_SignOut")] // changed since the sign-in
+    [InlineData(1, false, null)] // the sign-in came after it
+    [InlineData(-1, true, null)] // undone before the sign-in: nothing waits
+    public void TheSignOutBarKnowsWhatAnEarlierWindowChanged(int hoursToSignIn, bool undone, string? bar) => SingleThread.Run(async () =>
+    {
+        var t = TweakCatalog.Current.Get(SignOutTweak)!;
+        var session = _window.App.Services.Session;
+        Assert.Equal(ApplyOutcome.Applied, (await session.ApplyAsync(t, _window.Scan.BaseFacts, new ApplyOptions(), () => RestorePointChoice.Continue))!.Outcome);
+        if (undone) Assert.True((await session.UndoAsync(t)).Success);
+        _window.SignedInAt = DateTimeOffset.Now.AddHours(hoursToSignIn);
+        await Vm.ScanAsync();
+        Assert.Equal(bar is null ? null : T(bar, Vm.Runner.ShownTitle(t)), BannerWith(Vm.SignOutCommand)?.Text);
+    });
+
+    /// <summary>"So that this takes effect" stood beside the change the user had just taken back.</summary>
+    [Fact]
+    public void AnUndoThatWaitsForTheSignInSaysThatItIsOne() => SingleThread.Run(async () =>
+    {
+        var t = TweakCatalog.Current.Get(SignOutTweak)!;
+        await _window.App.Services.Session.ApplyAsync(t, _window.Scan.BaseFacts, new ApplyOptions(), () => RestorePointChoice.Continue);
+        _window.SignedInAt = DateTimeOffset.Now.AddMilliseconds(1);
+        await Task.Delay(5);
+        await Vm.ScanAsync();
+        Assert.Null(BannerWith(Vm.SignOutCommand));
+        Assert.True(await Vm.Runner.UndoAsync(t));
+        await _window.Settled();
+        Assert.Equal(T("Banner_SignOutUndone", Vm.Runner.ShownTitle(t)), BannerWith(Vm.SignOutCommand)!.Text);
+
+        var other = Test("a", signOut: true);
+        Assert.True(await Vm.Runner.ApplyAsync(other));
+        await _window.Settled();
+        Assert.Equal($"{T("Banner_SignOut", Vm.Runner.ShownTitle(other))} {T("Banner_SignOutUndone", Vm.Runner.ShownTitle(t))}", BannerWith(Vm.SignOutCommand)!.Text);
     });
 
     [Fact]

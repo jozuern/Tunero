@@ -163,6 +163,9 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
     /// <summary>What the re-apply task applied again since the window was last open; said once, at the start after it.</summary>
     public ReapplyNotice? Reapplied => visits?.Reapplied;
 
+    /// <summary>What was changed and undone before this start; known after the first scan.</summary>
+    public IReadOnlyList<Core.History.TweakRecord> ChangedBefore => visits?.Changes ?? [];
+
     /// <summary>
     /// The results that show again because they got worse since they were ignored, with the time they were (null: not known),
     /// by <see cref="IgnoredResults.Key"/>.

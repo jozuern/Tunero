@@ -26,6 +26,9 @@ public static class DeElevatedLauncher
 
     public static Path Open(string target, string? arguments, ElevationInfo? elevation)
     {
+        // What opens is started by Explorer or Task Scheduler, not by the window the user clicked in: without this Windows
+        // leaves it behind Tunero, and the button seems to do nothing.
+        Interop.Native.AllowSetForegroundWindow(Interop.Native.AnyProcess);
         if (elevation is { IsElevated: false })
         {
             Process.Start(new ProcessStartInfo(target, arguments ?? "") { UseShellExecute = true });

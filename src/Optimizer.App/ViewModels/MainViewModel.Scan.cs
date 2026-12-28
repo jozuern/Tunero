@@ -40,6 +40,7 @@ public sealed partial class MainViewModel
             case ScanUpdate.Scanned:
                 var rows = System.Diagnostics.Stopwatch.StartNew();
                 NoteRestart();
+                NoteSignInWaits();
                 NoteOutcome();
                 Rebuild();
                 foreach (var page in Views.PageRegistry.All.Where(p => p.FollowsScan).SelectMany(p => p.ViewModels(this))) page.OnProfileChanged();

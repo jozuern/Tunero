@@ -76,6 +76,9 @@ internal sealed record WindowSystem
 
     public required Func<DateTime> Now { get; init; }
 
+    /// <summary>When the account signed in; null when Windows does not say.</summary>
+    public required Func<DateTimeOffset?> SignedInAt { get; init; }
+
     /// <summary>Restarts Windows, which asks each program to close first.</summary>
     public required Action Restart { get; init; }
 
@@ -109,6 +112,7 @@ internal sealed record WindowSystem
             OpenRegistryKey = (hive, path) => RegistryEditor.Open(services.Context.Registry, services.Elevation, hive, path),
             Say = Announcer.Say,
             Now = () => DateTime.Now,
+            SignedInAt = Optimizer.Core.Platform.SignInTime.Read,
             Restart = () => Optimizer.Core.Platform.ProcessLauncher.StartDetached(Optimizer.Core.Platform.ProcessLauncher.Info("shutdown.exe", "/r /t 0")),
             SignOut = () => Optimizer.Core.Platform.ProcessLauncher.StartDetached(Optimizer.Core.Platform.ProcessLauncher.Info("shutdown.exe", "/l")),
         };

@@ -302,6 +302,8 @@
   <data name="Rp_Unknown" xml:space="preserve"><value>Unbekannt (braucht Administratorrechte).</value></data>
   <data name="Banner_Restart" xml:space="preserve"><value>Starte Windows neu, damit das wirkt: {0}.</value></data>
   <data name="Banner_SignOut" xml:space="preserve"><value>Melde dich ab und wieder an, damit das wirkt: {0}.</value></data>
+  <data name="Banner_RestartUndone" xml:space="preserve"><value>Starte Windows neu, damit das wieder wie vorher ist: {0}.</value></data>
+  <data name="Banner_SignOutUndone" xml:space="preserve"><value>Melde dich ab und wieder an, damit das wieder wie vorher ist: {0}.</value></data>
   <data name="Banner_Search" xml:space="preserve"><value>Die Suche nach der Ursache eines Problems läuft noch. Dafür ausgeschaltete Änderungen: {0}.</value></data>
   <data name="Banner_SearchCutOff" xml:space="preserve"><value>Die Suche nach der Ursache eines Problems wurde mitten in einem Schritt beendet. Einige Änderungen sind dafür noch ausgeschaltet.</value></data>
   <data name="Banner_SearchGo" xml:space="preserve"><value>Weitermachen</value></data>

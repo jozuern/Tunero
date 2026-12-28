@@ -32,9 +32,23 @@ public sealed partial class MainViewModel
         }
     }
 
+    private bool _signInWaitsRead;
+
+    /// <summary>Once per start: what an earlier window changed since the sign-in still waits for the next one.</summary>
+    private void NoteSignInWaits()
+    {
+        if (_signInWaitsRead) return;
+        _signInWaitsRead = true;
+        if (_state.ChangedBefore is { Count: > 0 } changes && _system.SignedInAt() is { } at) Runner.TakeSignInWaits(Core.Tweaks.SignInWaits.Since(at, changes));
+    }
+
+    /// <summary>What waits, by what it waits for: a change that takes effect then, and one that was undone and is gone only then.</summary>
+    private string WaitingText(string onKey, IReadOnlyList<TweakDefinition> on, string undoneKey, IReadOnlyList<TweakDefinition> undone) =>
+        string.Join(" ", new[] { (Key: onKey, Tweaks: on), (Key: undoneKey, Tweaks: undone) }.Where(w => w.Tweaks.Count > 0).Select(w => Loc.Instance.Format(w.Key, WaitingNames(w.Tweaks))));
+
     private Banner SignOutBanner()
     {
-        var banner = new Banner(Loc.Instance.Format("Banner_SignOut", WaitingNames(Runner.WaitingForSignIn)), true);
+        var banner = new Banner(WaitingText("Banner_SignOut", Runner.WaitingForSignIn(undone: false), "Banner_SignOutUndone", Runner.WaitingForSignIn(undone: true)), true);
         return CanSignOut ? banner with { ActionText = Loc.Instance["SignOut_Now"], Action = SignOutCommand, ActionIcon = SymbolRegular.SignOut20 } : banner;
     }
 

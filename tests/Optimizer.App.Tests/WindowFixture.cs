@@ -77,6 +77,7 @@ internal sealed class WindowFixture : IDisposable
             },
             Say = text => Said.Add(text ?? ""),
             Now = () => Now,
+            SignedInAt = () => SignedInAt,
             Restart = () => Restarts++,
             SignOut = () => SignOuts++,
         }));
@@ -116,6 +117,9 @@ internal sealed class WindowFixture : IDisposable
 
     /// <summary>The window's clock.</summary>
     public DateTime Now { get; set; } = new(2026, 12, 23, 18, 0, 0);
+
+    /// <summary>When the account signed in; null: Windows does not say.</summary>
+    public DateTimeOffset? SignedInAt { get; set; }
 
     /// <summary>Waits until the scans asked for so far are over and what follows them has run.</summary>
     public async Task Settled()

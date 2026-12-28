@@ -334,15 +334,26 @@ public sealed partial class ChangeRunner(AppServices services, IDialogs dialogs,
     }
 
     /// <summary>
-    /// The changes since the window opened that take effect at the next sign-in, and whether they turned something on.
-    /// Signing out ends Tunero, so what is still in here waits; a change and its undo cancel each other out.
+    /// The changes since the sign-in that take effect at the next one, and whether they turned something on: those of an
+    /// earlier window (<see cref="TakeSignInWaits"/>) and those of this one, which signing out ends. A change and its undo
+    /// cancel each other out.
     /// </summary>
     private readonly Dictionary<string, (TweakDefinition Tweak, bool On)> _waitForSignIn = new(StringComparer.Ordinal);
 
     public int WaitForSignIn => _waitForSignIn.Count;
 
-    /// <summary>The changes themselves: the bar about them names them.</summary>
-    public IReadOnlyList<TweakDefinition> WaitingForSignIn => _waitForSignIn.Values.Select(w => w.Tweak).ToList();
+    /// <summary>The changes themselves, those that were turned on or those that were undone: the bar about them names them.</summary>
+    public IReadOnlyList<TweakDefinition> WaitingForSignIn(bool undone) => _waitForSignIn.Values.Where(w => w.On != undone).Select(w => w.Tweak).ToList();
+
+    /// <summary>
+    /// What was changed since the sign-in before this window opened. One whose definition went with its undo (a service, a
+    /// startup entry) has no name any more and is left out.
+    /// </summary>
+    public void TakeSignInWaits(IEnumerable<(string Tweak, bool On)> changes)
+    {
+        foreach (var (id, on) in changes)
+            if (!_waitForSignIn.ContainsKey(id) && services.Engine.Resolve(id) is { SignOut: true, Restart: false } t) _waitForSignIn[id] = (t, on);
+    }
 
     private void NoteSignOut(TweakDefinition t, bool on)
     {

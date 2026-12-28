@@ -31,6 +31,9 @@
 - **Startup and tasks:** names without long ids, for example "Microsoft Edge Update".
 - **Tweaks** no longer hangs at some window widths.
 - **Clean up** empties the caches of every browser profile, not only the first one.
+- **Sign out:** the note about changes that wait for it stays after Tunero is closed.
+- **Links and Windows settings** open in front of Tunero, not behind it.
+- **Programs busy in the background** no longer names the virus protection of Windows as something to close.
 - **Undo** names power plans and times as the question before the change did.
 
 ## 1.8.5

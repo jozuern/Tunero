@@ -745,6 +745,23 @@ public class HardwareFactTests
         AssertRenders(f);
     }
 
+    /// <summary>"Close the ones you do not need" named only the virus protection of Windows.</summary>
+    [Fact]
+    public void WhatWindowsDoesOnItsOwnIsNothingToClose()
+    {
+        Finding Of(params string[] names) => One(new BackgroundCpuCheck(), P(p => p with
+        {
+            Extras = new HardwareExtras { BackgroundCpu = [.. names.Select((n, i) => new ProcessCpu(n, i + 1, 0.2, 1))] },
+        }));
+        var windows = Of("MsMpEng", "TiWorker");
+        Assert.Equal((FindingStatus.Ok, BackgroundCpuCheck.OnlyWindows, "MsMpEng, TiWorker", 2), (windows.Status, windows.Variant, windows.Params["names"], windows.Facts.Count));
+        AssertRenders(windows);
+        var both = Of("SearchIndexer", "Updater");
+        Assert.Equal((FindingStatus.Info, null, "Updater", 2), (both.Status, both.Variant, both.Params["names"], both.Facts.Count));
+        AssertRenders(both);
+        Assert.Equal((FindingStatus.Ok, null), (Of("dwm").Status, Of("dwm").Variant));
+    }
+
     [Fact]
     public async Task ABusyProgramHasToBeBusyTwice()
     {
