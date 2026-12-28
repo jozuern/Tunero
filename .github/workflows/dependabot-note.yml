@@ -1,6 +1,6 @@
 # Dependabot's NuGet and .NET SDK pull requests cannot pass Build and test as they come: CI restores in locked mode
 # (NU1004 until every packages.lock.json is written again) and EveryShippedPackageHasItsLicense expects the new version in
-# the license files. Both need a local commit (CONTRIBUTING, "Dependency updates"). This posts those steps on the pull
+# the license files. Both need a local commit. This posts those steps on the pull
 # request when it opens, so a red one is not merged on GitHub by mistake, as #6 was on 2026-10-31.
 # It checks out nothing and runs nothing from the pull request: it only comments, with the preinstalled gh.
 name: Dependabot note

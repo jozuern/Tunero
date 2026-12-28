@@ -18,7 +18,7 @@ public static class Durations
     /// </summary>
     public static string Servicing => Loc.Instance["Hint_TakesMinutesServicing"];
 
-    /// <summary>The install media build: in PCO-Test the download alone took 21 minutes and unpacking the image 12 (docs/vm-test-plan.md, VM 4).</summary>
+    /// <summary>The install media build: in PCO-Test the download alone took 21 minutes and unpacking the image 12.</summary>
     public static string HalfHour => Loc.Instance["Hint_TakesHalfHour"];
 
     /// <summary>The note for a tweak: every action that takes minutes runs DISM (<see cref="Optimizer.Core.Actions.TweakAction.TakesMinutes"/>).</summary>

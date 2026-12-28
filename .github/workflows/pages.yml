@@ -1,6 +1,6 @@
 # Builds the website in website/ (Astro and Svelte) and publishes it to GitHub Pages at https://tunero.dev.
-# Runs when the site, the facts it reads (README counts, changelog, catalog, explanation pages, what is left out, the undo
-# test, the README's pictures, the checks' ratings, the app's strings) or this file change, after each release (so the version on the page follows the latest release), and on
+# Runs when the site, the facts it reads (README counts, changelog, catalog, explanation pages, what is left out,
+# the README's pictures, the checks' ratings, the app's strings) or this file change, after each release (so the version on the page follows the latest release), and on
 # demand. It publishes only a commit that passed CI (the ci job below).
 name: Website
 
@@ -12,7 +12,6 @@ on:
       - 'README.md'
       - 'CHANGELOG.md'
       - 'docs/not-included.md'
-      - 'docs/vm-test-plan.md'
       - 'docs/screenshots/**'
       - 'src/Optimizer.Core/Catalog/**'
       - 'src/Optimizer.Core/Findings/**'

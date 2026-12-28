@@ -2,8 +2,8 @@ using Optimizer.Core.Platform;
 
 namespace Optimizer.App.Services;
 
-/// <summary>Where a switch is explained: README's Command line table, or CONTRIBUTING's switches for the install media.</summary>
-internal enum CliHelp { Readme, Contributing }
+/// <summary>Which table of docs/command-line.md explains a switch: the one under Switches, or the one of the install media.</summary>
+internal enum CliHelp { Switches, Media }
 
 /// <summary>What a run gets: the switches, the app's services and saved settings, the --log file and the verb's own value.</summary>
 internal sealed record CliRun(App.CliArgs Args, AppServices Services, AppSettings Settings, string? Log, string? Value)
@@ -39,7 +39,7 @@ internal sealed record CliSwitch(string Name, string? Takes, CliHelp Help)
 /// <summary>
 /// The one table of the command line: parsing (<see cref="App.CliArgs.IsCommandLineRun"/>, which also decides in
 /// <see cref="Program.Main"/> that a refusal is an exit code, not a dialog), dispatch (<see cref="Find"/>, in App) and the
-/// help (--help, and README's Command line table and CONTRIBUTING, which a test compares with this table) all use it. The first verb
+/// help (--help, and docs/command-line.md, which a test compares with this table) all use it. The first verb
 /// in the list that the start names wins.
 /// </summary>
 internal static class CommandLineVerbs
@@ -55,48 +55,48 @@ internal static class CommandLineVerbs
     public static IReadOnlyList<CliVerb> Verbs { get; } =
     [
         // Whatever else the start names, it only prints. Program.Main answers it before the runtime of the window is needed.
-        new(Help, null, CliHelp.Readme, r => Task.FromResult(CommandLineApply.Help(r.Result)), HoldsSignOut: false),
+        new(Help, null, CliHelp.Switches, r => Task.FromResult(CommandLineApply.Help(r.Result)), HoldsSignOut: false),
         // The first sign-in on a PC installed from Tunero's media (FirstSignInStart): before the desktop appears, nothing
         // is shown; it installs this exe, starts the installed copy with the profile and ends. A failure is logged and ends
         // the run, so Windows always goes on to the desktop.
-        new(Optimizer.Core.Media.FirstSignIn.Switch, null, CliHelp.Contributing, FirstSignInAsync, HoldsSignOut: false),
+        new(Optimizer.Core.Media.FirstSignIn.Switch, null, CliHelp.Media, FirstSignInAsync, HoldsSignOut: false),
         // Developer switch for the VM tests: an install media ISO from a request file (CommandLineMedia).
-        new(CommandLineMedia.Switch, "<request.json>", CliHelp.Contributing,
+        new(CommandLineMedia.Switch, "<request.json>", CliHelp.Media,
             r => CommandLineMedia.BuildAsync(r.Value!, r.Log, MediaCommandLineSystem.ForThisPc(r.Services, r.Settings.Theme))),
-        new("--apply", "<file>", CliHelp.Readme, r => CommandLineApply.ApplyAsync(r.Value!, r.Services, r.Result, r.Args.Has(NoRestorePoint), r.Args.Value(Allow), r.Settings.Profile, id =>
+        new("--apply", "<file>", CliHelp.Switches, r => CommandLineApply.ApplyAsync(r.Value!, r.Services, r.Result, r.Args.Has(NoRestorePoint), r.Args.Value(Allow), r.Settings.Profile, id =>
         {
             r.Settings.Profile = id;
             r.Settings.SaveAndWait();
         })),
-        new("--plan", "<file>", CliHelp.Readme, r => CommandLineApply.PlanAsync(r.Value!, r.Services, r.Result, r.Args.Value(Allow), r.Settings.Profile), HoldsSignOut: false),
-        new("--set", "<id[=number],...>", CliHelp.Readme, r => CommandLineApply.SetAsync(r.Value!, r.Services, r.Result, r.Args.Has(NoRestorePoint), r.Args.Value(Allow)), Joins: ","),
-        new("--undo", "<id,...>", CliHelp.Readme, r => CommandLineApply.UndoAsync(r.Value!, r.Services, r.Result), Joins: ","),
-        new("--setup", "<name>", CliHelp.Readme, r => CommandLineApply.SetupAsync(r.Value!, r.Services, r.Result, r.Args.Has(NoRestorePoint), r.Args.Value(Allow)), Joins: " "),
-        new("--list", null, CliHelp.Readme, r => CommandLineApply.ListAsync(r.Services, r.Result), HoldsSignOut: false),
-        new("--status", null, CliHelp.Readme, r => CommandLineApply.StatusAsync(r.Services, r.Result), HoldsSignOut: false),
-        new("--apply-recommended", null, CliHelp.Readme,
+        new("--plan", "<file>", CliHelp.Switches, r => CommandLineApply.PlanAsync(r.Value!, r.Services, r.Result, r.Args.Value(Allow), r.Settings.Profile), HoldsSignOut: false),
+        new("--set", "<id[=number],...>", CliHelp.Switches, r => CommandLineApply.SetAsync(r.Value!, r.Services, r.Result, r.Args.Has(NoRestorePoint), r.Args.Value(Allow)), Joins: ","),
+        new("--undo", "<id,...>", CliHelp.Switches, r => CommandLineApply.UndoAsync(r.Value!, r.Services, r.Result), Joins: ","),
+        new("--setup", "<name>", CliHelp.Switches, r => CommandLineApply.SetupAsync(r.Value!, r.Services, r.Result, r.Args.Has(NoRestorePoint), r.Args.Value(Allow)), Joins: " "),
+        new("--list", null, CliHelp.Switches, r => CommandLineApply.ListAsync(r.Services, r.Result), HoldsSignOut: false),
+        new("--status", null, CliHelp.Switches, r => CommandLineApply.StatusAsync(r.Services, r.Result), HoldsSignOut: false),
+        new("--apply-recommended", null, CliHelp.Switches,
             r => CommandLineApply.ApplyRecommendedAsync(r.Services, r.Args.Value(Profile), r.Settings.Profile, r.Settings.IgnoredFindings, r.Settings.IgnoredTweaks, r.Result, r.Args.Has(NoRestorePoint),
                 r.Settings.IgnoredSteps, r.Settings.RecommendedAgain)),
-        new("--export", "<file>", CliHelp.Readme, r => CommandLineApply.ExportAsync(r.Value!, r.Services, r.Result, r.Args.Value(Include), r.Settings.Profile), HoldsSignOut: false),
-        new(Optimizer.Core.Tweaks.ReapplyTask.Argument, null, CliHelp.Readme, r => CommandLineApply.ReapplyAsync(r.Services, r.Result), HoldsSignOut: false),
-        new("--undo-all", null, CliHelp.Readme, r => CommandLineApply.UndoAllAsync(r.Services, r.Result)),
+        new("--export", "<file>", CliHelp.Switches, r => CommandLineApply.ExportAsync(r.Value!, r.Services, r.Result, r.Args.Value(Include), r.Settings.Profile), HoldsSignOut: false),
+        new(Optimizer.Core.Tweaks.ReapplyTask.Argument, null, CliHelp.Switches, r => CommandLineApply.ReapplyAsync(r.Services, r.Result), HoldsSignOut: false),
+        new("--undo-all", null, CliHelp.Switches, r => CommandLineApply.UndoAllAsync(r.Services, r.Result)),
     ];
 
-    /// <summary>The switches README explains with the verbs.</summary>
+    /// <summary>The switches explained with the verbs.</summary>
     public static IReadOnlyList<CliSwitch> Switches { get; } =
     [
-        new(Profile, "<id>", CliHelp.Readme),
-        new(Include, "<parts>", CliHelp.Readme),
-        new(Allow, "<kinds>", CliHelp.Readme),
-        new(SingleInstance.Uninstall, null, CliHelp.Readme),
-        new(NoRestorePoint, null, CliHelp.Readme),
-        new(Optimizer.Core.Tweaks.ReapplyTask.AccountArgument, "<SID>", CliHelp.Readme),
-        new(Log, "<file>", CliHelp.Readme),
-        new(Json, null, CliHelp.Readme),
+        new(Profile, "<id>", CliHelp.Switches),
+        new(Include, "<parts>", CliHelp.Switches),
+        new(Allow, "<kinds>", CliHelp.Switches),
+        new(SingleInstance.Uninstall, null, CliHelp.Switches),
+        new(NoRestorePoint, null, CliHelp.Switches),
+        new(Optimizer.Core.Tweaks.ReapplyTask.AccountArgument, "<SID>", CliHelp.Switches),
+        new(Log, "<file>", CliHelp.Switches),
+        new(Json, null, CliHelp.Switches),
     ];
 
     /// <summary>
-    /// The other switches a start can have: the developer switches (CONTRIBUTING; read where they are used) and those the
+    /// The other switches a start can have: the developer switches (read where they are used, the most useful ones in CONTRIBUTING) and those the
     /// setup, the first sign-in and an update start the window with. A test compares the list with the code that reads them.
     /// </summary>
     public static IReadOnlyList<string> OtherSwitches { get; } =

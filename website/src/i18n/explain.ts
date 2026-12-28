@@ -171,11 +171,10 @@ const en = {
       `It was made with the version named above. The app has ${tweaks} tweaks today, and those added since then were not part of it.`,
       'A virtual machine has no real graphics card, no battery and no Wi-Fi. What Tunero changes in an NVIDIA driver or on a laptop, it cannot show.',
       'It says nothing about what no undo brings back: removed apps come back from the Microsoft Store, deleted files do not. The app says so before you confirm.',
-      'It is our own test. Everything it needs is public, so anyone can repeat it.',
+      'It is our own test. The app and its code are public, so anyone can repeat it.',
     ],
     laterTitle: 'A later run',
     later: (r: { date: string; version: string; applied: number; values: number }) => `On ${r.date}, version ${r.version} turned on ${r.applied} tweaks on another virtual machine, all without an error, and undid them after a restart. This time Tunero itself read the ${r.values} values its tweaks can change, before and after: all of them were as before, also after one more restart.`,
-    plan: 'The test plan with the results so far, on GitHub',
   },
 };
 
@@ -345,11 +344,10 @@ const de: ExplainCopy = {
       `Er lief mit der oben genannten Version. Heute hat die App ${tweaks} Tweaks; die seitdem hinzugekommenen waren nicht dabei.`,
       'Eine virtuelle Maschine hat keine echte Grafikkarte, keinen Akku und kein WLAN. Was Tunero im NVIDIA-Treiber oder auf einem Laptop ändert, kann der Test nicht zeigen.',
       'Er sagt nichts über das, was sich gar nicht rückgängig machen lässt: Entfernte Apps holst du aus dem Microsoft Store zurück, gelöschte Dateien nicht. Die App sagt das, bevor du bestätigst.',
-      'Es ist unser eigener Test. Alles, was man dafür braucht, ist öffentlich, also kann ihn jeder wiederholen.',
+      'Es ist unser eigener Test. Die App und ihr Code sind öffentlich, also kann ihn jeder wiederholen.',
     ],
     laterTitle: 'Ein späterer Durchgang',
     later: (r) => `Am ${r.date} hat Version ${r.version} auf einer anderen virtuellen Maschine ${r.applied} Tweaks eingeschaltet, alle ohne Fehler, und sie nach einem Neustart rückgängig gemacht. Die ${r.values} Werte, die seine Tweaks ändern können, hat Tunero dabei selbst vorher und nachher gelesen: Alle waren wie vorher, auch nach einem weiteren Neustart.`,
-    plan: 'Der Testplan mit den bisherigen Ergebnissen auf GitHub (Englisch)',
   },
 };
 

@@ -1,10 +1,10 @@
 ---
-// What the test of Undo showed, when and where, and what it does not show. The numbers come from docs/vm-test-plan.md.
+// What the test of Undo showed, when and where, and what it does not show. The numbers are in lib/undo-test.json.
 import Page from '../classic/Page.astro';
 import { type Lang } from '../../i18n/index.ts';
 import { explainCopy } from '../../i18n/explain.ts';
-import { counts, repo } from '../../lib/repo.ts';
-import { undoTest } from '../../lib/undo-test.ts';
+import { counts } from '../../lib/repo.ts';
+import run from '../../lib/undo-test.json';
 import './explain.css';
 
 interface Props {
@@ -13,7 +13,6 @@ interface Props {
 
 const { lang } = Astro.props;
 const copy = explainCopy(lang).undoTest;
-const run = undoTest();
 const day = (iso: string) => new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso));
 const facts = [
   [copy.applied, run.applied],
@@ -48,6 +47,5 @@ const facts = [
       <h2 id="later-title">{copy.laterTitle}</h2>
       <p class="text">{copy.later({ ...run.later, date: day(run.later.date) })}</p>
     </section>
-    <p><a href={`${repo}/blob/main/docs/vm-test-plan.md`}>{copy.plan}</a></p>
   </article>
 </Page>

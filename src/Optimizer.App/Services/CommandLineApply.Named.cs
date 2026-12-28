@@ -259,7 +259,7 @@ public static partial class CommandLineApply
         [
             Loc.Instance.Format("Cli_HelpTitle", AppInfo.Text), "",
             .. rows.Select(r => $"  {r.Usage.PadRight(width)}  {Loc.Instance[HelpKey(r.Name)]}"), "",
-            Loc.Instance.Format("Cli_HelpMore", $"https://github.com/{Optimizer.Core.Updates.ReleaseCheck.Repository}#command-line"),
+            Loc.Instance.Format("Cli_HelpMore", $"https://github.com/{Optimizer.Core.Updates.ReleaseCheck.Repository}/blob/main/docs/command-line.md"),
         ];
     }
 

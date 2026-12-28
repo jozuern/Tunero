@@ -3,7 +3,7 @@
 # actions and packages are proposed only once they are a week old: a hijacked release is usually found and pulled
 # within days. The SDK has no wait, since it comes from Microsoft and carries security fixes.
 # Actions and npm: merge them on GitHub once their checks pass. "Version raised" on main lets Dependabot's commits and
-# GitHub's merge commits keep the version, and the next local commit raises it (CONTRIBUTING, "Dependency updates").
+# GitHub's merge commits keep the version, and the next local commit raises it.
 # NuGet and the SDK never pass as they come: CI restores in locked mode (NU1004 until the lock files are written again)
 # and EveryShippedPackageHasItsLicense wants the new version in licenses.json and THIRD-PARTY-NOTICES.md. Make those
 # updates locally and push; Dependabot then closes its pull request. dependabot-note.yml posts the steps on each one.

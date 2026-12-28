@@ -329,7 +329,7 @@
     {
       "id": "background.widgetsBoardOff",
       "undocumented": true,
-      "proof": [ "docs/vm-test-plan.md, Documented previews, 2026-12-25: on 26H2 Pro the board and its button were gone with 0 and still there with 1" ],
+      "proof": [ "docs/vm-test-plan.md in git a98cd51c, Documented previews, 2026-12-25: on 26H2 Pro the board and its button were gone with 0 and still there with 1" ],
       "provenOn": { "build": 26300, "revision": 10251, "date": "2026-12-25" },
       "category": "Background",
       "settingsUri": "ms-settings:taskbar",

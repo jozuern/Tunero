@@ -15,7 +15,6 @@ const inputs = [
   join(repo, 'README.md'),
   join(repo, 'CHANGELOG.md'),
   join(repo, 'docs', 'not-included.md'),
-  join(repo, 'docs', 'vm-test-plan.md'),
   join(repo, 'docs', 'screenshots'),
   join(repo, 'src', 'Optimizer.Core', 'Catalog'),
   join(repo, 'src', 'Optimizer.Core', 'Findings'),

@@ -1,5 +1,5 @@
 # Signs a release with the maintainer's Certum code signing certificate (SimplySign cloud) and hands it back to the
-# release workflow. Run it on the maintainer's PC while the release is a draft (CONTRIBUTING.md, Code signing).
+# release workflow. Run it on the maintainer's PC while the release is a draft.
 #
 #   pwsh scripts/sign-release.ps1 -Version 1.2.3
 #

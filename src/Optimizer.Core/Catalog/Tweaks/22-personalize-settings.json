@@ -895,7 +895,7 @@
     },
     {
       "id": "personalize.startCategoryViewHidden",
-      "proof": [ "docs/vm-test-plan.md, Documented previews, 2026-12-25: on 26H2 Pro the view menu of Start offered Grid and List with the policy, and Category as well without it" ],
+      "proof": [ "docs/vm-test-plan.md in git a98cd51c, Documented previews, 2026-12-25: on 26H2 Pro the view menu of Start offered Grid and List with the policy, and Category as well without it" ],
       "provenOn": { "build": 26300, "revision": 10251, "date": "2026-12-25" },
       "category": "Personalize",
       "impact": {

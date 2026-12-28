@@ -23,7 +23,7 @@ public class ScanPartsTests
     /// <summary>For a state that comes on its own: far more than it takes, so a busy PC does not fail the test.</summary>
     private static readonly TimeSpan Soon = TimeSpan.FromSeconds(20);
 
-    /// <summary>--scan-hangs takes the name CONTRIBUTING gives, and says when there is no such part.</summary>
+    /// <summary>--scan-hangs takes the name of a part, and says when there is no such part.</summary>
     [Fact]
     public void APartIsFoundByItsNameHereOrInTheLog()
     {

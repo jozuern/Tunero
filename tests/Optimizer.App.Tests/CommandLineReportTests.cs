@@ -259,7 +259,7 @@ public sealed class CommandLineReportTests : IDisposable
     }
 
     /// <summary>
-    /// The JSON is a contract with scripts (CONTRIBUTING, "Changes file and JSON result"): a field that goes away or changes its meaning
+    /// The JSON is a contract with scripts (docs/command-line.md, "JSON result"): a field that goes away or changes its meaning
     /// raises the format, and this test with it.
     /// </summary>
     [Fact]
@@ -276,11 +276,11 @@ public sealed class CommandLineReportTests : IDisposable
         Assert.Equal(["part", "id", "title", "result", "reason", "text"], items[^1]!.AsObject().Select(p => p.Key));
     }
 
-    /// <summary>The words of the format, which CONTRIBUTING lists for whoever reads it.</summary>
+    /// <summary>The words of the format, which docs/command-line.md lists for whoever reads it.</summary>
     [Fact]
     public void EveryWordOfTheFormatIsDocumented()
     {
-        var text = File.ReadAllText(Path.Combine(RepoPaths.Root, "CONTRIBUTING.md"));
+        var text = File.ReadAllText(Path.Combine(RepoPaths.Root, "docs", "command-line.md"));
         var words = Enum.GetValues<SkipReason>().Select(CliReport.Word)
             .Concat(Enum.GetValues<TransferPart>().Select(CliReport.Word))
             .Concat(["wouldApply", "wouldRemove", "needsApp", "skipped", "removed", "undone", "notUndone", "applied", "blocked", "failed", "nothingToDo"])

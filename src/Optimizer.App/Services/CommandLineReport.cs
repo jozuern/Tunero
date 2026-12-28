@@ -18,7 +18,7 @@ public sealed record CliLog(string? Path, bool Json = false)
 
 /// <summary>
 /// One entry of the JSON result. <paramref name="Part"/>, <paramref name="Result"/>, <paramref name="Reason"/> and
-/// <paramref name="Needs"/> are fixed words of the format (CONTRIBUTING, "Changes file and JSON result"); <paramref name="Title"/> and
+/// <paramref name="Needs"/> are fixed words of the format (docs/command-line.md, "JSON result"); <paramref name="Title"/> and
 /// <paramref name="Text"/> are for people, in the app's language.
 /// </summary>
 /// <param name="Id">The id of the catalog, or the name the entry has in the file.</param>

@@ -19,7 +19,7 @@ public static class AppInstall
 
     /// <summary>
     /// Certificate subjects accepted as Tunero's publisher, exactly as Windows shows them. A renewed certificate with
-    /// another subject is added here in the release before it signs one (CONTRIBUTING, Code signing).
+    /// another subject is added here in the release before it signs one.
     /// </summary>
     public static IReadOnlyList<string> TrustedPublishers { get; } =
     [

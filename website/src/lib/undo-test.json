@@ -1,0 +1,19 @@
+{
+  "date": "2026-10-21",
+  "edition": "Pro",
+  "build": "26300.9711",
+  "from": "1.4.35",
+  "to": "1.4.39",
+  "applied": 173,
+  "failed": 3,
+  "window": 10,
+  "notHere": 20,
+  "values": 239,
+  "alternatives": 12,
+  "later": {
+    "date": "2026-12-28",
+    "version": "1.8.154",
+    "applied": 201,
+    "values": 389
+  }
+}

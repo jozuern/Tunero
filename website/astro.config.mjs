@@ -82,7 +82,7 @@ function desktopData() {
   // As Vite names files: with forward slashes, also on Windows.
   const posix = (path) => path.replace(/\\/g, '/');
   const sources = ['src/lib', 'src/i18n', 'src/desktop/app/appKeys.ts'].map((path) => posix(join(process.cwd(), path)));
-  const repository = ['README.md', 'CHANGELOG.md', 'docs/not-included.md', 'docs/vm-test-plan.md', 'src/Optimizer.Core/Catalog', 'src/Optimizer.Core/Findings', 'src/Optimizer.App/Resources'].map(
+  const repository = ['README.md', 'CHANGELOG.md', 'docs/not-included.md', 'src/Optimizer.Core/Catalog', 'src/Optimizer.Core/Findings', 'src/Optimizer.App/Resources'].map(
     (path) => posix(join(process.cwd(), '..', path)),
   );
   /** The dev server, when there is one: it loads the data through Vite, which then knows its files. */

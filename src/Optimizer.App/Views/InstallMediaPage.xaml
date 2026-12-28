@@ -445,7 +445,7 @@
                 </StackPanel>
             </ui:CardExpander>
 
-            <!-- Not yet tested in a test installation (docs/vm-test-plan.md): a neutral tag with its reason, as on tweak rows -->
+            <!-- Not yet tested in a test installation: a neutral tag with its reason, as on tweak rows -->
             <ui:CardExpander Padding="{StaticResource CardPadding}" ContentPadding="16" Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
                              AutomationProperties.Name="{l:Tr Media_ReservedTitle, Format=Common_OptionsFor}">
                 <ui:CardExpander.Header>
@@ -566,7 +566,7 @@
                     <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Media_SecureBootNote}" Margin="0,4,0,0"
                                   Visibility="{Binding InstallMedia.UseDownload, Converter={StaticResource BoolToVisibility}}" />
                     <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Media_UpgradeNote}" Margin="0,4,0,0" />
-                    <!-- Measured in PCO-Test (docs/vm-test-plan.md, VM 4): the download alone took 21 minutes, unpacking the image 12 -->
+                    <!-- Measured in a test VM: the download alone took 21 minutes, unpacking the image 12 -->
                     <!-- While a build runs the window's banner shows its time -->
                     <ContentControl Style="{StaticResource DurationHint}" Content="{l:Tr Hint_TakesHalfHour}" Margin="0,8,0,0"
                                     Visibility="{Binding InstallMedia.IsBuilding, Converter={StaticResource InverseBoolToVisibility}}" />

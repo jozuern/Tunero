@@ -533,7 +533,7 @@
       },
       "risk": "safe",
       "preview": true,
-      "tried": "docs/vm-test-plan.md",
+      "tried": "docs/vm-test-plan.md in git a98cd51c",
       "appliesTo": {
         "when": {
           "not": {

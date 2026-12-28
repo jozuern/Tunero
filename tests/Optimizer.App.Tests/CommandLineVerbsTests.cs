@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
 using Optimizer.App.Services;
@@ -6,8 +7,8 @@ using Optimizer.Core.Tests;
 namespace Optimizer.App.Tests;
 
 /// <summary>
-/// The one table of the command line (<see cref="CommandLineVerbs"/>): parsing and dispatch read it, and the help in
-/// README and CONTRIBUTING names exactly its switches.
+/// The one table of the command line (<see cref="CommandLineVerbs"/>): parsing and dispatch read it, and docs/command-line.md
+/// explains exactly its switches.
 /// </summary>
 public sealed partial class CommandLineVerbsTests
 {
@@ -98,7 +99,7 @@ public sealed partial class CommandLineVerbsTests
         var old = Path.Combine(folder, "result.txt");
         File.WriteAllText(old, "the last run");
         var ran = 0;
-        var verb = new CliVerb("--undo-all", null, CliHelp.Readme, _ => Task.FromResult(ran++ * 0));
+        var verb = new CliVerb("--undo-all", null, CliHelp.Switches, _ => Task.FromResult(ran++ * 0));
         Task<int> Run(AppFixture fx, params string[] args) => CommandLineVerbs.RunAsync(verb, new App.CliArgs(["--undo-all", .. args]), fx.Services, new AppSettings());
 
         using var elevated = new AppFixture();
@@ -126,7 +127,7 @@ public sealed partial class CommandLineVerbsTests
         var got = new List<string?>();
         async Task<string?> Value(string? joins, params string[] args)
         {
-            await CommandLineVerbs.RunAsync(new CliVerb("--set", "<x>", CliHelp.Readme, r => { got.Add(r.Value); return Task.FromResult(0); }, Joins: joins), new App.CliArgs(args), fx.Services, new AppSettings());
+            await CommandLineVerbs.RunAsync(new CliVerb("--set", "<x>", CliHelp.Switches, r => { got.Add(r.Value); return Task.FromResult(0); }, Joins: joins), new App.CliArgs(args), fx.Services, new AppSettings());
             return got[^1];
         }
         Assert.Equal("a,,b=3", await Value(",", "--set", "a,", "b=3", "--no-restore-point"));
@@ -142,46 +143,33 @@ public sealed partial class CommandLineVerbsTests
         Assert.Equal(names.Count, names.Distinct(StringComparer.OrdinalIgnoreCase).Count());
     }
 
-    /// <summary>README's Command line table explains exactly the verbs and switches the table marks for it.</summary>
-    [Fact]
-    public void ReadmeExplainsEverySwitchOfTheTable()
+    /// <summary>The reference's tables explain exactly the verbs and switches marked for them.</summary>
+    [Theory]
+    [InlineData(nameof(CliHelp.Switches), "## Switches")]
+    [InlineData(nameof(CliHelp.Media), "## Install media")]
+    public void TheReferenceExplainsEverySwitch(string table, string heading)
     {
-        var readme = File.ReadAllText(Path.Combine(Root, "README.md"));
-        var section = readme[readme.IndexOf("## Command line", StringComparison.Ordinal)..];
-        section = section[..section.IndexOf("\n## ", 3, StringComparison.Ordinal)];
+        var help = Enum.Parse<CliHelp>(table);
+        var section = Section(Reference, heading);
         // With what each takes, as --help prints it.
         var documented = UsageRow().Matches(section).Select(m => m.Groups[1].Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var expected = CommandLineVerbs.Verbs.Where(v => v.Help == CliHelp.Readme).Select(v => v.Usage)
-            .Concat(CommandLineVerbs.Switches.Where(s => s.Help == CliHelp.Readme).Select(s => s.Usage)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var expected = CommandLineVerbs.Verbs.Where(v => v.Help == help).Select(v => v.Usage)
+            .Concat(CommandLineVerbs.Switches.Where(s => s.Help == help).Select(s => s.Usage)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         Assert.Equal(expected.Order(StringComparer.Ordinal), documented.Order(StringComparer.Ordinal));
-    }
-
-    [Fact]
-    public void ContributingExplainsTheInstallMediaVerbs()
-    {
-        var contributing = File.ReadAllText(Path.Combine(Root, "CONTRIBUTING.md"));
-        var documented = SwitchRow().Matches(contributing).Select(m => m.Groups[1].Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (var verb in CommandLineVerbs.Verbs.Where(v => v.Help == CliHelp.Contributing))
-            Assert.Contains(verb.Name, documented);
     }
 
     /// <summary>
     /// The developer switches are read where they are used (<c>args.Has("--x")</c>, <c>args.Value("--x")</c>, mostly in
-    /// App.Developer.cs, or through a constant, <c>args.Has(SingleInstance.Uninstall)</c>), not from the table above, so their help is kept by hand: every switch the app reads is in
-    /// CONTRIBUTING's Developer switches tables or README's Command line table, and every switch those tables name is
-    /// still read (by such a call, as a verb or switch of <see cref="CommandLineVerbs"/>, or as a "--x" constant).
+    /// App.Developer.cs, or through a constant, <c>args.Has(SingleInstance.Uninstall)</c>), not from the table above: every one
+    /// is known to the check for misspelled switches, and every switch CONTRIBUTING and the reference name is still read (by
+    /// such a call, as a verb or switch of <see cref="CommandLineVerbs"/>, or as a "--x" constant).
     /// </summary>
     [Fact]
-    public void EveryDeveloperSwitchIsDocumentedAndEveryDocumentedOneIsRead()
+    public void EverySwitchTheAppReadsIsKnownAndEveryDocumentedOneIsRead()
     {
-        var contributing = File.ReadAllText(Path.Combine(Root, "CONTRIBUTING.md"));
-        var start = contributing.IndexOf("Developer switches (", StringComparison.Ordinal);
-        Assert.True(start >= 0, "CONTRIBUTING.md has no Developer switches section");
-        var developer = contributing[start..contributing.IndexOf("\n## ", start, StringComparison.Ordinal)];
-        var readme = File.ReadAllText(Path.Combine(Root, "README.md"));
-        var commandLine = readme[readme.IndexOf("## Command line", StringComparison.Ordinal)..];
-        commandLine = commandLine[..commandLine.IndexOf("\n## ", 3, StringComparison.Ordinal)];
-        var documented = TableSwitches(developer).Concat(TableSwitches(commandLine)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var developer = Section(File.ReadAllText(Path.Combine(Root, "CONTRIBUTING.md")), "## Build and run");
+        var documented = TableSwitches(developer).Concat(TableSwitches(Reference)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Assert.Contains("--smoke", documented);
 
         var sources = new List<(string Text, bool IsApp)>();
         foreach (var file in Directory.EnumerateFiles(Path.Combine(Root, "src"), "*.cs", SearchOption.AllDirectories))
@@ -195,7 +183,6 @@ public sealed partial class CommandLineVerbsTests
         Assert.Contains("--screenshot", read);
         Assert.Contains(SingleInstance.Uninstall, read); // through a constant
 
-        Assert.Empty(read.Where(s => !documented.Contains(s)).Order(StringComparer.Ordinal));
         var known = read.Concat(constants.Select(c => c.Value)).Concat(CommandLineVerbs.Verbs.Select(v => v.Name)).Concat(CommandLineVerbs.Switches.Select(s => s.Name))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         Assert.Empty(documented.Where(s => !known.Contains(s)).Order(StringComparer.Ordinal));
@@ -267,23 +254,32 @@ public sealed partial class CommandLineVerbsTests
     [GeneratedRegex(@"(?<![\w-])--[a-z][a-z0-9-]*")]
     private static partial Regex SwitchName();
 
-    /// <summary>A table row that explains a switch: "| `--name" at the start of the line.</summary>
-    [GeneratedRegex(@"^\| `(--[a-z-]+)", RegexOptions.Multiline)]
-    private static partial Regex SwitchRow();
-
     [GeneratedRegex(@"^\| `(--[^`]+)`", RegexOptions.Multiline)]
     private static partial Regex UsageRow();
 
-    /// <summary>README names every exit code a run of its verbs can end with.</summary>
+    /// <summary>The reference explains every exit code a run can end with, and no other.</summary>
     [Fact]
-    public void ReadmeExplainsEveryExitCode()
+    public void TheReferenceExplainsEveryExitCode()
     {
-        var readme = File.ReadAllText(Path.Combine(Root, "README.md"));
-        var line = readme[readme.IndexOf("\nExit codes: ", StringComparison.Ordinal)..].Trim().Split('\n')[0];
+        var documented = ExitCodeRow().Matches(Section(Reference, "## Exit codes")).Select(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture));
         var codes = typeof(CommandLineApply).GetFields().Where(f => f is { IsLiteral: true } && f.FieldType == typeof(int)).Select(f => (int)f.GetRawConstantValue()!).Order().ToList();
         Assert.Equal(codes.Count, codes.Distinct().Count());
-        // 11 is --build-media's, which CONTRIBUTING explains.
-        Assert.Equal([], codes.Where(c => c != CommandLineApply.MediaBuildFailed && !Regex.IsMatch(line, $@"(?:: |, ){c} [A-Za-z]")));
+        Assert.Equal(codes, documented);
+    }
+
+    [GeneratedRegex(@"^\| (\d+) \| \w", RegexOptions.Multiline)]
+    private static partial Regex ExitCodeRow();
+
+    private static string Reference { get; } = File.ReadAllText(Path.Combine(FindRoot(), "docs", "command-line.md")).Replace("\r\n", "\n");
+
+    /// <summary>A section of a document, up to the next heading of its level.</summary>
+    private static string Section(string text, string heading)
+    {
+        text = text.Replace("\r\n", "\n");
+        var start = text.IndexOf(heading + "\n", StringComparison.Ordinal);
+        Assert.True(start >= 0, $"The document has no section {heading}");
+        var end = text.IndexOf("\n## ", start + 3, StringComparison.Ordinal);
+        return end < 0 ? text[start..] : text[start..end];
     }
 
     internal static string Root { get; } = FindRoot();

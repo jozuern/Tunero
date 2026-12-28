@@ -3,7 +3,7 @@
 # publish it by hand. The app's opt-in update check only sees published releases. The tag must match <Version> in
 # src/Optimizer.App/Optimizer.App.csproj.
 #
-# Code signing (CONTRIBUTING.md, Code signing): the repository variable CODE_SIGNING_SUBJECT holds the subject of the
+# Code signing: the repository variable CODE_SIGNING_SUBJECT holds the subject of the
 # maintainer's Certum certificate; without it no release is made. The tag run stops after the attestation with a draft
 # that holds only Tunero-unsigned.exe. The maintainer signs it on their PC (scripts/sign-release.ps1, which uploads Tunero.exe and runs
 # this workflow again on the tag). That second run builds nothing: it checks that Tunero-unsigned.exe is this tag's

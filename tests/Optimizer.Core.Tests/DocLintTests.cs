@@ -295,12 +295,10 @@ public partial class DocLintTests(ITestOutputHelper output)
         // Their "X page" has a test of its own (ExplanationPagesNameCurrentAppPages), with a list of other programs' pages.
         foreach (var name in Catalog.CatalogData.ResourceNames("Catalog.Docs."))
             CheckFormer(name, Catalog.CatalogData.ReadResourceText(name));
-        string[] documents = ["README.md", "CONTRIBUTING.md", "SECURITY.md", "docs/PRIVACY.md", "docs/THIRD-PARTY-NOTICES.md", "docs/not-included.md", "docs/vm-test-plan.md"];
+        string[] documents = ["README.md", "CONTRIBUTING.md", "SECURITY.md", "docs/PRIVACY.md", "docs/THIRD-PARTY-NOTICES.md", "docs/not-included.md", "docs/command-line.md"];
         foreach (var path in documents.Concat(Directory.EnumerateFiles(Path.Combine(RepoPaths.Root, "website", "src", "i18n"), "*.ts").Select(f => Path.GetRelativePath(RepoPaths.Root, f))))
         {
-            // What a run of the VM test plan found stays as it was written then: only what is to be done next is checked.
-            var lines = File.ReadLines(Path.Combine(RepoPaths.Root, path)).Select(l => path.EndsWith("vm-test-plan.md", StringComparison.Ordinal) && l.StartsWith('|') ? string.Join('|', l.Split(" | ").Take(2)) : l);
-            Check(path, string.Join('\n', lines));
+            Check(path, File.ReadAllText(Path.Combine(RepoPaths.Root, path)).Replace("\r\n", "\n"));
         }
         foreach (var p in problems) output.WriteLine(p);
         Assert.Empty(problems);

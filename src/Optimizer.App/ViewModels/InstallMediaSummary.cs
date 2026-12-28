@@ -118,7 +118,7 @@ internal static class InstallMediaSummary
             changes.Add(Line(T["Media_UpgradesTitle"], T["Feature_On"]));
             warnings.Add(Warning("Upgrades"));
         }
-        // Duration stays empty until the build times are measured in the test VM (docs/vm-test-plan.md).
+        // Duration stays empty until the build times are measured in the test VM.
         return new ConfirmRequest(T["Media_Review_Title"], T.Format("Media_Review_Summary", source, c.OutputIso), changes, [], warnings, null, false)
         {
             Primary = T["Media_BuildButton"],
