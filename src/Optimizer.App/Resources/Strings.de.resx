@@ -4349,4 +4349,9 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="LeftOut_Sources" xml:space="preserve"><value>Alle Gründe mit Quellen (öffnet GitHub, auf Englisch)</value></data>
   <data name="Start_NoDelay" xml:space="preserve"><value>Einen verzögerten Start lässt Windows bei diesem Dienst nicht zu: Er gehört zu einer Gruppe, die in fester Reihenfolge startet.</value></data>
   <data name="Start_LeftNoDelay" xml:space="preserve"><value>Ausgelassen, weil Windows bei ihnen keinen verzögerten Start zulässt: {0}</value></data>
+  <data name="Search_SnapshotNeedsFull" xml:space="preserve"><value>Ein Snapshot der Autostart-Einträge lässt sich nur in der vollständigen Ansicht speichern. Der Schalter für die Ansicht ist unten in der Navigation.</value></data>
+  <data name="Dash_UpToYouSoFar" xml:space="preserve"><value>Bisher ist nichts zu tun. Über {0} Einstellungen entscheidest du.</value></data>
+  <data name="Dash_UpToYouSoFarOne" xml:space="preserve"><value>Bisher ist nichts zu tun. Über eine Einstellung entscheidest du.</value></data>
+  <data name="Sheet_LookFirst" xml:space="preserve"><value>Was nicht wie geplant lief, steht zuerst in der Liste.</value></data>
+  <data name="Interrupted_Switch" xml:space="preserve"><value>Tunero wurde {1} beim Wechsel zum Setup „{0}“ beendet, zum Beispiel durch einen Absturz oder Stromausfall. Rückgängig gemachte Änderungen des Setups davor: {2} von {3}. Was im neuen Setup steht, war noch nicht an der Reihe.</value></data>
 </root>

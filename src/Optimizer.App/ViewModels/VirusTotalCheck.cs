@@ -58,6 +58,13 @@ public sealed partial class VirusTotalCheck(IPageHost owner) : ObservableObject
     /// <summary>What an earlier check said about this file, while it is the same one. Reads the file's date: for a background thread.</summary>
     internal VirusTotalResult? Known(string? path) => path is not null && _results.TryGetValue(path, out var known) && FileState.Of(path) == known.File ? known.Result : null;
 
+    /// <summary>All that <see cref="Known"/> knows, by file: for a page that builds its rows in the window's thread. Reads the files' dates too.</summary>
+    internal IReadOnlyDictionary<string, VirusTotalResult> AllKnown() =>
+        _results.Keys.Select(path => (path, Result: Known(path))).Where(k => k.Result is not null).ToDictionary(k => k.path, k => k.Result!, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>An answer about the file itself; one about the lookup (too many, a rejected key) is not kept.</summary>
+    internal static bool IsAboutFile(VirusTotalResult result) => result.Verdict is not (VirusTotalVerdict.RateLimited or VirusTotalVerdict.InvalidKey or VirusTotalVerdict.Error);
+
     /// <summary>The list is not complete yet: nothing is asked.</summary>
     internal void Wait() => Status = Loc.Instance["Startup_SnapshotWait"];
 
@@ -84,7 +91,7 @@ public sealed partial class VirusTotalCheck(IPageHost owner) : ObservableObject
                 Status = Loc.Instance.Format("Vt_Progress", ++done, files.Count);
                 var file = await Task.Run(() => FileState.Of(path));
                 if (await (LookUpFile?.Invoke(path, cancel.Token) ?? LookUpAsync(client, path, cancel.Token)) is not { } result) continue;
-                if (file is { } state && result.Verdict is not (VirusTotalVerdict.RateLimited or VirusTotalVerdict.InvalidKey or VirusTotalVerdict.Error))
+                if (file is { } state && IsAboutFile(result))
                     _results[path] = (result, state);
                 Found?.Invoke(path, result);
                 if (result.Verdict is VirusTotalVerdict.InvalidKey)

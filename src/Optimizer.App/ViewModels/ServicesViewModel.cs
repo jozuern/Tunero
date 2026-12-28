@@ -23,6 +23,7 @@ public sealed class ServicesViewModel : PageViewModel, IServiceStartPage, IStart
         VirusTotal = startup?.VirusTotal ?? new VirusTotalCheck(owner);
         VirusTotal.Found += (path, result) =>
         {
+            if (VirusTotalCheck.IsAboutFile(result)) _lookedUp = new Dictionary<string, VirusTotalResult>(_lookedUp, StringComparer.OrdinalIgnoreCase) { [path] = result };
             foreach (var table in Tables)
             {
                 foreach (var line in table.Lines.Where(l => string.Equals(l.Row.File, path, StringComparison.OrdinalIgnoreCase))) line.Row.ShowVirusTotal(result, Lang);
@@ -96,6 +97,15 @@ public sealed class ServicesViewModel : PageViewModel, IServiceStartPage, IStart
     /// <summary>By file, for the services whose certificate does not say who made them.</summary>
     private Dictionary<string, string?> _companies = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>What VirusTotal said in this session, by file, as of the last read: a row that is built again shows it.</summary>
+    private IReadOnlyDictionary<string, VirusTotalResult> _lookedUp = new Dictionary<string, VirusTotalResult>(StringComparer.OrdinalIgnoreCase);
+
+    private T ShowLookup<T>(T row) where T : IStartRow
+    {
+        if (row.File is { } file && _lookedUp.GetValueOrDefault(file) is { } result) row.ShowVirusTotal(result, Lang);
+        return row;
+    }
+
     /// <summary>The names and states first, then who signed the files: a line stays where it is when its signature arrives.</summary>
     protected override async Task LoadAsync()
     {
@@ -103,6 +113,7 @@ public sealed class ServicesViewModel : PageViewModel, IServiceStartPage, IStart
         var known = _signatures;
         var services = await Task.Run(() => ReadServices().Select(r => r.Signature is null && r.File is { } file && known.TryGetValue(file, out var signature) ? r with { Signature = signature } : r).ToList());
         _serviceRows = services;
+        _lookedUp = await Task.Run(VirusTotal.AllKnown);
         _services.Search.UpdateRuntime(Optimizer.Core.Search.SearchKind.Service, services.Select(r => ("Services", r.Name, r.DisplayName, r.Description ?? r.Name)));
         ShowServices(checking: services.Any(r => r.Signature is null), keepOrder: false);
 
@@ -193,7 +204,7 @@ public sealed class ServicesViewModel : PageViewModel, IServiceStartPage, IStart
     {
         var made = new ServiceRowVm(row, Lang, this, Owner.ExpertMode) { Company = row.File is { } file ? _companies.GetValueOrDefault(file) : null };
         made.IsNew = IsNew(made.Key);
-        return made;
+        return ShowLookup(made);
     }
 
     /// <summary>A task switched on this page: the list the rows are built from follows, so another language shows the new state.</summary>
@@ -224,7 +235,7 @@ public sealed class ServicesViewModel : PageViewModel, IServiceStartPage, IStart
             row.ShowTitle(names[t.Path]);
             row.IsNew = IsNew(entry.Key);
             if (check is not null) row.SetSignature(check.Signature, check.RunsScriptHost, lang, program: check.Program);
-            return row;
+            return ShowLookup(row);
         }), checking, keepOrder);
     }
 

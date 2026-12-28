@@ -782,7 +782,7 @@
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Net_Related}" />
             <StackPanel HorizontalAlignment="Left">
                 <ui:HyperlinkButton Content="{l:Tr Health_HardwareLink}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Hardware}" Padding="0" />
-                <ui:HyperlinkButton Content="{l:Tr Perf_HealthLink}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Health}" Padding="0" Margin="0,8,0,0" />
+                <ui:HyperlinkButton Content="{l:Tr Perf_HealthLink}" Command="{Binding OpenCardCommand}" CommandParameter="Health_Disks" Padding="0" Margin="0,8,0,0" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

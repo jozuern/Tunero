@@ -267,6 +267,29 @@ public sealed class PlaceTests
         fixture.Vm.OpenSearchResultCommand.Execute(new SearchResultItem(new SearchResult(SearchKind.Page, page.ToString(), key, Loc.Instance[key], "", 1, null), ""));
         Assert.Equal((page, tab), (fixture.Vm.CurrentPage, PageRegistry.Of(page).Tabs!.Get(fixture.Vm)));
     });
+
+    /// <summary>A link that names a page and no tab leads to its first section: "Startup programs" opened Drivers when that was the last one open.</summary>
+    [Fact]
+    public void ALinkToAPageOpensItsFirstSection() => With(full: true, fixture =>
+    {
+        var vm = fixture.Vm;
+        vm.OpenSection(PlaceRegistry.Section("Section_StartDrivers")!);
+        vm.CurrentPage = Page.Overview;
+        vm.OpenPageCommand.Execute(Page.Startup);
+        Assert.Equal("Section_StartPrograms", vm.CurrentSection.NameKey);
+
+        vm.OpenSection(PlaceRegistry.Section("Section_StartDrivers")!);
+        vm.CurrentPage = Page.Overview;
+        vm.RunActionCommand.Execute(new FindingItemViewModel(new Core.Findings.Finding { Id = "P.autostart", Kind = Core.Findings.FindingKinds.FromId("P.autostart"), Status = Core.Findings.FindingStatus.Info }, "en"));
+        Assert.Equal((Page.Startup, "Section_StartPrograms"), (vm.CurrentPage, vm.CurrentSection.NameKey));
+
+        // Where the first one is not what the link names, it says which: the drives of This PC.
+        vm.RunActionCommand.Execute(new FindingItemViewModel(new Core.Findings.Finding { Id = "A.storageErrors", Variant = "defect", Kind = Core.Findings.FindingKinds.FromId("A.storageErrors"), Status = Core.Findings.FindingStatus.Problem }, "en"));
+        Assert.Equal((Page.Health, "Section_Condition"), (vm.CurrentPage, vm.CurrentSection.NameKey));
+        vm.OpenPlace(Place.Overview);
+        vm.OpenCardCommand.Execute("Health_Disks");
+        Assert.Equal((Page.Health, "Section_Condition"), (vm.CurrentPage, vm.CurrentSection.NameKey));
+    });
 }
 
 /// <summary>The same in the real window: the items, the row of sections and the keys.</summary>

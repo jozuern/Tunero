@@ -62,6 +62,8 @@ public abstract partial class PageViewModel : ObservableObject
     /// <summary>Counts the loads and relabels: each draws the rows anew.</summary>
     private int _drawn;
 
+    internal int Drawn => _drawn;
+
     /// <summary>
     /// Around a change that a row or form of this page makes: the row shows its result, so the page is not read again for it.
     /// When the rows were read or drawn again meanwhile, the new ones can show the state from before the change, and the page

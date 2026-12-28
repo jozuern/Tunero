@@ -4349,4 +4349,9 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="LeftOut_Sources" xml:space="preserve"><value>All reasons with their sources (opens GitHub, in English)</value></data>
   <data name="Start_NoDelay" xml:space="preserve"><value>Windows does not allow a delayed start for this service: it belongs to a group that starts in a fixed order.</value></data>
   <data name="Start_LeftNoDelay" xml:space="preserve"><value>Left out, because Windows does not allow a delayed start for them: {0}</value></data>
+  <data name="Search_SnapshotNeedsFull" xml:space="preserve"><value>A snapshot of the startup entries can be saved in the full view only. The switch for the view is at the bottom of the navigation.</value></data>
+  <data name="Dash_UpToYouSoFar" xml:space="preserve"><value>Nothing needs you so far. {0} settings are up to you.</value></data>
+  <data name="Dash_UpToYouSoFarOne" xml:space="preserve"><value>Nothing needs you so far. One setting is up to you.</value></data>
+  <data name="Sheet_LookFirst" xml:space="preserve"><value>What did not go as planned is first in the list.</value></data>
+  <data name="Interrupted_Switch" xml:space="preserve"><value>Tunero stopped while it was switching to the setup “{0}” {1}, for example because of a crash or a power cut. Changes of the setup before that are undone: {2} of {3}. It had not started to turn on what is in the new one.</value></data>
 </root>

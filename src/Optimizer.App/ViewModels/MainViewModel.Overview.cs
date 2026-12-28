@@ -120,8 +120,8 @@ public sealed partial class MainViewModel
         var soFar = numbers.Reading.Count > 0;
         if (numbers.NeedsYou > 0) return Counted(soFar ? "Dash_NeedYouSoFar" : "Dash_NeedYou", numbers.NeedsYou);
         if (numbers.Settings.Count > 0) return Counted(soFar ? "Dash_CanImproveSoFar" : "Dash_CanImprove", numbers.Settings.Count);
+        if (numbers.UpToYou.Count > 0) return Counted(soFar ? "Dash_UpToYouSoFar" : "Dash_UpToYou", numbers.UpToYou.Count);
         if (soFar) return t["Dash_NothingSoFar"];
-        if (numbers.UpToYou.Count > 0) return Counted("Dash_UpToYou", numbers.UpToYou.Count);
         return t[numbers.Hidden > 0 ? "Dash_NothingForGoal" : "Dash_Nothing"];
     }
 

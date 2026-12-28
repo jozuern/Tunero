@@ -129,7 +129,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Setups = new SetupsViewModel(this, dialogs)
         {
             States = () => _state.TweakStates, OpenInTable = EditSetup,
-            OpenTable = () => CurrentPage = Page.Tweaks, OpenPage = () => CurrentPage = Page.Setups,
+            OpenTable = OpenTweakTable, OpenPage = () => CurrentPage = Page.Setups,
         };
         Games.BeforeAfter = new BeforeAfterViewModel(this, Performance.Benchmark, () => OpenCard("Bench_Title"));
         Pages = Views.PageRegistry.All.SelectMany(p => p.ViewModels(this)).Distinct().ToList();

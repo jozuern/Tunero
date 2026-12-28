@@ -314,7 +314,7 @@
                     <ui:Button Content="{l:Tr Tweaks_PickedScript}" Icon="{ui:SymbolIcon Code20}" Command="{Binding ShowPickedScriptCommand}" Margin="0,0,8,0" ToolTip="{l:Tr Tweak_ScriptTip}"
                                Visibility="{Binding FullView, Converter={StaticResource BoolToVisibility}}" />
                     <ui:Button Content="{l:Tr Setups_SaveTitle}" Icon="{ui:SymbolIcon Save20}" Command="{Binding SavePickedAsSetupCommand}" Margin="0,0,8,0" ToolTip="{l:Tr Setups_SavePickedTip}"
-                               Visibility="{Binding FullView, Converter={StaticResource BoolToVisibility}}" />
+                               Visibility="{Binding CanSavePicks, Converter={StaticResource BoolToVisibility}}" />
                     <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Dismiss20}" Command="{Binding ClearTweakPicksCommand}" ToolTip="{l:Tr Tweaks_PickNone}" AutomationProperties.Name="{l:Tr Tweaks_PickNone}" />
                 </WrapPanel>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">

@@ -41,8 +41,7 @@ public sealed partial class MainViewModel
         {
             case StepKind.Page when next.Page is { } page:
                 SelectedItem = null;
-                if (next.Tab is { } tab) Views.PageRegistry.Of(page).Tabs?.Set(this, tab);
-                CurrentPage = page;
+                OpenSection(Views.PlaceRegistry.At(page, next.Tab).Section);
                 break;
             case StepKind.Settings:
                 Open(next.Target, null);

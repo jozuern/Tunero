@@ -412,6 +412,9 @@ public sealed partial class StartTable
     private async Task DeleteAsync(StartLine? line)
     {
         if (line?.Entry is not { } row || StartupTweaks.Delete(row.Entry) is not { } change) return;
-        if (await _owner.Runner.ApplyAsync(change)) await _page.ReloadAsync();
+        // The list is read once, here, and not a second time because something changed.
+        bool changed;
+        using (_page.OwnChange()) changed = await _owner.Runner.ApplyAsync(change);
+        if (changed) await _page.ReloadAsync();
     }
 }

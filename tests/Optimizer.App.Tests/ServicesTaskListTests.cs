@@ -53,6 +53,45 @@ public sealed class ServicesTaskListTests : IDisposable
         Assert.Contains(row.Row.Facts, f => f.Head == Loc.Instance["Start_FactAlsoRuns"] && f.Text.Contains("foo.exe", StringComparison.Ordinal));
     }
 
+    /// <summary>A lookup takes 15 seconds a file: its answers stay when the list is read again, and go with the file they were about.</summary>
+    [Fact]
+    public async Task WhatVirusTotalSaidStaysInANewList()
+    {
+        var folder = Optimizer.Core.Tests.TestFolders.Create("virustotal");
+        try
+        {
+            var file = System.IO.Path.Combine(folder, "vendor.exe");
+            System.IO.File.WriteAllText(file, "one");
+            _fx.Pc.Tasks.Listed.Add(new ScheduledTaskInfo(@"\Vendor Task", true, "Vendor", file, null, false, false, null));
+            _fx.Host.VirusTotalKey = "key";
+            var page = new ServicesViewModel(_fx.Host, _fx.Services, _fx.Runner)
+            {
+                ReadServices = () => [new ServiceRow("VendorUpdater", "Vendor Updater", null, ServiceStart.Automatic, true, null, file, null)], VerifySignature = Verify,
+            };
+            page.VirusTotal.LookUpFile = (_, _) => Task.FromResult<VirusTotalResult?>(new VirusTotalResult("00", VirusTotalVerdict.Malicious, 3, 0, 70));
+            await page.EnsureLoadedAsync();
+            await page.ServiceTable.LookUpAllCommand.ExecuteAsync(null);
+            (string?, string?, bool, bool) Shown() => (page.ServiceTable.Named("Vendor Updater").VirusTotal, page.TaskTable.Named("Vendor Task").VirusTotal, page.ServiceTable.HasVirusTotal, page.TaskTable.HasVirusTotal);
+            var said = Shown();
+            Assert.EndsWith("(3/70)", said.Item1);
+            Assert.EndsWith("(3/70)", said.Item2);
+
+            await page.ReloadAsync();
+            Assert.Equal(said, Shown());
+            // The switch for risky changes in Settings, and a signature that was checked again, build the rows anew too.
+            _fx.Host.ExpertMode = true;
+            Assert.Equal(said, Shown());
+
+            System.IO.File.WriteAllText(file, "another version");
+            await page.ReloadAsync();
+            Assert.Equal((null, null, false, false), Shown());
+        }
+        finally
+        {
+            Optimizer.Core.Tests.TestFolders.Delete(folder);
+        }
+    }
+
     /// <summary>Windows' own services and tasks stand in a closed group: a search goes through them as well.</summary>
     [Fact]
     public async Task ASearchFindsWindowsOwnServicesAndTasks()

@@ -63,6 +63,17 @@ public partial class XamlRulesTests
                      select $"{page.Relative}:{((IXmlLineInfo)card).LineNumber}");
 
     /// <summary>
+    /// What stretches but has a greatest width stands in the middle of the space that is left (WPF centers it): the progress
+    /// bar of the driver delays floated to the right of the text above it. A column with MaxWidth keeps it at the left.
+    /// </summary>
+    [Fact]
+    public void WhatStretchesHasNoGreatestWidth() =>
+        Assert.Empty(from page in AppXaml()
+                     from element in page.Doc.Descendants()
+                     where (string?)element.Attribute("HorizontalAlignment") == "Stretch" && element.Attribute("MaxWidth") is not null
+                     select $"{page.Relative}:{((IXmlLineInfo)element).LineNumber}: a {element.Name.LocalName} with MaxWidth that stretches");
+
+    /// <summary>
     /// The two dialogs that size themselves to their content: whatever can get long (the names and values of a batch, the
     /// notes, a list of folders) is in one scroll viewer, and that viewer in the row that takes what is left. Undo all with
     /// twenty changes cut off their names and showed none of the values, with the buttons still in reach. The confirmation's

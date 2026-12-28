@@ -31,10 +31,18 @@ public sealed partial class MainViewModel
         TweakTableChanged();
     }
 
+    /// <summary>From a link that leads to the list of all settings, in the simple view as well.</summary>
+    private void OpenTweakTable()
+    {
+        WantTweakTable(!FullView);
+        CurrentPage = Page.Tweaks;
+    }
+
     private void TweakTableChanged()
     {
         OnPropertyChanged(nameof(ShowsTweakTable));
         OnPropertyChanged(nameof(CanCloseTweakTable));
+        OnPropertyChanged(nameof(CanSavePicks));
         OnPropertyChanged(nameof(IsBeyondView));
         OnPropertyChanged(nameof(MoreInFullView));
     }

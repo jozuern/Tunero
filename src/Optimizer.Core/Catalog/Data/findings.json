@@ -34,7 +34,7 @@
     { "id": "A.ryzenMemory", "variant": "aboveSync", "who": "bios", "time": "tenMinutes", "cost": "free", "risk": "mayNotStart", "next": { "bios": ["memoryClock"] } },
     { "id": "A.ryzenMemory", "variant": "slowKit", "who": "purchase", "time": "hour", "cost": "buy", "risk": "mayNotStart" },
     { "id": "A.ssdFirmware", "who": "driver", "time": "tenMinutes", "cost": "free", "risk": "data", "next": { "link": "toolUrl" } },
-    { "id": "A.storageErrors", "variant": "defect", "who": "hardware", "time": "hour", "cost": "free", "risk": "data", "next": { "page": "Health" } },
+    { "id": "A.storageErrors", "variant": "defect", "who": "hardware", "time": "hour", "cost": "free", "risk": "data", "next": { "page": "Health", "tab": "Health_Disks" } },
     { "id": "A.storageErrors", "variant": "fileSystem", "who": "windows", "time": "hour", "cost": "free", "risk": "data" },
     { "id": "A.storageErrors", "variant": "timeouts", "who": "hardware", "time": "hour", "cost": "free", "risk": "none" },
     { "id": "A.systemHdd", "who": "purchase", "time": "longer", "cost": "buy", "risk": "data" },

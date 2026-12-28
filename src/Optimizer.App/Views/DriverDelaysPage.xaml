@@ -26,8 +26,10 @@
              are one button that stays where it is, so the keyboard focus stays with it. -->
         <v:HeroCard Symbol="{Binding Delays.HeroSymbol}" Tone="{Binding Delays.HeroTone}" Title="{Binding Delays.HeroTitle}" Text="{Binding Delays.HeroText}">
             <StackPanel>
-                <ProgressBar Maximum="1" Value="{Binding Delays.Progress, Mode=OneWay}" MaxWidth="480" HorizontalAlignment="Stretch" Margin="0,0,0,16" AutomationProperties.Name="{l:Tr Delays_Duration}"
-                             Visibility="{Binding Delays.IsRunning, Converter={StaticResource BoolToVisibility}}" />
+                <Grid Margin="0,0,0,16" Visibility="{Binding Delays.IsRunning, Converter={StaticResource BoolToVisibility}}">
+                    <Grid.ColumnDefinitions><ColumnDefinition MaxWidth="480" /></Grid.ColumnDefinitions>
+                    <ProgressBar Maximum="1" Value="{Binding Delays.Progress, Mode=OneWay}" AutomationProperties.Name="{l:Tr Delays_Duration}" />
+                </Grid>
                 <ui:TextBlock FontTypography="Body" Text="{Binding Delays.NextText}" TextWrapping="Wrap" Margin="0,0,0,16" MaxWidth="820" HorizontalAlignment="Left"
                               Visibility="{Binding Delays.NextText, Converter={StaticResource NullToVisibility}}" />
                 <WrapPanel>

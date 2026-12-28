@@ -560,8 +560,12 @@ public sealed class StartTableTests : IDisposable
         AddRun("Discord");
         var page = NewStartup();
         await page.EnsureLoadedAsync();
+        _fx.Host.CurrentPage = Page.Startup;
+        var drawn = page.Drawn;
         await page.Programs.DeleteCommand.ExecuteAsync(page.Programs.Named("Steam"));
-        Assert.Equal(["Discord"], page.Programs.Names());
+        await page.EnsureLoadedAsync();
+        // Read again once, not once for the change and once for the list.
+        Assert.Equal((drawn + 1, "Discord"), (page.Drawn, Assert.Single(page.Programs.Names())));
         var backup = Assert.Single(_fx.Services.Store.All(), b => b.TweakId.StartsWith("startup.delete.", StringComparison.Ordinal));
         Assert.True(await _fx.Runner.UndoAsync(_fx.Services.Engine.Resolve(backup)!));
         await page.EnsureLoadedAsync();

@@ -145,6 +145,31 @@ public sealed class SearchResultsTests : IDisposable
         }
     });
 
+    /// <summary>What the simple view leaves out of a page: the search opened the page, and what it had promised was not there.</summary>
+    [Fact]
+    public void WhatOnlyTheFullViewHasSaysSo() => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        var snapshot = new SearchResultItem(new SearchResult(SearchKind.Tool, "Startup", "Startup_SaveSnapshot", "", "", 1, null), "");
+        Vm.FullView = false;
+        Vm.OpenSearchResultCommand.Execute(snapshot);
+        Assert.Equal((Page.Overview, Loc.Instance["Search_SnapshotNeedsFull"]), (Vm.CurrentPage, Vm.ResultText));
+        Vm.FullView = true;
+        Vm.OpenSearchResultCommand.Execute(snapshot);
+        Assert.Equal(Page.Startup, Vm.CurrentPage);
+    });
+
+    /// <summary>
+    /// The title of a startup entry can be more than its name ("X (64-bit)", a task in plain words); its table finds it by the name.
+    /// </summary>
+    [Fact]
+    public void AStartupEntryIsFoundByItsNameNotItsTitle() => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        Vm.OpenSearchResultCommand.Execute(new SearchResultItem(new SearchResult(SearchKind.StartupEntry, "Startup", "Archive Menu", "Archive Menu (64-bit)", "", 1, null), ""));
+        Assert.Equal((Page.Startup, "Archive Menu"), (Vm.CurrentPage, Vm.Startup.Programs.Search));
+    });
+
     /// <summary>
     /// The card of a part this PC does not have is not on its page: the search opened the page and showed nothing. The entry
     /// stays, as somebody looks for it, and says why there is nothing to see.

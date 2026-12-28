@@ -109,6 +109,7 @@ public sealed partial class MainViewModel
     {
         // However the last tick went (cleared, by hand, handled by a run): the next ticks are no edit of that setup.
         if (_picks.Count == 0) (_editedSetup, _editedKept) = (null, []);
+        OnPropertyChanged(nameof(CanSavePicks));
         PickedOnCount = Picked(PickKind.TurnOn).Count;
         PickedUndoCount = Picked(PickKind.Undo).Count;
         PickedDefaultCount = Picked(PickKind.Default).Count;

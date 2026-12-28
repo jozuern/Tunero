@@ -61,14 +61,16 @@ public sealed class OverviewSentenceTests : IDisposable
 
     /// <summary>While a part of the PC still answers, neither "the rest is fine" nor "nothing to do" is known.</summary>
     [Theory]
-    [InlineData(2, 0, "2 things need you so far.")]
-    [InlineData(1, 0, "One thing needs you so far.")]
-    [InlineData(0, 3, "So far Tunero can improve 3 settings.")]
-    [InlineData(0, 1, "So far Tunero can improve one setting.")]
-    [InlineData(0, 0, "Nothing to do so far.")]
-    public void WhileAPartIsReadNothingIsFinal(int own, int plan, string expected)
+    [InlineData(2, 0, 0, "2 things need you so far.")]
+    [InlineData(1, 0, 0, "One thing needs you so far.")]
+    [InlineData(0, 3, 0, "So far Tunero can improve 3 settings.")]
+    [InlineData(0, 1, 0, "So far Tunero can improve one setting.")]
+    [InlineData(0, 0, 2, "Nothing needs you so far. 2 settings are up to you.")]
+    [InlineData(0, 0, 1, "Nothing needs you so far. One setting is up to you.")]
+    [InlineData(0, 0, 0, "Nothing to do so far.")]
+    public void WhileAPartIsReadNothingIsFinal(int own, int plan, int upToYou, string expected)
     {
-        var numbers = Numbers(own, plan, reading: true);
+        var numbers = Numbers(own, plan, upToYou, reading: true);
         Assert.Equal(expected, MainViewModel.VerdictText(numbers));
         Assert.DoesNotContain("fine", expected, StringComparison.Ordinal);
         Loc.Instance.SetLanguage("de");

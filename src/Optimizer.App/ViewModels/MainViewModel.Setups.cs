@@ -14,6 +14,9 @@ public sealed partial class MainViewModel
     /// <summary>The setup whose content the ticks are; null once none is left (<see cref="UpdatePicks"/>).</summary>
     private Setup? _editedSetup;
 
+    /// <summary>The bar under the table offers "Save as setup": in the full view, and wherever the ticks are the content of a setup that is being changed.</summary>
+    public bool CanSavePicks => FullView || _editedSetup is not null;
+
     /// <summary>What of it has no row to tick here (another edition of Windows, risky while that is off): saving keeps it.</summary>
     private IReadOnlyList<SetupChange> _editedKept = [];
 
@@ -40,13 +43,14 @@ public sealed partial class MainViewModel
     /// <summary>Opens the table with the tweaks of a setup ticked, and nothing else.</summary>
     internal void EditSetup(Setup setup)
     {
-        CurrentPage = Page.Tweaks;
+        OpenTweakTable();
         ClearTweakPicks();
         ShowTweaksUnfiltered(TweakView.All, "");
         var ids = setup.Changes.Select(c => c.TweakId).ToHashSet(StringComparer.Ordinal);
         AddPicks(_tweakGroups.SelectMany(g => g.Items).Where(r => ids.Contains(r.Tweak.Id)));
         _editedSetup = setup;
         _editedKept = setup.Changes.Where(c => !_picks.ContainsKey(c.TweakId)).ToList();
+        OnPropertyChanged(nameof(CanSavePicks));
         ShowResult(Loc.Instance.Format(_editedKept.Count > 0 ? "Setups_EditingKept" : "Setups_Editing", setup.Name, _editedKept.Count));
     }
 }

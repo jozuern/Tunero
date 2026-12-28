@@ -142,12 +142,13 @@ public sealed partial class MainViewModel
     private const string TweakSection = "Tweaks_Section";
 
     /// <summary>
-    /// Why the card of a result is not on its page: its part is missing in this PC. Null when it is there, and before the
-    /// first scan. The NVIDIA settings of all games have such a line on their own page.
+    /// Why the card of a result is not on its page: its part is missing in this PC, or only the full view has it. Null when it
+    /// is there, and before the first scan. The NVIDIA settings of all games have such a line on their own page.
     /// </summary>
     private string? MissingHere(SearchResult r) => r.Kind is not (SearchKind.Tool or SearchKind.Setting) ? null : r.ItemId switch
     {
         "Settings_Expert" when !FullView => Loc.Instance["Search_RiskyNeedsFull"],
+        "Startup_SaveSnapshot" when !FullView => Loc.Instance["Search_SnapshotNeedsFull"],
         "Health_Battery" when Profile is { IsLaptop: false } => Loc.Instance["Search_NoBatteryHere"],
         "Quick_BiosRestart" when Tools.Bios.IsUefi == false => $"{Loc.Instance["Search_NoBiosRestartHere"]} {Tools.Bios.OpenKey}".Trim(),
         "Games_Profile" when GamesViewModel.NvidiaCards(Profile?.Gpus).NoNvidia => Loc.Instance["Net_NoNvidiaText"],
@@ -217,7 +218,7 @@ public sealed partial class MainViewModel
                 ServicesPage.TaskTable.Reveal(r.ItemId ?? r.Title);
                 break;
             case SearchKind.StartupEntry:
-                Startup.Reveal(r.Title);
+                Startup.Reveal(r.ItemId ?? r.Title);
                 break;
             case SearchKind.InstalledProgram:
                 DebloatTab = 1;
@@ -313,7 +314,7 @@ public sealed partial class MainViewModel
     private void OpenPlanTweaks()
     {
         ShowTweaksUnfiltered(TweakView.All, Loc.Instance["PowerPlan_PlansSearch"]);
-        CurrentPage = Page.Tweaks;
+        OpenTweakTable();
     }
 
     /// <summary>A change by its id: a tweak where it can be undone, a fix or anything else on the Changes page.</summary>
@@ -331,9 +332,12 @@ public sealed partial class MainViewModel
         CurrentPage = Page.Games;
     }
 
-    /// <summary>The "Related settings" links between pages with overlapping purpose (Cleanup and Storage, Health and Performance).</summary>
+    /// <summary>
+    /// A link that names a page (a tile of the Overview, "Related settings"): its first section. Without that it led to the one
+    /// that was open last, "Programs that start" to the drivers.
+    /// </summary>
     [RelayCommand]
-    private void OpenPage(Page page) => CurrentPage = page;
+    private void OpenPage(Page page) => OpenSection(Views.PlaceRegistry.At(page).Section);
 
     /// <summary>F5: reads the current page again (pages that load their own lists), else scans the PC again.</summary>
     [RelayCommand]

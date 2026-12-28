@@ -220,6 +220,7 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>The page with this card, which comes into view as from the search: by the title key of its entry in <see cref="SearchIndex.PageEntries"/>.</summary>
+    [RelayCommand]
     private void OpenCard(string titleKey)
     {
         var card = SearchIndex.PageEntries.First(e => e.TitleKey == titleKey);
