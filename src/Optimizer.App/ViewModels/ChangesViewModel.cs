@@ -26,7 +26,10 @@ public sealed record SymptomChoice(Symptom? Symptom, bool Picked = true);
 /// <summary>The heading of changes that were made together, or one by one on the same day.</summary>
 public sealed record ChangeGroupRow(string Key, string Title, IReadOnlyList<ChangeRecordItem> Items, bool CanUndo)
 {
-    public string UndoLabel => Loc.Instance.Format("Changes_UndoGroupName", Title);
+    /// <summary>"Undo all 3": how many it takes back stands on the button.</summary>
+    public string UndoText => Loc.Instance.Format("Sheet_UndoAll", Items.Count(i => i.CanUndo));
+
+    public string UndoLabel => $"{UndoText}: {Title}";
 
     // What screen readers announce for this item in a list.
     public override string ToString() => Title;

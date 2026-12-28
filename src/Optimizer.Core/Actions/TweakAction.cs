@@ -50,6 +50,27 @@ public sealed record StoredValue(bool Existed, string? Kind = null, string? Data
         || (Kind == "taskXml" && other.Kind == "taskXml" && Startup.ScheduledTaskXml.SameTask(Data, other.Data))
         || (Kind == Startup.StartupFileMoveAction.FileKind && other.Kind == Kind && Platform.KeptFile.Parse(Data)?.SameFile(Platform.KeptFile.Parse(other.Data)) == true);
 
+    /// <summary>
+    /// The words of two values side by side: with their registry types where only those tell them apart, else a text "1" that
+    /// becomes a number 1 reads as no change at all.
+    /// </summary>
+    internal static (string First, string Second) Apart(StoredValue first, string firstWords, StoredValue second, string secondWords) =>
+        firstWords == secondWords && first.Existed && second.Existed && RegistryType(first.Kind) is { } one && RegistryType(second.Kind) is { } two && one != two
+            ? ($"{firstWords} ({one})", $"{secondWords} ({two})") : (firstWords, secondWords);
+
+    /// <summary>The type as the Registry Editor names it; null for what is no registry value.</summary>
+    private static string? RegistryType(string? kind) => kind switch
+    {
+        "dword" => "REG_DWORD",
+        "qword" => "REG_QWORD",
+        "string" => "REG_SZ",
+        "expandString" => "REG_EXPAND_SZ",
+        "multiString" => "REG_MULTI_SZ",
+        "binary" => "REG_BINARY",
+        "none" => "REG_NONE",
+        _ => null,
+    };
+
     // Other actions use the kind for their own purposes (a label, or the raw bytes of a startup entry).
     private static bool IsRegistryKind(string? kind) => kind is "dword" or "qword" or "string" or "expandString" or "multiString" || IsBytes(kind);
 }
@@ -107,6 +128,15 @@ public sealed record ChangeLine(string Target, string Before, string After, Targ
 
     /// <summary>What was there before this app changed it, from the backup; null when it did not change it.</summary>
     public string? Original { get; init; }
+
+    /// <summary>The value there is the one the change writes, by its data and its type; null where only the words are known.</summary>
+    public bool? Same { get; init; }
+
+    /// <summary>
+    /// The line writes the value that is already there. Lines without a readable current value (a command, an unknown value)
+    /// always count as a change.
+    /// </summary>
+    public bool Unchanged => Same ?? (Before.Length > 0 && Before != "?" && string.Equals(Before, After, StringComparison.Ordinal));
 
     // What screen readers announce for this item in a list or combo box.
     public override string ToString() => Target;
@@ -281,9 +311,12 @@ public abstract class TweakAction
     public ChangeLine Change(ActionContext c, StoredValue? original = null)
     {
         var current = Read(c);
+        var desired = Desired(c);
         var label = TargetLabel(c);
-        return new ChangeLine(Docs.Labels.Current.Render("en", label), current is null ? "(unavailable)" : Show(c, current), Show(c, Desired(c)), label)
+        var (now, then) = current is null ? ("(unavailable)", Show(c, desired)) : StoredValue.Apart(current, Show(c, current), desired, Show(c, desired));
+        return new ChangeLine(Docs.Labels.Current.Render("en", label), now, then, label)
         {
+            Same = current is null ? null : HoldsSame(current, desired),
             Original = original is null ? null : Show(c, original),
         };
     }

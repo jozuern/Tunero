@@ -81,13 +81,34 @@ public sealed class SymptomsPageTests : IDisposable
         Assert.True(Vm.Symptoms.ShowsTiles);
     });
 
+    /// <summary>
+    /// "More tweaks: Performance" led a player to an empty group: in a gaming profile those stand under "Can help in games". The
+    /// row opens the set for games, and Game Mode, which keeps driver installs away from a running game, is offered by itself.
+    /// </summary>
+    [Fact]
+    public void GamesThatStutterLeadToTheSettingsForGames() => SingleThread.Run(async () =>
+    {
+        _window.Scan.Detect = _ => [new TweakStatus(TweakCatalog.Current.Get("gpu.gameMode")!, TweakState.NotApplied, 1, [], null, false, [], false)];
+        await Scan(Result("F13.lowRam", FindingStatus.Ok));
+        foreach (var symptom in new[] { "gamesStutter", "lowFrameRate", "inputDelay" })
+        {
+            Choose(symptom);
+            var row = Guide.Change!.Steps.Single(s => s.Id == TweakSet.Games);
+            Assert.Equal(Loc.Instance.Format("Symptom_FitSet", TweakSet.Find(TweakSet.Games)!.TitleIn(Loc.Instance.Language)), row.Title);
+        }
+        Choose("gamesStutter");
+        Assert.Contains(Guide.Change!.Changes, c => c.Tweak.Id == "gpu.gameMode");
+        Guide.Change.Steps.Single(s => s.Id == TweakSet.Games).Open!.Execute(null);
+        Assert.Equal(Page.Tweaks, Vm.CurrentPage);
+    });
+
     /// <summary>The tile of a symptom says that the last scan found something for it, so the list is worth opening.</summary>
     [Fact]
     public void ATileSaysWhatTheScanFoundForIt() => SingleThread.Run(async () =>
     {
         await Scan(Result("F25.wifiBand", FindingStatus.Problem), Result("F13.lowRam", FindingStatus.Ok));
         SymptomTile Tile(string id) => Vm.Symptoms.Groups.SelectMany(g => g.Tiles).Single(t => t.Id == id);
-        Assert.Equal(Loc.Instance.Format("Symptom_TileFound", 1), Tile("highPing").Fact);
+        Assert.Equal(Loc.Instance["Symptom_TileFound"], Tile("highPing").Fact);
         Assert.Null(Tile("slowPc").Fact);
 
         // A note is in the list, but it does not call for opening it: with those, half of the tiles had something.

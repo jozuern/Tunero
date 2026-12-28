@@ -97,9 +97,11 @@ The codes point to different parts. Memory that is not stable can show up as man
 1. If it keeps happening, take the laptop to a repair shop and show them the list on the **This PC** page.
 :::
 ::: ifnot laptop
+1. Back up your photos and documents first, to an external drive or the cloud.
 1. Check that the power supply has enough wattage for the installed parts [1].
 ::: include recoveryKey 3 4
 1. Turn off overclocking and memory profiles (XMP or EXPO) for a test, and check temperatures under load (throttle check on the Measure page in Tunero) [1].
+1. If it keeps happening, take the PC to a repair shop and show them the list on the **This PC** page.
 :::
 :::
 ::: variant once

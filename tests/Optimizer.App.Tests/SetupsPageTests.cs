@@ -90,6 +90,14 @@ public sealed class SetupsViewModelTests : IDisposable
         await Setups.Loading;
         Assert.True(IsApplied(Extensions) && IsApplied(EndTask) && IsApplied(Files));
         Assert.Equal((true, false), (Own("Work").IsCurrent, Own("Work").CanSwitch));
+        Assert.Equal((T("Setups_InUse"), T("Setups_InUseTip"), null), (Own("Work").UseText, Own("Work").UseTip, Own("Home").UseText));
+        // One of its changes is undone by hand: "in use" would not be true any more, and the setup can be switched to again.
+        Assert.True(await Vm.Runner.UndoAsync(TweakCatalog.Current.Get(Extensions)!));
+        await Setups.Loading;
+        Assert.Equal((true, true, T("Setups_Changed"), T("Setups_ChangedTip")), (Own("Work").IsCurrent, Own("Work").CanSwitch, Own("Work").UseText, Own("Work").UseTip));
+        await Setups.SwitchCommand.ExecuteAsync(Own("Work"));
+        await Setups.Loading;
+        Assert.Equal((true, false), (Own("Work").IsCurrent, Own("Work").CanSwitch));
         Assert.Equal($"{T("Setups_Count", 2)} {T("Setups_AllOn")}", Own("Work").Summary);
         Assert.Equal($"{T("Setups_Count", 2)} {T("Setups_ToDo", 1)} {T("Setups_TakesBack", 1)}", Own("Home").Summary);
         Assert.Equal([T("Setups_LineOn"), T("Setups_LineToDo")], Own("Home").Lines.OrderByDescending(l => l.IsOn).Select(l => l.State));

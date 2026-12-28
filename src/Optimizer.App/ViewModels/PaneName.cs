@@ -20,7 +20,7 @@ public sealed record PaneName(string Title, string? Other = null, string? Notice
         {
             TweakItemViewModel t => PlainTexts.Of(t.Tweak.Id, lang),
             // The everyday name of a check says what is wrong ("Your monitor runs slower than it can"): not when nothing is.
-            FindingItemViewModel f when CheckResults.Of(f.Finding, CatalogData.Current.Guide) is CheckResult.Problem or CheckResult.Note => PlainTexts.Of(f.Finding.Id, lang),
+            FindingItemViewModel f when CheckResults.Of(f.Finding, CatalogData.Current.Guide) is CheckResult.Problem or CheckResult.Note => PlainTexts.Of(f.Finding, lang),
             _ => null,
         };
         return plain is null ? new PaneName(item.Title)

@@ -38,6 +38,7 @@ public sealed class SymptomTests
                     SymptomStepKind.Check => DocStore.Get(step.Id, "en") is not null && step.Id[1] is '.' or >= '0' and <= '9',
                     SymptomStepKind.Tweak => tweaks.Get(step.Id) is not null,
                     SymptomStepKind.TweakGroup => TweakSections.All.Any(x => x.Key == step.Id) || TweakSections.Contains(step.Id),
+                    SymptomStepKind.TweakSet => TweakSet.Find(step.Id) is not null,
                     SymptomStepKind.Advice => C.Symptoms.AdviceOf(step.Id) is not null,
                     SymptomStepKind.Windows => C.WindowsSettings.Settings.Any(x => x.Id == step.Id),
                     // The app's own tests know its pages and cards.
@@ -88,6 +89,7 @@ public sealed class SymptomTests
         Assert.Null(new SymptomStep { Id = "x", Kind = SymptomStepKind.Check }.In);
         Assert.Equal(SymptomPart.First, new SymptomStep { Id = "x", Kind = SymptomStepKind.Advice }.In);
         Assert.Equal(SymptomPart.Change, new SymptomStep { Id = "x", Kind = SymptomStepKind.TweakGroup }.In);
+        Assert.Equal(SymptomPart.Change, new SymptomStep { Id = "x", Kind = SymptomStepKind.TweakSet }.In);
         Assert.Equal(SymptomPart.Measure, new SymptomStep { Id = "x", Kind = SymptomStepKind.Test }.In);
         Assert.Equal(SymptomPart.Later, new SymptomStep { Id = "x", Kind = SymptomStepKind.Tool, Part = SymptomPart.Later }.In);
         // Named although it changes nothing: a check has no part, and a tweak is always something Tunero can change.

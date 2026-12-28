@@ -202,7 +202,7 @@
   <data name="Result_Ineffective" xml:space="preserve"><value>Angewendet, aber Windows nutzt den neuen Wert nicht: {0}</value></data>
   <data name="Result_BackupsNotUpdated" xml:space="preserve"><value>Bei einigen ließ sich die Sicherung danach nicht aktualisieren (Details im Protokoll); „Rückgängig“ stellt die ursprünglichen Werte trotzdem wieder her.</value></data>
   <data name="Result_BackupNotUpdated" xml:space="preserve"><value>Die Sicherung ließ sich danach nicht aktualisieren (Details im Protokoll); „Rückgängig“ stellt die ursprünglichen Werte trotzdem wieder her.</value></data>
-  <data name="Result_NothingToDo" xml:space="preserve"><value>Nichts zu ändern, die Einstellung ist bereits gesetzt.</value></data>
+  <data name="Result_NothingToDo" xml:space="preserve"><value>Nichts zu ändern, es ist schon so eingestellt.</value></data>
   <data name="Result_Failed" xml:space="preserve"><value>Diese Änderung hat nicht geklappt. Alles ist wie vorher. Grund: {0}</value></data>
   <data name="Result_Undone" xml:space="preserve"><value>Rückgängig gemacht: {0}</value></data>
   <data name="Result_UndoneSkipped" xml:space="preserve"><value>Rückgängig gemacht: {0}. {1} der Werte wurden inzwischen von dir, Windows oder einem anderen Programm geändert und bleiben, wie sie sind.</value></data>
@@ -218,10 +218,8 @@
   <data name="Changes_GroupRun" xml:space="preserve"><value>{0}, zusammen angewendet: {1}</value></data>
   <data name="Changes_GroupDay" xml:space="preserve"><value>{0}: {1} Änderungen</value></data>
   <data name="Changes_GroupDayOne" xml:space="preserve"><value>{0}: 1 Änderung</value></data>
-  <data name="Changes_UndoGroup" xml:space="preserve"><value>Gruppe rückgängig</value></data>
-  <data name="Changes_UndoGroupName" xml:space="preserve"><value>Diese Gruppe rückgängig machen: {0}</value></data>
   <data name="Changes_UndoGroupTitle" xml:space="preserve"><value>Diese Gruppe rückgängig machen</value></data>
-  <data name="Changes_Notice" xml:space="preserve"><value>Das kannst du hier bemerken: {0}</value></data>
+  <data name="Changes_Notice" xml:space="preserve"><value>Mögliche Nebenwirkungen: {0}</value></data>
   <data name="Changes_Unreadable" xml:space="preserve"><value>Diese kann Tunero gerade nicht rückgängig machen</value></data>
   <data name="Changes_UnreadableDamaged" xml:space="preserve"><value>Die Sicherungsdatei ist beschädigt, deshalb kann „Rückgängig“ die Originalwerte nicht lesen. Die Datei bleibt erhalten.</value></data>
   <data name="Changes_UnreadableLocked" xml:space="preserve"><value>Ein anderes Programm hat die Sicherungsdatei geöffnet. Schließe es, zum Beispiel einen Editor, und starte einen Scan.</value></data>
@@ -392,15 +390,15 @@
   <data name="Confirm_Now" xml:space="preserve"><value>Jetzt</value></data>
   <data name="Confirm_New" xml:space="preserve"><value>Neu</value></data>
   <data name="Confirm_Restore" xml:space="preserve"><value>Wiederhergestellt</value></data>
-  <data name="Confirm_AlreadySet" xml:space="preserve"><value>Schon gesetzt</value></data>
+  <data name="Confirm_AlreadySet" xml:space="preserve"><value>Schon eingestellt</value></data>
   <data name="Confirm_EdgeIgnores" xml:space="preserve"><value>Eines deiner Edge-Profile ist mit einem privaten Microsoft-Konto angemeldet. Dort ignoriert Edge diese Richtlinie und behält seine eigene Einstellung. Ändere sie in den Einstellungen von Edge.</value></data>
   <data name="Confirm_AntiCheatAck" xml:space="preserve"><value>Ich weiß, dass Spiele mit diesem Anti-Cheat eventuell nicht mehr starten.</value></data>
   <data name="Confirm_Backup" xml:space="preserve"><value>Tunero speichert vorher die Originalwerte. Auf der Seite „Änderungen“ kannst du jede Änderung rückgängig machen.</value></data>
   <data name="Confirm_UndoKeeps" xml:space="preserve"><value>Werte, die sich nicht wiederherstellen lassen, bleiben auf der Seite „Änderungen“.</value></data>
-  <data name="Rp_AskTitle" xml:space="preserve"><value>Zusätzlich einen Wiederherstellungspunkt erstellen?</value></data>
-  <data name="Rp_AskText" xml:space="preserve"><value>Tunero sichert jeden Wert, den es ändert, selbst. „Rückgängig“ auf der Seite „Änderungen“ funktioniert also in jedem Fall. Windows kann zusätzlich einen Wiederherstellungspunkt anlegen, eine zweite Sicherung für den Notfall. Dafür braucht es den Computerschutz. Der ist für das Systemlaufwerk ausgeschaltet; eingeschaltet belegt er bis zu 5 % davon.</value></data>
-  <data name="Rp_Enable" xml:space="preserve"><value>Computerschutz einschalten</value></data>
-  <data name="Rp_Continue" xml:space="preserve"><value>Trotzdem weitermachen</value></data>
+  <data name="Rp_AskTitle" xml:space="preserve"><value>Soll Windows zusätzlich eine eigene Sicherung anlegen?</value></data>
+  <data name="Rp_AskText" xml:space="preserve"><value>Tunero sichert jeden Wert, bevor es ihn ändert. Du kannst also in jedem Fall jede Änderung rückgängig machen. Windows kann vor der ersten Änderung zusätzlich seine Einstellungen und Systemdateien sichern (ein Wiederherstellungspunkt), als zweiten Weg zurück, falls Windows einmal nicht richtig startet. Dafür braucht es den Computerschutz, der gerade aus ist. Eingeschaltet belegt er bis zu 5 % des Laufwerks mit Windows. Beides ist in Ordnung.</value></data>
+  <data name="Rp_Enable" xml:space="preserve"><value>Einschalten und weitermachen</value></data>
+  <data name="Rp_Continue" xml:space="preserve"><value>Ohne weitermachen</value></data>
   <data name="Rp_FailedTitle" xml:space="preserve"><value>Kein Wiederherstellungspunkt</value></data>
   <data name="Rp_FailedText" xml:space="preserve"><value>Windows hat diesmal keinen Wiederherstellungspunkt erstellt, obwohl der Computerschutz an ist. Die eigene Sicherung von Tunero stellt trotzdem jeden geänderten Wert wieder her. Ohne Wiederherstellungspunkt fortfahren?</value></data>
   <data name="UndoAll_Title" xml:space="preserve"><value>Alle Änderungen rückgängig machen?</value></data>
@@ -797,7 +795,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Mit den Apps werd
     <value>Bereinigen</value>
   </data>
   <data name="Cleanup_Hint" xml:space="preserve">
-    <value>Übrig gebliebene Arbeitsdateien von Windows und Programmen, endgültig gelöscht, sobald du bestätigst.</value>
+    <value>Übrig gebliebene Arbeitsdateien von Windows und Programmen, endgültig gelöscht, sobald du bestätigst. Deine Ordner Dokumente, Bilder und Downloads bleiben unberührt.</value>
   </data>
   <data name="Cleanup_Size" xml:space="preserve">
     <value>{0} in {1:N0} Dateien</value>
@@ -2305,14 +2303,14 @@ Andere Versionen: {1}</value></data>
   <data name="Window_Minimize" xml:space="preserve"><value>Minimieren</value></data>
   <data name="Window_Maximize" xml:space="preserve"><value>Maximieren</value></data>
   <data name="Tweaks_GroupRecommended" xml:space="preserve"><value>Für diesen PC empfohlen</value></data>
-  <data name="Tweaks_GroupAgainstOn" xml:space="preserve"><value>Angewendet, wirkt aber gegen dieses Profil</value></data>
+  <data name="Tweaks_GroupAgainstOn" xml:space="preserve"><value>Eingestellt, wirkt aber gegen dieses Profil</value></data>
   <data name="Tweaks_GroupGames" xml:space="preserve"><value>Kann in Spielen helfen</value></data>
   <data name="Tweaks_GroupWindows" xml:space="preserve"><value>In den Windows-Einstellungen ändern</value></data>
   <data name="Tweaks_GroupWindowsCount" xml:space="preserve"><value>Auf diesem PC kann Tunero sie nicht ändern: {0}</value></data>
   <data name="Tweaks_GroupAvoid" xml:space="preserve"><value>Nicht für dieses Profil</value></data>
   <data name="Tweaks_GroupNotListed" xml:space="preserve"><value>Die Gruppe „{0}“ steht gerade nicht in der Liste. Entweder stehen ihre Tweaks in anderen Gruppen, oder keiner davon passt zu diesem PC und deinem Profil.</value></data>
-  <data name="Tweaks_GroupCount" xml:space="preserve"><value>{1} von {0} gesetzt</value></data>
-  <data name="Tweaks_GroupBest" xml:space="preserve"><value>Stärkster noch nicht gesetzter Tweak: Wirkung {0} von 5</value></data>
+  <data name="Tweaks_GroupCount" xml:space="preserve"><value>{1} von {0} eingestellt</value></data>
+  <data name="Tweaks_GroupBest" xml:space="preserve"><value>Stärkster noch nicht eingestellter Tweak: Wirkung {0} von 5</value></data>
   <data name="Tweaks_OpenAll" xml:space="preserve"><value>Alle aufklappen</value></data>
   <data name="Tweaks_CloseAll" xml:space="preserve"><value>Alle zuklappen</value></data>
   <data name="Tweaks_SectionPerformance" xml:space="preserve"><value>Leistung und Energie</value></data>
@@ -2452,7 +2450,7 @@ Mit den Apps werden ihre eigenen Daten auf diesem PC gelöscht, etwa Einstellung
   <data name="Import_Remove" xml:space="preserve"><value>Apps zum Entfernen</value></data>
   <data name="Import_RemoveHint" xml:space="preserve"><value>Auf dem anderen PC entfernt, hier noch da. Tunero fragt noch einmal, denn Entfernen lässt sich nicht rückgängig machen.</value></data>
   <data name="Import_Skipped" xml:space="preserve"><value>Ausgelassen ({0})</value></data>
-  <data name="Import_Why_AlreadySet" xml:space="preserve"><value>Auf diesem PC schon gesetzt.</value></data>
+  <data name="Import_Why_AlreadySet" xml:space="preserve"><value>Auf diesem PC schon eingestellt.</value></data>
   <data name="Import_Why_Installed" xml:space="preserve"><value>Schon installiert.</value></data>
   <data name="Import_Why_NotForThisPc" xml:space="preserve"><value>Gilt nicht für diesen PC.</value></data>
   <data name="Import_Why_NoApp" xml:space="preserve"><value>Diese App gibt es auf diesem PC nicht.</value></data>
@@ -2496,7 +2494,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Drv_GroupOther" xml:space="preserve"><value>Keine bekannte Update-Quelle</value></data>
   <data name="Drv_GroupWindows" xml:space="preserve"><value>Teil von Windows, Updates kommen mit Windows Update</value></data>
   <data name="Drv_GroupBoard" xml:space="preserve"><value>Update-Quelle: der Hersteller deines Mainboards</value></data>
-  <data name="Tweak_AlreadyOnShort" xml:space="preserve"><value>Schon gesetzt</value></data>
+  <data name="Tweak_AlreadyOnShort" xml:space="preserve"><value>Schon eingestellt</value></data>
   <data name="Tweak_PartlyOnTip" xml:space="preserve"><value>Ein Teil der Werte ist schon gesetzt, der Rest nicht. Mit „Anwenden“ in den Details setzt du den Rest; „Rückgängig“ stellt dann nur die Werte wieder her, die Tunero geändert hat.</value></data>
   <data name="Tweak_AlreadyOnTip" xml:space="preserve"><value>Das war schon so eingestellt, bevor Tunero etwas geändert hat, von Windows, einer Richtlinie oder einem anderen Programm. Tunero hat deshalb keinen früheren Wert zum Wiederherstellen und lässt es unverändert.</value></data>
   <data name="Tweak_AlreadyOnTipDefault" xml:space="preserve"><value>Das war schon so eingestellt, bevor Tunero etwas geändert hat, von Windows, einer Richtlinie oder einem anderen Programm. Tunero hat keinen früheren Wert zum Wiederherstellen, kann es aber auf den Windows-Standard zurücksetzen.</value></data>
@@ -2514,8 +2512,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Tweak_NotApplicableTip" xml:space="preserve"><value>Diese Einstellung gilt nicht für diesen PC, deshalb ändert Tunero sie nicht.</value></data>
   <data name="Tweak_LockedUndoTip" xml:space="preserve"><value>Tunero hat diese Einstellung schon einmal geändert: „Rückgängig“ stellt den Wert von davor wieder her.</value></data>
   <data name="Confirm_Blocked" xml:space="preserve"><value>Das geht noch nicht. Warum, steht oben.</value></data>
-  <data name="Confirm_NothingToChange" xml:space="preserve"><value>Alle Werte sind schon so gesetzt, wie diese Änderung sie setzen würde. Es ist nichts zu tun.</value></data>
-  <data name="Confirm_RestorePointFirst" xml:space="preserve"><value>Ist der Computerschutz an, erstellt Tunero vor der ersten Änderung der Sitzung einen Wiederherstellungspunkt. Das kann eine Minute dauern.</value></data>
+  <data name="Confirm_NothingToChange" xml:space="preserve"><value>Alle Werte sind schon so eingestellt, wie diese Änderung sie setzen würde. Es ist nichts zu tun.</value></data>
   <data name="Confirm_RestorePointLimit" xml:space="preserve"><value>Dafür hebt Tunero das Windows-Limit von einem Wiederherstellungspunkt pro Tag auf; das erscheint auf der Seite „Änderungen“ als eigene Änderung.</value></data>
   <data name="Confirm_ItemsHeader" xml:space="preserve"><value>Was sich ändert: {0}</value></data>
   <data name="Confirm_ShowChanges" xml:space="preserve"><value>Genaue Werte zeigen ({0})</value></data>
@@ -2652,7 +2649,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Tweaks_PickedDefaultIntro" xml:space="preserve"><value>Schreibt für die ausgewählten Einstellungen die Werte, mit denen Windows ausgeliefert wird. Tunero sichert vorher die aktuellen Werte, und jede Änderung lässt sich auf der Seite „Änderungen“ rückgängig machen.</value></data>
   <data name="Tweaks_PickedTurnOnTip" xml:space="preserve"><value>Eine Bestätigung zeigt jede Änderung, bevor etwas angewendet wird.</value></data>
   <data name="Tweaks_PickedTurnOnTitle" xml:space="preserve"><value>Ausgewählte Tweaks anwenden</value></data>
-  <data name="Tweaks_PickedTurnOnIntro" xml:space="preserve"><value>Die ausgewählten Tweaks, die noch nicht angewendet sind.</value></data>
+  <data name="Tweaks_PickedTurnOnIntro" xml:space="preserve"><value>Die ausgewählten Tweaks, die noch nicht eingestellt sind.</value></data>
   <data name="Tweaks_PickedUndoTitle" xml:space="preserve"><value>Ausgewählte Änderungen rückgängig machen</value></data>
   <data name="Tweaks_PickAll" xml:space="preserve"><value>Alle angezeigten auswählen</value></data>
   <data name="Tweaks_PickAllTip" xml:space="preserve"><value>Wählt alle Tweaks in der Liste aus, auch in zugeklappten Gruppen (Strg+A). Ausgenommen ist, wovon dein Profil abrät, und von Alternativen wie den Energiesparplänen wird nur eine genommen.</value></data>
@@ -2661,8 +2658,8 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Work_UndoPicked" xml:space="preserve"><value>Die ausgewählten Änderungen werden rückgängig gemacht</value></data>
   <data name="Meta_Affects" xml:space="preserve"><value>Betrifft: {0}</value></data>
   <data name="Result_ViewChanges" xml:space="preserve"><value>Änderungen ansehen</value></data>
-  <data name="Tweak_SwitchOn" xml:space="preserve"><value>Angewendet</value></data>
-  <data name="Tweak_SwitchOff" xml:space="preserve"><value>Nicht angewendet</value></data>
+  <data name="Tweak_SwitchOn" xml:space="preserve"><value>Eingestellt</value></data>
+  <data name="Tweak_SwitchOff" xml:space="preserve"><value>Nicht eingestellt</value></data>
   <data name="Tweaks_ProfileLink" xml:space="preserve"><value>Profil: {0} (auf der Übersicht ändern)</value></data>
   <data name="Debloat_CannotUndo" xml:space="preserve"><value>Das Entfernen einer App lässt sich hier nicht rückgängig machen.</value></data>
   <data name="Debloat_AdminToRemove" xml:space="preserve"><value>Zum Entfernen von Apps braucht Tunero Administratorrechte. Starte es als Administrator.</value></data>
@@ -2867,12 +2864,12 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Startup_PlainTaskAtBoot" xml:space="preserve"><value>Geplante Aufgabe beim Systemstart</value></data>
   <data name="Startup_PlainPolicy" xml:space="preserve"><value>Per Gruppenrichtlinie gesetzt</value></data>
   <data name="Startup_PlainRunOnce" xml:space="preserve"><value>Läuft einmal</value></data>
-  <data name="Startup_AdviceCanBeOff" xml:space="preserve"><value>Kann aus bleiben</value></data>
+  <data name="Startup_AdviceCanBeOff" xml:space="preserve"><value>Muss nicht mitstarten</value></data>
   <data name="Startup_AdviceCanBeOffTip" xml:space="preserve"><value>Nur der automatische Start fällt weg: Sobald du das Programm öffnest, funktioniert es wie sonst.</value></data>
-  <data name="Startup_AdviceYourChoice" xml:space="preserve"><value>Deine Wahl</value></data>
+  <data name="Startup_AdviceYourChoice" xml:space="preserve"><value>Du entscheidest</value></data>
   <data name="Startup_AdviceYourChoiceTip" xml:space="preserve"><value>Etwas, das du vielleicht nutzt, fehlt, bis du das Programm selbst öffnest.</value></data>
   <data name="Startup_AdviceBetterOn" xml:space="preserve"><value>Besser anlassen</value></data>
-  <data name="Startup_AdviceBetterOnTip" xml:space="preserve"><value>Der Schutz oder ein Gerät dieses PCs braucht es.</value></data>
+  <data name="Startup_AdviceBetterOnTip" xml:space="preserve"><value>Deine Sicherheit oder ein Gerät dieses PCs hängt davon ab.</value></data>
   <data name="Startup_WhenOff" xml:space="preserve"><value>Wenn ausgeschaltet: {0}</value></data>
   <data name="Startup_IfReally" xml:space="preserve"><value>Falls es wirklich {0} ist: {1}</value></data>
   <data name="Startup_NoDescription" xml:space="preserve"><value>Zu diesem Programm hat Tunero keine Beschreibung.</value></data>
@@ -2903,7 +2900,6 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Bench_RefreshGames" xml:space="preserve"><value>Liste der Spiele aktualisieren</value></data>
   <data name="Debloat_OtherApps" xml:space="preserve"><value>Weitere Apps auf diesem PC</value></data>
   <data name="Fix_OpenPage" xml:space="preserve"><value>Seite öffnen</value></data>
-  <data name="Step_ShowSteps" xml:space="preserve"><value>Schritte zeigen</value></data>
   <data name="Step_SettingsRow" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="Step_Settings" xml:space="preserve"><value>Windows-Einstellungen öffnen</value></data>
   <data name="Step_NvidiaRow" xml:space="preserve"><value>NVIDIA öffnen</value></data>
@@ -2925,11 +2921,11 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Bios_Hint" xml:space="preserve"><value>Alles, was die Ergebnisse auf dieser Seite dort brauchen, auf einmal. Kopiere die Liste oder fotografiere sie: Im BIOS siehst du Tunero nicht.</value></data>
   <data name="Bios_Copy" xml:space="preserve"><value>Liste kopieren</value></data>
   <data name="Bios_Copied" xml:space="preserve"><value>Liste kopiert.</value></data>
-  <data name="Symptom_NoResults" xml:space="preserve"><value>Die Prüfungen dazu haben auf diesem PC nichts gefunden.</value></data>
-  <data name="Symptom_NoResultsRead" xml:space="preserve"><value>Die Prüfungen dazu, die Tunero auslesen konnte, haben auf diesem PC nichts gefunden.</value></data>
-  <data name="Symptom_NoneRead" xml:space="preserve"><value>Die Prüfungen dazu konnte Tunero auf diesem PC nicht auslesen.</value></data>
+  <data name="Symptom_NoResults" xml:space="preserve"><value>Tunero hat auf diesem PC nach den üblichen Ursachen gesucht und keine davon gefunden.</value></data>
+  <data name="Symptom_NoResultsRead" xml:space="preserve"><value>Tunero hat auf diesem PC nach den üblichen Ursachen gesucht und keine davon gefunden. Einige ließen sich nicht prüfen.</value></data>
+  <data name="Symptom_NoneRead" xml:space="preserve"><value>Tunero konnte die üblichen Ursachen auf diesem PC nicht prüfen.</value></data>
   <data name="Symptom_NoneYet" xml:space="preserve"><value>Die Ergebnisse dazu werden noch gelesen.</value></data>
-  <data name="Symptom_NoResultsYet" xml:space="preserve"><value>Die Prüfungen dazu haben auf diesem PC bisher nichts gefunden.</value></data>
+  <data name="Symptom_NoResultsYet" xml:space="preserve"><value>Tunero sucht auf diesem PC noch nach den üblichen Ursachen und hat bisher keine gefunden.</value></data>
   <data name="Symptom_Passed" xml:space="preserve"><value>Prüfungen ohne Befund: {0}</value></data>
   <data name="Symptom_Unread" xml:space="preserve"><value>Nicht prüfbar: {0}</value></data>
   <data name="Symptom_MoreTweaks" xml:space="preserve"><value>Weitere Tweaks: {0}</value></data>
@@ -3541,7 +3537,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
     <value>Die Live-Messwerte zeigen Temperaturen, Auslastung und Takte. „Gerade langsam?“ nennt, was in diesem Moment überlastet ist, wenn kein Spiel läuft. „Was bremst mein Spiel?“ zeichnet auf, während du spielst, und sagt, was das Spiel gebremst hat. Der FPS-Benchmark zeigt, ob eine Änderung einem Spiel geholfen hat, der Throttling-Test, ob sich der PC unter Last selbst ausbremst.</value>
   </data>
   <data name="Changes_HintMore" xml:space="preserve">
-    <value>Entfernte Apps stehen unter „Apps“; bereinigte Dateien lassen sich nicht zurückholen.</value>
+    <value>Apps, die du entfernt hast, stehen unter „Apps“. Bereinigte Dateien kann Tunero nicht zurückholen.</value>
   </data>
   <data name="Info_More" xml:space="preserve">
     <value>Mehr Informationen</value>
@@ -3611,7 +3607,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="View_Beyond" xml:space="preserve"><value>Das gehört zur vollständigen Ansicht.</value></data>
   <data name="View_AlwaysFull" xml:space="preserve"><value>Immer alles anzeigen</value></data>
   <data name="View_MoreHere" xml:space="preserve"><value>In der vollständigen Ansicht gibt es auch: {0}</value></data>
-  <data name="View_ShowFull" xml:space="preserve"><value>Alles anzeigen</value></data>
+  <data name="View_ShowFull" xml:space="preserve"><value>Zur vollständigen Ansicht wechseln</value></data>
   <data name="Settings_View" xml:space="preserve"><value>Wie viel anzeigen</value></data>
   <data name="Settings_ViewHint" xml:space="preserve"><value>Einfach zeigt, was die meisten brauchen. Vollständig zeigt alle Optionen, mit Pfaden, genauen Werten und Paketnamen. Der Schalter ist auch unten in der Navigation.</value></data>
   <data name="Search_RiskyNeedsFull" xml:space="preserve"><value>Riskante Änderungen lassen sich nur in der vollständigen Ansicht erlauben. Der Schalter für die Ansicht ist unten in der Navigation.</value></data>
@@ -3680,7 +3676,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Table_Picked" xml:space="preserve"><value>Ausgewählt</value></data>
   <data name="Table_NotPicked" xml:space="preserve"><value>Nicht ausgewählt</value></data>
   <data name="TweakView_All" xml:space="preserve"><value>Alle</value></data>
-  <data name="TweakView_NotSet" xml:space="preserve"><value>Nicht gesetzt</value></data>
+  <data name="TweakView_NotSet" xml:space="preserve"><value>Nicht eingestellt</value></data>
   <data name="TweakView_DifferentFromDefault" xml:space="preserve"><value>Anders als Windows-Standard</value></data>
   <data name="TweakView_NotForThisPc" xml:space="preserve"><value>Nicht für diesen PC</value></data>
   <data name="Tweaks_HeadName" xml:space="preserve"><value>Tweak</value></data>
@@ -3695,18 +3691,18 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Tweaks_Against" xml:space="preserve"><value>Negativ</value></data>
   <data name="Tweaks_InSettings" xml:space="preserve"><value>Windows-Einstellungen</value></data>
   <data name="Tweaks_PickedAlone" xml:space="preserve"><value>Beim Anwenden nicht dabei: {0}. Sie brauchen eine eigene Bestätigung, nutz dafür ihren Schalter.</value></data>
-  <data name="Tweaks_PickedSet" xml:space="preserve"><value>Schon gesetzt: {0}.</value></data>
+  <data name="Tweaks_PickedSet" xml:space="preserve"><value>Schon eingestellt: {0}.</value></data>
   <data name="Tweaks_PickedBlocked" xml:space="preserve"><value>Auf diesem PC nicht anwendbar: {0}. Warum, steht in den Details.</value></data>
   <data name="Badge_TipSafe" xml:space="preserve"><value>Geringes Risiko: Uns ist keine Nebenwirkung bekannt, vor der wir warnen müssten. Was sich ändert, steht in den Details.</value></data>
   <data name="Tweaks_SetsHint" xml:space="preserve"><value>Wähl aus, was anders sein soll. Alles hier kannst du rückgängig machen.</value></data>
-  <data name="TweakSet_On" xml:space="preserve"><value>{0} von {1} angewendet</value></data>
-  <data name="TweakSet_AllOn" xml:space="preserve"><value>Alles angewendet</value></data>
+  <data name="TweakSet_On" xml:space="preserve"><value>{0} von {1} eingestellt</value></data>
+  <data name="TweakSet_AllOn" xml:space="preserve"><value>Alles eingestellt</value></data>
   <data name="TweakSet_ApplyAll" xml:space="preserve"><value>Alle anwenden ({0})</value></data>
-  <data name="TweakSet_ApplyIntro" xml:space="preserve"><value>Alle Einstellungen dieser Auswahl, die noch nicht angewendet sind.</value></data>
+  <data name="TweakSet_ApplyIntro" xml:space="preserve"><value>Alle Einstellungen dieser Auswahl, die noch nicht so eingestellt sind.</value></data>
   <data name="TweakSet_More" xml:space="preserve"><value>Wenn du noch weiter gehen willst</value></data>
   <data name="TweakSet_MoreHint" xml:space="preserve"><value>Diese nehmen auch etwas weg, das manche benutzen. Was das ist, steht jeweils darunter.</value></data>
   <data name="TweakSet_Other" xml:space="preserve"><value>Auch von Tunero geändert</value></data>
-  <data name="TweakSet_MoreInFull" xml:space="preserve"><value>Die vollständige Ansicht zeigt alle {0} Einstellungen dieses PCs, mit Risiko, Wirkung und genauen Werten. Außerdem gibt es dort: {1}</value></data>
+  <data name="TweakSet_MoreInFull" xml:space="preserve"><value>Die vollständige Ansicht hat alle {0} Einstellungen dieses PCs mit genauen Werten. Außerdem dort: {1}</value></data>
   <data name="TweakSet_Back" xml:space="preserve"><value>Zurück zur kurzen Liste</value></data>
   <data name="TweakSet_Label" xml:space="preserve"><value>Was hättest du gern?</value></data>
   <data name="TweakSet_Reading" xml:space="preserve"><value>Tunero liest deine Einstellungen noch.</value></data>
@@ -3727,7 +3723,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="ScriptWindow_LeftOut" xml:space="preserve"><value>Nicht enthalten: {0} von {1}. Im Text steht jede mit dem Grund.</value></data>
   <data name="ScriptWindow_NoUndo" xml:space="preserve"><value>Hier gibt es nichts rückgängig zu machen: Das war schon gesetzt, bevor Tunero etwas geändert hat. Die früheren Werte sind deshalb nicht bekannt.</value></data>
   <data name="ScriptWindow_NoReg" xml:space="preserve"><value>Eine .reg-Datei kann das nicht. Im Text steht der Grund.</value></data>
-  <data name="ScriptWindow_NoPowerShell" xml:space="preserve"><value>Ein Skript kann das nicht, nur Tunero selbst. Im Text steht der Grund.</value></data>
+  <data name="ScriptWindow_NoPowerShell" xml:space="preserve"><value>Das schreibt Tunero noch nicht in ein Skript. Im Text steht der Grund.</value></data>
   <data name="ScriptWindow_Text" xml:space="preserve"><value>Das Skript</value></data>
   <data name="ScriptWindow_File" xml:space="preserve"><value>Tunero-Aenderungen</value></data>
   <data name="ScriptWindow_FileUndo" xml:space="preserve"><value>Tunero-Rueckgaengig</value></data>
@@ -3890,7 +3886,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Sheet_RowAlready" xml:space="preserve"><value>War schon so eingestellt.</value></data>
   <data name="Sheet_RowBlocked" xml:space="preserve"><value>Nicht geändert: {0}</value></data>
   <data name="Sheet_RowNotStarted" xml:space="preserve"><value>Nicht begonnen, hier wurde also nichts geändert.</value></data>
-  <data name="Sheet_RowFailed" xml:space="preserve"><value>Diese Änderung hat nicht geklappt. Dabei ist alles wie vorher geblieben. Versuch es noch einmal. Klappt es wieder nicht, starte vorher den PC neu.</value></data>
+  <data name="Sheet_RowFailed" xml:space="preserve"><value>Diese Änderung hat nicht geklappt, und dabei ist alles wie vorher geblieben. Versuch es noch einmal. Klappt es wieder nicht, starte den PC neu und versuch es dann.</value></data>
   <data name="Sheet_RowFailedPartly" xml:space="preserve"><value>Diese Änderung hat nicht geklappt, und ein Teil davon ließ sich nicht zurücksetzen. Er steht unter „Änderungen“: Wähle dort „Rückgängig“.</value></data>
   <data name="Sheet_RowUndoKept" xml:space="preserve"><value>Ein Teil davon wurde seitdem von dir, Windows oder einem anderen Programm geändert und bleibt, wie er ist.</value></data>
   <data name="Sheet_RowUndoFailed" xml:space="preserve"><value>Nicht alles ging zurück. Der Rest bleibt unter „Änderungen“, und mit „Rückgängig“ versuchst du es dort noch einmal.</value></data>
@@ -4030,7 +4026,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Rec_Improve" xml:space="preserve"><value>{0} Einstellungen verbessern</value></data>
   <data name="Rec_ImproveOne" xml:space="preserve"><value>Eine Einstellung verbessern</value></data>
   <data name="Todo_Title" xml:space="preserve"><value>Zu tun</value></data>
-  <data name="Todo_ShowHow" xml:space="preserve"><value>Zeig mir, wie</value></data>
+  <data name="Todo_ShowHow" xml:space="preserve"><value>Was kann ich tun?</value></data>
   <data name="Todo_LookAtIt" xml:space="preserve"><value>Ansehen</value></data>
   <data name="Todo_LookAtThem" xml:space="preserve"><value>Ansehen</value></data>
   <data name="Todo_CloseList" xml:space="preserve"><value>Zuklappen</value></data>
@@ -4059,7 +4055,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Checks_Fine" xml:space="preserve"><value>{0} von {1} Prüfungen sind in Ordnung</value></data>
   <data name="Checks_PartNotes" xml:space="preserve"><value>{0} einen Blick wert</value></data>
   <data name="Checks_PartReading" xml:space="preserve"><value>{0} noch nicht gelesen</value></data>
-  <data name="Checks_PartUnread" xml:space="preserve"><value>{0} nicht lesbar</value></data>
+  <data name="Checks_PartUnread" xml:space="preserve"><value>{0} ohne Ergebnis</value></data>
   <data name="Checks_All" xml:space="preserve"><value>Alle</value></data>
   <data name="Checks_Problem" xml:space="preserve"><value>Probleme</value></data>
   <data name="Checks_Note" xml:space="preserve"><value>Einen Blick wert</value></data>
@@ -4149,7 +4145,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Section_SymptomsHint" xml:space="preserve"><value>Wähle, was dich stört. Tunero zeigt dir, was helfen kann.</value></data>
   <data name="Symptom_Back" xml:space="preserve"><value>Alle Probleme</value></data>
   <data name="Symptom_Honest" xml:space="preserve"><value>Die Ursache kennt Tunero nicht. Geh von oben nach unten vor und hör auf, sobald es weg ist.</value></data>
-  <data name="Symptom_TileFound" xml:space="preserve"><value>Auf diesem PC gefunden: {0}</value></data>
+  <data name="Symptom_TileFound" xml:space="preserve"><value>Mögliche Ursache gefunden</value></data>
   <data name="Symptom_Found" xml:space="preserve"><value>Auf diesem PC schon gefunden</value></data>
   <data name="Symptom_FoundHint" xml:space="preserve"><value>Das hat der letzte Scan gefunden. Fang hier an.</value></data>
   <data name="Symptom_First" xml:space="preserve"><value>Das zuerst</value></data>
@@ -4260,20 +4256,19 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Access_AllReady" xml:space="preserve"><value>Dieser PC erfüllt, was sie alle verlangen.</value></data>
   <data name="Access_Unsure" xml:space="preserve"><value>Windows hat nicht alles gemeldet, deshalb ist nicht jede Antwort sicher.</value></data>
   <data name="Access_ForGames" xml:space="preserve"><value>Für {0}</value></data>
-  <data name="Access_ForFaceit" xml:space="preserve"><value>Für Matches auf FACEIT</value></data>
+  <data name="Access_ForFaceit" xml:space="preserve"><value>Für Matches auf FACEIT, zum Beispiel in Counter-Strike 2</value></data>
   <data name="Access_OnThisPc" xml:space="preserve"><value>Auf diesem PC</value></data>
   <data name="Access_WindowsOld" xml:space="preserve"><value>Nicht bereit, braucht ein neueres Windows</value></data>
   <data name="Access_GameNeeds" xml:space="preserve"><value>Nicht bereit für {0}, es fehlt: {1}</value></data>
-  <data name="Access_ShowHow" xml:space="preserve"><value>So geht es</value></data>
   <data name="Access_ButtonName" xml:space="preserve"><value>{0}: {1}</value></data>
-  <data name="Access_Limit" xml:space="preserve"><value>Geprüft werden Secure Boot, TPM 2.0, Virtualisierung und die Windows-Version. Ein Spiel kann trotzdem aus anderen Gründen nicht starten.</value></data>
+  <data name="Access_Limit" xml:space="preserve"><value>Geprüft werden Secure Boot, TPM 2.0, Virtualisierung, Speicherintegrität und die Windows-Version. Ein Spiel kann trotzdem aus anderen Gründen nicht starten.</value></data>
   <data name="Access_Details" xml:space="preserve"><value>Alle Werte und Schritte</value></data>
   <data name="Access_Source" xml:space="preserve"><value>Quelle: {0}, gelesen am {1}</value></data>
   <data name="Games_ListTitle" xml:space="preserve"><value>Deine Spiele</value></data>
   <data name="Access_StepsOne" xml:space="preserve"><value>Bei einem von diesen {0} fehlt auf diesem PC noch ein Schritt.</value></data>
   <data name="Access_Steps" xml:space="preserve"><value>Bei {1} von diesen {0} fehlt auf diesem PC noch ein Schritt.</value></data>
   <data name="Access_PawnIo" xml:space="preserve"><value>Nicht bereit, startet nicht neben dem Treiber PawnIO {0}</value></data>
-  <data name="Access_Sometimes" xml:space="preserve"><value>Manche Spiele, Modi oder Konten verlangen außerdem: {0}</value></data>
+  <data name="Access_Sometimes" xml:space="preserve"><value>Hier nicht an, aber manche Spiele, Modi oder Konten verlangen es: {0}</value></data>
   <data name="Access_StackNote" xml:space="preserve"><value>Das ist ein Schutz von Windows: Schalte ihn nur aus, um eins dieser Spiele zu spielen. Den Schalter findest du in Windows-Sicherheit unter Gerätesicherheit, Details zur Kernisolierung. Danach startest du neu.</value></data>
   <data name="Access_BoardBios" xml:space="preserve"><value>Manche Mainboards dieses Herstellers sind gesperrt, bis ihr BIOS aktualisiert ist.</value></data>
   <data name="Trial_Title" xml:space="preserve"><value>Vorher und nachher</value></data>
@@ -4354,4 +4349,45 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Dash_UpToYouSoFarOne" xml:space="preserve"><value>Bisher ist nichts zu tun. Über eine Einstellung entscheidest du.</value></data>
   <data name="Sheet_LookFirst" xml:space="preserve"><value>Was nicht wie geplant lief, steht zuerst in der Liste.</value></data>
   <data name="Interrupted_Switch" xml:space="preserve"><value>Tunero wurde {1} beim Wechsel zum Setup „{0}“ beendet, zum Beispiel durch einen Absturz oder Stromausfall. Rückgängig gemachte Änderungen des Setups davor: {2} von {3}. Was im neuen Setup steht, war noch nicht an der Reihe.</value></data>
+  <data name="Access_AllReadySome" xml:space="preserve"><value>Dieser PC erfüllt, was sie immer verlangen. Manche Spiele, Modi oder Konten verlangen mehr.</value></data>
+  <data name="Access_ShowRows" xml:space="preserve"><value>Alle {0} anzeigen</value></data>
+  <data name="Access_HideRows" xml:space="preserve"><value>Weniger anzeigen</value></data>
+  <data name="Dash_NeedYouUnread" xml:space="preserve"><value>{0} Dinge warten auf dich.</value></data>
+  <data name="Dash_NeedYouUnreadOne" xml:space="preserve"><value>Eine Sache wartet auf dich.</value></data>
+  <data name="Dash_CanImproveUnread" xml:space="preserve"><value>Tunero kann {0} Einstellungen verbessern.</value></data>
+  <data name="Dash_CanImproveUnreadOne" xml:space="preserve"><value>Tunero kann eine Einstellung verbessern.</value></data>
+  <data name="Dash_UpToYouUnread" xml:space="preserve"><value>Es ist nichts zu tun. Über {0} Einstellungen entscheidest du.</value></data>
+  <data name="Dash_UpToYouUnreadOne" xml:space="preserve"><value>Es ist nichts zu tun. Über eine Einstellung entscheidest du.</value></data>
+  <data name="Dash_NothingUnread" xml:space="preserve"><value>Tunero hat nichts gefunden, was zu tun wäre.</value></data>
+  <data name="Confirm_RestorePointOn" xml:space="preserve"><value>Zuerst sichert Windows seine Einstellungen und Systemdateien (ein Wiederherstellungspunkt), weil das die erste Änderung seit dem Öffnen von Tunero ist. Das kann eine Minute dauern.</value></data>
+  <data name="Confirm_RestorePointOff" xml:space="preserve"><value>Tunero sichert jeden Wert, bevor es ihn ändert. Nach dem Bestätigen fragt es, ob Windows zusätzlich eine eigene Sicherung anlegen soll.</value></data>
+  <data name="Quick_ExplorerPlainAction" xml:space="preserve"><value>Taskleiste neu starten</value></data>
+  <data name="Quick_AudioRestartPlainAction" xml:space="preserve"><value>Ton neu starten</value></data>
+  <data name="Quick_BluetoothRestartPlainAction" xml:space="preserve"><value>Bluetooth neu starten</value></data>
+  <data name="Quick_SearchRestartPlainAction" xml:space="preserve"><value>Suche neu starten</value></data>
+  <data name="Quick_GraphicsRestartPlainAction" xml:space="preserve"><value>Bild neu starten</value></data>
+  <data name="Quick_PrintRestartPlainAction" xml:space="preserve"><value>Drucken neu starten</value></data>
+  <data name="Quick_AdvancedStartupPlainAction" xml:space="preserve"><value>PC jetzt neu starten</value></data>
+  <data name="Quick_BiosRestartPlainAction" xml:space="preserve"><value>PC jetzt neu starten</value></data>
+  <data name="Delays_TitlePlain" xml:space="preserve"><value>Den Treiber finden, der stört</value></data>
+  <data name="Symptom_FitTweaks" xml:space="preserve"><value>Passende Tweaks: {0}</value></data>
+  <data name="Symptom_FitSet" xml:space="preserve"><value>Passende Einstellungen: {0}</value></data>
+  <data name="Symptom_FitHint" xml:space="preserve"><value>Öffnet die Liste. Dort wählst du aus, was du änderst.</value></data>
+  <data name="Sheet_WaitRestartOne" xml:space="preserve"><value>Das wirkt erst nach einem Neustart</value></data>
+  <data name="Sheet_WaitSignOutOne" xml:space="preserve"><value>Das wirkt, sobald du dich ab- und wieder anmeldest</value></data>
+  <data name="Tweak_AlreadyOnTipPlain" xml:space="preserve"><value>Das war schon so, bevor Tunero etwas geändert hat. Tunero lässt es, wie es ist.</value></data>
+  <data name="Settings_SectionGeneral" xml:space="preserve"><value>Allgemein</value></data>
+  <data name="Trial_MarkBehind" xml:space="preserve"><value>{0} vor der Änderung: Ein anderes Programm war {1} % der Zeit im Vordergrund.</value></data>
+  <data name="Trial_MarkBehindAfter" xml:space="preserve"><value>{0} nach der Änderung: Ein anderes Programm war {1} % der Zeit im Vordergrund.</value></data>
+  <data name="Trial_MarkLeftOut" xml:space="preserve"><value>{0} vor der Änderung: {1} % der Zeit fehlen, weil das Spiel sein Fenster gewechselt hat.</value></data>
+  <data name="Trial_MarkLeftOutAfter" xml:space="preserve"><value>{0} nach der Änderung: {1} % der Zeit fehlen, weil das Spiel sein Fenster gewechselt hat.</value></data>
+  <data name="Trial_AlsoDifferent" xml:space="preserve"><value>Noch etwas war anders: {0}. Der Unterschied kann auch daher kommen.</value></data>
+  <data name="Trial_How" xml:space="preserve"><value>Tunero liest aus Windows, wie lange jedes Bild gebraucht hat. Am Spiel ändert es nichts.</value></data>
+  <data name="TweakSet_LeftOut" xml:space="preserve"><value>Beliebte Tweaks, die Tunero weglässt, und warum</value></data>
+  <data name="Setups_Changed" xml:space="preserve"><value>Zuletzt genutzt, seitdem geändert</value></data>
+  <data name="Setups_ChangedTip" xml:space="preserve"><value>Zu diesem Setup hast du zuletzt gewechselt. Ein Teil davon ist jetzt anders eingestellt.</value></data>
+  <data name="Tweak_CommandId" xml:space="preserve"><value>Für die Befehlszeile: {0}</value></data>
+  <data name="Changes_HintPlain" xml:space="preserve"><value>Jede Einstellung, die Tunero geändert hat. Du kannst jede hier rückgängig machen, auch nach Monaten.</value></data>
+  <data name="Delays_HintPlain" xml:space="preserve"><value>Misst 30 Sekunden lang, welcher Treiber den Prozessor zu lange beschäftigt. Dabei ändert sich nichts.</value></data>
+  <data name="Confirm_RestorePointMaybe" xml:space="preserve"><value>Tunero sichert jeden Wert, bevor es ihn ändert. Ist der Computerschutz an, legt Windows vorher zusätzlich eine eigene Sicherung an. Das kann eine Minute dauern.</value></data>
 </root>

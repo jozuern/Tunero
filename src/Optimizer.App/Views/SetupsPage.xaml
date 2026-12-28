@@ -34,8 +34,8 @@
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
                             <DockPanel LastChildFill="False">
-                                <Border DockPanel.Dock="Right" Style="{StaticResource TagBorder}" Margin="8,0,0,0" ToolTip="{l:Tr Setups_InUseTip}" Visibility="{Binding IsCurrent, Converter={StaticResource BoolToVisibility}}">
-                                    <ui:TextBlock FontTypography="Caption" Text="{l:Tr Setups_InUse}" />
+                                <Border DockPanel.Dock="Right" Style="{StaticResource TagBorder}" Margin="8,0,0,0" ToolTip="{Binding UseTip}" Visibility="{Binding IsCurrent, Converter={StaticResource BoolToVisibility}}">
+                                    <ui:TextBlock FontTypography="Caption" Text="{Binding UseText}" />
                                 </Border>
                                 <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
                             </DockPanel>

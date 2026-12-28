@@ -89,7 +89,7 @@ public sealed class Symptom
     public IEnumerable<string> ExampleWords => Examples.Values.SelectMany(e => e.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
 }
 
-public enum SymptomStepKind { Check, Test, Tool, Tweak, TweakGroup, Page, Advice, Windows }
+public enum SymptomStepKind { Check, Test, Tool, Tweak, TweakGroup, TweakSet, Page, Advice, Windows }
 
 /// <summary>The parts of the list for a symptom, in their order: free and now, what Tunero can change, a closer look, and what costs time or money.</summary>
 public enum SymptomPart { First, Change, Measure, Later }
@@ -98,7 +98,7 @@ public sealed class SymptomStep
 {
     public SymptomStepKind Kind { get; init; }
 
-    /// <summary>A check or tweak id, the title key of a card, a page's name, a key of the Tweaks page's groups, an advice's id or an entry of windowssettings.json.</summary>
+    /// <summary>A check or tweak id, the title key of a card, a page's name, a key of the Tweaks page's groups or sets, an advice's id or an entry of windowssettings.json.</summary>
     public required string Id { get; init; }
 
     /// <summary>The part of the list when it is not the usual one of its kind (<see cref="In"/>).</summary>
@@ -108,7 +108,7 @@ public sealed class SymptomStep
     public SymptomPart? In => Kind switch
     {
         SymptomStepKind.Check => null,
-        SymptomStepKind.Tweak or SymptomStepKind.TweakGroup => SymptomPart.Change,
+        SymptomStepKind.Tweak or SymptomStepKind.TweakGroup or SymptomStepKind.TweakSet => SymptomPart.Change,
         SymptomStepKind.Advice or SymptomStepKind.Page or SymptomStepKind.Windows => Part ?? SymptomPart.First,
         _ => Part ?? SymptomPart.Measure,
     };

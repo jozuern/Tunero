@@ -42,6 +42,14 @@ public static class PlainTexts
             id = id[..dot];
         }
     }
+
+    /// <summary>
+    /// The words for a result: those of its variant where the entry has them ("A.unexpectedRestarts.once"), with the values the
+    /// check found in the place of "{{count}}".
+    /// </summary>
+    public static PlainText? Of(Findings.Finding f, string lang) =>
+        Of(f.Variant is { Length: > 0 } variant ? $"{f.Id}.{variant}" : f.Id, lang) is not { } plain ? null
+            : new PlainText(DocStore.Substitute(plain.Title, f.Params), DocStore.Substitute(plain.Notice, f.Params));
 }
 
 /// <summary>An entry of Data/plain.json, by language.</summary>

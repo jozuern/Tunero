@@ -146,7 +146,7 @@ public partial class ConfirmWindow : FluentWindow
     internal static List<Row> RowsOf(IEnumerable<ChangeLine> changes) => changes
         .Select(c => c.Kept
             ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), true, InWords(c), Kept: true)
-            : IsUnchanged(c)
+            : c.Unchanged
             ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Loc.Instance["Confirm_AlreadySet"], true, InWords(c))
             : new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), false, InWords(c)))
         .OrderBy(r => r.Unchanged)
@@ -168,7 +168,7 @@ public partial class ConfirmWindow : FluentWindow
 
     /// <summary>A change (not an undo) whose every line writes the value that is already there.</summary>
     internal static bool NothingToApply(ConfirmRequest request) =>
-        !request.IsUndo && request.Changes.Count > 0 && request.Changes.All(IsUnchanged);
+        !request.IsUndo && request.Changes.Count > 0 && request.Changes.All(c => c.Unchanged);
 
     /// <summary>
     /// A list of choices (the review before a build): no line has a "now" value. A registry value that exists without data
@@ -181,13 +181,6 @@ public partial class ConfirmWindow : FluentWindow
     internal static (IReadOnlyList<string> Blocks, IReadOnlyList<string> Warnings) Notes(ConfirmRequest request, bool nothingToDo) =>
         nothingToDo ? ([], [])
             : (request.Blocks, request.AntiCheatWarning is null ? request.Warnings : [.. request.Warnings, request.AntiCheatWarning]);
-
-    /// <summary>
-    /// The line writes the value that is already there. Lines without a readable current value (a command, an unknown
-    /// value) always count as a change.
-    /// </summary>
-    private static bool IsUnchanged(ChangeLine c) =>
-        c.Before.Length > 0 && c.Before != "?" && string.Equals(c.Before, c.After, StringComparison.Ordinal);
 
     /// <summary>Placeholders in the current language, also inside combined values ("Key=(not set), Key2=0").</summary>
     private static string Show(string value)

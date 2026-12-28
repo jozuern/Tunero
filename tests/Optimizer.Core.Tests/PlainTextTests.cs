@@ -53,7 +53,10 @@ public sealed partial class PlainTextTests
     ];
 
     private static IEnumerable<string> Known =>
-        TweakCatalog.Current.Tweaks.Select(t => t.Id).Concat(DocLint.RequiredDocIds()).Concat(Built.Select(b => b.Entry)).Distinct(StringComparer.Ordinal);
+        TweakCatalog.Current.Tweaks.Select(t => t.Id).Concat(DocLint.RequiredDocIds()).Concat(Built.Select(b => b.Entry)).Concat(OfVariants).Distinct(StringComparer.Ordinal);
+
+    /// <summary>Results that need other words than the rest of their check.</summary>
+    private static readonly string[] OfVariants = ["A.unexpectedRestarts.once"];
 
     [Fact]
     public void EveryTweakAndEveryCheckHasPlainWordsAndNothingElseDoes()
@@ -71,6 +74,28 @@ public sealed partial class PlainTextTests
         Assert.Null(PlainTexts.Of("startup.runkey", "en"));
         Assert.Null(PlainTexts.Of("nothing", "en"));
         Assert.Null(PlainTexts.Of("", "en"));
+    }
+
+    /// <summary>
+    /// "Can be a power cut" stood over seven shutdowns in a month: once, that is what it says; otherwise the number and what to
+    /// do about it. No text shows a placeholder.
+    /// </summary>
+    [Fact]
+    public void AResultHasTheWordsOfItsVariantAndItsNumbers()
+    {
+        static Findings.Finding Result(string? variant) => new()
+        {
+            Id = "A.unexpectedRestarts", Kind = Findings.FindingKind.Finding, Status = Findings.FindingStatus.Problem, Variant = variant, Params = new Dictionary<string, string> { ["count"] = "7" },
+        };
+        foreach (var lang in DocStore.Languages)
+        {
+            var often = PlainTexts.Of(Result("power"), lang)!;
+            Assert.Contains("7", often.Notice, StringComparison.Ordinal);
+            Assert.Equal(often, PlainTexts.Of(Result("stop"), lang));
+            Assert.Equal(PlainTexts.Entries["A.unexpectedRestarts.once"].In(lang), PlainTexts.Of(Result("once"), lang));
+            Assert.NotEqual(often.Notice, PlainTexts.Of(Result("once"), lang)!.Notice);
+        }
+        Assert.All(PlainTexts.Entries.Where(e => e.Key != "A.unexpectedRestarts"), e => Assert.All(e.Value.Title.Values.Concat(e.Value.Notice.Values), t => Assert.DoesNotContain("{{", t, StringComparison.Ordinal)));
     }
 
     [Fact]

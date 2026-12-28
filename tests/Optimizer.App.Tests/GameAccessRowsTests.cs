@@ -51,7 +51,7 @@ public sealed class GameAccessRowsTests : IDisposable
         Assert.Superset(new HashSet<string> { "vanguard", "faceit", "eac", "battleye" }, page.AccessRows.Select(r => r.Id).ToHashSet());
         Assert.All(page.AccessRows, r => Assert.True(r is { State: "Ready", Tone: Tone.Success, ButtonText: null, Note: null }, r.ToString()));
         Assert.Equal("For VALORANT, League of Legends", Row(page, "vanguard").Games);
-        Assert.Equal("For matches on FACEIT", Row(page, "faceit").Games);
+        Assert.Equal("For matches on FACEIT, such as Counter-Strike 2", Row(page, "faceit").Games);
     });
 
     [Fact]
@@ -66,6 +66,25 @@ public sealed class GameAccessRowsTests : IDisposable
         Assert.IsType<GamesTopRow>(page.Rows[0]);
     });
 
+    /// <summary>Where nothing is to be done, one sentence says it and the rows are one click away; a step or a note opens them.</summary>
+    [Fact]
+    public void FiveTimesReadyIsOneSentence() => SingleThread.Run(async () =>
+    {
+        var page = await PageAsync(Good);
+        Assert.Equal((true, true, false, "Show all 5"), (page.HasAccessRows, page.CanFoldAccess, page.ShowsAccessRows, page.AccessFoldText));
+        page.FoldAccessCommand.Execute(null);
+        Assert.Equal((true, "Show fewer"), (page.ShowsAccessRows, page.AccessFoldText));
+
+        // Ready, but some of their games ask for what is off here: that has to be read, and "all" is not said.
+        page = await PageAsync(Good with { HvciRunning = false });
+        Assert.All(page.AccessRows, r => Assert.Equal(ReadinessState.Ready, r.Readiness));
+        Assert.Contains(page.AccessRows, r => r.Note is not null);
+        Assert.Equal((false, true, Loc.Instance["Access_AllReadySome"]), (page.CanFoldAccess, page.ShowsAccessRows, page.AccessSummary));
+
+        page = await PageAsync(Good with { SecureBoot = TriState.No });
+        Assert.Equal((false, true), (page.CanFoldAccess, page.ShowsAccessRows));
+    });
+
     /// <summary>What is missing is named, with the button to its steps. It is a problem of this PC only where one of the games is.</summary>
     [Fact]
     public void AMissingRequirementLeadsToItsSteps() => SingleThread.Run(async () =>
@@ -73,8 +92,8 @@ public sealed class GameAccessRowsTests : IDisposable
         var off = Good with { SecureBoot = TriState.No };
         var page = await PageAsync(off);
         var vanguard = Row(page, "vanguard");
-        Assert.Equal(("Not ready, missing: Secure Boot", "Show how", Tone.Neutral), (vanguard.State, vanguard.ButtonText, vanguard.Tone));
-        Assert.Equal("Show how: Riot Vanguard", vanguard.ButtonName);
+        Assert.Equal(("Not ready, missing: Secure Boot", "What can I do?", Tone.Neutral), (vanguard.State, vanguard.ButtonText, vanguard.Tone));
+        Assert.Equal("What can I do?: Riot Vanguard", vanguard.ButtonName);
         Assert.Equal("3 of these 5 need a step on this PC first.", page.AccessSummary);
         page.TakeAccessStepCommand.Execute(vanguard);
         page.ShowAccessDetailsCommand.Execute(null);
@@ -82,7 +101,7 @@ public sealed class GameAccessRowsTests : IDisposable
         // One of its games asks for more than the anti-cheat itself.
         Assert.Equal("Not ready for Battlefield 6, missing: Secure Boot", Row(page, "javelin").State);
         // Asked for only sometimes: said, without a step that has to be taken.
-        Assert.Equal(("Ready", "Some games, modes or accounts also ask for: Secure Boot", null), (Row(page, "eac").State, Row(page, "eac").Note, Row(page, "eac").ButtonText));
+        Assert.Equal(("Ready", "Not on here, but some games, modes or accounts ask for it: Secure Boot", null), (Row(page, "eac").State, Row(page, "eac").Note, Row(page, "eac").ButtonText));
 
         page = await PageAsync(off, new InstalledGame("VALORANT", GameLaunchers.Riot, @"D:\Riot", @"D:\Riot\VALORANT-Win64-Shipping.exe") { CatalogId = "valorant" });
         Assert.Equal(Tone.Caution, Row(page, "vanguard").Tone);
@@ -94,7 +113,7 @@ public sealed class GameAccessRowsTests : IDisposable
     public void SeveralPartsAreAllNamed() => SingleThread.Run(async () =>
     {
         var bare = Good with { VbsStatus = 0, HvciRunning = false, Iommu = TriState.No };
-        Assert.Equal("Some games, modes or accounts also ask for: virtualization-based security, IOMMU, memory integrity", Row(await PageAsync(bare), "faceit").Note);
+        Assert.Equal("Not on here, but some games, modes or accounts ask for it: virtualization-based security, IOMMU, memory integrity", Row(await PageAsync(bare), "faceit").Note);
 
         var off = bare with { SecureBoot = TriState.No, TpmPresent = TriState.No, IsUefi = false };
         var before = Loc.Instance.Language;

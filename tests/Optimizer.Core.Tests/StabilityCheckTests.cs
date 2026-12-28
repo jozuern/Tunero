@@ -386,12 +386,13 @@ public class StabilityCheckTests
         var laptop = desktop with { System = Laptop };
         string Steps(HardwareProfile pc) => PageOn(pc, Check(new UnexpectedRestartCheck(), pc), lang);
         Assert.Contains(supply, Steps(desktop), StringComparison.Ordinal);
-        Assert.DoesNotContain(shop, Steps(desktop), StringComparison.Ordinal);
+        // The shop is the last step there, after what anybody can try.
+        Assert.True(Steps(desktop) is var tower && tower.LastIndexOf(shop, StringComparison.Ordinal) > tower.IndexOf(supply, StringComparison.Ordinal));
         var page = Steps(laptop);
         Assert.Contains(shop, page, StringComparison.Ordinal);
         Assert.All([supply, profile, lang == "en" ? "ecovery key" : "iederherstellungsschlüssel"], s => Assert.DoesNotContain(s, page, StringComparison.Ordinal));
         // The files come before anything is tried.
-        Assert.True(page.IndexOf(lang == "en" ? "Back up" : "Sichere", StringComparison.Ordinal) is > 0 and var backup && backup < page.IndexOf(shop, StringComparison.Ordinal));
+        Assert.All([page, tower], p => Assert.True(p.IndexOf(lang == "en" ? "Back up" : "Sichere", StringComparison.Ordinal) is > 0 and var backup && backup < p.IndexOf(shop, StringComparison.Ordinal)));
 
         // The same for the steps of a Stop code: no wattage to check, the rest stays.
         var crash = Pc(Quiet, [Stop(0x124, 1)]);

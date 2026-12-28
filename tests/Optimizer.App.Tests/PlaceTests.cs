@@ -89,6 +89,18 @@ public sealed class PlaceTests
         Assert.True(fixture.Settings.FullView);
     });
 
+    /// <summary>A link or the search can open a place the simple navigation does not list: while it is open it stands there, marked.</summary>
+    [Fact]
+    public void TheOpenPlaceIsAlwaysInTheNavigation() => With(full: false, fixture =>
+    {
+        Assert.DoesNotContain(Place.Measure, fixture.Vm.ShownPlaces.Select(p => p.Id));
+        fixture.Vm.CurrentPage = Page.Performance;
+        Assert.Contains(fixture.Vm.CurrentPlace, fixture.Vm.ShownPlaces);
+        Assert.Contains(Place.Measure, fixture.Vm.ShownPlaces.Select(p => p.Id));
+        fixture.Vm.CurrentPage = Page.Overview;
+        Assert.DoesNotContain(Place.Measure, fixture.Vm.ShownPlaces.Select(p => p.Id));
+    });
+
     /// <summary>Somebody who chose the office goal and has no game is not asked to think about games; the full view has everything.</summary>
     [Fact]
     public void GamesShowsInTheSimpleViewOnlyWhereSomebodyPlays() => With(full: false, fixture =>

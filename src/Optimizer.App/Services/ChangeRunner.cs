@@ -369,10 +369,19 @@ public sealed partial class ChangeRunner(AppServices services, IDialogs dialogs,
     /// <summary>
     /// Before the session's first change the engine creates a restore point and, for it, lifts Windows' limit of one a
     /// day, a backed-up change of its own: said where the change is confirmed, not found afterwards on the Changes page.
+    /// With System Protection off it asks instead: "a restore point is created first" was not true there.
     /// </summary>
-    private string? RestorePointNote() => !services.Engine.RestorePointPending ? null
-        : services.Engine.LiftsRestorePointLimit ? $"{Loc.Instance["Confirm_RestorePointFirst"]} {Loc.Instance["Confirm_RestorePointLimit"]}"
-        : Loc.Instance["Confirm_RestorePointFirst"];
+    internal string? RestorePointNote()
+    {
+        if (!services.Engine.RestorePointPending) return null;
+        var (t, on) = (Loc.Instance, SystemProtection());
+        if (on == false) return t["Confirm_RestorePointOff"];
+        var note = t[on == true ? "Confirm_RestorePointOn" : "Confirm_RestorePointMaybe"];
+        return services.Engine.LiftsRestorePointLimit ? $"{note} {t["Confirm_RestorePointLimit"]}" : note;
+    }
+
+    /// <summary>System Protection as the last scan found it; null: not known.</summary>
+    public Func<bool?> SystemProtection { get; init; } = () => null;
 
     /// <summary>
     /// The result of a batch: what was applied, and only when there are any, what was not needed or possible and what

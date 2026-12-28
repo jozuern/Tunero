@@ -177,7 +177,7 @@
                     <ui:HyperlinkButton Content="{l:Tr Goal_Change}" Command="{Binding ChangeGoalCommand}" Padding="8,4" Margin="4,0,0,0"
                                         AutomationProperties.Name="{l:Tr Goal_ChangeName}" AutomationProperties.HelpText="{l:Tr Profile_Hint}" />
                     <!-- Everything that can leave the PC from here: one command each, all in MainViewModel.Report.cs -->
-                    <ui:DropDownButton Icon="{ui:SymbolIcon Share20}" ToolTip="{l:Tr Report_ShareTip}" AutomationProperties.Name="{l:Tr Report_Share}" Margin="12,0,0,0"
+                    <ui:DropDownButton Content="{l:Tr Report_Share}" Icon="{ui:SymbolIcon Share20}" ToolTip="{l:Tr Report_ShareTip}" AutomationProperties.Name="{l:Tr Report_Share}" Margin="12,0,0,0"
                                        Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
                         <ui:DropDownButton.Flyout>
                             <ContextMenu>
@@ -289,7 +289,17 @@
                                                                       ToolTip="{Binding Result.ImpactTooltip}" AutomationProperties.Name="{Binding Result.ImpactText, FallbackValue=''}" />
                                                     </Border>
                                                     <ui:Button Content="{Binding ButtonText}" MinWidth="120" AutomationProperties.Name="{Binding ButtonLabel}" AutomationProperties.AutomationId="Do"
-                                                               Command="{Binding DataContext.TakeTodoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                               Command="{Binding DataContext.TakeTodoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                                        <ui:Button.Style>
+                                                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsLead}" Value="True">
+                                                                        <Setter Property="Appearance" Value="Primary" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </ui:Button.Style>
+                                                    </ui:Button>
                                                 </StackPanel>
                                             </v:ClickCard>
                                             <ContentControl x:Name="Open" Content="{Binding}" ContentTemplate="{StaticResource SettingsList}" Focusable="False"

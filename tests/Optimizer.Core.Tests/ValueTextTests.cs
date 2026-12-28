@@ -9,6 +9,8 @@ namespace Optimizer.Core.Tests;
 /// <summary>How values and targets read in the confirmation, the details and the change log.</summary>
 public sealed class ValueTextTests
 {
+    private static readonly Facts Desktop = new Facts().Set("os.build", 26300).Set("elevated", true).Set("system.laptop", false);
+
     /// <summary>A large number also in hex, as guides write it; small numbers and other text stay as they are.</summary>
     [Fact]
     public void LargeNumbersShowTheirHex()
@@ -77,6 +79,45 @@ public sealed class ValueTextTests
         Assert.Contains("from not set (Windows default) to **empty**", DocStore.RenderTweak(page, fx.Engine.Preview(menu), [], ""));
         foreach (var a in menu.Actions) a.Restore(fx.Context, a.Desired(fx.Context));
         Assert.Contains("already **empty**", DocStore.RenderTweak(page, fx.Engine.Preview(menu), [], ""));
+    }
+
+    /// <summary>
+    /// Another program left the number as text (REG_SZ "1" for a DWORD 1): Windows does not read it as the setting, the tweak
+    /// is off, and the question has to offer the change instead of saying that the value is already there.
+    /// </summary>
+    [Fact]
+    public async Task AValueOfAnotherTypeIsAChange()
+    {
+        using var fx = new EngineFixture();
+        var tweak = TweakCatalog.Current.Get("explorer.fileExtensions")!;
+        var action = (RegistryAction)tweak.Actions[0];
+        var wanted = action.Desired(fx.Context);
+        RegistryValue.Write(fx.Context.Registry, action.Hive, action.Path, action.Name, "string", wanted.Data!);
+        Assert.Equal(TweakState.NotApplied, fx.Engine.DetectState(tweak, Desktop));
+
+        var line = Assert.Single(fx.Engine.Preview(tweak));
+        Assert.False(line.Unchanged);
+        Assert.Equal(($"{wanted.Data} (REG_SZ)", $"{wanted.Data} (REG_DWORD)"), (line.Before, line.After));
+        var page = DocStore.GetOrEnglish(tweak.DocId, "en")!;
+        Assert.DoesNotContain("already **", DocStore.RenderTweak(page, [line], [], ""));
+
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(tweak, Desktop, new ApplyOptions())).Outcome);
+        line = Assert.Single(fx.Engine.Preview(tweak));
+        Assert.True(line.Unchanged);
+        Assert.Equal(wanted.Data, line.Before);
+        // What Undo brings back tells the two apart as well.
+        var saved = Assert.Single(fx.Engine.Saved(fx.Store.Get(tweak.Id)!));
+        Assert.Equal(($"{wanted.Data} (REG_DWORD)", $"{wanted.Data} (REG_SZ)"), (saved.Before, saved.After));
+    }
+
+    /// <summary>Whatever the change: a list whose every line says "already so" belongs to a tweak that is on.</summary>
+    [Fact]
+    public void AListOfUnchangedValuesMeansThatTheTweakIsOn()
+    {
+        using var fx = new EngineFixture();
+        foreach (var t in TweakCatalog.Current.Tweaks)
+            if (fx.Engine.Preview(t) is { Count: > 0 } lines && lines.All(l => l.Unchanged))
+                Assert.True(fx.Engine.DetectState(t, Desktop) is not TweakState.NotApplied, t.Id);
     }
 
     /// <summary>The target names the setting as NVIDIA does, in the UI language, and keeps the ID to look it up.</summary>

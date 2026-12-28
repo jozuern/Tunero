@@ -28,11 +28,12 @@ public sealed class OverviewSentenceTests : IDisposable
     private static Finding Result(string id, FindingStatus status = FindingStatus.Problem, int impact = 2) =>
         new() { Id = id, Kind = FindingKinds.FromId(id), Status = status, Impact = impact };
 
-    private static OverviewNumbers Numbers(int own = 0, int plan = 0, int upToYou = 0, bool reading = false, int hidden = 0)
+    private static OverviewNumbers Numbers(int own = 0, int plan = 0, int upToYou = 0, bool reading = false, int hidden = 0, bool unread = false)
     {
         RecommendedItem Item(int i) => new(TweakCatalog.Current.Visible.Where(t => t.Fixes.Count == 0).ElementAt(i), null, null, 1);
         List<Finding> results = [.. Enumerable.Range(0, own).Select(i => Result("F17.lowDiskSpace") with { InstanceKey = $"{i}" })];
         if (reading) results.Add(Result("F20.vrr", FindingStatus.Unknown) with { StillReading = true });
+        if (unread) results.Add(Result("F20.vrr", FindingStatus.Unknown));
         return new OverviewNumbers(results, new RecommendationPlan([.. Enumerable.Range(0, plan).Select(Item)], [.. Enumerable.Range(plan, upToYou).Select(Item)]), [], _ => false, hidden);
     }
 
@@ -74,6 +75,24 @@ public sealed class OverviewSentenceTests : IDisposable
         Assert.Equal(expected, MainViewModel.VerdictText(numbers));
         Assert.DoesNotContain("fine", expected, StringComparison.Ordinal);
         Loc.Instance.SetLanguage("de");
+        Assert.NotEqual(expected, MainViewModel.VerdictText(numbers));
+    }
+
+    /// <summary>A check without a result: "the rest is fine" stood over "1 not readable", and nobody knows that.</summary>
+    [Theory]
+    [InlineData(2, 0, 0, "2 things need you.")]
+    [InlineData(1, 3, 0, "One thing needs you.")]
+    [InlineData(0, 3, 0, "Tunero can improve 3 settings.")]
+    [InlineData(0, 1, 0, "Tunero can improve one setting.")]
+    [InlineData(0, 0, 2, "Nothing needs you. 2 settings are up to you.")]
+    [InlineData(0, 0, 1, "Nothing needs you. One setting is up to you.")]
+    [InlineData(0, 0, 0, "Tunero found nothing that needs doing.")]
+    public void WithACheckThatHasNoResultNobodySaysThatTheRestIsFine(int own, int plan, int upToYou, string expected)
+    {
+        var numbers = Numbers(own, plan, upToYou, unread: true);
+        Assert.Equal(expected, MainViewModel.VerdictText(numbers));
+        Loc.Instance.SetLanguage("de");
+        Assert.DoesNotContain("in Ordnung", MainViewModel.VerdictText(numbers), StringComparison.Ordinal);
         Assert.NotEqual(expected, MainViewModel.VerdictText(numbers));
     }
 

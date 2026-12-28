@@ -208,7 +208,7 @@
             <StackPanel DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}">
                 <v:ClickCard Style="{StaticResource {x:Type ui:CardControl}}" Focusable="True" Padding="{StaticResource CardPadding}" Command="{Binding OpenTweakSetCommand}" CommandParameter="{x:Static t:TweakSet.Games}" AutomationProperties.Name="{Binding Games.SetTitle}" AutomationProperties.HelpText="{Binding Games.SetText}">
                     <ui:CardControl.Icon>
-                        <ui:SymbolIcon Symbol="Rocket24" FontSize="24" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                        <ui:SymbolIcon Symbol="Games24" FontSize="24" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
                     </ui:CardControl.Icon>
                     <ui:CardControl.Header>
                         <StackPanel>
@@ -223,8 +223,14 @@
                 <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Access_Hint}" Margin="0,2,0,8" />
                 <Border Style="{StaticResource Surface}">
                     <StackPanel>
-                        <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Games.AccessSummary}" TextWrapping="Wrap" Margin="16,12" />
-                        <StackPanel Visibility="{Binding Games.HasAccessRows, Converter={StaticResource BoolToVisibility}}">
+                        <DockPanel Margin="16,12">
+                            <ui:HyperlinkButton x:Name="FoldAccess" DockPanel.Dock="Right" Content="{Binding Games.AccessFoldText}" Command="{Binding Games.FoldAccessCommand}" Padding="4,2" Margin="16,0,0,0" VerticalAlignment="Center"
+                                                AutomationProperties.HelpText="{l:Tr Access_Title}" Visibility="{Binding Games.CanFoldAccess, Converter={StaticResource BoolToVisibility}}" />
+                            <ui:SymbolIcon DockPanel.Dock="Left" Symbol="CheckmarkCircle20" Filled="True" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="{DynamicResource SystemFillColorSuccessBrush}"
+                                           Visibility="{Binding Games.CanFoldAccess, Converter={StaticResource BoolToVisibility}}" />
+                            <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Games.AccessSummary}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <StackPanel Visibility="{Binding Games.ShowsAccessRows, Converter={StaticResource BoolToVisibility}}">
                             <Border Height="1" Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
                             <v:ItemList ItemsSource="{Binding Games.AccessRows}" ItemTemplate="{StaticResource AccessRow}" />
                         </StackPanel>

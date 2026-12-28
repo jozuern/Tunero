@@ -1,5 +1,5 @@
 {
-  "_comment": "Known programs that start with Windows (Startup page): what each does in one sentence and what is missing when it is off. The patterns are regular expressions without case. publisher is the signer's name of a valid signature, file the name of the program the entry runs, task (only on some entries, which come first) the task's path. The first match wins. Without publisher the program is not signed: its file name proves nothing, so the page says 'If this is really ...' and keeps the Not signed tag. advice: canBeOff = only the automatic start is lost; yourChoice; betterOn = security, drivers, touchpad, sound, anti-cheat. anyTrigger = an updater: the off text also holds for a task that runs on a schedule (tasks named by a task pattern always count). Texts have at most 110 characters. evidence says where the certificate name was read (signers of installers usually sign the installed files too); verified false = that name was not confirmed. The sources were opened on the checked date and carry the facts; simple consequences (no messages while a chat app is closed) follow from what the program does.",
+  "_comment": "Known programs that start with Windows (Startup page): what each does in one sentence and what is missing when it is off. The patterns are regular expressions without case. publisher is the signer's name of a valid signature, file the name of the program the entry runs, task (only on some entries, which come first) the task's path. The first match wins. Without publisher the program is not signed: its file name proves nothing, so the page says 'If this is really ...' and keeps the Not signed tag. advice: canBeOff = only the automatic start is lost; yourChoice; betterOn = security (also the updater of a web browser), drivers, touchpad, sound, anti-cheat. anyTrigger = an updater: the off text also holds for a task that runs on a schedule (tasks named by a task pattern always count). Texts have at most 110 characters. evidence says where the certificate name was read (signers of installers usually sign the installed files too); verified false = that name was not confirmed. The sources were opened on the checked date and carry the facts; simple consequences (no messages while a chat app is closed) follow from what the program does.",
   "checked": "2026-12-23",
   "entries": [
     {
@@ -234,7 +234,7 @@
       "publisher": "^(?:Microsoft Corporation)$",
       "file": "^(?:MicrosoftEdgeUpdate\\.exe)$",
       "anyTrigger": true,
-      "advice": "yourChoice",
+      "advice": "betterOn",
       "whatEn": "Keeps Microsoft Edge up to date.",
       "whatDe": "Hält Microsoft Edge aktuell.",
       "offEn": "Updates for Edge, also security fixes, can arrive later.",
@@ -251,7 +251,7 @@
       "publisher": "^(?:Google LLC|Google Inc)$",
       "file": "^(?:updater\\.exe|GoogleUpdate\\.exe)$",
       "anyTrigger": true,
-      "advice": "yourChoice",
+      "advice": "betterOn",
       "whatEn": "Keeps Chrome and other Google programs up to date.",
       "whatDe": "Hält Chrome und andere Programme von Google aktuell.",
       "offEn": "Updates for Chrome, also security fixes, can arrive later.",

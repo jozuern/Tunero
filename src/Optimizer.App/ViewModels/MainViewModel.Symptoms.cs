@@ -47,7 +47,7 @@ public sealed partial class MainViewModel
         var symptoms = CatalogData.Current.Symptoms;
         var groups = symptoms.GroupsFor(laptop, _state.Usage.Goal == "gaming").Select(g => new SymptomGroupRow(g.Id, g.Title[lang],
             [.. symptoms.For(laptop).Where(s => s.Group == g.Id).Select(s => new SymptomTile(s.Id, Enum.Parse<SymbolRegular>(s.Icon), s.Title[lang], s.Examples[lang],
-                ResultsFor(s, all, laptop).Count(r => r.Result == CheckResult.Problem) is > 0 and var n ? Loc.Instance.Format("Symptom_TileFound", n) : null))])).ToList();
+                ResultsFor(s, all, laptop).Count(r => r.Result == CheckResult.Problem) > 0 ? Loc.Instance["Symptom_TileFound"] : null))])).ToList();
         Symptoms.Show(groups, symptoms.Get(Symptoms.OpenId) is { } open ? GuideFor(open, all, laptop) : null);
     }
 
@@ -94,7 +94,8 @@ public sealed partial class MainViewModel
                 // A check that could not be read did not find nothing, and one that is still being read not yet.
                 : reading.Count > 0 ? Loc.Instance[passed.Count > 0 ? "Symptom_NoResultsYet" : "Symptom_NoneYet"]
                 : Loc.Instance[unread.Count == 0 ? "Symptom_NoResults" : passed.Count > 0 ? "Symptom_NoResultsRead" : "Symptom_NoneRead"],
-            passed.Count > 0 ? Loc.Instance.Format("Symptom_Passed", passed.Count) : null,
+            // Where the sentence above says it already, the number is for who wants to look closer.
+            passed.Count > 0 && (FullView || open.Count > 0) ? Loc.Instance.Format("Symptom_Passed", passed.Count) : null,
             passed.Count > 0 ? string.Join("\n", passed) : null,
             reading.Count + unread.Count == 0 ? null : string.Join("\n", new[] { ("Dash_ChipReading", reading), ("Symptom_Unread", unread) }
                 .Where(x => x.Item2.Count > 0).Select(x => Loc.Instance.Format(x.Item1, string.Join(", ", x.Item2)))))
@@ -108,7 +109,7 @@ public sealed partial class MainViewModel
         // Numbered in the order of the parts; one with nothing in it is left out.
         SymptomPartView? Part(SymptomPart part, IReadOnlyList<SymptomChangeRow>? settings = null)
         {
-            var rows = steps[part].Select(StepRow).OfType<SymptomStepRow>().ToList();
+            var rows = steps[part].Select(s => StepRow(s, settings is { Count: > 0 })).OfType<SymptomStepRow>().ToList();
             if (rows.Count == 0 && settings is null or { Count: 0 }) return null;
             // "Tick what you want" only where there is a box.
             var hint = settings is not null && !settings.Any(s => s.CanTick) ? "Symptom_ChangeHintNoBox" : $"Symptom_{part}Hint";
@@ -125,7 +126,7 @@ public sealed partial class MainViewModel
     /// <summary>A result in the words of the view: everyday ones in the simple view, those of its page in the full one.</summary>
     private SymptomResultRow PlainResult(FindingItemViewModel row, string lang)
     {
-        if (FullView || PlainTexts.Of(row.Finding.Id, lang) is not { } plain) return new SymptomResultRow(row, row.Title, row.Summary);
+        if (FullView || PlainTexts.Of(row.Finding, lang) is not { } plain) return new SymptomResultRow(row, row.Title, row.Summary);
         var subject = row.Finding.Subject is { } own ? Labels.Current.Value(lang, own) : null;
         return new SymptomResultRow(row, subject is { Length: > 0 } ? $"{plain.Title}: {subject}" : plain.Title, plain.Notice);
     }
@@ -167,7 +168,8 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>A step that is neither a check nor a setting.</summary>
-    private SymptomStepRow? StepRow(SymptomStep step)
+    /// <param name="afterSettings">Settings stand above it: a list of others is "more", else it is all there is.</param>
+    private SymptomStepRow? StepRow(SymptomStep step, bool afterSettings)
     {
         var lang = Loc.Instance.Language;
         switch (step.Kind)
@@ -182,7 +184,7 @@ public sealed partial class MainViewModel
                     here ? new AsyncRelayCommand(() => Symptoms.RepairAsync(step.Id)) : new RelayCommand(() => OpenCard(step.Id))) { IsDone = done };
             case SymptomStepKind.Test or SymptomStepKind.Tool:
                 var card = SearchIndex.PageEntries.First(e => e.TitleKey == step.Id);
-                return new SymptomStepRow(step.Id, step.Kind == SymptomStepKind.Test ? SymbolRegular.TopSpeed24 : SymbolRegular.Toolbox24, Loc.Instance[card.TitleKey], Text(card.HintKey),
+                return new SymptomStepRow(step.Id, step.Kind == SymptomStepKind.Test ? SymbolRegular.TopSpeed24 : SymbolRegular.Toolbox24, Plain(card.TitleKey) ?? Loc.Instance[card.TitleKey], Plain(card.HintKey) ?? Text(card.HintKey),
                     Loc.Instance["Symptom_Open"], new RelayCommand(() => OpenCard(card.TitleKey)));
             case SymptomStepKind.Page:
                 var page = Views.PageRegistry.Named(step.Id)!;
@@ -190,7 +192,11 @@ public sealed partial class MainViewModel
                 return new SymptomStepRow(step.Id, at.Place.Icon, Views.PlaceRegistry.NameOf(at), Text(SearchIndex.PageEntries.FirstOrDefault(e => e.Page == step.Id && e.HintKey is not null).HintKey),
                     Loc.Instance["Symptom_Open"], new RelayCommand(() => OpenPage(page.Id)));
             case SymptomStepKind.TweakGroup:
-                return new SymptomStepRow(step.Id, SymbolRegular.Options24, Loc.Instance.Format("Symptom_MoreTweaks", GroupTitle(step.Id)), null, Loc.Instance["Symptom_Open"], new RelayCommand(() => RevealTweakGroup(step.Id)));
+                return new SymptomStepRow(step.Id, SymbolRegular.Options24, Loc.Instance.Format(afterSettings ? "Symptom_MoreTweaks" : "Symptom_FitTweaks", GroupTitle(step.Id)), Loc.Instance["Symptom_FitHint"],
+                    Loc.Instance["Symptom_Open"], new RelayCommand(() => RevealTweakGroup(step.Id)));
+            case SymptomStepKind.TweakSet when TweakSet.Find(step.Id) is { } set:
+                return new SymptomStepRow(step.Id, SymbolRegular.Options24, Loc.Instance.Format("Symptom_FitSet", set.TitleIn(lang)), Loc.Instance["Symptom_FitHint"],
+                    Loc.Instance["Symptom_Open"], new RelayCommand(() => OpenTweakSet(step.Id)));
             case SymptomStepKind.Advice when CatalogData.Current.Symptoms.AdviceOf(step.Id) is { } advice:
                 var place = advice.Page is { } name ? Views.PageRegistry.Named(name) : null;
                 return new SymptomStepRow(step.Id, SymbolRegular.HandRight24, advice.Title[lang], advice.Text[lang],
@@ -203,6 +209,9 @@ public sealed partial class MainViewModel
         }
 
         static string? Text(string? key) => key is null ? null : Loc.Instance[key];
+
+        // Everyday words of the simple view for a test whose name is a technical term; most have one name for both views.
+        string? Plain(string? key) => !FullView && key is not null && Loc.Instance[key + "Plain"] is var text && text != key + "Plain" ? text : null;
     }
 
     /// <summary>The result about game access in the details, at its steps or at the top.</summary>

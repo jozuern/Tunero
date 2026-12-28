@@ -37,7 +37,7 @@ public sealed partial record NextStepButton(StepKind Kind, string? RowText, stri
         return entry.Next is { } next && Lead(next, finding, catalog, facts) is { } lead ? lead : finding.Status == FindingStatus.Problem ? Steps() : null;
     }
 
-    private static NextStepButton Steps() => new(StepKind.Steps, Loc.Instance["Step_ShowSteps"], null);
+    private static NextStepButton Steps() => new(StepKind.Steps, Loc.Instance["Todo_ShowHow"], null);
 
     private static NextStepButton? Lead(NextStep next, Finding finding, CatalogData catalog, StepFacts facts)
     {
@@ -55,7 +55,7 @@ public sealed partial record NextStepButton(StepKind Kind, string? RowText, stri
                 : null;
         if (BiosVisit.Of(finding, catalog.Guide) is { Count: > 0 } settingsInBios)
         {
-            var steps = finding.Status == FindingStatus.Problem ? l["Step_ShowSteps"] : null;
+            var steps = finding.Status == FindingStatus.Problem ? l["Todo_ShowHow"] : null;
             // A new version is downloaded before the visit. Every other setting is changed in the BIOS itself: the row leads to
             // the steps first, because they name the setting and the BIOS shows no page of this app.
             return settingsInBios is ["update"]

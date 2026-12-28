@@ -278,8 +278,9 @@ public static partial class DocStore
     /// notice comes right after the summary: registry values are for the few who look for them.
     /// </summary>
     /// <param name="valuesFirst">The exact values right after the summary, for who came for them; else where the explanation gets to them.</param>
+    /// <param name="withoutSummary">Something above the page says it already.</param>
     public static string RenderTweak(DocPage page, IReadOnlyList<Actions.ChangeLine> changes, IReadOnlyList<string> notes, string undoText,
-        IReadOnlyDictionary<string, string>? values = null, bool valuesFirst = false)
+        IReadOnlyDictionary<string, string>? values = null, bool valuesFirst = false, bool withoutSummary = false)
     {
         var lang = page.Language;
         var dummy = new Finding { Id = page.Id, Kind = FindingKind.Finding, Status = FindingStatus.Info, Params = values ?? new Dictionary<string, string>() };
@@ -299,7 +300,7 @@ public static partial class DocStore
             if (section.Heading == sourcesHeading)
                 Generated(DocHeadings.GeneratedUndo[lang], () => sb.AppendLine(undoText));
             var body = Substitute(ApplyBlocks(section.Body, dummy), dummy.Params).Trim();
-            if (body.Length > 0) sb.Append("## ").AppendLine(section.Heading).AppendLine().AppendLine(body).AppendLine();
+            if (body.Length > 0 && !(withoutSummary && section.Heading == DocHeadings.Summary(lang))) sb.Append("## ").AppendLine(section.Heading).AppendLine().AppendLine(body).AppendLine();
             if (section.Heading == changesAfter)
             {
                 Generated(DocHeadings.GeneratedChanges[lang], () =>
@@ -316,11 +317,11 @@ public static partial class DocStore
                         // Changed by this app: both values, and what it wrote where something else changed it since.
                         else if (c.Original is { } was)
                         {
-                            sb.Append(now).Append(c.Before == c.After ? $" **{after}**" : $" {before}").Append(", ").Append(original).Append(' ').Append(labels.Display(lang, was));
-                            if (c.Before != c.After) sb.Append(", ").Append(sets).Append($" **{after}**");
+                            sb.Append(now).Append(c.Unchanged ? $" **{after}**" : $" {before}").Append(", ").Append(original).Append(' ').Append(labels.Display(lang, was));
+                            if (!c.Unchanged) sb.Append(", ").Append(sets).Append($" **{after}**");
                             sb.AppendLine();
                         }
-                        else if (c.Before.Length > 0 && c.Before != "?" && c.Before == c.After) sb.Append(already).Append(" **").Append(after).AppendLine("**");
+                        else if (c.Unchanged) sb.Append(already).Append(" **").Append(after).AppendLine("**");
                         else sb.Append(from).Append(' ').Append(before).Append(' ').Append(to).Append(" **").Append(after).AppendLine("**");
                     }
                     foreach (var n in notes) sb.Append("- ").AppendLine(n);

@@ -368,24 +368,36 @@ public sealed partial class BeforeAfterViewModel : ObservableObject
         {
             if (!IsResult) return [];
             var hints = new List<string>();
-            // Another driver, plan or screen mode between the two sides counts as much as the change.
-            if (_runsBefore?.Context is { } first && _runsAfter?.Context is { } second)
-                hints.AddRange(BenchmarkText.Differences([.. MeasureContext.Differences(first, second).Where(d => d.Part != ContextPart.Changes && !(d.Part == ContextPart.PowerPlan && ChangesPlan))], TitleOfId));
+            hints.AddRange(BenchmarkText.Differences(OtherDifferences, TitleOfId));
             hints.AddRange(BenchmarkText.Hints(_runsBefore, _runsAfter));
-            foreach (var (side, set) in new[] { ("A", _runsBefore), ("B", _runsAfter) })
-                hints.AddRange((set?.Runs ?? []).Select((run, i) => BenchmarkText.Row($"{side}{i + 1}", set!.Id, i, run)).Where(r => r.Note.Length > 0).Select(r => $"{r.Label}: {r.Note}"));
+            foreach (var (after, set) in new[] { ("", _runsBefore), ("After", _runsAfter) })
+                foreach (var (i, run) in (set?.Runs ?? []).Index())
+                {
+                    // Not the benchmark's words: they speak of deleting a run, and nothing here deletes one.
+                    var name = T("Trial_Run", i + 1, set!.Runs.Count);
+                    if (run.Stats.BehindShare is > 0 and var behind) hints.Add(T("Trial_MarkBehind" + after, name, T("{0:0}", Math.Max(1, behind * 100))));
+                    if (run.Stats.LeftOutShare is >= PlayVerdict.MissingPart and var gone) hints.Add(T("Trial_MarkLeftOut" + after, name, T("{0:0}", gone * 100)));
+                    if (run.Stats.LostEvents) hints.Add($"{name}: {T("Bench_MarkLost")}");
+                }
             return hints;
         }
     }
+
+    /// <summary>Another driver, plan or screen mode between the two sides counts as much as the change.</summary>
+    private IReadOnlyList<ContextDifference> OtherDifferences => _runsBefore?.Context is { } first && _runsAfter?.Context is { } second
+        ? [.. MeasureContext.Differences(first, second).Where(d => d.Part != ContextPart.Changes && !(d.Part == ContextPart.PowerPlan && ChangesPlan))] : [];
+
+    /// <summary>Said right under the answer, before the details: the test cannot tell which of the two it was.</summary>
+    public string? AlsoText => IsResult && OtherDifferences is { Count: > 0 } other ? T("Trial_AlsoDifferent", string.Join(", ", other.Select(d => BenchmarkText.Part(d.Part)).Distinct())) : null;
 
     public bool HasHints => Hints.Count > 0;
 
     /// <summary>The power plan is what the test changes: that it differs is no news.</summary>
     private bool ChangesPlan => _changed.Any(t => t.Category == "Power");
 
-    /// <summary>The accent goes to what the answer speaks for; without one both buttons weigh the same.</summary>
-    public bool SpeaksForKeeping => IsResult && Compared.Result == Comparison.Better;
-    public bool SpeaksForTakingBack => IsResult && Compared.Result == Comparison.Worse;
+    /// <summary>The accent goes to what the answer speaks for; without one, or where something else was different too, both buttons weigh the same.</summary>
+    public bool SpeaksForKeeping => IsResult && OtherDifferences.Count == 0 && Compared.Result == Comparison.Better;
+    public bool SpeaksForTakingBack => IsResult && OtherDifferences.Count == 0 && Compared.Result == Comparison.Worse;
 
     private static string T(string key) => Loc.Instance[key];
     private static string T(string key, params object?[] args) => Loc.Instance.Format(key, args);

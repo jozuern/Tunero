@@ -54,6 +54,10 @@
                     <StackPanel Visibility="{Binding IsResult, Converter={StaticResource BoolToVisibility}}">
                         <ui:TextBlock FontTypography="Title" Text="{Binding Headline}" TextWrapping="Wrap" Margin="0,8,0,0" />
                         <ui:TextBlock FontTypography="Body" Text="{Binding SureText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <DockPanel Margin="0,8,0,0" Visibility="{Binding AlsoText, Converter={StaticResource NullToVisibility}}">
+                            <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Warning20" Filled="True" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Top" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                            <ui:TextBlock FontTypography="Body" Text="{Binding AlsoText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
                         <!-- The column ends at 640 and stands on the left; a width on the grid itself would center it -->
                         <Grid Margin="0,12,0,0">
                             <Grid.ColumnDefinitions>
@@ -157,6 +161,8 @@
                         <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Info20" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Top" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         <ui:TextBlock FontTypography="Body" Text="{Binding Note}" TextWrapping="Wrap" VerticalAlignment="Center" />
                     </DockPanel>
+
+                    <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Trial_How}" Margin="0,12,0,0" Visibility="{Binding IsSetup, Converter={StaticResource BoolToVisibility}}" />
 
                     <!-- What comes next, and the way out -->
                     <WrapPanel Margin="0,16,0,0">

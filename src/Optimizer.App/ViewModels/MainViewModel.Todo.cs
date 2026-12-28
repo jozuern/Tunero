@@ -46,7 +46,7 @@ public sealed partial class MainViewModel
     private string NameOf(Finding f)
     {
         var lang = Loc.Instance.Language;
-        return (FullView ? null : PlainTexts.Of(f.Id, lang)?.Title) ?? FindingItemViewModel.TitleOf(f, lang);
+        return (FullView ? null : PlainTexts.Of(f, lang)?.Title) ?? FindingItemViewModel.TitleOf(f, lang);
     }
 
     private void BuildRecommendations()
@@ -117,6 +117,8 @@ public sealed partial class MainViewModel
         if (entries.Count <= FirstTodos) _allTodos = false;
         Todos.Clear();
         foreach (var entry in _allTodos ? entries : First(entries)) Todos.Add(RowOf(entry, rows));
+        // Where nothing can be improved with one click, the first thing to do is what the page leads to.
+        if (Todos.Count > 0 && Recommendations.Count == 0) Todos[0].IsLead = true;
         TodosMoreText = entries.Count <= FirstTodos ? null : _allTodos ? Loc.Instance["Dash_NotesFewer"] : Loc.Instance.Format("Todo_ShowAll", entries.Count);
         MarkOpenTodo();
     }
@@ -154,7 +156,7 @@ public sealed partial class MainViewModel
             default:
                 var f = entry.Problem!;
                 var row = rows.GetValueOrDefault(FindingItemViewModel.KeyOf(f)) ?? ResultRow(f);
-                var plain = PlainTexts.Of(f.Id, lang);
+                var plain = PlainTexts.Of(f, lang);
                 var subject = f.Subject is { } own ? Labels.Current.Value(lang, own) : null;
                 var detail = entry.Kind == TodoKind.Decision ? entry.Item is { } item ? WhyAlone(item) : t["Rec_LookFirst"]
                     // "On the hardware itself, about 1 hour" alone frightens who does not know yet what it is about.
@@ -181,12 +183,24 @@ public sealed partial class MainViewModel
 
     partial void OnSelectedItemChanged(InspectorItem? value)
     {
-        OnPropertyChanged(nameof(PaneName));
+        OnPaneChanged();
         MarkOpenTodo();
     }
 
     /// <summary>What the details pane calls the row it explains; null while it is closed.</summary>
     public PaneName? PaneName => SelectedItem is { } item ? NamesOf(item) : null;
+
+    /// <summary>The tags under it. "Undocumented" is about the value in the registry, which the simple view does not show; the explanation says it in a sentence.</summary>
+    public IReadOnlyList<Badge> PaneBadges => SelectedItem is not { } item ? []
+        : FullView ? item.Badges : [.. item.Badges.Where(b => b.Text != Labels.Current.Get(Loc.Instance.Language, "badge.undocumented"))];
+
+    /// <summary>The note under the state.</summary>
+    public string? PaneNote => !FullView && SelectedItem is TweakItemViewModel { PlainNote: { } plain } ? plain : SelectedItem?.Note;
+
+    private void OnPaneChanged()
+    {
+        foreach (var name in new[] { nameof(PaneName), nameof(PaneBadges), nameof(PaneNote) }) OnPropertyChanged(name);
+    }
 
     /// <summary>The names of a row in this view: a message about it calls it what its list and its details do.</summary>
     private PaneName NamesOf(InspectorItem item) => PaneName.Of(item, FullView, Loc.Instance.Language);

@@ -62,7 +62,9 @@ public sealed partial class MainViewModel
     {
         OnPropertyChanged(nameof(FullView));
         OnPropertyChanged(nameof(SimpleView));
-        OnPropertyChanged(nameof(PaneName));
+        OnPaneChanged();
+        OnPropertyChanged(nameof(ChangesHint));
+        OnPropertyChanged(nameof(ShowsReapply));
         _tableWanted = false;
         TweakTableChanged();
         Changes.ViewChanged();
@@ -137,8 +139,11 @@ public sealed partial class MainViewModel
     public bool Shows(PlaceInfo place) => FullView
         || place.Level == ViewLevel.Simple && (place.Id != Place.Games || _state.Usage.Goal == "gaming" || Profile?.Software?.Games is { Count: > 0 });
 
-    /// <summary>The places of the navigation in this view, from top to bottom.</summary>
-    public IReadOnlyList<PlaceInfo> ShownPlaces => [.. PlaceRegistry.All.Where(Shows)];
+    /// <summary>The places of the navigation in this view, from top to bottom; also the open one, which a link or a search can lead to from every view.</summary>
+    public IReadOnlyList<PlaceInfo> ShownPlaces => [.. PlaceRegistry.All.Where(p => Shows(p) || p == CurrentPlace)];
+
+    /// <summary>What the Changes page is for: who wants to undo something is told that they can, the full view names the values.</summary>
+    public string ChangesHint => Loc.Instance[FullView ? "Changes_Hint" : "Changes_HintPlain"];
 
     /// <summary>The section each place was left at, for this session.</summary>
     private readonly Dictionary<Place, PlaceSection> _lastSections = [];

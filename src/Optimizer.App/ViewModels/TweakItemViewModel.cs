@@ -157,7 +157,8 @@ public sealed class TweakItemViewModel : InspectorItem, IPickRow
 
         // Built when the row is opened: the document reads the current values from the system.
         var heading = Title;
-        MarkdownFactory = () => Document(page, heading, t, engine, labels, lang, ValuesFirst);
+        // Where everyday words stand over it (PaneName), the summary would say the same once more.
+        MarkdownFactory = () => Document(page, heading, t, engine, labels, lang, ValuesFirst, withoutSummary: owner is { FullView: false } && PlainTexts.Of(t.Id, lang) is not null);
     }
 
     /// <summary>
@@ -234,7 +235,7 @@ public sealed class TweakItemViewModel : InspectorItem, IPickRow
     /// current values from the system (the preview), so the row builds it only when it is opened.
     /// </summary>
     /// <param name="valuesFirst">The full view: the exact values come first.</param>
-    private static string Document(DocPage? page, string heading, TweakDefinition t, TweakEngine engine, Labels labels, string lang, bool valuesFirst)
+    private static string Document(DocPage? page, string heading, TweakDefinition t, TweakEngine engine, Labels labels, string lang, bool valuesFirst, bool withoutSummary)
     {
         if (page is null) return $"# {heading}";
         // A break opportunity after each backslash, so a long registry path wraps at a key, not inside a name.
@@ -245,12 +246,13 @@ public sealed class TweakItemViewModel : InspectorItem, IPickRow
         // An undocumented value can stop working with any Windows update: where and when it was last seen working.
         if (t.ProvenOn is { } proven) notes.Add(Loc.Instance.Format("Tweak_ProvenOn", proven, DateText.Date(proven.Date.ToDateTime(TimeOnly.MinValue))));
         if (t.BrokenFrom is { } broken) notes.Add(Loc.Instance.Format("Tweak_BrokenFrom", broken));
+        if (valuesFirst && TweakCatalog.Current.Get(t.Id) is not null) notes.Add(Loc.Instance.Format("Tweak_CommandId", $"`{t.Id}`"));
         var undo = new List<string> { labels.Get(lang, t.Reversibility switch { Reversibility.Reinstall => "undo.reinstall", Reversibility.Permanent => "undo.permanent", _ => "undo.reversible" }) };
         if (t.Restart) undo.Add(labels.Get(lang, "undo.restart"));
         if (t.SignOut) undo.Add(labels.Get(lang, "undo.signOut"));
         if (t.IsBootCritical) undo.Add(labels.Get(lang, "undo.bootCritical"));
         if (t.Preview) undo.Add(labels.Get(lang, t.PreviewKey));
-        return $"# {heading}\n\n" + DocStore.RenderTweak(page, changes, notes, string.Join(" ", undo), valuesFirst: valuesFirst);
+        return $"# {heading}\n\n" + DocStore.RenderTweak(page, changes, notes, string.Join(" ", undo), valuesFirst: valuesFirst, withoutSummary: withoutSummary);
     }
 
     /// <summary>Why this app does not change a setting in this state (shown in place of the switch and in the details).</summary>
@@ -387,7 +389,13 @@ public sealed class TweakItemViewModel : InspectorItem, IPickRow
     /// <summary>A script can do all of it: nothing that goes through a driver, the boot settings or the power plans of this PC.</summary>
     public bool OffersScript => ScriptSet.Offers(Tweak);
 
-    /// <summary>There are paths to copy; false for every other kind of row, by the binding's fallback.</summary>
+    /// <summary>What it writes has a path: a key of the registry or a task. "Copy paths" copied the name of a power setting otherwise.</summary>
+    public bool HasPaths => HasRegistryKey || Tweak.Actions.Any(a => a is Optimizer.Core.Actions.RegistryKeyAction or Optimizer.Core.Actions.ScheduledTaskAction);
+
+    /// <summary>The note in everyday words, for the simple view; null where there is none of its own.</summary>
+    public string? PlainNote => TakenBack is null && IsSetOutside && SwitchTip == Loc.Instance["Tweak_AlreadyOnTip"] ? Loc.Instance["Tweak_AlreadyOnTipPlain"] : null;
+
+    /// <summary>It changes something that can be looked at or taken along; false for every other kind of row, by the binding's fallback.</summary>
     public bool HasTargets => Tweak.Actions.Count > 0;
 
     /// <summary>The words in place of the switch ("Already set", "Not supported"); null while the switch shows.</summary>

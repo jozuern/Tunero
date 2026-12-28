@@ -97,9 +97,11 @@ Die Codes weisen auf verschiedene Teile hin. Instabiler RAM kann sich in vielen 
 1. Hört es nicht auf, bring den Laptop in eine Werkstatt und zeig dort die Liste auf der Seite **Dieser PC**.
 :::
 ::: ifnot laptop
+1. Sichere zuerst deine Fotos und Dokumente auf ein externes Laufwerk oder in die Cloud.
 1. Prüfe, ob das Netzteil genug Leistung für die eingebauten Teile hat [1].
 ::: include recoveryKey 3 4
 1. Schalte Übertaktung und Speicherprofile (XMP oder EXPO) testweise ab und prüfe die Temperaturen unter Last (Throttling-Test auf der Seite Messen in Tunero) [1].
+1. Hört es nicht auf, bring den PC in eine Werkstatt und zeig dort die Liste auf der Seite **Dieser PC**.
 :::
 :::
 ::: variant once

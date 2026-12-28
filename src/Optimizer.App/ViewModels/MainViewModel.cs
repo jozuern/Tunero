@@ -51,6 +51,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Runner = new ChangeRunner(services, dialogs, () => _state.Facts, () => ExpertMode)
         {
             ScanInProgress = () => ScanInProgress, FullView = () => FullView, RestartWindows = RestartWindows, SignOut = CanSignOut ? SignOut : null, AppsGone = AppsGone,
+            SystemProtection = () => Profile?.Extras?.Protection?.Rescue?.SystemProtection,
         };
         Install = system.Install;
         Updates = new UpdateService(Install, dialogs, this, system.Launch, system.CheckRelease, system.Update);
@@ -197,6 +198,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         // Facts hold numbers in the format of the language the checks ran in: they run again in the new one.
         _state.ReevaluateForLanguageAsync().Forget("findings in the new language");
         OnPropertyChanged(nameof(ReapplyHint));
+        OnPropertyChanged(nameof(ShowsReapply));
         OnPropertyChanged(nameof(PassOnSteps));
         OnPropertyChanged(nameof(StartMenuHint));
         ShowSections();

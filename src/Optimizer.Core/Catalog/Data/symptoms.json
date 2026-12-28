@@ -1,5 +1,5 @@
 {
-  "_comment": "What people come with (\"games stutter\") and what they and the app can do about it. groups: the headings of the page, in their order. advice: what the reader does without Tunero, each with the page it is from; settings = the page of Windows Settings it opens, page = the page of the app. A symptom has its group, an icon (SymbolRegular), examples (shown on its tile; the search finds it by each of them), a sentence and its steps. A step belongs here only when its own page or source says that it can cause or ease the symptom; no entry names a cause. kind: check and tweak = the id, test and tool = the title key of the card (SearchIndex.PageEntries), page = its name, tweakGroup = a section or category of the Tweaks page, advice = one of the list above, windows = an entry of windowssettings.json. part: where the step stands, first (free, now), change (a setting Tunero changes), measure (look closer) or later (costs time or money); without it the kind decides (SymptomStep.In). Checks have none: their results come first. Left out: tweaks whose page calls the effect disputed, and the risky switch for VBS. laptopOnly: not on a desktop. effects: only the results of this check that have one of these effects. A test that asks to play belongs only to symptoms of games.",
+  "_comment": "What people come with (\"games stutter\") and what they and the app can do about it. groups: the headings of the page, in their order. advice: what the reader does without Tunero, each with the page it is from; settings = the page of Windows Settings it opens, page = the page of the app. A symptom has its group, an icon (SymbolRegular), examples (shown on its tile; the search finds it by each of them), a sentence and its steps. A step belongs here only when its own page or source says that it can cause or ease the symptom; no entry names a cause. kind: check and tweak = the id, test and tool = the title key of the card (SearchIndex.PageEntries), page = its name, tweakGroup = a section or category of the Tweaks page, tweakSet = a set of tweak-sets.json, advice = one of the list above, windows = an entry of windowssettings.json. part: where the step stands, first (free, now), change (a setting Tunero changes), measure (look closer) or later (costs time or money); without it the kind decides (SymptomStep.In). Checks have none: their results come first. Left out: tweaks whose page calls the effect disputed, and the risky switch for VBS. laptopOnly: not on a desktop. effects: only the results of this check that have one of these effects. A test that asks to play belongs only to symptoms of games.",
   "groups": [
     {"id": "slow", "title": {"en": "Slow, full or loud", "de": "Langsam, voll oder laut"}},
     {"id": "crashes", "title": {"en": "Crashes and errors", "de": "Abstürze und Fehler"}},
@@ -611,8 +611,9 @@
         {"kind": "test", "id": "Throttle_Title"},
         {"kind": "test", "id": "Delays_Title"},
         {"kind": "tool", "id": "Health_Days"},
+        {"kind": "tweak", "id": "gpu.gameMode"},
         {"kind": "tweak", "id": "nvidia.shaderCacheUnlimited"},
-        {"kind": "tweakGroup", "id": "performance"}
+        {"kind": "tweakSet", "id": "games"}
       ]
     },
     {
@@ -653,7 +654,7 @@
         {"kind": "test", "id": "Play_Title"},
         {"kind": "test", "id": "Bench_Title"},
         {"kind": "test", "id": "Throttle_Title"},
-        {"kind": "tweakGroup", "id": "performance"}
+        {"kind": "tweakSet", "id": "games"}
       ]
     },
     {
@@ -676,7 +677,7 @@
         {"kind": "advice", "id": "gameLatency"},
         {"kind": "tweak", "id": "nvidia.lowLatencyOn"},
         {"kind": "tweak", "id": "gpu.windowedOptimizations"},
-        {"kind": "tweakGroup", "id": "performance"}
+        {"kind": "tweakSet", "id": "games"}
       ]
     },
     {

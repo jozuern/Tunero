@@ -252,7 +252,7 @@ public sealed class OverviewPageTests : IDisposable
         await _window.Settled();
         Assert.Equal(("One thing needs you. The rest is fine.", 0), (Vm.VerdictShown, Vm.Recommendations.Count));
         var row = Vm.Todos.Single();
-        Assert.Equal((TodoKind.OwnStep, "Show me how"), (row.Kind, row.ButtonText));
+        Assert.Equal((TodoKind.OwnStep, "What can I do?"), (row.Kind, row.ButtonText));
         Assert.Equal((null, true), (row.Result!.Fix, row.Result.NextStep is not null));
         await Vm.TakeTodoCommand.ExecuteAsync(row);
         Assert.Empty(_window.App.Dialogs.ConfirmApplyRequests);
@@ -272,7 +272,7 @@ public sealed class OverviewPageTests : IDisposable
         Vm.ShowFullViewForSession(false);
         await Vm.ScanAsync();
         Assert.Equal(["A.xmp", "settings", "F17.lowDiskSpace"], Vm.Todos.Select(r => r.Result?.Finding.Id ?? "settings"));
-        Assert.Equal(["Show me how", "Look at them", "Show me how"], Vm.Todos.Select(r => r.ButtonText));
+        Assert.Equal(["What can I do?", "Look at them", "What can I do?"], Vm.Todos.Select(r => r.ButtonText));
         // In plain words, what it is and what is behind it: how long it takes and what it costs stands with the steps.
         var plain = PlainTexts.Of("A.xmp", "en")!;
         Assert.Equal((plain.Title, plain.Notice), (Vm.Todos[0].Title, Vm.Todos[0].Text));
@@ -881,7 +881,7 @@ public sealed class OverviewPageTests : IDisposable
         Assert.Contains(row.Summary.TrimEnd('.'), row.SpokenText, StringComparison.Ordinal);
         Assert.Contains(row.EffortText!.TrimEnd('.'), row.SpokenText, StringComparison.Ordinal);
         // The button on a BIOS setting shows its steps; it was read out as the restart, which only the details have.
-        Assert.Equal((Loc.Instance["Step_ShowSteps"], $"{Loc.Instance["Step_ShowSteps"]}: {row.Title}"), (row.RowActionText, row.RowActionLabel));
+        Assert.Equal((Loc.Instance["Todo_ShowHow"], $"{Loc.Instance["Todo_ShowHow"]}: {row.Title}"), (row.RowActionText, row.RowActionLabel));
         Assert.All(Vm.Recommendations, l => Assert.Contains(l.Reason.TrimEnd('.'), l.SpokenText, StringComparison.Ordinal));
         // The full view names the problem the change fixes; the simple one says it in plain words.
         Assert.Contains($"Fixes: {Title(TrimOff)}.", Vm.Recommendations.Single(l => l.Tweak!.Id == Trim).SpokenText, StringComparison.Ordinal);

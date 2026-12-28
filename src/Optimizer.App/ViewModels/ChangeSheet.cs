@@ -404,13 +404,17 @@ public sealed partial class ChangeSheet : ObservableObject
             : _undoes ? open == 0 ? Count("Sheet_DoneUndone", done) : t.Format("Sheet_DoneUndoneSome", done, shown.Count)
             : open > 0 ? t.Format("Sheet_DoneSome", done, shown.Count)
             : Count(Improves ? "Sheet_DoneImproved" : "Sheet_DoneChanged", done);
-        DoneText = _error ?? nothing ?? (done + undone == 0 ? null : failed > 0 ? t["Sheet_FailedFirst"] : look && shown.Count > 1 ? t["Sheet_LookFirst"] : null) ?? (!_undoes && shown.Any(r => r is { Mark: RowMark.Done, Notice: not null, TakesBack: false }) ? t["Sheet_WillNotice"] : null);
+        DoneText = _error ?? nothing ?? (done + undone == 0 ? null : failed > 0 ? t["Sheet_FailedFirst"] : look && shown.Count > 1 ? t["Sheet_LookFirst"] : null) ?? null;
 
         var restart = shown.Where(r => r.Wait == RowWait.Restart).ToList();
         var signOut = restart.Count > 0 ? [] : shown.Where(r => r.Wait == RowWait.SignOut).ToList();
         // A restart ends the session too, so it covers both.
         var waits = restart.Count > 0 ? [.. shown.Where(r => r.Wait != RowWait.None)] : signOut;
-        WaitText = waits.Count == 0 ? null : t.Format(restart.Count > 0 ? "Sheet_WaitRestart" : "Sheet_WaitSignOut", string.Join("; ", waits.Select(r => r.Title)));
+        var wait = restart.Count > 0 ? "Sheet_WaitRestart" : "Sheet_WaitSignOut";
+        // The one change of the window stands above by name already.
+        WaitText = waits.Count == 0 ? null : shown.Count == 1 ? t[wait + "One"] : t.Format(wait, string.Join("; ", waits.Select(r => r.Title)));
+        // Not over something nobody notices before the restart.
+        if (DoneText is null && WaitText is null && !_undoes && shown.Any(r => r is { Mark: RowMark.Done, Notice: not null, TakesBack: false })) DoneText = t["Sheet_WillNotice"];
         (OffersRestart, OffersSignOut) = (restart.Count > 0 && Restart is not null, signOut.Count > 0 && SignOut is not null);
         OnPropertyChanged(nameof(UndoAllText));
 

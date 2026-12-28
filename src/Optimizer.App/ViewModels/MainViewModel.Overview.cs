@@ -118,10 +118,12 @@ public sealed partial class MainViewModel
         var t = Loc.Instance;
         // What is still being read can add to it: neither "the rest" nor "nothing" is known yet.
         var soFar = numbers.Reading.Count > 0;
-        if (numbers.NeedsYou > 0) return Counted(soFar ? "Dash_NeedYouSoFar" : "Dash_NeedYou", numbers.NeedsYou);
-        if (numbers.Settings.Count > 0) return Counted(soFar ? "Dash_CanImproveSoFar" : "Dash_CanImprove", numbers.Settings.Count);
-        if (numbers.UpToYou.Count > 0) return Counted(soFar ? "Dash_UpToYouSoFar" : "Dash_UpToYou", numbers.UpToYou.Count);
-        if (soFar) return t["Dash_NothingSoFar"];
+        // Nor is it for a check that came to no result: "the rest is fine" stood over "4 without a result".
+        var end = soFar ? "SoFar" : numbers.Unread.Count > 0 ? "Unread" : "";
+        if (numbers.NeedsYou > 0) return Counted("Dash_NeedYou" + end, numbers.NeedsYou);
+        if (numbers.Settings.Count > 0) return Counted("Dash_CanImprove" + end, numbers.Settings.Count);
+        if (numbers.UpToYou.Count > 0) return Counted("Dash_UpToYou" + end, numbers.UpToYou.Count);
+        if (end.Length > 0) return t["Dash_Nothing" + end];
         return t[numbers.Hidden > 0 ? "Dash_NothingForGoal" : "Dash_Nothing"];
     }
 

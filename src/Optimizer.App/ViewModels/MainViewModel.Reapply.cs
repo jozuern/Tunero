@@ -17,6 +17,9 @@ public sealed partial class MainViewModel
     public bool ReapplyAvailable => Install.IsPublishedExe && Install.Elevated && !_services.Elevation.UserMismatch &&
         _services.Elevation.SessionUserSid is not null && ReapplyTask.CanRegister(Install.ExePath, TrustedPath.IsAdminOnlyBelowSharedFolders);
 
+    /// <summary>The simple view leaves out what cannot be switched here; the full one says why.</summary>
+    public bool ShowsReapply => FullView || ReapplyAvailable;
+
     /// <summary>What the switch does, or why it is off here (an unknown signed-in account counts as another one: the task needs it).</summary>
     public string ReapplyHint => Loc.Instance[
         ReapplyAvailable ? "Reapply_Hint"

@@ -1112,16 +1112,22 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="RadioButton">
-                            <Border x:Name="Bg" Background="Transparent" CornerRadius="4" Padding="10,5,10,6">
-                                <ContentPresenter x:Name="Text" HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                            <!-- The one that is on looks like the open tab of a page: the accent color is for what to press next -->
+                            <Border x:Name="Bg" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="4" Padding="10,4,10,5">
+                                <Grid>
+                                    <ContentPresenter x:Name="Text" HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                                    <Border x:Name="Pill" Width="16" Height="3" CornerRadius="1.5" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-5" Background="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Collapsed" />
+                                </Grid>
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Setter TargetName="Bg" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
                                 </Trigger>
                                 <Trigger Property="IsChecked" Value="True">
-                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-                                    <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+                                    <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource ControlElevationBorderBrush}" />
+                                    <Setter TargetName="Text" Property="TextElement.FontWeight" Value="SemiBold" />
+                                    <Setter TargetName="Pill" Property="Visibility" Value="Visible" />
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
                                     <Setter Property="Opacity" Value="0.5" />

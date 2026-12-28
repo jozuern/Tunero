@@ -197,36 +197,36 @@
                             <!-- The other of its two names: the exact one in the simple view, the everyday one in the full view -->
                             <ui:TextBlock x:Name="DetailsOtherName" Style="{StaticResource Caption}" Text="{Binding DataContext.PaneName.Other, RelativeSource={RelativeSource AncestorType=Window}}" TextWrapping="Wrap" Margin="0,2,0,0"
                                           Visibility="{Binding DataContext.PaneName.Other, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NullToVisibility}}" />
-                            <v:ItemList ItemsSource="{Binding Badges}" ItemTemplate="{StaticResource BadgeTag}" Focusable="False" Margin="0,6,0,0"
-                                          Visibility="{Binding Badges.Count, Converter={StaticResource CountToVisibility}}">
+                            <v:ItemList ItemsSource="{Binding DataContext.PaneBadges, RelativeSource={RelativeSource AncestorType=Window}}" ItemTemplate="{StaticResource BadgeTag}" Focusable="False" Margin="0,6,0,0"
+                                          Visibility="{Binding DataContext.PaneBadges.Count, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource CountToVisibility}}">
                                 <v:ItemList.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <WrapPanel />
                                     </ItemsPanelTemplate>
                                 </v:ItemList.ItemsPanel>
                             </v:ItemList>
-                            <!-- Wraps in a narrow window with large text, so nothing is cut off at the edge -->
-                            <WrapPanel Margin="0,8,0,0">
-                                <ui:SymbolIcon Symbol="{Binding StatusSymbol}" Filled="True" FontSize="20" Margin="0,0,8,0"
-                                               v:ThemeBrush.Key="{Binding StatusBrushKey}" />
-                                <ui:TextBlock FontTypography="BodyStrong" Text="{Binding StatusText}" VerticalAlignment="Center" />
-                                <!-- The rows show the rating mark alone; here it stands next to its words, so the pane explains it.
-                                     The words name the number, so the bars go without the word ("Impact: Small (1 of 5)"). -->
-                                <v:RatingMark Value="{Binding Rating}" Disputed="{Binding IsDisputed}" KeepsPlace="False" ShowsWord="False" Margin="16,0,0,0" ToolTip="{Binding ImpactTooltip}"
-                                              AutomationProperties.Name="{Binding ImpactText}" />
-                                <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding ImpactText}" Margin="12,0,0,0" VerticalAlignment="Center"
-                                              ToolTip="{Binding ImpactTooltip}" />
-                                <!-- The row says "Affects: 1 % lows": the word is explained here, in the details -->
-                                <ui:Button Margin="4,-4,0,-4" Visibility="Collapsed" v:InfoTip.Text="{Binding EffectsInfo}" />
-                            </WrapPanel>
                         </StackPanel>
                     </DockPanel>
+                    <!-- Wraps in a narrow window with large text, so nothing is cut off at the edge -->
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,8,24,8" DataContext="{Binding SelectedItem}">
+                        <ui:SymbolIcon Symbol="{Binding StatusSymbol}" Filled="True" FontSize="20" Margin="0,0,8,0"
+                                       v:ThemeBrush.Key="{Binding StatusBrushKey}" />
+                        <ui:TextBlock FontTypography="BodyStrong" Text="{Binding StatusText}" VerticalAlignment="Center" />
+                        <!-- The rows show the rating mark alone; here it stands next to its words, so the pane explains it.
+                             The words name the number, so the bars go without the word ("Impact: Small (1 of 5)"). -->
+                        <v:RatingMark Value="{Binding Rating}" Disputed="{Binding IsDisputed}" KeepsPlace="False" ShowsWord="False" Margin="16,0,0,0" ToolTip="{Binding ImpactTooltip}"
+                                      AutomationProperties.Name="{Binding ImpactText}" />
+                        <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding ImpactText}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                      ToolTip="{Binding ImpactTooltip}" />
+                        <!-- The row says "Affects: 1 % lows": the word is explained here, in the details -->
+                        <ui:Button Margin="4,-4,0,-4" Visibility="Collapsed" v:InfoTip.Text="{Binding EffectsInfo}" />
+                    </WrapPanel>
                     <!-- The simple view says first what changes for the person in front of the PC -->
                     <ui:TextBlock x:Name="DetailsNotice" DockPanel.Dock="Top" FontTypography="Body" Text="{Binding PaneName.Notice}" TextWrapping="Wrap" Margin="0,0,24,8"
                                   Visibility="{Binding PaneName.Notice, Converter={StaticResource NullToVisibility}, FallbackValue=Collapsed}" />
                     <!-- The note under the state uses the pane's full width, not the column beside the close button -->
-                    <ui:TextBlock DockPanel.Dock="Top" Style="{StaticResource Caption}" DataContext="{Binding SelectedItem}" Text="{Binding Note}" TextWrapping="Wrap" Margin="0,0,24,8"
-                                  Visibility="{Binding Note, Converter={StaticResource NullToVisibility}, FallbackValue=Collapsed}" />
+                    <ui:TextBlock DockPanel.Dock="Top" Style="{StaticResource Caption}" Text="{Binding PaneNote}" TextWrapping="Wrap" Margin="0,0,24,8"
+                                  Visibility="{Binding PaneNote, Converter={StaticResource NullToVisibility}, FallbackValue=Collapsed}" />
                     <!-- What speaks for a tweak on this PC, and what against it: the table has no room for either -->
                     <ui:TextBlock DockPanel.Dock="Top" Style="{StaticResource Caption}" DataContext="{Binding SelectedItem}" Text="{Binding RecommendedText, FallbackValue={x:Null}}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,0,24,8"
                                   Visibility="{Binding RecommendedText, Converter={StaticResource NullToVisibility}, FallbackValue=Collapsed}" />
@@ -320,7 +320,8 @@
                         </WrapPanel.Style>
                         <ui:Button Content="{l:Tr Tweak_Script}" Icon="{ui:SymbolIcon Code20}" Margin="0,0,8,4" Command="{Binding ShowTweakScriptCommand}" CommandParameter="{Binding SelectedItem}"
                                    ToolTip="{l:Tr Tweak_ScriptTip}" Visibility="{Binding SelectedItem.OffersScript, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
-                        <ui:Button Content="{l:Tr Tweak_CopyPaths}" Icon="{ui:SymbolIcon Copy20}" Margin="0,0,8,4" Command="{Binding CopyTweakPathsCommand}" CommandParameter="{Binding SelectedItem}" />
+                        <ui:Button Content="{l:Tr Tweak_CopyPaths}" Icon="{ui:SymbolIcon Copy20}" Margin="0,0,8,4" Command="{Binding CopyTweakPathsCommand}" CommandParameter="{Binding SelectedItem}"
+                                   Visibility="{Binding SelectedItem.HasPaths, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
                         <ui:Button Content="{l:Tr Tweak_OpenRegedit}" Icon="{ui:SymbolIcon Open20}" Margin="0,0,0,4" Command="{Binding OpenRegistryKeyCommand}" CommandParameter="{Binding SelectedItem}"
                                    Visibility="{Binding SelectedItem.HasRegistryKey, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
                     </WrapPanel>

@@ -202,7 +202,7 @@ public partial class ConfirmWindow
         var leaves = sheet.OffersRestart || sheet.OffersSignOut;
         LeaveButton.Content = Loc.Instance[sheet.OffersRestart ? "Restart_Now" : "SignOut_Now"];
         LeaveButton.Visibility = leaves ? Visibility.Visible : Visibility.Collapsed;
-        DoneButton.Content = Loc.Instance[leaves ? "Sheet_Later" : "Sheet_Close"];
+        DoneButton.Content = Loc.Instance[leaves ? "Sheet_Later" : sheet.HasTrouble ? "Common_Close" : "Sheet_Close"];
         DoneButton.Appearance = leaves ? ControlAppearance.Secondary : ControlAppearance.Primary;
         UndoAllButton.Visibility = sheet.ShowsUndo ? Visibility.Visible : Visibility.Collapsed;
         FooterText.Text = "";

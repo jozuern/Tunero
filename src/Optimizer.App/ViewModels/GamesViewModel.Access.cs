@@ -61,6 +61,25 @@ public sealed partial class GamesViewModel
 
     [ObservableProperty] private bool _hasAccessRows;
 
+    /// <summary>
+    /// Nothing is to be done and nothing to be known about any of them: one sentence says it all, and five times "Ready" stood
+    /// between the reader and their games. The rows are one click away.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsAccessRows), nameof(AccessFoldText))]
+    private bool _canFoldAccess;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsAccessRows), nameof(AccessFoldText))]
+    private bool _accessOpen;
+
+    public bool ShowsAccessRows => HasAccessRows && (!CanFoldAccess || AccessOpen);
+
+    public string AccessFoldText => AccessOpen ? Loc.Instance["Access_HideRows"] : Loc.Instance.Format("Access_ShowRows", AccessRows.Count);
+
+    [RelayCommand]
+    private void FoldAccess() => AccessOpen = !AccessOpen;
+
     [RelayCommand]
     private void TakeAccessStep(AntiCheatRow row)
     {
@@ -84,10 +103,13 @@ public sealed partial class GamesViewModel
         // Compared by what they say: a scan that found nothing new leaves the rows, and the focus on one of them.
         ActivityList.Sync(AccessRows, rows);
         HasAccessRows = rows.Count > 0;
+        CanFoldAccess = rows.Count > 0 && rows.All(r => r is { Readiness: ReadinessState.Ready, Note: null });
+        OnPropertyChanged(nameof(ShowsAccessRows));
+        OnPropertyChanged(nameof(AccessFoldText));
         var steps = rows.Count(r => r.Readiness == ReadinessState.NeedsStep);
         AccessSummary = Owner.Profile is null ? Loc.Instance["Access_Scanning"] : rows.Count == 0 ? Loc.Instance["Scan_StillReadingDetails"]
             : steps > 0 ? Loc.Instance.Format(steps == 1 ? "Access_StepsOne" : "Access_Steps", rows.Count, steps)
-            : Loc.Instance[rows.Any(r => r.Readiness == ReadinessState.NotKnown) ? "Access_Unsure" : "Access_AllReady"];
+            : Loc.Instance[rows.Any(r => r.Readiness == ReadinessState.NotKnown) ? "Access_Unsure" : rows.Any(r => r.Note is not null) ? "Access_AllReadySome" : "Access_AllReady"];
     }
 
     private AntiCheatRow RowOf(AntiCheatReadiness r, HardwareProfile p)
@@ -100,7 +122,7 @@ public sealed partial class GamesViewModel
         {
             IsInstalled = r.Installed,
             ConcernsThisPc = r.Installed || p.Software?.Games.Any(g => CatalogData.Current.Games.Get(g.CatalogId)?.AntiCheat == a.Id) == true,
-            ButtonText = r.State != ReadinessState.NeedsStep ? null : Loc.Instance[switchOnly || update ? "Step_SettingsRow" : "Access_ShowHow"],
+            ButtonText = r.State != ReadinessState.NeedsStep ? null : Loc.Instance[switchOnly || update ? "Step_SettingsRow" : "Todo_ShowHow"],
             SettingsPage = update ? "ms-settings:windowsupdate" : switchOnly ? "ms-settings:windowsdefender" : null,
             Source = Owner.FullView && a.Sources.Count > 0 ? a.Sources[0] : null,
             SourceText = Owner.FullView && a.Sources.Count > 0

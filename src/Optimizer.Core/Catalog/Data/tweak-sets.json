@@ -71,12 +71,12 @@
       "tweaks": [
         "gpu.gameMode",
         "gpu.windowedOptimizations",
-        "power.gamingPlan",
         "input.mouseAccelOff",
         "input.accessibilityShortcutsOff",
         "storage.trimOn"
       ],
       "more": [
+        "power.gamingPlan",
         "personalize.communicationsDuckingOff",
         "gpu.gameBarControllerOff",
         "gpu.gameDvrOff"

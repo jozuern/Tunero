@@ -216,7 +216,8 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     /// <summary>The places of the view that is on; the room this leaves is measured again.</summary>
     private void ShowPlaces()
     {
-        foreach (var item in PlaceItems) item.Visibility = _vm.Shows(item.Place) ? Visibility.Visible : Visibility.Collapsed;
+        var shown = _vm.ShownPlaces;
+        foreach (var item in PlaceItems) item.Visibility = shown.Contains(item.Place) ? Visibility.Visible : Visibility.Collapsed;
         FitHeight();
     }
 

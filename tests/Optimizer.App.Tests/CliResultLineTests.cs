@@ -26,7 +26,7 @@ public sealed class CliResultLineTests : IDisposable
     {
         var blocked = new ApplyResult(ApplyOutcome.Blocked, [], Blocks: [new Block("block.notBatchSafe")]);
         Assert.StartsWith("Not applied: " + Title + ". ", ChangeRunner.ResultLine(Tweak, Title, blocked));
-        Assert.Equal("Not applied: " + Title + ". Nothing to change, the setting is already in place.",
+        Assert.Equal("Not applied: " + Title + ". Nothing to change, it is already set like this.",
             ChangeRunner.ResultLine(Tweak, Title, new ApplyResult(ApplyOutcome.NothingToDo, [])));
     }
 

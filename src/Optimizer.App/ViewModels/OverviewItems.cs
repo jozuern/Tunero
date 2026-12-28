@@ -62,6 +62,9 @@ public sealed partial class TodoRow : ObservableObject
     /// <summary>What works against the goal.</summary>
     public AgainstLine? Setting { get; init; }
 
+    /// <summary>The first row, where the page has no other button that leads on.</summary>
+    public bool IsLead { get; set; }
+
     /// <summary>The key of what the details show for it, which marks the row while they are open.</summary>
     internal string? OpensKey { get; init; }
 

@@ -8,7 +8,7 @@
     "notice": { "en": "Full speed when there is work to do, otherwise less power, heat and fan noise.", "de": "Volles Tempo, wenn es etwas zu tun gibt, sonst weniger Strom, Wärme und Lüftergeräusch." }
   },
   "power.gamingPlan": {
-    "title": { "en": "Keep the processor at high speed all the time", "de": "Den Prozessor ständig auf hohem Tempo halten" },
+    "title": { "en": "Keep the processor at high speed (High performance)", "de": "Den Prozessor auf hohem Tempo halten (Höchstleistung)" },
     "notice": { "en": "Some games may run a little more evenly. The PC uses more power and gets warmer, even when idle.", "de": "Manche Spiele laufen vielleicht etwas gleichmäßiger. Der PC braucht auch in Ruhe mehr Strom und wird wärmer." }
   },
   "power.ultimatePlan": {
@@ -64,8 +64,8 @@
 
   // 03-input-latency.json
   "input.mouseAccelOff": {
-    "title": { "en": "Move the mouse pointer the same distance every time", "de": "Den Mauszeiger immer gleich weit bewegen" },
-    "notice": { "en": "Only how far you push the mouse counts, not how fast. At first the pointer may feel slower.", "de": "Es zählt nur noch, wie weit du die Maus schiebst, nicht wie schnell. Am Anfang wirkt der Zeiger vielleicht langsamer." }
+    "title": { "en": "Turn off mouse acceleration", "de": "Mausbeschleunigung ausschalten" },
+    "notice": { "en": "The pointer moves the same distance every time, however fast you push the mouse. At first it may feel slower.", "de": "Der Zeiger bewegt sich immer gleich weit, egal wie schnell du die Maus schiebst. Am Anfang wirkt er vielleicht langsamer." }
   },
   "input.layoutHotkeyOff": {
     "title": { "en": "Stop switching the keyboard language by accident", "de": "Versehentliches Wechseln der Tastatursprache verhindern" },
@@ -1187,7 +1187,12 @@
   },
   "A.unexpectedRestarts": {
     "title": { "en": "The PC went off without shutting down properly", "de": "Der PC ging aus, ohne richtig herunterzufahren" },
-    "notice": { "en": "Work you had not saved is lost then. A power cut can cause it once; if it happens again, look for the reason.", "de": "Nicht gespeicherte Arbeit ist dann weg. Einmal kann das ein Stromausfall sein. Passiert es wieder, such nach dem Grund." }
+    "notice": { "en": "Times in the last 30 days: {{count}}. Work you had not saved was lost.", "de": "So oft in den letzten 30 Tagen: {{count}}. Was du nicht gespeichert hattest, war danach weg." }
+  },
+  // Only once and without an error of Windows: a note, no problem
+  "A.unexpectedRestarts.once": {
+    "title": { "en": "The PC went off once without shutting down properly", "de": "Der PC ging einmal aus, ohne richtig herunterzufahren" },
+    "notice": { "en": "A power cut can cause that, for example. If it happens again, look for the reason.", "de": "Das kann zum Beispiel ein Stromausfall sein. Passiert es wieder, such nach dem Grund." }
   },
   "A.usableMemory": {
     "title": { "en": "Windows does not use all of your memory", "de": "Windows nutzt nicht deinen ganzen Arbeitsspeicher" },

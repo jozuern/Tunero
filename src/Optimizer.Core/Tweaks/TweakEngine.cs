@@ -770,7 +770,8 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     {
         var action = StoredAction(e);
         string Words(StoredValue value) => action?.InWords(ctx, value) ?? value.Display;
-        return new ChangeLine(e.Description, e.Applied is { } applied ? Words(applied) : "?", Words(e.Original), e.Label);
+        var (wrote, was) = e.Applied is { } applied ? StoredValue.Apart(applied, Words(applied), e.Original, Words(e.Original)) : ("?", Words(e.Original));
+        return new ChangeLine(e.Description, wrote, was, e.Label);
     })];
 
     // ---------------- apply ----------------

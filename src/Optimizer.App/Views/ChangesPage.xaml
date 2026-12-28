@@ -10,7 +10,7 @@
         <!-- The heading of a run or a day, with the undo for all of it -->
         <DataTemplate DataType="{x:Type vm:ChangeGroupRow}">
             <DockPanel Margin="0,16,0,8">
-                <ui:Button DockPanel.Dock="Right" Content="{l:Tr Changes_UndoGroup}" Icon="{ui:SymbolIcon ArrowUndo20}" AutomationProperties.Name="{Binding UndoLabel}"
+                <ui:Button DockPanel.Dock="Right" Content="{Binding UndoText}" Icon="{ui:SymbolIcon ArrowUndo20}" AutomationProperties.Name="{Binding UndoLabel}"
                            AutomationProperties.AutomationId="UndoGroup" Visibility="{Binding CanUndo, Converter={StaticResource BoolToVisibility}}"
                            Command="{Binding DataContext.Changes.UndoGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                 <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level2" />
@@ -384,7 +384,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <v:PageHeader Grid.Row="0" Title="{l:Tr Changes_Title}" Intro="{l:Tr Changes_Hint}" IntroMore="{l:Tr Changes_HintMore}">
+        <v:PageHeader Grid.Row="0" Title="{l:Tr Changes_Title}" Intro="{Binding ChangesHint}" IntroMore="{l:Tr Changes_HintMore}">
             <!-- The way back from what was done last, without looking for it in the list -->
             <!-- One above the other they are as wide as each other -->
             <StackPanel Margin="-8,0,0,0">

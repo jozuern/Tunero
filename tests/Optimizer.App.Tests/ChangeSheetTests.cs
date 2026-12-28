@@ -344,6 +344,34 @@ public sealed class ChangeSheetTests : IDisposable
         Assert.Equal((0, 0), (restarted, signedOut));
     });
 
+    /// <summary>The one change of the window stands in it by name: the line about the restart does not repeat it, and what somebody will notice is not promised for now.</summary>
+    [Fact]
+    public void OneChangeThatWaitsForARestartIsNotNamedTwice() => SingleThread.Run(async () =>
+    {
+        await Started();
+        var runner = Runner(full: false, () => { }, () => { });
+        Assert.True(await runner.ApplyAsync(Test("boot", restart: true)));
+        Assert.Equal((T("Sheet_WaitRestartOne"), true, null), (Sheet.WaitText, Sheet.OffersRestart, Sheet.DoneText));
+        Assert.True(await runner.ApplyAsync(Test("later", signOut: true)));
+        Assert.Equal((T("Sheet_WaitSignOutOne"), true), (Sheet.WaitText, Sheet.OffersSignOut));
+    });
+
+    /// <summary>
+    /// "A restore point is created first" was not true where System Protection is off: there Tunero asks. After the first change
+    /// of a session nothing is said.
+    /// </summary>
+    [Fact]
+    public void TheNoteAboutTheRestorePointFitsThisPc() => SingleThread.Run(async () =>
+    {
+        foreach (var (on, key) in new (bool?, string)[] { (true, "Confirm_RestorePointOn"), (false, "Confirm_RestorePointOff"), (null, "Confirm_RestorePointMaybe") })
+        {
+            var runner = new ChangeRunner(_app.Services, Dialogs, () => _app.Host.Facts, () => false, _app.Services.Session) { SystemProtection = () => on };
+            Assert.StartsWith(T(key), runner.RestorePointNote(), StringComparison.Ordinal);
+        }
+        await Started();
+        Assert.Null(Runner(full: false).RestorePointNote());
+    });
+
     [Fact]
     public void AFailedChangeSaysWhatThatNothingBrokeAndWhatToDo() => SingleThread.Run(async () =>
     {

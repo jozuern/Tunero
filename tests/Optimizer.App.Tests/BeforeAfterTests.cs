@@ -34,6 +34,7 @@ public sealed class BeforeAfterTests : IDisposable
     /// <summary>Runs before a run records: the reader does something meanwhile.</summary>
     private Action<int>? _duringRun;
     private int _run;
+    private string _front = "game.exe";
     private double _clock;
 
     /// <summary>Runs once while the games are listed: the reader does something meanwhile.</summary>
@@ -66,7 +67,7 @@ public sealed class BeforeAfterTests : IDisposable
                 _tones.Add(count);
                 return Task.CompletedTask;
             },
-            ProgramInFront = () => "game.exe",
+            ProgramInFront = () => _front,
             Wait = async (time, ct) =>
             {
                 await Task.Yield();
@@ -203,6 +204,27 @@ public sealed class BeforeAfterTests : IDisposable
         await Test.TakeBackCommand.ExecuteAsync(null);
         Assert.True(IsOn(Windowed));
         Assert.Equal(TrialStep.Ended, Test.Step);
+    });
+
+    /// <summary>
+    /// Another power plan since the first runs: faster, but maybe because of that. The test says so right under the answer and
+    /// presses for neither side. What is odd about a run is said in words of this test, not of the benchmark's A and B.
+    /// </summary>
+    [Fact]
+    public void WhatElseWasDifferentIsSaidAndTakesTheAccentAway() => SingleThread.Run(async () =>
+    {
+        static PowerInfo Plan(string name) => new(Guid.Empty, name, PowerPersonality.Balanced, null, null, null, null, true, false, false, null);
+        _app.Host.Profile = _app.Host.Profile! with { Power = Plan("Balanced") };
+        Measures(100, 101, 99.5, 108.2, 107.5, 109);
+        await UpToTheChange(GameMode);
+        _app.Host.Profile = _app.Host.Profile! with { Power = Plan("Another plan") };
+        _duringRun = run => _front = run == 5 ? "browser.exe" : "game.exe";
+        await Test.MeasureAgainCommand.ExecuteAsync(null);
+        Assert.Equal(Loc.Instance.Format("Trial_Faster", N(8.1)), Test.Headline);
+        Assert.Equal(Loc.Instance.Format("Trial_AlsoDifferent", Loc.Instance["Bench_PartPowerPlan"]), Test.AlsoText);
+        Assert.True(Test is { SpeaksForKeeping: false, SpeaksForTakingBack: false });
+        var hint = Assert.Single(Test.Hints, h => h.StartsWith(Loc.Instance.Format("Trial_Run", 2, 3), StringComparison.Ordinal));
+        Assert.DoesNotContain("B2", hint, StringComparison.Ordinal);
     });
 
     /// <summary>Turned off for the test and on again, a change still belongs to the setup that made it.</summary>

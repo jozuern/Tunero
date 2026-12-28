@@ -78,7 +78,7 @@ public sealed class NextStepTests : IDisposable
             foreach (var e in C.Guide.Entries)
             {
                 var next = NextStepButton.For(Result(e, FindingStatus.Problem, ("supportUrl", "https://www.asus.com/support/"), ("vendorUrl", "https://www.nvidia.com/en-us/drivers/")), C, Everything)!;
-                Assert.InRange(next.RowText!.Length, 3, 15);
+                Assert.InRange(next.RowText!.Length, 3, 17);
                 Assert.InRange((next.PaneText ?? "").Length, 0, 30);
             }
         }
@@ -163,7 +163,7 @@ public sealed class NextStepTests : IDisposable
         Assert.Equal((Page.Debloat, 1), (Vm.CurrentPage, Vm.DebloatTab));
     });
 
-    /// <summary>"Show steps" opens the details at the steps, once; a later look at the same result starts at the top.</summary>
+    /// <summary>"What can I do?" opens the details at the steps, once; a later look at the same result starts at the top.</summary>
     [Fact]
     public void ShowStepsOpensTheDetailsAtTheSteps() => SingleThread.Run(async () =>
     {
@@ -171,7 +171,7 @@ public sealed class NextStepTests : IDisposable
         var row = Row("A.xmp");
         var asked = 0;
         Vm.StepsWanted += (_, _) => asked++;
-        Assert.Equal(Loc.Instance["Step_ShowSteps"], row.RowActionText);
+        Assert.Equal(Loc.Instance["Todo_ShowHow"], row.RowActionText);
         await Vm.RunRowActionCommand.ExecuteAsync(row);
         Assert.Same(row, Vm.SelectedItem);
         Assert.Equal(1, asked);
@@ -233,7 +233,7 @@ public sealed class NextStepTests : IDisposable
         Assert.Equal([Vm.BiosVisit.Text], _window.Copied);
         Assert.Equal(Loc.Instance["Bios_Copied"], Vm.ResultText);
         // The row leads to the steps, the details to the BIOS.
-        Assert.Equal((Loc.Instance["Step_ShowSteps"], Loc.Instance["Step_Bios"]), (Row("A.xmp").RowActionText, Row("A.xmp").ActionText));
+        Assert.Equal((Loc.Instance["Todo_ShowHow"], Loc.Instance["Step_Bios"]), (Row("A.xmp").RowActionText, Row("A.xmp").ActionText));
         await Scan();
         Assert.Null(Vm.BiosVisit);
     });

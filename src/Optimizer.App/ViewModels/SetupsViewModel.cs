@@ -63,6 +63,10 @@ public sealed partial class SetupRow : ObservableObject
     /// <summary>The one switched to last on this account.</summary>
     public bool IsCurrent { get; }
 
+    /// <summary>"In use" is said only while all of it still is: with something left to change, that something changed since.</summary>
+    public string? UseText => !IsCurrent ? null : Loc.Instance[CanSwitch ? "Setups_Changed" : "Setups_InUse"];
+    public string? UseTip => !IsCurrent ? null : Loc.Instance[CanSwitch ? "Setups_ChangedTip" : "Setups_InUseTip"];
+
     /// <summary>"Tweaks: 8. To change: 3."</summary>
     public string Summary { get; }
 
@@ -85,7 +89,7 @@ public sealed partial class SetupRow : ObservableObject
 public sealed record SetupMenuLine(string Text, SetupRow? Row, IRelayCommand Command)
 {
     /// <summary>"In use" or "On already" beside the name.</summary>
-    public string? Note => Row is null ? null : Row.IsCurrent ? Loc.Instance["Setups_InUse"] : Row.CanSwitch ? null : Loc.Instance["Setups_IsOn"];
+    public string? Note => Row is null ? null : Row.IsCurrent ? Row.UseText : Row.CanSwitch ? null : Loc.Instance["Setups_IsOn"];
 
     public bool IsEnabled => Row is null or { CanSwitch: true, IsElevated: true };
 

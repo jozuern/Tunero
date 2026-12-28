@@ -92,7 +92,7 @@
             </ui:CardControl>
 
             <!-- In the full view only: the simple one offers no risky change, whatever this says -->
-            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Settings_SectionTweaks}" />
+            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Settings_SectionTweaks}" Visibility="{Binding ShowsReapply, Converter={StaticResource BoolToVisibility}}" />
             <ui:CardControl Padding="{StaticResource CardPadding}" Visibility="{Binding FullView, Converter={StaticResource BoolToVisibility}}">
                 <ui:CardControl.Icon>
                     <ui:SymbolIcon Symbol="Warning24" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
@@ -106,7 +106,7 @@
                 <ui:ToggleSwitch Style="{StaticResource SettingSwitch}" AutomationProperties.Name="{l:Tr Settings_Expert}" IsChecked="{Binding AllowRisky}" />
             </ui:CardControl>
             <!-- Opt-in: a scheduled task applies the changes Windows reset again after sign-in (ReapplyTask) -->
-            <ui:CardControl Padding="{StaticResource CardPadding}" Margin="0,4,0,0">
+            <ui:CardControl Padding="{StaticResource CardPadding}" Margin="0,4,0,0" Visibility="{Binding ShowsReapply, Converter={StaticResource BoolToVisibility}}">
                 <ui:CardControl.Icon>
                     <ui:SymbolIcon Symbol="ArrowRepeatAll24" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
                 </ui:CardControl.Icon>
@@ -126,43 +126,61 @@
                 </ui:ToggleSwitch>
             </ui:CardControl>
 
-            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="VirusTotal" />
-            <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Vt_SettingsHint}" Margin="0,0,0,8" />
-            <ui:Card Padding="{StaticResource CardPadding}">
-                <StackPanel>
-                    <!-- The bottom margins keep 8 px between wrapped rows; the panel's cancels the last row's -->
-                    <WrapPanel Margin="0,0,0,-8">
-                        <ui:PasswordBox x:Name="VtKey" PasswordChanged="VtKey_PasswordChanged" PlaceholderText="{l:Tr Vt_KeyPlaceholder}" AutomationProperties.Name="{l:Tr Vt_KeyPlaceholder}" MinWidth="320" Margin="0,0,8,8" />
-                        <!-- Waits for a key: with an empty box it would do nothing -->
-                        <ui:Button x:Name="SaveKeyButton" Content="{l:Tr Common_Save}" Click="SaveKey_Click" IsEnabled="False" v:WhyOff.Text="{l:Tr Off_NoKeyTyped}" Margin="0,0,8,8" />
-                        <ui:Button Content="{l:Tr Common_Remove}" Click="RemoveKey_Click" Margin="0,0,8,8" IsEnabled="{Binding VirusTotalConfigured}" v:WhyOff.Text="{l:Tr Off_NoKeySaved}" v:WhyOff.When="{Binding VirusTotalConfigured, Converter={StaticResource InverseBool}}" />
-                        <ui:Button Content="{l:Tr Vt_GetKey}" Icon="{ui:SymbolIcon Open20}"
-                                   Command="{Binding OpenLinkCommand}" CommandParameter="https://docs.virustotal.com/docs/please-give-me-an-api-key" Margin="0,0,0,8" />
-                    </WrapPanel>
-                    <!-- The saved key is visible at a glance: a check mark and a line, not only a faint caption -->
-                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding VirusTotalConfigured, Converter={StaticResource BoolToVisibility}}">
-                        <ui:SymbolIcon Symbol="CheckmarkCircle16" Filled="True" FontSize="16" Foreground="{DynamicResource SystemFillColorSuccessBrush}" Margin="0,0,8,0" />
-                        <ui:TextBlock FontTypography="Body" Text="{l:Tr Vt_Configured}" VerticalAlignment="Center" />
+            <!-- For the full view, and for who has saved a key: it can be removed in every view -->
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding FullView}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding VirusTotalConfigured}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <ui:TextBlock Style="{StaticResource SectionHeader}" Text="VirusTotal" />
+                <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Vt_SettingsHint}" Margin="0,0,0,8" />
+                <ui:Card Padding="{StaticResource CardPadding}">
+                    <StackPanel>
+                        <!-- The bottom margins keep 8 px between wrapped rows; the panel's cancels the last row's -->
+                        <WrapPanel Margin="0,0,0,-8">
+                            <ui:PasswordBox x:Name="VtKey" PasswordChanged="VtKey_PasswordChanged" PlaceholderText="{l:Tr Vt_KeyPlaceholder}" AutomationProperties.Name="{l:Tr Vt_KeyPlaceholder}" MinWidth="320" Margin="0,0,8,8" />
+                            <!-- Waits for a key: with an empty box it would do nothing -->
+                            <ui:Button x:Name="SaveKeyButton" Content="{l:Tr Common_Save}" Click="SaveKey_Click" IsEnabled="False" v:WhyOff.Text="{l:Tr Off_NoKeyTyped}" Margin="0,0,8,8" />
+                            <ui:Button Content="{l:Tr Common_Remove}" Click="RemoveKey_Click" Margin="0,0,8,8" IsEnabled="{Binding VirusTotalConfigured}" v:WhyOff.Text="{l:Tr Off_NoKeySaved}" v:WhyOff.When="{Binding VirusTotalConfigured, Converter={StaticResource InverseBool}}" />
+                            <ui:Button Content="{l:Tr Vt_GetKey}" Icon="{ui:SymbolIcon Open20}"
+                                       Command="{Binding OpenLinkCommand}" CommandParameter="https://docs.virustotal.com/docs/please-give-me-an-api-key" Margin="0,0,0,8" />
+                        </WrapPanel>
+                        <!-- The saved key is visible at a glance: a check mark and a line, not only a faint caption -->
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding VirusTotalConfigured, Converter={StaticResource BoolToVisibility}}">
+                            <ui:SymbolIcon Symbol="CheckmarkCircle16" Filled="True" FontSize="16" Foreground="{DynamicResource SystemFillColorSuccessBrush}" Margin="0,0,8,0" />
+                            <ui:TextBlock FontTypography="Body" Text="{l:Tr Vt_Configured}" VerticalAlignment="Center" />
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
-            </ui:Card>
+                </ui:Card>
+            </StackPanel>
 
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Settings_Diagnostics}" />
             <ui:Card Padding="{StaticResource CardPadding}">
                 <StackPanel>
-                    <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{l:Tr Settings_Logs}" />
-                    <DockPanel Margin="0,4,0,8">
-                        <ui:HyperlinkButton DockPanel.Dock="Right" Content="{l:Tr Settings_ShowInFolder}" AutomationProperties.Name="{l:Tr Settings_ShowLogName}" Padding="0" Margin="16,0,0,0" VerticalAlignment="Center"
-                                            Command="{Binding ShowInExplorerCommand}" CommandParameter="{Binding LogFile}" />
-                        <TextBlock Style="{StaticResource Mono}" Text="{Binding LogFile}" VerticalAlignment="Center" />
-                    </DockPanel>
-                    <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{l:Tr Settings_Data}" />
-                    <DockPanel Margin="0,4,0,0">
-                        <ui:HyperlinkButton DockPanel.Dock="Right" Content="{l:Tr Settings_OpenFolder}" AutomationProperties.Name="{l:Tr Settings_OpenDataName}" Padding="0" Margin="16,0,0,0" VerticalAlignment="Center"
-                                            Command="{Binding ShowInExplorerCommand}" CommandParameter="{Binding DataFolder}" />
-                        <TextBlock Style="{StaticResource Mono}" Text="{Binding DataFolder}" VerticalAlignment="Center" />
-                    </DockPanel>
-                    <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Settings_ReportShort}" ToolTip="{l:Tr Settings_ReportHint}" Margin="0,12,0,0" TextWrapping="Wrap" />
+                    <StackPanel Margin="0,0,0,12" Visibility="{Binding FullView, Converter={StaticResource BoolToVisibility}}">
+                        <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{l:Tr Settings_Logs}" />
+                        <DockPanel Margin="0,4,0,8">
+                            <ui:HyperlinkButton DockPanel.Dock="Right" Content="{l:Tr Settings_ShowInFolder}" AutomationProperties.Name="{l:Tr Settings_ShowLogName}" Padding="0" Margin="16,0,0,0" VerticalAlignment="Center"
+                                                Command="{Binding ShowInExplorerCommand}" CommandParameter="{Binding LogFile}" />
+                            <TextBlock Style="{StaticResource Mono}" Text="{Binding LogFile}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{l:Tr Settings_Data}" />
+                        <DockPanel Margin="0,4,0,0">
+                            <ui:HyperlinkButton DockPanel.Dock="Right" Content="{l:Tr Settings_OpenFolder}" AutomationProperties.Name="{l:Tr Settings_OpenDataName}" Padding="0" Margin="16,0,0,0" VerticalAlignment="Center"
+                                                Command="{Binding ShowInExplorerCommand}" CommandParameter="{Binding DataFolder}" />
+                            <TextBlock Style="{StaticResource Mono}" Text="{Binding DataFolder}" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </StackPanel>
+                    <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Settings_ReportShort}" ToolTip="{l:Tr Settings_ReportHint}" TextWrapping="Wrap" />
                     <WrapPanel Margin="0,8,0,-8">
                         <ui:Button Content="{l:Tr Settings_Report}" Icon="{ui:SymbolIcon Open20}" Command="{Binding ReportProblemCommand}" Margin="0,0,8,8" />
                         <ui:Button Content="{l:Tr Settings_CopyLog}" Command="{Binding CopyLogCommand}" Margin="0,0,0,8" />

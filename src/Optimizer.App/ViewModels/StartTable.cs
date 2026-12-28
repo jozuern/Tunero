@@ -454,7 +454,8 @@ public sealed partial class StartTable : ObservableObject
     {
         Running => row.IsRunning == true,
         Automatic => row.IsAutomatic,
-        Others => row.IsFromOthers,
+        // The rows of the group with that name: the chip counted one more, a driver of another maker that Windows brings along.
+        Others => !row.IsWindows,
         Unsigned => row.LacksSignature,
         Look => row.NeedsAttention && _looksDiffer,
         Off => row.IsTurnedOff,

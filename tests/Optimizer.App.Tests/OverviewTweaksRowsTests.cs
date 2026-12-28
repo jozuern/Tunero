@@ -60,8 +60,8 @@ public sealed class OverviewTweaksRowsTests
     /// pane uses the words of the row's switch and of the confirmation, in both languages.
     /// </summary>
     [Theory]
-    [InlineData("en", "Not applied", "Apply", "Applied")]
-    [InlineData("de", "Nicht angewendet", "Anwenden", "Angewendet")]
+    [InlineData("en", "Not set", "Apply", "Set")]
+    [InlineData("de", "Nicht eingestellt", "Anwenden", "Eingestellt")]
     public void ThePaneAppliesATweakInsteadOfTurningItOn(string language, string off, string action, string on)
     {
         var before = Loc.Instance.Language;
@@ -92,7 +92,7 @@ public sealed class OverviewTweaksRowsTests
         var byApp = new TweakItemViewModel(new TweakStatus(Tweak, TweakState.Applied, 0, [], null, false, [], true), Loc.Instance.Language, null!, null);
         Assert.NotEqual(Loc.Instance["Tweak_AlreadyOnShort"], byApp.StatusText);
 
-        // Some of its values already set, none by this app: the pane says "Partly applied" beside the row's Apply.
+        // Some of its values already set, none by this app: the pane says "Partly set" beside the row's Apply.
         var partly = new TweakItemViewModel(new TweakStatus(Tweak, TweakState.Partial, 0, [], null, false, [], false), Loc.Instance.Language, null!, null);
         Assert.Equal(Labels.Current.Get(Loc.Instance.Language, "state.Partial"), partly.StatusText);
         Assert.Equal(RowAction.Apply, partly.Action);

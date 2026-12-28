@@ -154,8 +154,11 @@
                                             <UniformGrid VerticalAlignment="Top">
                                                 <UniformGrid.Style>
                                                     <Style TargetType="UniformGrid">
-                                                        <Setter Property="Columns" Value="3" />
+                                                        <Setter Property="Columns" Value="4" />
                                                         <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthBelow}, ConverterParameter=1000}" Value="True">
+                                                                <Setter Property="Columns" Value="3" />
+                                                            </DataTrigger>
                                                             <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthBelow}, ConverterParameter=860}" Value="True">
                                                                 <Setter Property="Columns" Value="2" />
                                                             </DataTrigger>
