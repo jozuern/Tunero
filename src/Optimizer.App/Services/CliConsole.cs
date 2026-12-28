@@ -23,15 +23,25 @@ internal static class CliConsole
     public static void Open()
     {
         var handle = GetStdHandle(Output);
-        _taken = GetFileType(handle) is 1 or 3; // FILE_TYPE_DISK, FILE_TYPE_PIPE
+        _taken = Takes(handle);
         // A program this run starts would hold the script's pipe open, and the script would wait for that program too.
         if (_taken) SetHandleInformation(handle, 1 /* HANDLE_FLAG_INHERIT */, 0);
     }
+
+    /// <summary>A file, a pipe or the null device ("> NUL"), and not the screen: that is a device as well.</summary>
+    internal static bool Takes(IntPtr handle) => GetFileType(handle) switch
+    {
+        1 or 3 => true, // FILE_TYPE_DISK, FILE_TYPE_PIPE
+        2 => NtQueryVolumeInformationFile(handle, out _, out var device, Marshal.SizeOf<DeviceInformation>(), 4 /* FileFsDeviceInformation */) == 0 && device.Type == 0x15 /* FILE_DEVICE_NULL */,
+        _ => false,
+    };
 
     public static void Write(string text)
     {
         var taken = GetStdHandle(Output);
         var joined = AttachConsole(Parent);
+        // After Lend this process is in the console already, and stays in it.
+        var inConsole = joined || Marshal.GetLastPInvokeError() == 5; // ERROR_ACCESS_DENIED
         try
         {
             if (_taken)
@@ -42,7 +52,7 @@ internal static class CliConsole
                 stream.Write(Console.OutputEncoding.GetBytes(text + "\r\n"));
                 return;
             }
-            if (!joined) return;
+            if (!inConsole) return;
             var screen = CreateFileW("CONOUT$", 0xC0000000 /* GENERIC_READ | GENERIC_WRITE */, 3, IntPtr.Zero, 3 /* OPEN_EXISTING */, 0, IntPtr.Zero);
             if (screen == new IntPtr(-1)) return;
             // The shell has not waited for a window program: its next prompt is on this line already.
@@ -77,22 +87,36 @@ internal static class CliConsole
     /// <summary>Waits for the second process and passes on what it prints.</summary>
     public static void WaitFor(Process second)
     {
-        var copy = second.StartInfo.RedirectStandardOutput ? Task.Run(() =>
-        {
-            using var stream = Console.OpenStandardOutput();
-            second.StandardOutput.BaseStream.CopyTo(stream);
-        }) : Task.CompletedTask;
+        using var stream = second.StartInfo.RedirectStandardOutput ? Console.OpenStandardOutput() : null;
+        var copy = stream is null ? null : new OutputCopy(second.StandardOutput.BaseStream, stream);
         second.WaitForExit();
         try
         {
-            // Not until the pipe ends: a program the run started may still hold it.
-            copy.Wait(LastOutput);
+            copy?.Finish(LastOutput);
         }
         catch (AggregateException)
         {
             // The script closed its end.
         }
     }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct DeviceInformation
+    {
+        public uint Type;
+        public uint Characteristics;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct IoStatus
+    {
+        public IntPtr Status;
+        public IntPtr Information;
+    }
+
+    [DllImport("ntdll.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern int NtQueryVolumeInformationFile(IntPtr handle, out IoStatus status, out DeviceInformation information, int length, int informationClass);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

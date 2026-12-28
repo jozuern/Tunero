@@ -113,8 +113,10 @@ public class AntiCheatReadinessTests
         Assert.Equal(("Battlefield 6", "secureBoot"), (Assert.Single(r.GamesNotReady).Game, r.GamesNotReady[0].Missing.Single()));
         Assert.Contains("Apex Legends", r.Games);
         Assert.Empty(Of(Pc(), "javelin").GamesNotReady);
-        // Not reported is not missing.
-        Assert.Empty(Of(Pc(f => f with { SecureBoot = TriState.Unknown }), "javelin").GamesNotReady);
+        // Not reported is not missing, and not ready either.
+        var unread = Of(Pc(f => f with { SecureBoot = TriState.Unknown }), "javelin");
+        Assert.Empty(unread.GamesNotReady);
+        Assert.Equal((ReadinessState.NotKnown, "secureBoot"), (unread.State, Assert.Single(unread.Unread)));
     }
 
     /// <summary>The installed one is on top, then what needs a step.</summary>

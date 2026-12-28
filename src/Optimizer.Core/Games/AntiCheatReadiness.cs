@@ -18,7 +18,7 @@ public sealed record GameNeed(string Game, IReadOnlyList<string> Missing);
 /// </summary>
 /// <param name="Missing">Required and off, in the order to turn them on.</param>
 /// <param name="TurnOff">Windows features that are on and keep it from starting (<see cref="AntiCheatSignature.BlockedBy"/>).</param>
-/// <param name="Unread">Required, but Windows did not report it.</param>
+/// <param name="Unread">Required, by it or by one of its games, but Windows did not report it.</param>
 /// <param name="SometimesMissing">Off, and asked for only sometimes.</param>
 /// <param name="SometimesUnread">Asked for only sometimes, and not reported.</param>
 public sealed record AntiCheatReadiness(AntiCheatSignature AntiCheat, ReadinessState State, IReadOnlyList<string> Missing, IReadOnlyList<string> TurnOff,
@@ -56,11 +56,14 @@ public sealed record AntiCheatReadiness(AntiCheatSignature AntiCheat, ReadinessS
         // Without a build that was read there is nothing to compare.
         var old = p.Os is { Build: > 0 and var build } && build < a.MinBuild;
         var games = c.Games.Games.Where(g => g.AntiCheat == a.Id).ToList();
-        var notReady = games.Select(g => new GameNeed(g.Name, [.. g.Needs.Except(a.Required).Where(part => GameAccessCheck.PartState(p.Firmware, part) == TriState.No)]))
-            .Where(g => g.Missing.Count > 0).ToList();
+        List<string> More(KnownGame g, TriState state) => [.. g.Needs.Except(a.Required).Where(part => GameAccessCheck.PartState(p.Firmware, part) == state)];
+        var notReady = games.Select(g => new GameNeed(g.Name, More(g, TriState.No))).Where(g => g.Missing.Count > 0).ToList();
+        var unread = games.SelectMany(g => More(g, TriState.Unknown)).Except(r.Unread).Distinct().ToList();
         return r with
         {
-            State = pawnIo is not null || old || notReady.Count > 0 ? ReadinessState.NeedsStep : r.State,
+            State = pawnIo is not null || old || notReady.Count > 0 ? ReadinessState.NeedsStep
+                : r.State == ReadinessState.Ready && unread.Count > 0 ? ReadinessState.NotKnown : r.State,
+            Unread = [.. r.Unread, .. unread],
             Installed = p.Software?.AntiCheats.Any(x => x.Id == a.Id) == true,
             WindowsTooOld = old,
             OldPawnIo = pawnIo,
