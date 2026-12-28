@@ -209,7 +209,7 @@ export function holds(condition: Condition, facts: Facts): boolean {
 
 /** The parts of Windows that look different after a tweak (LookChange.cs), by the last part of the app's Sheet_Look keys. */
 export function lookAreas(id: string): string[] | undefined {
-  const line = read('src/Optimizer.Core/Tweaks/LookChange.cs').match(new RegExp(`\\["${id.replace(/\./g, '\\.')}"\\] = \\[([^\\]]+)\\]`));
+  const line = read('src/Optimizer.Core/Tweaks/LookChange.cs').match(new RegExp(`\\["${id.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')}"\\] = \\[([^\\]]+)\\]`));
   return line?.[1].split(',').map((area) => area.trim().replace('LookArea.', ''));
 }
 

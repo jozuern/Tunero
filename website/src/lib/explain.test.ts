@@ -5,6 +5,9 @@ import { changes, undoTexts } from './changes.ts';
 import { checkIds, checkTheme, explainPage, pageIds, sourceLines, themes, tweakIds } from './explain.ts';
 import { allTweaks, counts, read } from './repo.ts';
 
+/** What a piece of a page says, without its tags. */
+const text = (html: string) => html.split(/<[^>]*>/).join('');
+
 for (const lang of ['en', 'de'] as const) {
   test(`every explanation page builds in ${lang}, complete`, () => {
     assert.equal(checkIds.length, counts.checks);
@@ -100,10 +103,10 @@ test('a text for a check that could not run never leads its page, its descriptio
     for (const id of checkIds) {
       const page = explainPage(lang, id);
       assert.notEqual(page.status, 'Unknown', `${lang}/${id}: ${page.description}`);
-      assert.ok(!unread.test(page.summary[0].replace(/<[^>]+>/g, '')), `${lang}/${id}: ${page.summary[0]}`);
+      assert.ok(!unread.test(text(page.summary[0])), `${lang}/${id}: ${page.summary[0]}`);
       // Where it does stand, it is named for what it is.
       const unknown = lang === 'en' ? 'Could not be checked' : 'Nicht prüfbar';
-      for (const other of page.outcomes) if (/^(We could not (read|check)|Wir konnten nicht (lesen|prüfen))/.test(other.html[0].replace(/<[^>]+>/g, ''))) assert.equal(other.status, unknown, `${lang}/${id}: ${other.html[0]}`);
+      for (const other of page.outcomes) if (/^(We could not (read|check)|Wir konnten nicht (lesen|prüfen))/.test(text(other.html[0]))) assert.equal(other.status, unknown, `${lang}/${id}: ${other.html[0]}`);
     }
 });
 
@@ -189,7 +192,7 @@ test('the page of a check with a Fix button also says how to do it by hand', () 
     for (const id of fixable) {
       const steps = explainPage(lang, id).sections.find((section) => section.heading === heading[lang])!.html.join('');
       const always = steps.split(/<\/(?:p|li)>/).filter((step) => !step.includes(some[lang]));
-      assert.ok(always.some((step) => /<strong>|<code>|&gt;/.test(step)), `${lang}/${id}: ${always.join('').replace(/<[^>]+>/g, '')}`);
+      assert.ok(always.some((step) => /<strong>|<code>|&gt;/.test(step)), `${lang}/${id}: ${text(always.join(''))}`);
     }
 });
 

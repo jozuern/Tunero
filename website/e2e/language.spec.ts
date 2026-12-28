@@ -15,7 +15,7 @@ test.describe('a browser that asks for German', () => {
   ]) {
     test(`${from} opens as ${to}`, async ({ page }) => {
       await page.goto(from);
-      await expect(page).toHaveURL(new RegExp(`${to.replace(/[/?#]/g, '\\$&')}$`));
+      await expect(page).toHaveURL(new RegExp(`${to.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')}$`));
       await expect(page.locator('html')).toHaveAttribute('lang', 'de');
     });
   }
