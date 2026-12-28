@@ -73,6 +73,9 @@ public sealed record Fact(string LabelKey, string Value)
     /// out of everything that leaves it (<see cref="Finding.ForReport"/>).
     /// </summary>
     public bool Personal { get; init; }
+
+    /// <summary>One line of a list: on the page the label stands once above all of them.</summary>
+    public bool InList { get; init; }
 }
 
 public sealed record Finding

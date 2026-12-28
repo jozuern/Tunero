@@ -53,7 +53,7 @@ Ein Laufwerk, das Fehler meldet, kann ausfallen, und dann ist weg, was darauf li
 :::
 
 ## Wie wir es erkennen
-Wir lesen die Laufwerksereignisse der letzten 30 Tage aus dem System-Protokoll: defekte Sektoren und fehlgeschlagene Zugriffe (disk 7 und 154), wiederholte Zugriffe (disk 153), Zurücksetzen und Fehler des Laufwerkscontrollers (129 und 11) und Schäden im Dateisystem (Ntfs 55, 98 und 131). Ein defekter Sektor oder Schaden ist ab dem ersten ein Problem, bei externen Laufwerken ein Hinweis. Späte Antworten sind ein Problem ab dreimal Zurücksetzen, zweimal an einem Tag, fünf Wiederholungen an zwei Tagen oder direkt vor einer unerwarteten Abschaltung. Diese Zahlen sind unsere Einschätzung. Windows nummeriert die Laufwerke neu, wenn eines dazukommt: Vergleiche den Namen mit der Datenträgerverwaltung.
+Wir lesen die Laufwerksereignisse der letzten 30 Tage aus dem System-Protokoll: defekte Sektoren und fehlgeschlagene Zugriffe (disk 7 und 154), wiederholte Zugriffe (disk 153), Zurücksetzen und Fehler des Laufwerkscontrollers (129 und 11) und Schäden im Dateisystem (Ntfs 55, 98 und 131). Ein defekter Sektor oder Schaden ist ab dem ersten ein Problem, bei externen Laufwerken ein Hinweis. Späte Antworten sind ein Problem ab dreimal Zurücksetzen, zweimal an einem Tag, fünf Wiederholungen an zwei Tagen oder direkt vor einer unerwarteten Abschaltung. Was Windows zum selben Moment notiert, zählt einmal. Diese Zahlen sind unsere Einschätzung. Windows nummeriert die Laufwerke neu, wenn eines dazukommt: Vergleiche den Namen mit der Datenträgerverwaltung.
 
 ## So behebst du es
 ::: variant defect

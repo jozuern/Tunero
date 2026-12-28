@@ -223,8 +223,15 @@ public static partial class DocStore
             if (section.Heading == DocHeadings.Summary(page.Language) && finding.Facts.Count > 0)
             {
                 sb.Append("## ").AppendLine(DocHeadings.Generated[page.Language]).AppendLine();
+                Fact? above = null;
                 foreach (var fact in finding.Facts)
-                    sb.Append("- **").Append(labels.Get(page.Language, fact.LabelKey)).Append(":** ").AppendLine(labels.Value(page.Language, fact.Value));
+                {
+                    if (fact.InList && above?.LabelKey != fact.LabelKey) sb.Append("- **").Append(labels.Get(page.Language, fact.LabelKey)).AppendLine(":**");
+                    sb.Append("- ");
+                    if (!fact.InList) sb.Append("**").Append(labels.Get(page.Language, fact.LabelKey)).Append(":** ");
+                    sb.AppendLine(labels.Value(page.Language, fact.Value));
+                    above = fact;
+                }
                 sb.AppendLine();
             }
         }

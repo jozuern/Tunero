@@ -53,7 +53,7 @@ A drive that reports errors can fail, and what is on it is lost then. Seen early
 :::
 
 ## How we detected it
-We read the drive events of the last 30 days from the System log: bad sectors and failed reads or writes (disk 7 and 154), repeated ones (disk 153), resets and errors of the drive controller (129 and 11) and damage in the file system (Ntfs 55, 98 and 131). A bad sector or damage is a problem from the first one on, on external drives a note. Late answers are a problem from three resets, two on one day, five repeats on two days, or right before an unexpected shutdown. These numbers are our judgment. Windows numbers the drives anew when one is added: compare the name with Disk Management.
+We read the drive events of the last 30 days from the System log: bad sectors and failed reads or writes (disk 7 and 154), repeated ones (disk 153), resets and errors of the drive controller (129 and 11) and damage in the file system (Ntfs 55, 98 and 131). A bad sector or damage is a problem from the first one on, on external drives a note. Late answers are a problem from three resets, two on one day, five repeats on two days, or right before an unexpected shutdown. What Windows writes about the same moment counts once. These numbers are our judgment. Windows numbers the drives anew when one is added: compare the name with Disk Management.
 
 ## How to fix
 ::: variant defect

@@ -226,6 +226,9 @@ public sealed class StorageErrorCheck : IPhysicalHardwareCheck
     /// <summary>Events of one fault: a reset is followed by the retries it caused.</summary>
     private static readonly TimeSpan OneFault = TimeSpan.FromSeconds(60);
 
+    /// <summary>So many late answers are listed one by one, the newest first.</summary>
+    public const int Listed = 30;
+
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
     {
         if (p.Extras?.Stability?.DriveEvents is not { } events)
@@ -239,11 +242,14 @@ public sealed class StorageErrorCheck : IPhysicalHardwareCheck
         // A volume that is gone cannot be checked; its number or letter may belong to another drive by now. The page names
         // the first one, so those inside the PC go first.
         var damage = Of(DriveEventKind.FileSystemDamage).Where(e => VolumeOf(p, e.Volume) is not null).OrderBy(OnUsb).ToList();
-        IReadOnlyList<DateTime> Faults(DriveEventKind kind) => StabilityRules.Incidents(Of(kind).Where(e => IsInternal(p, e.Disk)).Select(e => e.Time), OneFault);
+        var lateEvents = Of(DriveEventKind.ControllerReset, DriveEventKind.ControllerError, DriveEventKind.Retry).Where(e => IsInternal(p, e.Disk)).ToList();
+        IReadOnlyList<DateTime> Faults(params DriveEventKind[] kinds) => StabilityRules.Incidents(lateEvents.Where(e => kinds.Length == 0 || kinds.Contains(e.Kind)).Select(e => e.Time), OneFault);
         IReadOnlyList<DateTime> retries = Faults(DriveEventKind.Retry), resets = Faults(DriveEventKind.ControllerReset), controller = Faults(DriveEventKind.ControllerError);
-        var late = retries.Concat(resets).Concat(controller).ToList();
+        // One late answer writes a reset and the retry after it: it counts once.
+        var late = Faults();
+        var beforeShutdown = retries.Concat(resets).Concat(controller).Any(t => StabilityRules.BeforeShutdown(t, p.Extras.UnexpectedShutdowns));
         var lateStatus = retries.Count >= Retries && StabilityRules.DaysWith(retries) >= 2 || resets.Count >= Resets || StabilityRules.MostPerDay(resets) >= 2 || controller.Count >= Resets
-                || late.Any(t => StabilityRules.BeforeShutdown(t, p.Extras.UnexpectedShutdowns)) ? FindingStatus.Problem
+                || beforeShutdown ? FindingStatus.Problem
             : StabilityRules.MostPerDay(retries) >= RetriesPerDay || resets.Count >= 2 || controller.Count > 0 ? FindingStatus.Info : FindingStatus.Ok;
         var (variant, status) =
             defects.Any(e => IsInternal(p, e.Disk)) ? ("defect", FindingStatus.Problem)
@@ -283,19 +289,32 @@ public sealed class StorageErrorCheck : IPhysicalHardwareCheck
             [
                 .. defects.GroupBy(e => e.Disk).Select(g => new Fact("fact.driveDefects", Counted(g.ToList(), DiskName(p, g.Key)))),
                 .. damage.GroupBy(e => e.Volume).Select(g => new Fact("fact.fileSystemDamage", Counted(g.ToList(), g.Key!))),
-                .. Of(DriveEventKind.Retry).GroupBy(e => e.Disk).Select(g => new Fact("fact.driveRetries", Counted(g.ToList(), DiskName(p, g.Key)))),
-                .. resets.Count + controller.Count == 0 ? Array.Empty<Fact>()
-                    : [new Fact("fact.driveResets", StabilityFacts.Number(resets.Count + controller.Count)), new Fact("fact.lastDriveReset", StabilityFacts.Time(resets.Concat(controller).Max()))],
+                // By drive only where that says more than the list below: another drive, or one that is not counted there.
+                .. Of(DriveEventKind.Retry).GroupBy(e => e.Disk).ToList() is var byDisk && (byDisk.Count > 1 || byDisk.Any(g => !IsInternal(p, g.Key)))
+                    ? byDisk.Select(g => new Fact("fact.driveRetries", Counted(g.ToList(), DiskName(p, g.Key)))) : [],
+                .. late.Count == 0 ? Array.Empty<Fact>() : [new Fact("fact.driveResets", StabilityFacts.Number(late.Count)), .. Log(late, lateEvents)],
             ],
             Params = new Dictionary<string, string>
             {
                 ["disk"] = disk,
                 ["volume"] = damage.FirstOrDefault()?.Volume ?? "",
                 ["count"] = StabilityFacts.Number(variant switch { "defect" => defects.Count, "fileSystem" => damage.Count, _ => late.Count }),
-                ["beforeShutdown"] = late.Any(t => StabilityRules.BeforeShutdown(t, p.Extras.UnexpectedShutdowns)) ? "yes" : "",
+                ["beforeShutdown"] = beforeShutdown ? "yes" : "",
                 ["few"] = status == FindingStatus.Ok && late.Count > 0 ? "yes" : "",
             },
         };
+    }
+
+    /// <summary>One line for each late answer, with all that Windows wrote about it: "2026-12-27 02:27: connection to the drive reset, read or write tried again".</summary>
+    private static IEnumerable<Fact> Log(IReadOnlyList<DateTime> late, IReadOnlyList<DriveEvent> events)
+    {
+        for (var i = 0; i < Math.Min(late.Count, Listed); i++)
+        {
+            var (from, to) = (late[i], i == 0 ? DateTime.MaxValue : late[i - 1]);
+            var kinds = events.Where(e => e.Time >= from && e.Time < to).Select(e => e.Kind).Distinct().OrderBy(k => k == DriveEventKind.Retry);
+            yield return new Fact("fact.driveLog", Labels.Compose("driveLog", StabilityFacts.Time(from), Labels.PartList(kinds.Select(k => $"@drive{k}")))) { InList = true };
+        }
+        if (late.Count > Listed) yield return new Fact("fact.moreEntries", StabilityFacts.Number(late.Count - Listed));
     }
 
     private static string Counted(IReadOnlyCollection<DriveEvent> events, string what) => StabilityFacts.Counted(events.Count, what, StabilityFacts.Day(events.Max(e => e.Time)));

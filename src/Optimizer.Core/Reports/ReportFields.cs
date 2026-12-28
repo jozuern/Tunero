@@ -47,7 +47,7 @@ internal static class ReportFields
             powerPersonality powerMode energySaver acPower coreParkingMinCores ramModule ramRated ramConfigured ramModuleCount ramSlot ramTotal ramUsable
             ramSweetSpotLow ramSweetSpotHigh hypervisor virtualizationFirmware unexpectedCount lastUnexpected stopCode sinceOwnChanges fatalErrors correctedErrors
             pcieErrors fatalPcieErrors gpuResets lastGpuReset gpuDriverErrors lastGpuDriverError blackScreenReports driveDefects driveRetries driveResets
-            lastDriveReset driverPolicyStage restartForUpdates restartForServicing freeSpace moreGames moreEntries disk smr trim secureBoot tpm tpmReady
+            driveLog driverPolicyStage restartForUpdates restartForServicing freeSpace moreGames moreEntries disk smr trim secureBoot tpm tpmReady
             tpmManufacturer vbs hvci mbec iommu antiCheats leftoverValue lastCumulative lastUpdateSearch updatesPausedUntil exclusionsOther
             recoveryEnvironment systemProtection driveCopies newestDriveCopy startsWithWindows programConfirmed adapter adapterMaxSpeed linkSpeed speedDuplex
             wifiBand wifiBandsVisible biosDate biosAgeDays board kek2023 windowsUefiCa2023 microsoftUefiCa2023 optionRomCa2023 servicingStatus nvFrameRateLimit

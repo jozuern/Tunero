@@ -254,6 +254,35 @@ public class StabilityCheckTests
         Assert.Equal((FindingStatus.Problem, "yes"), (Of([new UnexpectedShutdown(Day(3, 2), 0, false)], Late(DriveEventKind.Retry, 3)) is var off ? (off.Status, off.Params["beforeShutdown"]) : default));
     }
 
+    /// <summary>
+    /// Seen on a real PC: six resets, three of them with a retry in the same second. The summary said 9, the list below it 6
+    /// and 3. A moment counts once, everywhere, and each one is listed with all that Windows wrote about it.
+    /// </summary>
+    [Fact]
+    public void ALateAnswerCountsOnceAndIsListed()
+    {
+        DriveEvent Reset(int daysAgo, double minutes = 0) => new(Day(daysAgo, minutes), DriveEventKind.ControllerReset);
+        DriveEvent Retry(int daysAgo, int disk = 0) => new(Day(daysAgo), DriveEventKind.Retry, disk);
+        Finding Of(params DriveEvent[] events) => Check(new StorageErrorCheck(), Pc(Quiet with { DriveEvents = events }));
+        string[] Values(Finding f, string label) => [.. f.Facts.Where(x => x.LabelKey == label).Select(x => Labels.Current.Value("en", x.Value))];
+        var late = Of(Reset(6), Retry(6), Reset(3), Reset(3, 700), Retry(3), Reset(2), Reset(2, 130), Reset(1), Retry(1));
+        Assert.Equal(("timeouts", "6"), (late.Variant, late.Params["count"]));
+        Assert.Equal(["6"], Values(late, "fact.driveResets"));
+        var log = Values(late, "fact.driveLog");
+        Assert.Equal(6, log.Length);
+        Assert.Equal($"{StabilityFacts.Time(Day(1))}: connection to the drive reset, read or write tried again", log[0]);
+        Assert.EndsWith(": connection to the drive reset", log[1], StringComparison.Ordinal);
+        Assert.Equal(2, Page(late).Split("**Logged by Windows:**").Length);
+        // No second number beside it, unless another drive is behind it.
+        Assert.Empty(Values(late, "fact.driveRetries"));
+        Assert.Equal(2, Values(Of(Reset(1), Reset(2), Reset(3), Retry(2), Retry(4, disk: 1)), "fact.driveRetries").Length);
+        // A drive that fails all day fills no page.
+        var many = Of([.. Enumerable.Range(0, 50).Select(i => Reset(2, i * 10))]);
+        Assert.Equal((StorageErrorCheck.Listed, "20"), (Values(many, "fact.driveLog").Length, Values(many, "fact.moreEntries").Single()));
+        Assert.Equal("50", many.Params["count"]);
+        Assert.Contains("zurückgesetzt", Page(late, "de"), StringComparison.Ordinal);
+    }
+
     /// <summary>Windows names the drive that answered late in its retries: the row, the title and the page say which one it is.</summary>
     [Fact]
     public void ALateDriveIsNamed()
