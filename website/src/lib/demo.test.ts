@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { tweakGroups } from '../desktop/app/tweakGroups.ts';
 import { buildDemo, scenario } from './demo.ts';
 import { checkConstant, checkImpacts, inboxAppReinstall, plainText, tweak, tweakFixes } from './repo.ts';
 
@@ -113,9 +114,13 @@ test('an unknown id fails the build', () => {
   assert.throws(() => buildDemo('en', { ...scenario, symptoms: ['nothing'] }));
 });
 
-test('tweaks carry their category label', () => {
-  const suggestions = buildDemo('de').tweaks.find((t) => t.id === 'privacy.suggestionsOff')!;
-  assert.equal(suggestions.category, 'Datenschutz');
+test('the full view groups the tweaks as the app does', () => {
+  const { tweaks } = buildDemo('en');
+  const groups = tweakGroups(tweaks);
+  assert.deepEqual(groups.map((g) => g.key), ['Tweaks_GroupRecommended', 'Tweaks_GroupGames', 'Tweaks_SectionPerformance', 'Tweaks_SectionBackground', 'Tweaks_SectionPrivacy', 'Tweaks_SectionDesktop']);
+  assert.equal(groups.flatMap((g) => g.items).length, tweaks.length);
+  assert.ok(groups[0].items.every((t) => t.recommended) && groups[1].items.every((t) => t.impact > 0));
+  for (const g of groups) assert.deepEqual(g.items.map((t) => t.impact), g.items.map((t) => t.impact).sort((a, b) => b - a), g.key);
 });
 
 test('every demo app can be installed again from the Microsoft Store', () => {

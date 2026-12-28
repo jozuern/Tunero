@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { counts, checkCount, checkImpacts, checkConstant, tweak, doc, effort, holds, inboxApp, changelog, appString, lookAreas, plainText, symptom, tweakCategory, tweakImpactOn, tweakSets } from './repo.ts';
+import { counts, checkCount, checkImpacts, checkConstant, tweak, doc, effort, holds, inboxApp, changelog, appString, lookAreas, plainText, symptom, tweakImpactOn, tweakSection, tweakSections, tweakSets } from './repo.ts';
 
 test('the check pages match the README count', () => {
   assert.equal(checkCount('en'), counts.checks);
@@ -62,9 +62,11 @@ test('appString reads the app texts from Strings.resx', () => {
   assert.throws(() => appString('Nothing_Here', 'en'));
 });
 
-test('tweakCategory gives the category label of a tweak', () => {
-  assert.equal(tweakCategory('privacy.suggestionsOff', 'en'), 'Privacy');
-  assert.equal(tweakCategory('privacy.suggestionsOff', 'de'), 'Datenschutz');
+test('tweakSection gives the section of the app a tweak stands in', () => {
+  assert.deepEqual(tweakSections.map((s) => s.key), ['performance', 'network', 'background', 'privacy', 'security', 'desktop', 'browser']);
+  assert.equal(tweakSection('privacy.suggestionsOff'), 'privacy');
+  assert.equal(tweakSection('input.mouseAccelOff'), 'performance');
+  assert.throws(() => tweakSection('nothing.here'));
 });
 
 test('plainText gives the everyday words of a tweak, a check and a change', () => {

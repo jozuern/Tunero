@@ -420,10 +420,16 @@ export function appString(key: string, lang: Lang): string {
   return value;
 }
 
-/** The label of a tweak's category, as the app shows it (Catalog/Data/labels.json). */
-export function tweakCategory(id: string, lang: Lang): string {
+/** The sections of the app's list of tweaks with their categories, in its order (TweakSections.cs). */
+export const tweakSections: { key: string; categories: string[] }[] = [...read('src/Optimizer.Core/Tweaks/TweakSections.cs').matchAll(/\("(\w+)", \[([^\]]+)\]\)/g)].map(([, key, categories]) => ({
+  key,
+  categories: [...categories.matchAll(/"(\w+)"/g)].map((m) => m[1]),
+}));
+
+/** The section a tweak stands in when nothing else puts it in a group of its own. */
+export function tweakSection(id: string): string {
   const t = catalog.find((x) => x.id === id);
-  const label = t?.category && labels(lang)[`category.${t.category}`];
-  if (!label) throw new Error(`Tweak ${id} has no category label`);
-  return label;
+  const section = tweakSections.find((s) => t?.category && s.categories.includes(t.category));
+  if (!section) throw new Error(`Tweak ${id} is in no section`);
+  return section.key;
 }

@@ -31,6 +31,14 @@
             "de": "In der vollständigen Ansicht: sortieren, mehrere Einstellungen auf einmal ändern und zwischen Setups wechseln."
           },
           "page": "Tweaks"
+        },
+        {
+          "title": { "en": "Pages that moved", "de": "Umgezogene Seiten" },
+          "text": {
+            "en": "Services and tasks are under Startup, DNS and repairs under Fix a problem. The search knows the old names.",
+            "de": "Dienste und Aufgaben sind unter Autostart, DNS und Reparaturen unter Problem lösen. Die Suche kennt die alten Namen."
+          },
+          "page": "Startup"
         }
       ]
     }

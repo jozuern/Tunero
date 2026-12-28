@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
  * statically, so all of them load in parallel with the rest of the page.
  *
  * Both read Astro's output with patterns, so the build fails when that output changes shape instead of shipping pages
- * without them: a stylesheet link or an island the patterns do not read, or island scripts over the budget of DESIGN.md.
+ * without them: a stylesheet link or an island the patterns do not read, or island scripts over their budget.
  */
 const islandBudget = 150 * 1024;
 

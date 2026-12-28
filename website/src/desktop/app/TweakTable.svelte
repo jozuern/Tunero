@@ -1,8 +1,9 @@
 <script lang="ts">
   // The full view of Windows tweaks (Views/TweakTableView.xaml): exact names in groups, the impact on games, the state,
-  // and a pane with everything the selected tweak writes. What can help in games comes first, then the app's categories.
+  // and a pane with everything the selected tweak writes.
   import type { DesktopStrings } from '../../i18n/desktop-en.ts';
   import type { DemoItem } from '../../lib/demo.ts';
+  import { tweakGroups } from './tweakGroups.ts';
   import { useStore } from '../store.svelte.ts';
   import Icon from '../Icon.svelte';
   import Rating from './Rating.svelte';
@@ -16,8 +17,7 @@
   let { app, copy, tweakCount, selected = $bindable() }: { app: AppStrings; copy: DesktopStrings['app']; tweakCount: number; selected: string | null } = $props();
   const store = useStore();
   const tweaks = store.demo.tweaks;
-  const groupOf = (item: DemoItem) => (item.impact > 0 ? app.Tweaks_GroupGames : (item.category ?? ''));
-  const groups = [...new Set(tweaks.map(groupOf))].map((name) => ({ name, items: tweaks.filter((t) => groupOf(t) === name) }));
+  const groups = tweakGroups(tweaks);
 
   const item = $derived(tweaks.find((t) => t.id === selected));
   const applied = (x: DemoItem) => store.applied({ kind: 'tweak', id: x.id });
@@ -45,9 +45,9 @@
 
       <div class="table">
         <div class="heads" aria-hidden="true"><span>{app.Tweaks_HeadName}</span><span class="impact">{app.Tweaks_HeadImpactGames}</span><span class="state">{app.Tweaks_HeadState}</span></div>
-        {#each groups as group (group.name)}
+        {#each groups as group (group.key)}
           <section>
-            <header><h2>{group.name}</h2><span>{fill(app.Tweaks_GroupCount, group.items.length, group.items.filter(on).length)}</span></header>
+            <header><h2>{app[group.key]}</h2><span>{fill(app.Tweaks_GroupCount, group.items.length, group.items.filter(on).length)}</span></header>
             {#each group.items as x (x.id)}
               <div class="tweak" class:selected={selected === x.id} use:flash={{ value: on(x) }}>
                 <button type="button" class="pick" aria-pressed={selected === x.id} onclick={() => (selected = x.id)}>{x.title}</button>

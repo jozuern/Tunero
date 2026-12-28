@@ -26,7 +26,7 @@ Used through Windows or installed only on request, not shipped:
 |---|---|---|
 | NVIDIA NVAPI and NVML (nvapi64.dll, nvml.dll from the NVIDIA driver) | NVIDIA driver license; headers MIT (NVAPI SDK) | Read and write documented driver settings (DRS), VRR state, GPU clock limit reasons. Function IDs and struct layouts from the public SDK headers. |
 | PawnIO driver (winget namazso.PawnIO) | GPL-2.0-or-later, with an exception for LGPL modules and for programs that use only its IOCTL interface | Installed only when you choose it on the Measure page or on the Updates and new apps page, for processor and mainboard sensors. Its modules ship inside LibreHardwareMonitorLib (see above). |
-| winget (Microsoft App Installer) | MIT (client) | App installs on the Updates and new apps page |
+| winget (Microsoft App Installer) | MIT (client) | App installs and updates on the Updates and new apps page, and app installs at the first sign-in of install media |
 | VirusTotal API v3 | VirusTotal terms of service | Opt-in hash lookups with the user's own API key |
 
 Sources of tweak and detection facts (registry paths, values and commands are facts and may be reused; no text or
@@ -41,4 +41,3 @@ scripts are copied from GPL projects):
 | Atlas OS playbook | GPLv3 | Reference only. Nothing copied verbatim. |
 | hellzerg Optimizer / OptimizerNXT | GPL-3.0 | Reference only. Nothing copied. |
 
-AMD ADLX is not used: it is a C++ SDK and would need a native helper inside the exe, so AMD Software settings are explained (the Overview item "AMD Software settings for gaming") instead of changed.

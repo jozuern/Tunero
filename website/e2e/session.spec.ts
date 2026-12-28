@@ -1,4 +1,4 @@
-import { test, expect, visit, saved, seen, scan, improve, tunero, nav, widget } from './demo.ts';
+import { test, expect, appString, visit, saved, seen, scan, improve, tunero, nav, widget } from './demo.ts';
 
 test('a fix and the window in front survive a reload', async ({ page }) => {
   await visit(page, { saved: seen });
@@ -53,7 +53,7 @@ test('a session saved by an older deploy, with a change this one no longer has, 
   await visit(page, { saved: { applied: [{ kind: 'tweak', id: 'no.such.tweak' }], scanned: true, bootSeen: true, window: 'tunero' } });
   await expect(tunero(page)).toBeVisible();
   await nav(page, 'changes').click();
-  await expect(tunero(page).getByText(/^No changes yet\./)).toBeVisible();
+  await expect(tunero(page).getByText(appString('Changes_Empty', 'en'))).toBeVisible();
   expect((await saved(page))?.applied).toEqual([]);
 });
 

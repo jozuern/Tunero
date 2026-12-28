@@ -1,6 +1,6 @@
 # Explanation style guide
 
-Every check, advisor item and tweak, including the changes the app builds at runtime, has one page per language in
+Every check and every tweak, including the changes the app builds at runtime, has one page per language in
 `src/Optimizer.Core/Catalog/Docs/<lang>/<id>.md`. The docs lint (`DocLint`, run by `DocLintTests`) enforces the
 structure below; a lint issue fails the tests in every configuration, so `dotnet test` reports what CI reports.
 
@@ -9,7 +9,7 @@ next step first:
 
 - a check: Summary, What we found, How to fix, How to check the fix, Why it matters, How we detected it, Sources;
 - a tweak: Summary, Trade-offs & risks, When not to use it, Why it can help, Evidence, How it works, What changes, Undo,
-  Sources.
+  Sources. In the full view What changes comes right after the Summary.
 
 The steps of a check are written for its problem. For any other result the app changes what it shows:
 
@@ -23,7 +23,7 @@ The steps of a check are written for its problem. For any other result the app c
 
 So no section may count on the one before it in the file ("as described above").
 
-## Structure of a check or advisor item
+## Structure of a check
 
 | English | German | Notes |
 |---|---|---|
@@ -56,6 +56,7 @@ Params every page of a check can use, besides those of its own check (`CommonPar
 | `bitLockerPage` | this edition has the page that pauses BitLocker (not Windows Home) |
 | `notElevated` | the scan ran without administrator rights. The released app always has them, so "start Tunero as administrator" only stands inside `::: if notElevated` |
 | `fix` | the result has a Fix button |
+| `biosRestart`, `flashTool` | Tunero can restart into the BIOS (UEFI); the update tool in the BIOS of this board |
 
 Text that several pages share stands once in `shared.<name>.md` of each language: `::: include recoveryKey 3 4` puts the
 step about the recovery key there and gives its sources the page's numbers 3 and 4. Every page with a step in the BIOS has
@@ -101,8 +102,9 @@ The search and the website use the first title.
 - `"undocumented": true` in the catalog: both pages say that Microsoft (or the vendor) does not document the value
   (CONTRIBUTING, "Undocumented values"). A page of a tweak without that flag must not say so (a few pages that write
   about something else are listed in `DocLint.UndocumentedMentionAllowed`).
-- App pages are named as the navigation rail names them in that language (the `Nav_` strings): "the Remove apps page",
-  "the **Startup** page", "die Seite Apps entfernen". The lint reads every "the X page" and "die Seite X" (also der,
+- App pages are named as the navigation names them in that language (the places and their sections in `PlaceRegistry`):
+  "the **Startup** page", "the **Clean up** page", "die Seite **Apps von Windows**". The names of 1.x fail
+  (`FormerPages` in `DocLintTests`). The lint reads every "the X page" and "die Seite X" (also der,
   dieser, eine, einer Seite); a page of another program that matches goes into `OtherPrograms` in `DocLintTests`.
 - German says "du": the lint fails on "Ihnen" and the "Ihr" forms anywhere, also at a sentence start, where "Ihre"
   reads as "your" (name the noun instead: "Die Dienstnamen", not "Ihre Namen"), and on "Sie" inside a sentence. "Sie"

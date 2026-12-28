@@ -65,7 +65,7 @@ const de: Strings = {
   },
   trust: {
     title: 'Warum du Tunero trauen kannst',
-    intro: 'Tunero braucht Administratorrechte, weil die meisten Einstellungen für den ganzen PC gelten. Hier steht der Grund, und so kannst du alles selbst nachprüfen.',
+    intro: 'Tunero braucht Administratorrechte, weil die meisten Einstellungen für den ganzen PC gelten. Hier steht, was dahintersteckt und wie du es selbst nachprüfst.',
     items: [
       {
         title: 'Signiert',
@@ -210,7 +210,7 @@ const de: Strings = {
         heading: 'Kurz gesagt',
         paragraphs: [
           ['Diese Website setzt keine Cookies, nutzt keine Analyse und keine Werbung und lädt keine Schriften, Skripte oder Bilder von anderen Servern. Sie besteht aus statischen Dateien.'],
-          ['Welche Sprache du bekommst, richtet sich nach deinem Browser: Bevorzugt er Deutsch vor Englisch, siehst du die deutschen Seiten. Wechselst du die Sprache selbst, merkt sich die Website das. Der Demo-PC auf der Startseite merkt sich außerdem den gewählten Farbmodus, ob Animationseffekte und Ton an oder aus sind, ob du die Startanimation schon gesehen hast, ob der Scan gelaufen ist, welches Fenster vorn war und was du am Demo-PC geändert hast. All das bleibt im Speicher deines Browsers und wird nirgendwohin gesendet. Dafür ist nach § 25 Abs. 2 Nr. 2 TDDDG keine Einwilligung nötig, weil die Website diese Angaben braucht, um so zu funktionieren, wie du sie eingestellt hast. Du kannst sie jederzeit in den Websitedaten deines Browsers löschen.'],
+          ['Welche Sprache du bekommst, richtet sich nach deinem Browser: Bevorzugt er Deutsch vor Englisch, siehst du die deutschen Seiten. Wechselst du die Sprache selbst, merkt sich die Website das. Der Demo-PC auf der Startseite merkt sich außerdem den gewählten Farbmodus, ob Animationseffekte und Ton an oder aus sind, ob du die Startanimation schon gesehen hast, ob der Scan gelaufen ist, ob die einfache oder die vollständige Ansicht gewählt ist, welches Fenster vorn war und was du am Demo-PC geändert hast. All das bleibt im Speicher deines Browsers und wird nirgendwohin gesendet. Dafür ist nach § 25 Abs. 2 Nr. 2 TDDDG keine Einwilligung nötig, weil die Website diese Angaben braucht, um so zu funktionieren, wie du sie eingestellt hast. Du kannst sie jederzeit in den Websitedaten deines Browsers löschen.'],
         ],
       },
       {

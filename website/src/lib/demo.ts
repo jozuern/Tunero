@@ -16,7 +16,7 @@ import {
   plainText,
   symptom,
   symptomCount,
-  tweakCategory,
+  tweakSection,
   tweakImpactOn,
   tweakSets,
   tweakTitle,
@@ -74,8 +74,8 @@ export interface DemoItem extends Words {
   page: string;
   writes: Write[];
   effect: Effect;
-  /** The category label of a tweak, as the app groups it; empty for the rest. */
-  category?: string;
+  /** The section of a tweak in the app's list (TweakSections.cs); empty for the rest. */
+  section?: string;
   /** What the change is called where that is not the item's own name: the fix of a finding, a program turned off. */
   change?: Words;
   /** Works only after the next sign-in, so nothing on the desktop may answer it at once. */
@@ -256,7 +256,7 @@ export function buildDemo(lang: Lang, s: typeof scenario = scenario): Demo {
       basis: tweak.impact.basis,
       writes: demoWrites(tweak, lang),
       effect,
-      category: tweakCategory(id, lang),
+      section: tweakSection(id),
       signOut: tweak.signOut,
       alreadySet: alreadySet || undefined,
       recommended: (!alreadySet && tweak.recommendWhen !== undefined && holds(tweak.recommendWhen, s.pc)) || undefined,

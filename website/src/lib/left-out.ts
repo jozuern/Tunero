@@ -107,7 +107,7 @@ const themeIds: Record<string, string[]> = {
   graphics: ['nvidiaHidden', 'nvidiaUltraLowLatency', 'overlayTestMode'],
   security: ['mitigationsOff', 'smartScreenOff', 'securityOff', 'uacOff', 'executionPolicy', 'autologon', 'takeOwnership', 'smartAppControlOff', 'systemRestoreOff', 'wpbtOff', 'lockScreenOff'],
   network: ['teredoOff', 'tcpNoDelay', 'ipv6Off', 'netshTcp', 'standbyNetworkOff', 'mtuTtl', 'qosReserve', 'hostsTelemetry'],
-  windows: ['8dot3Off', 'spoolerManual', 'svchostSplit', 'searchIndexingOff', 'resetBase', 'faultTolerantHeapOff', 'registryCleaning', 'startupDelay', 'shutdownTimeouts', 'automaticMaintenanceOff', 'pagingExecutive', 'largeSystemCache', 'prefetchOff', 'viveTool', 'serviceLists', 'errorReportingSpeed', 'pageFileOff', 'ramCleaner', 'storeRemoved'],
+  windows: ['8dot3Off', 'spoolerManual', 'svchostSplit', 'searchIndexingOff', 'resetBase', 'faultTolerantHeapOff', 'registryCleaning', 'startupDelay', 'shutdownTimeouts', 'automaticMaintenanceOff', 'pagingExecutive', 'largeSystemCache', 'prefetchOff', 'viveTool', 'serviceLists', 'errorReportingSpeed', 'pageFileOff', 'ramCleaner', 'storeRemoved', 'startUserInfoHidden'],
   privacy: ['handwritingSharingOff', 'paintAiValues', 'textImageGeneration', 'edgeRewards', 'gdid', 'turnOffWindowsCopilot'],
   media: ['mediaRemoveParts', 'mediaDeviceEncryptionOff'],
 };

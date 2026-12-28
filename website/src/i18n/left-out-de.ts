@@ -94,11 +94,11 @@ export const leftOutGerman: Record<string, { of: string; text: string }> = {
   },
   searchIndexingOff: {
     of: '1cfef28a3131',
-    text: 'Die Indizierung bremst sich selbst, wenn der PC beschäftigt ist, außer eine Richtlinie schaltet das ab [1]. Keine Messung zeigt einen Gewinn in Spielen, und die Suche im Startmenü und im Explorer wird langsamer. Auf der Seite Dienste kannst du Windows Search trotzdem auf Manuell stellen, mit einer Warnung.',
+    text: 'Die Indizierung bremst sich selbst, wenn der PC beschäftigt ist, außer eine Richtlinie schaltet das ab [1]. Keine Messung zeigt einen Gewinn in Spielen, und die Suche im Startmenü und im Explorer wird langsamer. Unter Autostart > Dienste kannst du Windows Search trotzdem auf Manuell stellen, mit einer Warnung.',
   },
   resetBase: {
-    of: '1060a79e48ff',
-    text: 'Nach /ResetBase lassen sich installierte Updates nicht mehr deinstallieren [1]. Die Seite Bereinigen führt die Komponentenbereinigung ohne diese Option aus.',
+    of: '008dc368585c',
+    text: 'Nach /ResetBase lassen sich installierte Updates nicht mehr deinstallieren [1]. „Bereinigen“ unter „Platz schaffen“ führt die Komponentenbereinigung ohne diese Option aus. Auch dabei löscht Windows ersetzte Versionen sofort, deshalb fragt Tunero vorher.',
   },
   standbyNetworkOff: {
     of: '44b26457241d',
@@ -230,7 +230,7 @@ export const leftOutGerman: Record<string, { of: string; text: string }> = {
   },
   serviceLists: {
     of: '8a38be15a58a',
-    text: 'In der Anleitung für Windows Server empfiehlt Microsoft, Dienste auf dem Standard zu lassen, wenn die Folgen des Abschaltens nicht vollständig geprüft sind [1]. Nach einem solchen Durchlauf schlugen Downloads im Store fehl, und Updates wurden zurückgenommen, weil Dienste abgeschaltet waren [2]. Die Seite Dienste erklärt die Dienste einzeln.',
+    text: 'In der Anleitung für Windows Server empfiehlt Microsoft, Dienste auf dem Standard zu lassen, wenn die Folgen des Abschaltens nicht vollständig geprüft sind [1]. Nach einem solchen Durchlauf schlugen Downloads im Store fehl, und Updates wurden zurückgenommen, weil Dienste abgeschaltet waren [2]. Unter Autostart > Dienste erklärt Tunero die Dienste einzeln.',
   },
   errorReportingSpeed: {
     of: '88b3a6d5907c',
@@ -277,11 +277,15 @@ export const leftOutGerman: Record<string, { of: string; text: string }> = {
     text: 'Ein Wiederherstellungspunkt nimmt Änderungen an Treibern, Programmen und Einstellungen zurück, ohne persönliche Dateien anzutasten [1]. Wer ihn abschaltet, verliert diesen Rückweg.',
   },
   mediaRemoveParts: {
-    of: 'fc785a1b6d45',
+    of: 'ef0035848e1d',
     text: 'Die Seite für Windows-Installationsmedien bot das ab Version 1.5.0 an, seit dem 17.12.2026 nicht mehr. In einem Test in einer virtuellen Maschine mit Microsofts Download von Build 26300 (Professional, alle Bestandteile ausgewählt; WordPad, XPS-Viewer und Recall waren in diesem Abbild nicht enthalten) blieb die Windows-Einrichtung von der fertigen ISO zweimal bei „Why did my PC restart?“ stehen: Sie konnte das Konto nicht anlegen („Failed to create the default account with hr=0x800706BA“). ISOs aus demselben Download ohne diese Option ließen sich mit derselben Antwortdatei installieren. Die ISO war nur 3 MB kleiner. Microsoft führt WordPad, Schrittaufzeichnung und Mathematikerkennung als vorinstallierte Bestandteile, die man aus Abbildern nicht entfernen soll, und empfiehlt, Texterkennung, Spracherkennung und Sprachausgabe für jede Sprache eines Abbilds vorzuinstallieren. Eine ISO, die mit dieser Option erstellt wurde, kann an derselben Stelle stehen bleiben. Auf einem installierten PC entfernst du solche Bestandteile einzeln unter Einstellungen > System > Optionale Features.',
   },
   mediaDeviceEncryptionOff: {
-    of: 'f937387794e5',
+    of: '7a2df7c8c81f',
     text: 'Die Seite für Windows-Installationsmedien bot das ab Version 1.5.0 an, seit dem 17.12.2026 nicht mehr. Die Option schrieb `PreventDeviceEncryption = 1` unter `Control\\BitLocker` in das Abbild, den Registry-Wert, mit dem man laut Microsoft die automatische Geräteverschlüsselung verhindert. In einem Test in einer virtuellen Maschine (Generation 2 mit virtuellem TPM und Secure Boot, Microsofts Download 26300.10251) war das Laufwerk danach trotzdem verschlüsselt, genau wie ohne die Option (`manage-bde -status`: Verschlüsselung läuft, XTS-AES 128, Schutz aus, keine Schlüsselschutzvorrichtungen), obwohl `SYSTEM\\ControlSet001\\Control\\BitLocker\\PreventDeviceEncryption = 1` im installierten System stand. Die gleichnamige Einstellung in Microsofts Antwortdatei gehört zu einer Komponente, die laut Microsoft nur für die Fertigung bei PC-Herstellern gedacht ist und nur für Windows 8 gilt. Microsofts Leitfaden erlaubt das Abschalten Herstellern, die eine eigene Verschlüsselung nutzen, und untersagt es in allen anderen Fällen, weil es gegen die Lizenzbedingungen von Windows 11 verstößt. Auf einem installierten PC schaltest du die Geräteverschlüsselung in den Einstellungen ab, und dort schaltet sie sich nicht von selbst wieder ein.',
+  },
+  startUserInfoHidden: {
+    of: '1b3d6f118ea9',
+    text: 'Microsoft führt diese Richtlinie nur für Windows Insider Preview auf [1]. In unserem Test unter Windows 11 Pro 26H2 (26300.10251) zeigte das Startmenü beides auch nach einem Neustart noch an, obwohl die Richtlinie für den PC und für den Benutzer gesetzt war. Windows 11 24H2 und 25H2 haben seit dem Update KB5120998 einen Schalter dafür, unter Einstellungen > Personalisierung > Start [2].',
   },
 };

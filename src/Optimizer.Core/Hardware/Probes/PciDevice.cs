@@ -7,7 +7,7 @@ public static class PciDevice
 {
     private static readonly Guid PciFmtId = new("3ab22e31-8264-4b4e-9af5-a8d2d8e33e62");
 
-    // DEVPKEY_PciDevice_* property ids (devpkey.h). Confirmed on real hardware (see docs/hardware-notes.md).
+    // DEVPKEY_PciDevice_* property ids (devpkey.h). Confirmed on real hardware (RTX 2070 on a Z390 board).
     private const uint PidBaseClass = 3, PidSubClass = 4, PidCurrentLinkSpeed = 9, PidCurrentLinkWidth = 10, PidMaxLinkSpeed = 11, PidMaxLinkWidth = 12,
         PidInterruptSupport = 14, PidInterruptMessageMaximum = 15;
 

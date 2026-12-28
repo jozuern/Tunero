@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.13
+## 2.0.14
 
 Simple for everyone, every option for those who want it, and one place to undo it all.
 
@@ -9,31 +9,25 @@ Simple for everyone, every option for those who want it, and one place to undo i
 - **Two views:** Simple shows the essentials in everyday words, Full every option. An update from 1.x starts in Full.
 - **Fix a problem:** pick what you notice, such as stutter or no sound, and see what helps.
 - **Games:** drive, graphics card and anti-cheat of each game. "Before and after" measures what a change brings.
-- **Setups** to switch between, your own values for eight tweaks, and moving to another PC.
+- **Setups** to switch between, and your own values for eight tweaks.
 - **Power plan:** every setting, also hidden ones. **Driver delays:** which drivers hold up the processor.
-- **This PC:** crashes, protection, drives and battery.
-- **24 more tweaks** and an internet check.
+- **"Find the cause"** on the Changes page narrows a problem down to one change.
+- **24 more tweaks,** an internet check and new command line switches.
 
 ### Changed
 
-- **The Overview** says in one sentence what needs you.
+- **The navigation** is new. The search finds the pages by their old names too.
 - **One window for every change,** from the question to the result with undo.
 - **Tweaks, startup, services and tasks** are tables: sort, filter, change several at once.
-- **Ratings** follow new tests, down as well as up. Where nobody measured it, the page says so.
 - **Update all apps** updates winget, Scoop and Microsoft Store apps inside Tunero.
-- **Microsoft Edge** has its settings in a group of their own at the end of the list.
 - **"Expert mode"** is now "Allow risky changes".
-- **The check for a new version at start** is on for new installations. Settings turns it off.
+- **New installations** check for a new version at start. Settings turns it off.
 
 ### Fixed
 
-- **Undo** says before which values stay because they were changed since, and brings startup files of any size back exactly.
-- **Work PCs:** policies of your organization stay as they are.
 - **Laptops:** "Hibernation off" is no longer offered: an empty battery could cost you unsaved work.
-- **Changes made elsewhere,** for example in Task Manager, show when you come back to Tunero.
-- **Clean up** empties the caches of every browser profile, not only the first one.
-- **Keyboard and large text:** pages are easier to use without a mouse, headings and buttons are no longer cut off, and gray text is easier to read.
-- **No internet:** installs and updates say so in words.
+- **Work PCs:** policies of your organization stay as they are.
+- **Clean up** empties the caches of every browser profile.
 - **Drive errors** name the drive.
 
 ## 1.8.5

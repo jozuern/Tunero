@@ -236,7 +236,7 @@ const en = {
         heading: 'In short',
         paragraphs: [
           ['This website sets no cookies, uses no analytics and no ads, and loads no fonts, scripts or images from other servers. It is made of static files.'],
-          ['The website follows the language setting of your browser (German pages when it prefers German over English) and keeps the language you switch to yourself. The demo PC on the start page keeps the theme you pick, whether you turned its animation effects and its sound on or off, whether you have seen its start animation, whether you ran the scan, which window was in front, and what you changed on it. What is kept stays in the storage of your browser and is never sent anywhere. Storing it needs no consent under § 25 (2) no. 2 TDDDG, because the website needs it to work the way you set it; you can delete it at any time in the site data of your browser.'],
+          ['The website follows the language setting of your browser (German pages when it prefers German over English) and keeps the language you switch to yourself. The demo PC on the start page keeps the theme you pick, whether you turned its animation effects and its sound on or off, whether you have seen its start animation, whether you ran the scan, whether it shows the simple or the full view, which window was in front, and what you changed on it. What is kept stays in the storage of your browser and is never sent anywhere. Storing it needs no consent under § 25 (2) no. 2 TDDDG, because the website needs it to work the way you set it; you can delete it at any time in the site data of your browser.'],
         ],
       },
       {

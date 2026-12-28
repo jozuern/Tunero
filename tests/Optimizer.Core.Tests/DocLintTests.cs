@@ -295,7 +295,7 @@ public partial class DocLintTests(ITestOutputHelper output)
         // Their "X page" has a test of its own (ExplanationPagesNameCurrentAppPages), with a list of other programs' pages.
         foreach (var name in Catalog.CatalogData.ResourceNames("Catalog.Docs."))
             CheckFormer(name, Catalog.CatalogData.ReadResourceText(name));
-        string[] documents = ["README.md", "CONTRIBUTING.md", "SECURITY.md", "docs/PRIVACY.md", "docs/THIRD-PARTY-NOTICES.md", "docs/TODO.md", "docs/vm-test-plan.md"];
+        string[] documents = ["README.md", "CONTRIBUTING.md", "SECURITY.md", "docs/PRIVACY.md", "docs/THIRD-PARTY-NOTICES.md", "docs/not-included.md", "docs/vm-test-plan.md"];
         foreach (var path in documents.Concat(Directory.EnumerateFiles(Path.Combine(RepoPaths.Root, "website", "src", "i18n"), "*.ts").Select(f => Path.GetRelativePath(RepoPaths.Root, f))))
         {
             // What a run of the VM test plan found stays as it was written then: only what is to be done next is checked.
