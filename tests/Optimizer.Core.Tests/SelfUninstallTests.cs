@@ -214,7 +214,8 @@ public class SelfUninstallTests
         // The first powershell.exe on a cold CI runner took over a minute just to start (2026-10-13, twice); the script
         // itself runs in seconds.
         var finished = p.WaitForExit(180_000);
+        var worked = finished ? "" : $"{p.TotalProcessorTime.TotalSeconds:0.0} s of processor time, {p.Threads.Count} threads";
         if (!finished) ProcessHardening.KillTree(p);
-        Assert.True(finished, "the cleanup script did not finish");
+        Assert.True(finished, $"the cleanup script did not finish: {worked}");
     }
 }

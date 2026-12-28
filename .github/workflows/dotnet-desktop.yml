@@ -88,6 +88,17 @@ jobs:
     - name: Build
       run: dotnet build Tunero.sln --configuration Release --no-restore
 
+    # Some tests run Windows PowerShell. Its first start on a fresh runner took minutes while the tests used every core,
+    # longer than those tests wait; the starts after it take a second. So the first one happens here, alone.
+    - name: First start of Windows PowerShell
+      timeout-minutes: 10
+      shell: pwsh
+      run: |
+        foreach ($run in 1, 2) {
+          $time = Measure-Command { & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "Get-Process -Id `$PID | Out-Null; Test-Path C:\ | Out-Null" }
+          "start ${run}: {0:0.0} s" -f $time.TotalSeconds
+        }
+
     - name: Test
       run: dotnet test Tunero.sln --configuration Release --no-build --filter "Category!=Hardware" --logger "trx;LogFileName=results.trx" --results-directory TestResults
 

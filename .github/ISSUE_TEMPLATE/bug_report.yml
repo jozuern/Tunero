@@ -12,7 +12,7 @@ body:
     attributes:
       label: Tunero version
       description: Settings > About
-      placeholder: "2.0.16"
+      placeholder: "2.0.17"
     validations:
       required: true
   - type: input

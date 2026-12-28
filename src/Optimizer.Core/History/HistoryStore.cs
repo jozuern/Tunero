@@ -14,7 +14,8 @@ namespace Optimizer.Core.History;
 /// </summary>
 /// <param name="secure">Elevated: the file belongs to Administrators like the backups, and one that does not is not read.</param>
 /// <param name="now">The clock for the age limit; null: the PC's.</param>
-public sealed class HistoryStore(string folder, bool secure, Func<DateTimeOffset>? now = null)
+/// <param name="wait">How long a write waits for another writer; null: two seconds, writes take milliseconds.</param>
+public sealed class HistoryStore(string folder, bool secure, Func<DateTimeOffset>? now = null, TimeSpan? wait = null)
 {
     /// <summary>At most this size: the oldest scans go first, since "what did Tunero do in March" matters longer than a scan of then.</summary>
     public const long MaxBytes = 5L << 20;
@@ -225,12 +226,12 @@ public sealed class HistoryStore(string folder, bool secure, Func<DateTimeOffset
     }
 
     /// <summary>
-    /// Runs <paramref name="work"/> as the only writer, waiting up to two seconds for another one: writes take milliseconds.
+    /// Runs <paramref name="work"/> as the only writer, waiting for another one, but not for long.
     /// Nothing leaves here: the history must not turn a change that worked into one that failed.
     /// </summary>
     private bool Locked(string failure, Action work)
     {
-        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(2);
+        var deadline = DateTime.UtcNow + (wait ?? TimeSpan.FromSeconds(2));
         while (true)
         {
             FileStream held;

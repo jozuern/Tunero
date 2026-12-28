@@ -72,6 +72,15 @@ public sealed class RealWindow : IDisposable
         {
             await fixture.Vm.ScanAsync();
             var window = new MainWindow(fixture.Vm);
+            var (width, height) = (window.Width, window.Height);
+            window.SourceInitialized += (_, _) =>
+            {
+                System.Windows.Interop.HwndSource.FromHwnd(new System.Windows.Interop.WindowInteropHelper(window).Handle)!.AddHook(AnySize);
+                // The app has just fitted the window into the screen: on a small one, as a build server has, it is smaller
+                // then and maximized, and a maximized window ignores a new width. Every test starts from the same size.
+                window.WindowState = WindowState.Normal;
+                (window.Width, window.Height) = (width, height);
+            };
             app.MainWindow = window;
             try
             {
@@ -85,6 +94,21 @@ public sealed class RealWindow : IDisposable
                 app.MainWindow = null;
             }
         }).Task.Unwrap().WaitAsync(TimeSpan.FromSeconds(60)).GetAwaiter().GetResult();
+    }
+
+    /// <summary>
+    /// Windows makes no window larger than the screen, and a build server's has 1024 x 768: a test that asks for 2200 px would
+    /// look at a window of 1040 there. This lets the window have the size it asks for on every PC.
+    /// </summary>
+    private static IntPtr AnySize(IntPtr window, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        const int getMinMaxInfo = 0x0024, maxTrackSize = 4 * 8;
+        if (message == getMinMaxInfo)
+        {
+            Marshal.WriteInt32(lParam, maxTrackSize, 8000);
+            Marshal.WriteInt32(lParam, maxTrackSize + 4, 8000);
+        }
+        return IntPtr.Zero;
     }
 
     /// <summary>The same for one control in a window of its own, with the app's styles.</summary>

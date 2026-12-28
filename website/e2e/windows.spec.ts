@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, visit, seen, tunero, nav } from './demo.ts';
+import { test, expect, visit, seen, tunero, nav, appString } from './demo.ts';
 
 const taskbarHeight = 48;
 const order = ['trust', 'notepad', 'settings', 'tunero'] as const;
@@ -94,18 +94,34 @@ test('Start opens with an empty search every time', async ({ page }) => {
 });
 
 test('a screen reader hears that the scan runs and what it found, not every part it reads', async ({ page }) => {
+  // Every text the status had, from the start on: on a slow computer the scan is over before a test can look at it.
+  await page.addInitScript(() => {
+    const said: string[] = ((window as unknown as { said: string[] }).said = []);
+    new MutationObserver(() => {
+      const text = document.querySelector('.scan-status')?.textContent ?? '';
+      if (text && said.at(-1) !== text) said.push(text);
+    }).observe(document, { childList: true, characterData: true, subtree: true });
+  });
   await visit(page, { motion: 'on', saved: { ...seen, window: 'tunero' } });
   const status = tunero(page).locator('.scan-status');
   await expect(status).toHaveAttribute('role', 'status');
   // The scan starts with the window, and again on demand: the text arrives in a status that is already there.
-  const probe = tunero(page).locator('.probe');
-  await expect(probe).toBeVisible();
-  expect(await probe.evaluate((line) => line.closest('[aria-live], [role="status"]') === null && line.getAttribute('aria-hidden') === 'true')).toBe(true);
-  await expect(status).not.toHaveText('');
-  const running = await status.textContent();
-  await expect(tunero(page).locator('.verdict')).toBeVisible({ timeout: 20_000 });
-  await expect(status).toHaveText((await tunero(page).locator('.verdict').textContent())!);
-  expect(await status.textContent()).not.toBe(running);
+  const verdict = tunero(page).locator('.verdict');
+  await expect(verdict).toBeVisible({ timeout: 20_000 });
+  const result = (await verdict.textContent())!;
+  await expect(status).toHaveText(result);
+  expect(await page.evaluate(() => (window as unknown as { said: string[] }).said)).toEqual([appString('Scan_Running', 'en'), result]);
+  // The parts running by are for the eye only; the second scan is looked at from its first moment.
+  await page.evaluate(() => {
+    const seen: boolean[] = ((window as unknown as { hidden: boolean[] }).hidden = []);
+    new MutationObserver(() => {
+      const line = document.querySelector('.probe');
+      if (line) seen.push(line.closest('[aria-live], [role="status"]') === null && line.getAttribute('aria-hidden') === 'true');
+    }).observe(document, { childList: true, characterData: true, subtree: true });
+  });
+  await tunero(page).getByRole('button', { name: appString('Scan_Again', 'en') }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { hidden: boolean[] }).hidden.length)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => (window as unknown as { hidden: boolean[] }).hidden.every(Boolean))).toBe(true);
 });
 
 test('a taskbar button opens its window, minimizes it when in front, and brings it back with the focus', async ({ page }) => {

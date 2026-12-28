@@ -15,7 +15,7 @@ public sealed partial class MainViewModel
     /// signed-in account itself, in a folder only administrators can change (the task starts it elevated without asking).
     /// </summary>
     public bool ReapplyAvailable => Install.IsPublishedExe && Install.Elevated && !_services.Elevation.UserMismatch &&
-        _services.Elevation.SessionUserSid is not null && ReapplyTask.CanRegister(Install.ExePath, TrustedPath.IsAdminOnlyBelowSharedFolders);
+        _services.Elevation.SessionUserSid is not null && Install.CanStartElevated;
 
     /// <summary>The simple view leaves out what cannot be switched here; the full one says why.</summary>
     public bool ShowsReapply => FullView || ReapplyAvailable;

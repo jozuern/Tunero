@@ -17,6 +17,23 @@ async function heroBox(page: Page): Promise<Box> {
   return { x, y, width: Math.max(...boxes.map((b) => b.x + b.width)) - x, height: Math.max(...boxes.map((b) => b.y + b.height)) - y };
 }
 
+// The headline alone at every small size, with the letters of this PC and with wide ones, as a PC without Segoe UI has them.
+for (const path of ['/', '/de/'])
+  for (const font of ['', 'Verdana, "DejaVu Sans"'])
+    test(`the headline on ${path} ends above the taskbar at every size${font && ' with wide letters'}`, async ({ page }) => {
+      await visit(page, { saved: seen, path });
+      if (font) await page.addStyleTag({ content: `:root { --font: ${font} !important; --font-display: ${font} !important; }` });
+      const under: string[] = [];
+      for (const width of [900, 940, 1000, 1060, 1061, 1150, 1280, 1366])
+        for (const height of [380, 419, 420, 460, 461, 500, 519, 520, 580, 640, 641, 660, 661, 700, 760, 761]) {
+          await page.setViewportSize({ width, height });
+          const taskbar = (await page.locator('.taskbar').boundingBox())!;
+          const hero = await heroBox(page);
+          if (hero.y < 0 || hero.y + hero.height > taskbar.y) under.push(`${width} x ${height}: ${hero.y} to ${hero.y + hero.height}, taskbar ${taskbar.y}`);
+        }
+      expect(under).toEqual([]);
+    });
+
 // Inner sizes of browser windows on laptop screens, and a zoomed or docked one: far less tall than the screen.
 for (const [width, height, path] of [
   [1366, 650, '/'],

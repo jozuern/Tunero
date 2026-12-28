@@ -109,7 +109,8 @@ test.describe('on a screen with room for the notifications beside a window', () 
     // The page's timers wait for the test: on their own, the next notification pushes the tips out 4.5 s after the
     // start, and a slow runner reached the check after that. The leaving transition runs on real time all the same.
     await page.clock.install({ time: 0 });
-    await page.clock.pauseAt(0);
+    // Ahead of the clock, which runs from its start on: on a busy computer it is past 0 already, and no clock goes back.
+    await page.clock.pauseAt(60_000);
     await visit(page, { motion: 'on', saved: { ...seen, scanned: true, window: 'tunero' } });
     const tips = page.locator('.toasts [data-effect~="tips-toasts"]');
     // The arrival: three notifications by 1.6 s, the tips first. A jump, not runFor: that would draw every frame of the

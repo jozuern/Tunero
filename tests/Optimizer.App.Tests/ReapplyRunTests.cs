@@ -42,6 +42,22 @@ public sealed class ReapplyRunTests : IDisposable
         fx.Pc.Store.Save(new() { TweakId = ReapplyTask.TweakId, Entries = [new() { TargetKey = action.TargetKey, Description = "task", Original = StoredValue.Missing, Applied = action.Desired(fx.Pc.Context) }] });
     }
 
+    /// <summary>A copy that says itself who can change it: whether Tunero is installed on the PC that runs the tests must not count.</summary>
+    private static InstallFacts Installed(bool isAdminOnly) => new(Exe, isPublishedExe: true, elevated: true, () => null, null, _ => isAdminOnly);
+
+    /// <summary>The task starts the exe elevated without asking: only one that nobody but an administrator can change.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ATaskIsOnlyForACopyThatOnlyAdministratorsCanChange(bool isAdminOnly) => SingleThread.Run(async () =>
+    {
+        using var window = new WindowFixture(system => system with { Install = Installed(isAdminOnly) });
+        RegisterOlderTask(window.App);
+        Assert.Equal(isAdminOnly, window.Vm.ReapplyAvailable);
+        await window.Vm.RenewReapplyTaskAsync();
+        Assert.Equal(isAdminOnly, TaskIsRenewed(window.App));
+    });
+
     internal static bool TaskIsRenewed(AppFixture fx) => fx.Pc.Tasks.Xml[ReapplyTask.TaskPath(AppFixture.UserSid)].Contains(ReapplyTask.AccountArgument, StringComparison.Ordinal);
 
     /// <summary>The old task's own run replaces it; today's, which runs as SYSTEM, has nothing to replace and must not register anything for itself.</summary>
@@ -80,7 +96,7 @@ public sealed class ReapplyRunTests : IDisposable
     [Fact]
     public void TheFirstScanThatWorksEndsTheUpdate() => SingleThread.Run(async () =>
     {
-        using var window = new WindowFixture(system => system with { Install = new InstallFacts(Exe, isPublishedExe: true, elevated: true, () => null, null) });
+        using var window = new WindowFixture(system => system with { Install = Installed(isAdminOnly: true) });
         RegisterOlderTask(window.App);
         var (exe, updates) = (Path.Combine(window.App.ProfileFolder, "Tunero.exe"), Path.Combine(window.App.ProfileFolder, "updates"));
         File.WriteAllText(exe + ".old", "the version before");

@@ -79,13 +79,16 @@ public sealed class HistoryStoreTests : IDisposable
         Assert.Equal(FindingStatus.Unknown, Assert.Single(Assert.IsType<ScanRecord>(records[1]).Results).Status);
     }
 
-    /// <summary>The window and a command line run write at the same time: no line is lost or mixed with another.</summary>
+    /// <summary>
+    /// The window and a command line run write at the same time: no line is lost or mixed with another. Four that never pause
+    /// are more than a PC has, and each write is flushed to the disk: on a slow one a writer waits longer than two seconds.
+    /// </summary>
     [Fact]
     public async Task TwoWritersAtOnceLoseNothing()
     {
         await Task.WhenAll(Enumerable.Range(0, 4).Select(w => Task.Run(() =>
         {
-            var store = Store;
+            var store = new HistoryStore(_folder, secure: false, wait: TimeSpan.FromMinutes(1));
             for (var i = 0; i < 25; i++) Assert.True(store.Append([Fix($"{w}-{i}"), Fix($"{w}-{i}+")]));
         })));
         Assert.Equal(200, Fixes().Distinct().Count());

@@ -21,7 +21,8 @@ public interface IShell
 }
 
 /// <summary>Where this copy runs and how it can be replaced: what the update and the uninstall decide by.</summary>
-public sealed class InstallFacts(string? exePath, bool isPublishedExe, bool elevated, Func<PackageInstall?> package, ElevationInfo? elevation)
+/// <param name="isAdminOnly">Whether only administrators can change a program and its folder; null: asks this PC.</param>
+public sealed class InstallFacts(string? exePath, bool isPublishedExe, bool elevated, Func<PackageInstall?> package, ElevationInfo? elevation, Func<string, bool>? isAdminOnly = null)
 {
     private readonly Lazy<PackageInstall?> _package = new(package);
 
@@ -36,6 +37,9 @@ public sealed class InstallFacts(string? exePath, bool isPublishedExe, bool elev
     public PackageInstall? Package => _package.Value;
 
     public ElevationInfo? Elevation { get; } = elevation;
+
+    /// <summary>A task may start this copy elevated without asking (<see cref="Optimizer.Core.Tweaks.ReapplyTask.CanRegister"/>).</summary>
+    public bool CanStartElevated => Optimizer.Core.Tweaks.ReapplyTask.CanRegister(ExePath, isAdminOnly ?? TrustedPath.IsAdminOnlyBelowSharedFolders);
 
     public static bool PublishedExe(string? exe) => exe is not null &&
         System.IO.Path.GetExtension(exe).Equals(".exe", StringComparison.OrdinalIgnoreCase) &&

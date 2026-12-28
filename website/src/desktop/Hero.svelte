@@ -511,6 +511,37 @@
     }
   }
 
+  /* A narrow window as well: the headline and the buttons run to more lines, still more with the wider letters of a PC
+     without Segoe UI (Linux, a Mac), so the same parts go at taller sizes already. */
+  @media (max-height: 760px) and (max-width: 1060px) {
+    .facts,
+    .what {
+      display: none;
+    }
+  }
+
+  @media (max-height: 660px) and (max-width: 1060px) {
+    .body {
+      display: none;
+    }
+
+    .actions {
+      margin-top: 20px;
+    }
+  }
+
+  @media (max-height: 519px) and (max-width: 1060px) {
+    .get {
+      display: none;
+    }
+  }
+
+  @media (max-height: 419px) {
+    .more {
+      display: none;
+    }
+  }
+
   /* The end card stays between the top of the screen and the taskbar, and scrolls inside where it cannot fit. */
   .end {
     top: calc((100vh - 48px) / 2);

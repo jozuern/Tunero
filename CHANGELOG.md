@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.16
+## 2.0.17
 
 Simple for everyone, every option for those who want it, and one place to undo it all.
 
