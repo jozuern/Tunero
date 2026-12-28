@@ -260,6 +260,38 @@ public sealed partial class TableListTests(RealWindow real)
         Assert.Equal("More 399", Where());
     });
 
+    /// <summary>
+    /// The row with the focus goes: turned off under a filter, or every row is read again. WPF hands its focus on in the middle of
+    /// taking the row out. The list went to another row at once and laid itself out for that, while its own books were half
+    /// changed: from then on it threw errors at the turn of the wheel, showed no rows, and in the end the window hung (2.0.19).
+    /// </summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void ARowThatGoesTakesNothingWithIt(bool all, bool onItsButton) => real.Run(() => Content(more: 400), async () =>
+    {
+        _table.FocusRow(8);
+        if (onItsButton) Headings.Under((TableRow)Focused!).OfType<Button>().First().Focus();
+        Assert.Equal(onItsButton ? "button" : "More 2", Where());
+        var (changing, laidOut) = (false, false);
+        _table.LayoutUpdated += (_, _) => laidOut |= changing;
+        changing = true;
+        if (all) _rows.Clear();
+        else _rows.RemoveAt(8);
+        changing = false;
+        Assert.False(laidOut, "the list was laid out in the middle of the change");
+        if (all) for (var i = 0; i < 60; i++) _rows.Add(new Row($"New {i}"));
+        await Settle();
+        // On with the row that is at its place now, not from the top again.
+        Assert.Equal(all ? "New 8" : "More 3", Where());
+        var viewer = Headings.Under(_table).OfType<ScrollViewer>().First();
+        viewer.ScrollToEnd();
+        await Settle();
+        Assert.Contains(Headings.Under(_table).OfType<TableRow>().Where(r => r.IsVisible), r => ReferenceEquals(r.DataContext, _rows[^1]));
+    });
+
     [Fact]
     public void SpaceTicksAndShiftTicksARange() => real.Run(() => Content(), async () =>
     {

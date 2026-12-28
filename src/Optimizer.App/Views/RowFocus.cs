@@ -84,7 +84,7 @@ internal static class RowFocus
             list.Dispatcher.BeginInvoke(() =>
             {
                 waiting = false;
-                if (last is not { } was || !Orphaned(Keyboard.FocusedElement, list)) return;
+                if (last is not { } was || !Orphaned(Keyboard.FocusedElement, list) && !(list is TableList table && table.IsBesideRows(Keyboard.FocusedElement))) return;
                 var at = IndexAfter(list.Items.Cast<object>().Select(KeyOf).ToList(), was.Mark.Key, sameOnly ? -1 : was.Index);
                 if (at >= 0) FocusRow(list, at, was.Mark);
                 else whenEmpty?.Invoke();

@@ -317,11 +317,34 @@ public class TableList : ListBox
         return row as ScrollContentPresenter;
     }
 
+    /// <summary>Where the row with the focus stood: when it goes, the one that is at its place then comes after it.</summary>
+    private int _focusedAt = -1;
+
     /// <summary>The focus comes to the list by Tab, or from the page: on to the row that had it last, else to the first one.</summary>
     protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
     {
         base.OnGotKeyboardFocus(e);
-        if (ReferenceEquals(e.NewFocus, this) || e.NewFocus is ScrollContentPresenter) FocusRow(Math.Max(SelectedIndex, 0));
+        if (!IsBesideRows(e.NewFocus))
+        {
+            if (e.NewFocus is DependencyObject part && ContainerFromElement(this, part) is { } row) _focusedAt = ItemContainerGenerator.IndexFromContainer(row);
+        }
+        // The row with the focus is being taken out of the list, and WPF hands the focus on in the middle of that. To go to a row
+        // now would lay the list out while its panel and its rows do not match: from then on it throws at every turn of the
+        // wheel, shows no rows and hangs the window. So only once the change is through, and after RowFocus, which knows the row.
+        else if (e.OldFocus is Visual old && PresentationSource.FromVisual(old) is null) Dispatcher.BeginInvoke(GoOnAfterChange, DispatcherPriority.Input);
+        else FocusRow(Math.Max(SelectedIndex, 0));
+    }
+
+    /// <summary>The focus is on the list itself or on what its rows scroll in, not on a row.</summary>
+    internal bool IsBesideRows(IInputElement? focus) => ReferenceEquals(focus, this) || focus is ScrollContentPresenter rows && RowFocus.IsWithin(rows, this);
+
+    /// <summary>On to the row that is where the one with the focus was. Somebody who has scrolled away from it since is left where they are.</summary>
+    private void GoOnAfterChange()
+    {
+        if (!IsBesideRows(Keyboard.FocusedElement) || Items.Count == 0) return;
+        var at = Math.Clamp(_focusedAt, 0, Items.Count - 1);
+        if (ItemContainerGenerator.ContainerFromIndex(at) is TableRow) FocusRow(at);
+        else SelectedIndex = at;
     }
 
     /// <summary>The row an element is in, and its list; null outside a table.</summary>
