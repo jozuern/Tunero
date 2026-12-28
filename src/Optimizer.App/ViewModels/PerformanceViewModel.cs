@@ -298,8 +298,6 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
             _activityConnection = new ActivityConnection(() => Task.Run(() => demo
                 ? new DemoActivitySources()
                 : (Optimizer.Core.Activity.IActivitySources)Optimizer.Core.Activity.NativeActivitySources.Open(DataPaths.ProcessIsElevated)));
-            // Last resort: the disk trace session must never outlive the app (CloseSensors at exit closes it first).
-            AppDomain.CurrentDomain.ProcessExit += (_, _) => CloseActivity();
         }
         return _activityConnection.OpenAsync();
     }

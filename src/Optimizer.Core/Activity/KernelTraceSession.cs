@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Optimizer.Core.Interop;
 using Optimizer.Core.Logging;
+using Optimizer.Core.Platform;
 
 namespace Optimizer.Core.Activity;
 
@@ -82,13 +83,20 @@ internal sealed unsafe class KernelTraceSession : IDisposable
     /// </summary>
     private bool _started;
     private Thread? _thread;
+
+    /// <summary>Windows keeps a session when its program ends, so closing the app in the middle has to stop it.</summary>
+    private readonly AtExit _open;
     private int _disposed, _stopping, _ended, _failed;
     private long _readTime;
 
     /// <summary>The trace stopped on its own (another tool stopped the session, for example): it delivers nothing any more.</summary>
     public bool Ended => Volatile.Read(ref _ended) != 0 || Volatile.Read(ref _failed) != 0;
 
-    private KernelTraceSession(KernelTraceSettings settings, KernelTraceHandler handler, string name) => (_settings, _handler, _name) = (settings, handler, name);
+    private KernelTraceSession(KernelTraceSettings settings, KernelTraceHandler handler, string name)
+    {
+        (_settings, _handler, _name, _started) = (settings, handler, name, true);
+        _open = new AtExit(Close);
+    }
 
     public static string OwnName(string prefix) => $"{prefix} {Environment.ProcessId}";
 
@@ -115,7 +123,7 @@ internal sealed unsafe class KernelTraceSession : IDisposable
                 });
             }
         }
-        var trace = new KernelTraceSession(settings, handler, name) { _started = true };
+        var trace = new KernelTraceSession(settings, handler, name);
         try
         {
             trace.Open();
@@ -326,9 +334,11 @@ internal sealed unsafe class KernelTraceSession : IDisposable
         return buffer;
     }
 
-    public void Dispose()
+    public void Dispose() => _open.Dispose();
+
+    private void Close()
     {
-        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        Volatile.Write(ref _disposed, 1);
         // By name: after an outside stop the handle may belong to another program's session by now.
         if (_started) Stop(_name);
         if (_traceHandle != Etw.InvalidProcessTraceHandle) Etw.CloseTrace(_traceHandle);

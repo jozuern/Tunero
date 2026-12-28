@@ -84,9 +84,6 @@ public static class DriverDelayMeasurement
                 _ => DriverDelayFailure.Failed,
             });
         }
-        // Windows keeps a session when its program ends, so closing the app in the middle has to stop it.
-        EventHandler exit = (_, _) => session.Dispose();
-        AppDomain.CurrentDomain.ProcessExit += exit;
         try
         {
             var clock = Stopwatch.StartNew();
@@ -105,7 +102,6 @@ public static class DriverDelayMeasurement
         }
         finally
         {
-            AppDomain.CurrentDomain.ProcessExit -= exit;
             session.Dispose();
         }
     }

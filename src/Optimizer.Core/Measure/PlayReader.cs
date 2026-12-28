@@ -33,11 +33,8 @@ public sealed class PlayReader(string game, ActivityMonitor programs, ISystemLoa
             var limits = new ThrottleMonitor();
             opened.Add(limits);
             var memory = GpuMemoryReader.TryOpen();
-            var reader = new PlayReader(game, new ActivityMonitor(sources, new ActivityModel(names, Environment.ProcessorCount, TimeSpan.FromSeconds(1))), load, limits,
+            return new PlayReader(game, new ActivityMonitor(sources, new ActivityModel(names, Environment.ProcessorCount, TimeSpan.FromSeconds(1))), load, limits,
                 memory is null ? null : memory.Read, inFront, memory);
-            // Last resort: a trace session must never outlive the app.
-            AppDomain.CurrentDomain.ProcessExit += reader.OnExit;
-            return reader;
         }
         catch
         {
@@ -45,8 +42,6 @@ public sealed class PlayReader(string game, ActivityMonitor programs, ISystemLoa
             throw;
         }
     }
-
-    private void OnExit(object? sender, EventArgs e) => Dispose();
 
     public PlayReading Read(double time)
     {
@@ -110,7 +105,6 @@ public sealed class PlayReader(string game, ActivityMonitor programs, ISystemLoa
         {
             if (_closed) return;
             _closed = true;
-            AppDomain.CurrentDomain.ProcessExit -= OnExit;
             programs.Dispose();
             load.Dispose();
             limits.Dispose();
