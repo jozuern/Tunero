@@ -25,14 +25,14 @@ async function heroBox(page: Page): Promise<Box> {
 // A test for every two widths: a build server takes long to lay the page out anew for each size.
 for (const path of ['/', '/de/'])
   for (const font of ['', 'Verdana, "DejaVu Sans"'])
-    for (const widths of [[900, 940], [1000, 1060], [1061, 1150], [1280, 1366]])
+    for (const widths of [[900, 940], [1000, 1060], [1061, 1100], [1150, 1199], [1200, 1280], [1366]])
       test(`the headline on ${path} ends above the taskbar at ${widths.join(' and ')} px${font && ' with wide letters'}`, async ({ page }) => {
         await visit(page, { saved: seen, path });
-        if (font) await page.addStyleTag({ content: `:root { --font: ${font} !important; --font-display: ${font} !important; }` });
+        if (font) await page.addStyleTag({ content: `:root { --font: ${font} !important; --font-display: ${font} !important; } .hero * { letter-spacing: 0.02em !important; }` });
         await expect(page.locator('.hero .cta')).toBeVisible();
         const under: string[] = [];
         for (const width of widths)
-          for (const height of [380, 419, 420, 460, 461, 500, 519, 520, 580, 640, 641, 660, 661, 700, 760, 761]) {
+          for (const height of [380, 419, 420, 460, 461, 500, 519, 520, 540, 541, 580, 640, 641, 660, 661, 700, 701, 760, 761, 800, 801]) {
             await page.setViewportSize({ width, height });
             const hero = await heroBox(page);
             const taskbar = await page.evaluate(() => document.querySelector('.taskbar')!.getBoundingClientRect().top);

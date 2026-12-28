@@ -513,14 +513,14 @@
 
   /* A narrow window as well: the headline and the buttons run to more lines, still more with the wider letters of a PC
      without Segoe UI (Linux, a Mac), so the same parts go at taller sizes already. */
-  @media (max-height: 760px) and (max-width: 1060px) {
+  @media (max-height: 800px) and (max-width: 1199px) {
     .facts,
     .what {
       display: none;
     }
   }
 
-  @media (max-height: 660px) and (max-width: 1060px) {
+  @media (max-height: 700px) and (max-width: 1199px) {
     .body {
       display: none;
     }
@@ -530,7 +530,7 @@
     }
   }
 
-  @media (max-height: 519px) and (max-width: 1060px) {
+  @media (max-height: 540px) and (max-width: 1199px) {
     .get {
       display: none;
     }
