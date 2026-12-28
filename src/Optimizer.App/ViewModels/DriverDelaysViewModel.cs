@@ -295,13 +295,13 @@ public sealed partial class DriverDelaysViewModel : PageViewModel
         DriverDelay[] drivers =
         [
             Driver("nvlddmkm.sys", "NVIDIA Windows Kernel Mode Driver", "NVIDIA Corporation", new(48_210, 612_400, 412.6, 37), new(24_105, 61_300, 9.4, 0)),
+            Driver("ndis.sys", "Network Driver Interface Specification (NDIS)", microsoft, new(18_730, 142_800, 131.5, 2), default),
             Driver("ntoskrnl.exe", "NT Kernel & System", microsoft, new(96_480, 401_900, 88.1, 0), default),
             Driver("dxgkrnl.sys", "DirectX Graphics Kernel", microsoft, new(4_020, 96_200, 71.3, 0), new(24_105, 84_700, 18.8, 0)),
-            Driver("ndis.sys", "Network Driver Interface Specification (NDIS)", microsoft, new(18_730, 142_800, 131.5, 2), default),
             Driver("USBXHCI.SYS", "USB XHCI Driver", microsoft, new(31_900, 118_300, 62.7, 0), new(32_040, 40_100, 6.2, 0)),
             Driver("storport.sys", "Microsoft Storage Port Driver", microsoft, new(9_310, 52_600, 44.9, 0), new(9_310, 11_800, 5.1, 0)),
-            Driver("HDAudBus.sys", "High Definition Audio Bus Driver", microsoft, new(3_000, 16_900, 21.4, 0), new(3_000, 5_100, 4.0, 0)),
             Driver("Wdf01000.sys", "Kernel Mode Driver Framework Runtime", microsoft, new(2_640, 13_300, 38.2, 0), new(1_210, 2_900, 5.6, 0)),
+            Driver("HDAudBus.sys", "High Definition Audio Bus Driver", microsoft, new(3_000, 16_900, 21.4, 0), new(3_000, 5_100, 4.0, 0)),
         ];
         _result = new DriverDelayResult(new DriverDelayRun(TimeSpan.FromSeconds(30), 16, default, false, TimeSpan.FromSeconds(1.4)), DriverDelayVerdict.SomeLonger,
             drivers, null, (drivers[0], DriverCallKind.Dpc), drivers.Sum(d => d.Dpc.Count + d.Isr.Count), 39);

@@ -567,6 +567,7 @@ public sealed partial class StartTable : ObservableObject
         else rows.AddRange(Sort.Order(chosen, (l, key) => l.Row.SortValue(Enum.Parse<StartColumn>(key))));
         Rows.Show(rows);
         NoMatch = Lines.Count > 0 && rows.Count == 0;
+        OnPropertyChanged(nameof(AllPickState));
         Filled?.Invoke(this, EventArgs.Empty);
 
         void Add(StartGroup group, string name, List<StartLine> lines)

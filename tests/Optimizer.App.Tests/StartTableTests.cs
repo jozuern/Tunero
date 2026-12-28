@@ -299,10 +299,14 @@ public sealed class StartTableTests : IDisposable
         table.PickGroupCommand.Execute(others);
         Assert.Equal((false, 0), (others.PickState, table.Picks.Count));
 
-        // A tick stays through a search that hides its row.
+        // A tick stays through a search that hides its row, and the box in the head follows what the list shows now.
         table.Named("Alpha Updater").IsPicked = true;
+        var shown = table.AllPickState;
+        table.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(StartTable.AllPickState)) shown = table.AllPickState; };
+        table.Search = "alpha";
+        Assert.True(shown);
         table.Search = "beta";
-        Assert.Equal((1, null), (table.Picks.Count, table.AllPickState));
+        Assert.Equal((1, null, null), (table.Picks.Count, table.AllPickState, shown));
         table.ClearPicksCommand.Execute(null);
         Assert.Equal((false, false), (table.HasPicks, table.Named("Alpha Updater").IsPicked));
     }

@@ -118,6 +118,11 @@ public sealed record DriverDelay(DriverFile File, CallStats Dpc, CallStats Isr, 
 {
     public double TotalUs => Dpc.TotalUs + Isr.TotalUs;
     public CallStats Of(DriverCallKind kind) => kind == DriverCallKind.Dpc ? Dpc : Isr;
+
+    /// <summary>Whether a call took too long, and the longest of those; without one, the longest call of all.</summary>
+    internal (bool TooLong, double LongestUs) Worst =>
+        Dpc.Over + Isr.Over == 0 ? (false, Math.Max(Dpc.LongestUs, Isr.LongestUs))
+        : (true, Math.Max(Dpc.Over > 0 ? Dpc.LongestUs : 0, Isr.Over > 0 ? Isr.LongestUs : 0));
 }
 
 /// <summary>What can be said about a measurement. Only the first two come with numbers.</summary>
@@ -254,7 +259,8 @@ internal sealed class DriverDelayCollector(long frequency)
                 return (Known: g.Key is not null, Row: new DriverDelay(g.Key is null ? DriverFile.Unknown : read(g.Key), dpc, isr,
                     processorTime > 0 ? (dpc.TotalUs + isr.TotalUs) / processorTime : 0));
             })
-            .OrderByDescending(r => r.Row.TotalUs)
+            .OrderByDescending(r => r.Row.Worst)
+            .ThenByDescending(r => r.Row.TotalUs)
             .ToList();
         var over = rows.Sum(r => r.Row.Dpc.Over + r.Row.Isr.Over);
         var longest = rows

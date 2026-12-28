@@ -51,6 +51,23 @@ public class DriverDelayTests
         Assert.Equal((nvidia, DriverCallKind.Dpc), r.Longest);
     }
 
+    /// <summary>The driver the verdict names is the first row: too long before long, not the one that adds up to the most time.</summary>
+    [Fact]
+    public void TheDriverWithTheLongestCallTooLongComesFirst()
+    {
+        var c = Collector();
+        const ulong kernel = 0xFFFFF80000100000, storage = 0xFFFFF80077770000;
+        c.Add(new KernelImage(kernel, 0x10000, @"\SystemRoot\System32\ntoskrnl.exe"));
+        c.Add(new KernelImage(storage, 0x8000, @"\SystemRoot\System32\drivers\storport.sys"));
+        for (var i = 0; i < 50; i++) c.Add(Dpc(1000 + i * 200, 95, kernel + 1));
+        c.Add(Dpc(20_000, 40, storage + 1));
+        c.Add(Isr(21_000, 30, Nvidia + 1));
+        c.Add(Dpc(22_000, 130, Network + 1));
+        var r = Build(c);
+        Assert.Equal(["ndis.sys", "nvlddmkm.sys", "ntoskrnl.exe", "storport.sys"], r.Drivers.Select(d => d.File.Name));
+        Assert.Equal(r.Drivers[0], r.Longest!.Value.Driver);
+    }
+
     /// <summary>A call that an interrupt broke into is not blamed for the interrupt, and only on its own processor.</summary>
     [Fact]
     public void AnInterruptInsideACallCountsForItsOwnDriver()
