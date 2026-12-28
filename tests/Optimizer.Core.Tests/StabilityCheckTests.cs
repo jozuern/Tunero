@@ -224,7 +224,7 @@ public class StabilityCheckTests
     {
         Finding Of(params DriveEvent[] events) => Check(new StorageErrorCheck(), Pc(Quiet with { DriveEvents = events }));
         var inside = Of(new DriveEvent(Day(3), DriveEventKind.BadBlock, 0));
-        Assert.Equal((FindingStatus.Problem, "defect", 4, "Samsung SSD 990 PRO"), (inside.Status, inside.Variant, inside.Impact, inside.Params["disk"]));
+        Assert.Equal((FindingStatus.Problem, "defect", 4, "Samsung SSD 990 PRO (C:)"), (inside.Status, inside.Variant, inside.Impact, inside.Params["disk"]));
         Assert.Equal((FindingStatus.Info, "defect"), (Of(new DriveEvent(Day(3), DriveEventKind.BadBlock, 1)) is var usb ? (usb.Status, usb.Variant) : default));
         Assert.Equal((FindingStatus.Info, "7"), (Of(new DriveEvent(Day(3), DriveEventKind.HardwareFailure, 7)) is var gone ? (gone.Status, gone.Params["disk"]) : default));
         var damage = Of(new DriveEvent(Day(3), DriveEventKind.FileSystemDamage, null, "C:"));
@@ -252,6 +252,24 @@ public class StabilityCheckTests
         Assert.Equal(FindingStatus.Info, Of(null, [.. Enumerable.Range(1, 5).Select(m => Late(DriveEventKind.Retry, 2, m * 5))]).Status);
         Assert.Equal(FindingStatus.Ok, Of(null, [.. Enumerable.Range(1, 9).Select(d => Late(DriveEventKind.Retry, d, disk: 1))]).Status); // a USB stick
         Assert.Equal((FindingStatus.Problem, "yes"), (Of([new UnexpectedShutdown(Day(3, 2), 0, false)], Late(DriveEventKind.Retry, 3)) is var off ? (off.Status, off.Params["beforeShutdown"]) : default));
+    }
+
+    /// <summary>Windows names the drive that answered late in its retries: the row, the title and the page say which one it is.</summary>
+    [Fact]
+    public void ALateDriveIsNamed()
+    {
+        Finding Of(params DriveEvent[] events) => Check(new StorageErrorCheck(), Pc(Quiet with { DriveEvents = events }));
+        DriveEvent Reset(int daysAgo) => new(Day(daysAgo), DriveEventKind.ControllerReset);
+        var late = Of(Reset(1), Reset(2), Reset(3), new DriveEvent(Day(2), DriveEventKind.Retry, 0), new DriveEvent(Day(4), DriveEventKind.Retry, 1));
+        Assert.Equal((FindingStatus.Problem, "timeouts", "Samsung SSD 990 PRO (C:)"), (late.Status, late.Variant, late.Subject));
+        Assert.Contains("Samsung SSD 990 PRO (C:)", Page(late), StringComparison.Ordinal);
+        // Resets name only the controller: no drive is guessed.
+        var unnamed = Of(Reset(1), Reset(2), Reset(3));
+        Assert.Equal((FindingStatus.Problem, "timeouts", null), (unnamed.Status, unnamed.Variant, unnamed.Subject));
+        Assert.DoesNotContain("Samsung", Page(unnamed), StringComparison.Ordinal);
+        Assert.Null(Of().Subject);
+        // Ignored with 1.8.5, which did not name it: it stays ignored.
+        Assert.Equal(["A.storageErrors|@Problem"], new[] { late, unnamed }.Select(IgnoredResults.Key).Distinct());
     }
 
     // ---------------- drivers and devices ----------------

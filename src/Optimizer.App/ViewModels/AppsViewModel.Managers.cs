@@ -78,7 +78,7 @@ public sealed partial class AppsViewModel
             : HasManagers ? Loc.Instance.Format("Apps_ManagersSummary", names, DeveloperTools.Count)
             : Loc.Instance.Format("Apps_DevToolsSummary", DeveloperTools.Count);
         ManagersAutomationName = Loc.Instance["Apps_ManagersTitle"] + ", " + ManagersSummary;
-        ManagersHint = _managers.Any(m => m.Kind == ManagerKind.Store) ? Loc.Instance["Apps_ManagersHint"] : Loc.Instance["Apps_ManagersHintNoStore"];
+        ManagersHint = Loc.Instance["Apps_ManagersHint"];
         CanCheckChocolatey = TrustedChocolatey is not null;
         if (_managerDemo && ChocolateyUpdates.Count == 0)
         {

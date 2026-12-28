@@ -234,6 +234,7 @@ public sealed partial class ReportPrivacyTests
                 [
                     new Finding { Id = "F25.wifiBand", Kind = FindingKind.Finding, Status = FindingStatus.Problem, Impact = 2, Facts = [new Fact("fact.wifiNetwork", Network)], Params = new Dictionary<string, string> { ["ssid"] = Network } },
                     new Finding { Id = "A.systemHdd", Kind = FindingKind.Advisor, Status = FindingStatus.Problem, Impact = 3, Subject = "Annas Platte", Facts = [new Fact("fact.disk", FactValues.Disk("Annas Platte", DiskMedia.Hdd, DiskBus.Sata))], Params = new Dictionary<string, string> { ["disk"] = "Annas Platte" } },
+                    new Finding { Id = "A.storageErrors", Kind = FindingKind.Advisor, Status = FindingStatus.Problem, Variant = "timeouts", Impact = 3, Subject = "Annas Platte (C:, D:)", Params = new Dictionary<string, string> { ["disk"] = "Annas Platte (C:, D:)", ["count"] = "3" } },
                     new Finding { Id = "A.problemDevices", Kind = FindingKind.Advisor, Status = FindingStatus.Problem, Facts = [new Fact("fact.problemDevice", "Annas Headset")], Params = new Dictionary<string, string> { ["names"] = "Annas Headset", ["count"] = "1" } },
                 ],
             },
@@ -241,7 +242,10 @@ public sealed partial class ReportPrivacyTests
         foreach (var names in new[] { false, true })
             foreach (var (format, text) in Outputs(sample, "en", names))
                 Assert.False(text.Contains("Annas", StringComparison.Ordinal), $"{format}: {text}");
-        Assert.Contains("Samsung SSD 990 PRO 2TB", ReportMarkdown.Write(ReportBuilder.Build(sample.Input, new ReportOptions("en"))), StringComparison.Ordinal);
+        var report = ReportMarkdown.Write(ReportBuilder.Build(sample.Input, new ReportOptions("en")));
+        Assert.Contains("Samsung SSD 990 PRO 2TB", report, StringComparison.Ordinal);
+        // With its letters the drive is still a part the scan read: the result says which one it is about.
+        Assert.Contains("Drive errors: Samsung SSD 990 PRO 2TB (C:, D:)", report, StringComparison.Ordinal);
     }
 
     [Fact]

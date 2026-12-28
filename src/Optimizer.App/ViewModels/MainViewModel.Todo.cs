@@ -167,10 +167,13 @@ public sealed partial class MainViewModel
                     Symbol = SymbolRegular.Warning24, BrushKey = StatusIcons.BrushKey("Problem"), Title = plain?.Title ?? row.Title,
                     // The full view names the check as everywhere else; what it is about is part of that name.
                     Text = plain is not null && FullView ? $"{ReportedResults.Sentence(row.Title)} {detail}"
-                        : subject is { Length: > 0 } s && !(plain?.Title ?? row.Title).Contains(s, StringComparison.OrdinalIgnoreCase) ? $"{s.TrimEnd('\\', ':', '.')}. {detail}" : detail,
+                        : subject is { Length: > 0 } s && !(plain?.Title ?? row.Title).Contains(s, StringComparison.OrdinalIgnoreCase) ? $"{About(s)} {detail}" : detail,
                 };
         }
     }
+
+    /// <summary>What a result is about, before its sentence: "Samsung SSD 990 PRO." and "C:".</summary>
+    private static string About(string subject) => subject.TrimEnd('\\', '.') is var s && s.EndsWith(':') ? s : s + ".";
 
     /// <summary>As many names as one line of the row holds, at least one and at most three, and how many more there are.</summary>
     internal static string Named(IReadOnlyList<string> names)

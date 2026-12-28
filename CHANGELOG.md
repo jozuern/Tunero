@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.12
+## 2.0.13
 
 Simple for everyone, every option for those who want it, and one place to undo it all.
 
@@ -20,7 +20,7 @@ Simple for everyone, every option for those who want it, and one place to undo i
 - **One window for every change,** from the question to the result with undo.
 - **Tweaks, startup, services and tasks** are tables: sort, filter, change several at once.
 - **Ratings** follow new tests, down as well as up. Where nobody measured it, the page says so.
-- **Update all apps** runs winget and Scoop inside Tunero and asks before it opens the Microsoft Store.
+- **Update all apps** updates winget, Scoop and Microsoft Store apps inside Tunero.
 - **Microsoft Edge** has its settings in a group of their own at the end of the list.
 - **"Expert mode"** is now "Allow risky changes".
 - **The check for a new version at start** is on for new installations. Settings turns it off.
@@ -34,6 +34,7 @@ Simple for everyone, every option for those who want it, and one place to undo i
 - **Clean up** empties the caches of every browser profile, not only the first one.
 - **Keyboard and large text:** pages are easier to use without a mouse, headings and buttons are no longer cut off, and gray text is easier to read.
 - **No internet:** installs and updates say so in words.
+- **Drive errors** name the drive.
 
 ## 1.8.5
 

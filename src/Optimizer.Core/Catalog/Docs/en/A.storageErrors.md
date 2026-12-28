@@ -16,7 +16,12 @@ Windows found damage in the file system of {{disk}} in the last 30 days. Back up
 :::
 ::: variant timeouts
 ::: status Problem,Info
+::: if disk
+A drive did not answer in time in the last 30 days ({{count}}). Windows names this one: {{disk}}. A loose cable, the drive or its driver can be behind it.
+:::
+::: ifnot disk
 A drive did not answer in time in the last 30 days ({{count}}). Windows tried again and went on. A loose cable, the drive or its driver can be behind it.
+:::
 :::
 :::
 ::: variant default

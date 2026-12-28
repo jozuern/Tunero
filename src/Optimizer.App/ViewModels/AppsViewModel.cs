@@ -100,8 +100,8 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
 
     /// <summary>
     /// Every package manager Update all may run, one after the other (<see cref="PackageUpdates"/>): winget, Chocolatey from
-    /// its checked folder, Scoop as the signed-in user. One question names them all. The Store installs its updates itself: its
-    /// page opens only after a question of its own, which comes when it has some or does not say.
+    /// its checked folder, Scoop and the Microsoft Store as the signed-in user. One question names them all. The Store's window
+    /// opens only after a question of its own, which comes when its command line could not do it or did not finish.
     /// </summary>
     [RelayCommand]
     private async Task UpdateAllAsync()
@@ -139,7 +139,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
             {
                 banner = work;
                 output.AddRange(await PackageRuns.RunAllAsync(plan, output.Progress));
-                if (hasStore) store = await PackageRuns.AskStoreAsync();
+                if (hasStore) store = await PackageRuns.UpdateStoreAsync(output.Progress);
             }, slow: true);
         }
         finally
@@ -157,17 +157,30 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         }
         // The new versions in Installed programs and the search.
         if (ran) ReadProgramsAfterInstall();
-        if (ran && hasStore) output.Add(OfferStore(store ?? new(null)));
+        if (ran && hasStore) output.AddRange(AfterStore(store ?? new(null)));
     }
 
-    /// <summary>Whether to open the Store, and the line that stays: opened, nothing to update there, or what waits there.</summary>
-    private string OfferStore(StoreAnswer store)
+    /// <summary>What the Store updated and what not, one line each; what it did not finish is a reason to offer its page.</summary>
+    private List<string> AfterStore(StoreAnswer store)
     {
         var l = Loc.Instance;
-        if (store.Offline) return l["Apps_StoreOffline"];
-        if (store.Count == 0) return l["Apps_StoreNone"];
-        var why = store.Count is { } count ? l.Format("Apps_StoreWaiting", count) : l["Apps_StoreUnknown"];
-        return dialogs.Ask(l["Apps_StoreAskTitle"], $"{why} {l["Apps_StoreAskText"]}", l["Apps_StoreAskOpen"]) ? PackageRuns.OpenStore() : why;
+        if (store.Offline) return [l["Apps_StoreOffline"]];
+        var lines = new List<string>();
+        void Say(string key, IReadOnlyList<string> apps)
+        {
+            if (apps.Count > 0) lines.Add(l.Format(key, string.Join(", ", apps)));
+        }
+        if (store.Run is { } run)
+        {
+            Say("Apps_StoreUpdated", run.Updated);
+            // Opening the Store does not help with these: Windows updates no app that is running.
+            Say("Apps_StoreRunning", run.Running);
+            if (run.Left.Count == 0) return lines.Count > 0 ? lines : [l["Apps_StoreNone"]];
+            Say("Apps_StoreNotFinished", run.Left);
+        }
+        else lines.Add(l["Apps_StoreUnknown"]);
+        if (dialogs.Ask(l["Apps_StoreAskTitle"], $"{lines[^1]} {l["Apps_StoreAskText"]}", l["Apps_StoreAskOpen"])) lines.Add(PackageRuns.OpenStore());
+        return lines;
     }
 
     /// <summary>How long the question waits for the names of what winget leaves out (0.4 to 2.4 s with internet).</summary>

@@ -58,7 +58,7 @@ public sealed class PackageUpdatesTests : IDisposable
         RunAsUser = (script, _, lines, limit) =>
         {
             _asUser.Add(script);
-            // Updates have no time limit here either; only the question to the Store has one.
+            // Updates have no time limit here either; only the Store has one, whose script ends by itself long before.
             Assert.Equal(script == StoreUpdates.Script ? StoreUpdates.Limit : null, limit);
             foreach (var line in _userPrints) lines?.Report(line);
             return Task.FromResult(_userCodes.FirstOrDefault(c => script.Contains(c.Key, StringComparison.Ordinal), new("", 0)).Value);
@@ -68,7 +68,7 @@ public sealed class PackageUpdatesTests : IDisposable
     private static PackageManagerInfo Winget(string? user = WingetUser) => new(ManagerKind.Winget, "winget", WingetExe, ManagerRun.Elevated) { UserPath = user };
     private static PackageManagerInfo Choco(ManagerRun run = ManagerRun.Elevated) => new(ManagerKind.Chocolatey, "Chocolatey", Path.Combine(ChocoRoot, "choco.exe"), run) { Root = ChocoRoot };
     private static PackageManagerInfo ScoopManager => new(ManagerKind.Scoop, "Scoop", Scoop, ManagerRun.AsUser);
-    private static PackageManagerInfo Store => new(ManagerKind.Store, "Microsoft Store", PackageManagers.StoreUpdatesLink, ManagerRun.StorePage);
+    private static PackageManagerInfo Store => new(ManagerKind.Store, "Microsoft Store", PackageManagers.StoreUpdatesLink, ManagerRun.AsUser);
     private static PackageManagerInfo Npm => new(ManagerKind.Npm, "npm", @"C:\Program Files\nodejs\npm.cmd", ManagerRun.Copy) { Commands = ["npm update -g"] };
 
     private sealed class Lines : IProgress<string>
@@ -104,27 +104,49 @@ public sealed class PackageUpdatesTests : IDisposable
         Assert.Equal([Loc.Instance["Apps_UpdateAllDone"], Loc.Instance["Apps_UpdateAllUser"], Loc.Instance["Apps_ChocoDone"], Loc.Instance["Apps_ScoopDone"]], results);
     }
 
-    /// <summary>The Store is asked first: with nothing to update there is no question, and it opens only after a yes.</summary>
+    private static string StoreApp(string name) => $$$"""{"type":"item","data":{"packageId":"{{{name}}}_1","displayName":"{{{name}}}","version":"1.0","status":"Started"}}""";
+    private static string StoreSaid(string what, string name) => $$$"""{"type":"{{{what}}}","id":"{{{name}}}_1"}""";
+    private static string StoreCount(int count) => $$$"""{"type":"completed","data":{"status":"succeeded","count":{{{count}}},"partial":false}}""";
+
+    /// <summary>The Store's updates run here like the others: no window of its own, no second question, and each app is named.</summary>
+    [Fact]
+    public void TheStoreUpdatesItsAppsInsideTunero() => SingleThread.Run(async () =>
+    {
+        _userPrints = [StoreApp("Paint"), StoreApp("Notepad"), StoreApp("Terminal"), StoreCount(3), StoreSaid("updated", "Paint"), StoreSaid("updated", "Notepad"), StoreSaid("running", "Terminal")];
+        var page = Page(Store);
+        await page.UpdateAllCommand.ExecuteAsync(null);
+        await SingleThread.Until(() => page.ManagerOutput.Contains(Loc.Instance.Format("Apps_StoreStarted", "Terminal"), StringComparison.Ordinal), "a line for each app the Store starts with");
+
+        Assert.Equal([StoreUpdates.Script], _asUser);
+        Assert.Equal([Loc.Instance["Apps_UpdateAllTitle"]], App.Dialogs.Asked);
+        Assert.Empty(_opened);
+        Assert.Contains(Loc.Instance.Format("Apps_StoreUpdated", "Notepad, Paint"), page.ManagerOutput, StringComparison.Ordinal);
+        // Closing the app helps, the Store's window does not.
+        Assert.Contains(Loc.Instance.Format("Apps_StoreRunning", "Terminal"), page.ManagerOutput, StringComparison.Ordinal);
+        Assert.DoesNotContain("{", page.ManagerOutput, StringComparison.Ordinal);
+    });
+
+    /// <summary>Its window opens only after a yes, and is offered only where the command line could not do it or did not finish.</summary>
     [Theory]
     [InlineData(0, 0, true, false, "Apps_StoreNone")]
-    [InlineData(0, 4, true, true, "Apps_StoreOpened")]
-    [InlineData(0, 4, false, false, "Apps_StoreWaiting")]
+    [InlineData(0, 1, true, true, "Apps_StoreOpened")]
+    [InlineData(0, 1, false, false, "Apps_StoreNotFinished")]
     [InlineData(1, 0, false, false, "Apps_StoreUnknown")]
     [InlineData(null, 0, true, true, "Apps_StoreOpened")]
     [InlineData(StoreUpdates.Offline, 0, true, false, "Apps_StoreOffline")]
-    public void TheStoreOpensOnlyAfterAYes(int? code, int count, bool yes, bool opens, string says) => SingleThread.Run(async () =>
+    public void TheStoreOpensOnlyAfterAYes(int? code, int left, bool yes, bool opens, string says) => SingleThread.Run(async () =>
     {
         _userCodes["store.exe"] = code;
-        _userPrints = [$$$"""{"type":"completed","data":{"status":"succeeded","count":{{{count}}},"partial":false}}"""];
+        _userPrints = [.. left > 0 ? new[] { StoreApp("Paint") } : [], StoreCount(left)];
         App.Dialogs.No = yes ? null : Loc.Instance["Apps_StoreAskTitle"];
         var page = Page(Store);
         await page.UpdateAllCommand.ExecuteAsync(null);
 
         var asked = says is not ("Apps_StoreNone" or "Apps_StoreOffline");
         Assert.Equal(asked ? [Loc.Instance["Apps_UpdateAllTitle"], Loc.Instance["Apps_StoreAskTitle"]] : [Loc.Instance["Apps_UpdateAllTitle"]], App.Dialogs.Asked);
-        if (asked) Assert.StartsWith(code == 0 ? Loc.Instance.Format("Apps_StoreWaiting", count) : Loc.Instance["Apps_StoreUnknown"], App.Dialogs.AskedTexts[^1], StringComparison.Ordinal);
+        if (asked) Assert.StartsWith(code == 0 ? Loc.Instance.Format("Apps_StoreNotFinished", "Paint") : Loc.Instance["Apps_StoreUnknown"], App.Dialogs.AskedTexts[^1], StringComparison.Ordinal);
         Assert.Equal(opens ? [(PackageManagers.StoreUpdatesLink, null)] : [], _opened);
-        Assert.EndsWith(Loc.Instance.Format(says, count), page.ManagerOutput, StringComparison.Ordinal);
+        await SingleThread.Until(() => page.ManagerOutput.Contains(Loc.Instance.Format(says, "Paint"), StringComparison.Ordinal), "the Store's result line");
     });
 
     /// <summary>
@@ -219,7 +241,7 @@ public sealed class PackageUpdatesTests : IDisposable
     public void TheQuestionNamesWhatRuns()
     {
         var all = PackageUpdates.ConfirmText([Winget(), Choco(), ScoopManager, Store]);
-        Assert.StartsWith(Loc.Instance.Format("Apps_UpdateAllRuns", "winget, Chocolatey, Scoop"), all);
+        Assert.StartsWith(Loc.Instance.Format("Apps_UpdateAllRuns", "winget, Chocolatey, Scoop, Microsoft Store"), all);
         foreach (var key in new[] { "Apps_UpdateAllWinget", "Apps_UpdateAllChoco", "Apps_UpdateAllScoop", "Apps_UpdateAllStore", "Apps_UpdateAllRestart" })
             Assert.Contains(Loc.Instance[key], all);
         // Several package managers in turn: the question says it can take minutes, as the card and the banner do.
@@ -352,10 +374,10 @@ public sealed class PackageUpdatesTests : IDisposable
         var page = Page(Winget(), Winget(user: null) with { Name = "winget2" }, Store, Pip(), Pip(commandPrompt: true) with { Name = "pip2" });
         Assert.Equal(Loc.Instance["Apps_HowWinget"], page.Managers[0].Meta);
         Assert.Equal(Loc.Instance["Apps_HowWingetMachine"], page.Managers[1].Meta);
-        // The Store only opens its page: no check mark, its own status.
+        // The Store is a part of it like the others.
         var store = page.Managers[2];
-        Assert.False(store.Included);
-        Assert.Equal(Loc.Instance["Apps_ManagerOpensPage"], store.StatusText);
+        Assert.True(store.Included);
+        Assert.Equal((Loc.Instance["Apps_ManagerIncluded"], Loc.Instance["Apps_HowStore"]), (store.StatusText, store.Meta));
         // pip shows the Python version it belongs to; a quoted python.exe path is for Command Prompt.
         Assert.Equal(Loc.Instance.Format("Apps_PythonVersion", "3.13.1"), page.DeveloperTools[0].VersionText);
         Assert.DoesNotContain(Loc.Instance["Apps_DevInCommandPrompt"], page.DeveloperTools[0].Meta);
@@ -400,9 +422,7 @@ public sealed class PackageUpdatesTests : IDisposable
 
         // Screen readers hear the summary with the card's name while it is folded.
         Assert.Equal(Loc.Instance["Apps_ManagersTitle"] + ", " + page.ManagersSummary, page.ManagersAutomationName);
-        // The hint names what Update all does with the Store only when the Store is there.
         Assert.Equal(Loc.Instance["Apps_ManagersHint"], page.ManagersHint);
-        Assert.Equal(Loc.Instance["Apps_ManagersHintNoStore"], Page(Winget()).ManagersHint);
 
         var toolsOnly = Page(Npm);
         Assert.True(toolsOnly.HasManagerCard);

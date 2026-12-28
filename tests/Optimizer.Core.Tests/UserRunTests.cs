@@ -80,15 +80,26 @@ public sealed partial class UserRunTests
     }
 
     [Fact]
-    public void TheStoreSaysHowManyUpdatesWait()
+    public void TheStoreSaysWhatBecameOfItsUpdates()
     {
-        // As store.exe 22611.1401 prints it.
-        Assert.Equal(0, StoreUpdates.CountOf(["""{"schemaVersion":1,"command":"updates","type":"completed","data":{"status":"succeeded","count":0,"partial":false}}"""]));
-        Assert.Equal(3, StoreUpdates.CountOf(["", """{"type":"item","data":{"name":"Paint"}}""", """{"type":"completed","data":{"status":"succeeded","count":3,"partial":false}}"""]));
-        // Some of the apps only, a failure, or something else: nobody knows.
-        Assert.Null(StoreUpdates.CountOf(["""{"type":"completed","data":{"status":"succeeded","count":0,"partial":true}}"""]));
-        Assert.Null(StoreUpdates.CountOf(["""{"type":"completed","data":{"status":"failed","count":0}}""", "{broken", """{"type":5}""", "[1]"]));
-        Assert.Null(StoreUpdates.CountOf([]));
+        // As store.exe 22611.1401 prints it, with the lines the script adds.
+        const string terminal = """{"schemaVersion":1,"command":"updates","type":"item","data":{"storeId":null,"packageId":"Microsoft.WindowsTerminal_8wekyb3d8bbwe","displayName":"Windows Terminal","publisher":"Microsoft Corporation","version":"1.24.10621.0","status":"Started"}}""";
+        const string paint = """{"type":"item","data":{"packageId":"Microsoft.Paint_8wekyb3d8bbwe","displayName":"Paint","version":"1.0"}}""";
+        const string noName = """{"type":"item","data":{"packageId":"Some.App_1","version":"1.0"}}""";
+        static string Completed(int count, string status = "succeeded", string partial = "false") => $$$"""{"type":"completed","data":{"status":"{{{status}}}","count":{{{count}}},"partial":{{{partial}}},"operationStatus":"Started"}}""";
+        static (string, string, string)? Of(params string[] lines) =>
+            StoreUpdates.Read(lines) is { } run ? (string.Join(",", run.Updated), string.Join(",", run.Running), string.Join(",", run.Left)) : null;
+
+        Assert.Equal("Windows Terminal", StoreUpdates.AppOf(terminal));
+        Assert.Null(StoreUpdates.AppOf(Completed(1)));
+        Assert.Equal(("", "", ""), Of(Completed(0)));
+        Assert.Equal(("Windows Terminal", "Paint", "Some.App_1"), Of("", terminal, paint, noName, Completed(3),
+            """{"type":"updated","id":"Microsoft.WindowsTerminal_8wekyb3d8bbwe"}""", """{"type":"running","id":"Microsoft.Paint_8wekyb3d8bbwe"}"""));
+        // Some of the apps only, one it does not name, a failure, or something else: nobody knows.
+        Assert.Null(Of(Completed(0, partial: "true")));
+        Assert.Null(Of(terminal, Completed(2)));
+        Assert.Null(Of(Completed(0, "failed"), "{broken", """{"type":5}""", """{"type":"completed","data":{"status":"succeeded","count":"3"}}""", "[1]"));
+        Assert.Null(Of());
     }
 
     [GeneratedRegex("-EncodedCommand (\\S+)")]

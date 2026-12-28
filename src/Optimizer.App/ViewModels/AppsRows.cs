@@ -141,11 +141,10 @@ public sealed partial class ManagerRow(PackageManagerInfo info) : ObservableObje
         : info.Kind == ManagerKind.Pip ? Loc.Instance.Format("Apps_PythonVersion", v)
         : Loc.Instance.Format("Apps_ManagerVersion", v);
 
-    /// <summary>The check mark: Update all runs it (the Store only opens its page, which says so in words).</summary>
-    public bool Included => Info.InUpdateAll && Info.Run != ManagerRun.StorePage;
+    /// <summary>The check mark: Update all runs it.</summary>
+    public bool Included => Info.InUpdateAll;
 
-    public string StatusText { get; } = info.Run == ManagerRun.StorePage ? Loc.Instance["Apps_ManagerOpensPage"]
-        : info.InUpdateAll ? Loc.Instance["Apps_ManagerIncluded"] : Loc.Instance["Apps_ManagerExcluded"];
+    public string StatusText { get; } = info.InUpdateAll ? Loc.Instance["Apps_ManagerIncluded"] : Loc.Instance["Apps_ManagerExcluded"];
 
     /// <summary>What Update all does with it, or for a developer tool what its command does.</summary>
     public string Meta { get; } = (info.Kind, info.Run) switch

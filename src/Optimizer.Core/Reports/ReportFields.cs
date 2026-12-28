@@ -166,8 +166,19 @@ internal sealed partial class ReportGate
     [GeneratedRegex(@"\s+")]
     private static partial Regex Lines();
 
-    /// <summary>The name of a part the scan read, also with the processor a change ties it to; null for any other name.</summary>
-    public string? Part(string subject) => _parts.Contains(subject.Split(Tweaks.DeviceTweaks.CpuSeparator)[0].Trim()) ? Text(subject) : null;
+    /// <summary>
+    /// The name of a part the scan read, also with the processor a change ties it to, or drives with their letters; null for any
+    /// other name.
+    /// </summary>
+    public string? Part(string subject)
+    {
+        var name = Letters().Replace(subject.Split(Tweaks.DeviceTweaks.CpuSeparator)[0], "").Trim();
+        return _parts.Contains(name) || name.Split(", ").All(_parts.Contains) ? Text(subject) : null;
+    }
+
+    /// <summary>" (C:, D:)" after a drive's name.</summary>
+    [GeneratedRegex(@" \([A-Z]:(?:, [A-Z]:)*\)(?=, |$)", RegexOptions.CultureInvariant)]
+    private static partial Regex Letters();
 
     /// <summary>A program's or game's name when the user allowed them, else null.</summary>
     public string? Program(string? name)

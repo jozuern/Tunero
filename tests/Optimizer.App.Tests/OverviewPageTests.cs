@@ -264,6 +264,26 @@ public sealed class OverviewPageTests : IDisposable
 
     // "To do"
 
+    /// <summary>"A drive answered too late" did not say which one, with three of them in the PC.</summary>
+    [Theory]
+    [InlineData(false, "WDC WD20EZAZ (E:). ")]
+    [InlineData(true, "Drive errors: WDC WD20EZAZ (E:). ")]
+    public void TheRowSaysWhichDriveItIsAbout(bool full, string starts) => SingleThread.Run(async () =>
+    {
+        Vm.FullView = full;
+        Scan.Findings = _ => [Result("A.storageErrors") with { Variant = "timeouts", Subject = "WDC WD20EZAZ (E:)", Identity = "" }];
+        await Vm.ScanAsync();
+        TodoRow Drive() => Vm.Todos.Single(r => r.Result?.Finding.Id == "A.storageErrors");
+        var row = Drive();
+        Assert.Equal("A drive answered too late several times", row.Title);
+        Assert.StartsWith(starts, row.Text, StringComparison.Ordinal);
+
+        // Damage in a file system names the letter alone.
+        Scan.Findings = _ => [Result("A.storageErrors") with { Variant = "fileSystem", Subject = "D:", Identity = "" }];
+        await Vm.ScanAsync();
+        Assert.StartsWith(full ? "Drive errors: D:" : "D: ", Drive().Text, StringComparison.Ordinal);
+    });
+
     /// <summary>What the user does and what Tunero can improve stand in one list, the most important first; the settings are one row.</summary>
     [Fact]
     public void EverythingToDoIsOneList() => SingleThread.Run(async () =>

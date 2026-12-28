@@ -253,12 +253,25 @@ public sealed class StorageErrorCheck : IPhysicalHardwareCheck
             : damage.Count > 0 ? ("fileSystem", FindingStatus.Info)
             : lateStatus == FindingStatus.Info ? ("timeouts", FindingStatus.Info)
             : ((string?)null, FindingStatus.Ok);
+        // The drives Windows names, those with the most entries first. A reset names only the controller: then nobody knows which.
+        string Named(IEnumerable<DriveEvent> of) => string.Join(", ", of.GroupBy(e => e.Disk).OrderByDescending(g => IsInternal(p, g.Key)).ThenByDescending(g => g.Count())
+            .Select(g => NameWithLetters(p, g.Key)).OfType<string>().Distinct().Take(2));
+        var disk = variant switch
+        {
+            "defect" => Named(defects),
+            "fileSystem" => string.Join(", ", damage.Select(e => e.Volume).Distinct().Take(3)),
+            "timeouts" => Named(Of(DriveEventKind.Retry).Where(e => IsInternal(p, e.Disk))),
+            _ => "",
+        };
         yield return new Finding
         {
             Id = Id,
             Kind = FindingKind.Advisor,
             Status = status,
             Variant = variant,
+            Subject = disk.Length > 0 ? disk : null,
+            // Known without the drive up to 1.8.5: what was ignored then stays ignored, and the history finds the result again.
+            Identity = "",
             LastSign = defects.Concat(damage).Select(e => e.Time).Concat(late).Select(t => (DateTime?)t).Max(),
             Severity = variant switch
             {
@@ -276,12 +289,7 @@ public sealed class StorageErrorCheck : IPhysicalHardwareCheck
             ],
             Params = new Dictionary<string, string>
             {
-                ["disk"] = variant switch
-                {
-                    "defect" => string.Join(", ", defects.OrderByDescending(e => IsInternal(p, e.Disk)).Select(e => ShortName(p, e.Disk)).OfType<string>().Distinct().Take(2)),
-                    "fileSystem" => string.Join(", ", damage.Select(e => e.Volume).Distinct().Take(3)),
-                    _ => "",
-                },
+                ["disk"] = disk,
                 ["volume"] = damage.FirstOrDefault()?.Volume ?? "",
                 ["count"] = StabilityFacts.Number(variant switch { "defect" => defects.Count, "fileSystem" => damage.Count, _ => late.Count }),
                 ["beforeShutdown"] = late.Any(t => StabilityRules.BeforeShutdown(t, p.Extras.UnexpectedShutdowns)) ? "yes" : "",
@@ -300,7 +308,13 @@ public sealed class StorageErrorCheck : IPhysicalHardwareCheck
 
     private static Volume? VolumeOf(HardwareProfile p, string? letter) => letter is null ? null : p.Storage?.Volumes.FirstOrDefault(v => v.Root.StartsWith(letter, StringComparison.OrdinalIgnoreCase));
 
-    private static string? ShortName(HardwareProfile p, int? number) => DiskOf(p, number)?.FriendlyName ?? (number is { } n ? StabilityFacts.Number(n) : null);
+    /// <summary>"Samsung SSD 990 PRO (C:, D:)", or the number of a drive that is gone.</summary>
+    private static string? NameWithLetters(HardwareProfile p, int? number)
+    {
+        if (DiskOf(p, number) is not { } disk) return number is { } n ? StabilityFacts.Number(n) : null;
+        var letters = string.Join(", ", (p.Storage?.Volumes ?? []).Where(v => v.DiskNumber == number && v.Root is [_, ':', ..]).Select(v => v.Root[..2]).Order(StringComparer.Ordinal));
+        return letters.Length > 0 ? $"{disk.FriendlyName} ({letters})" : disk.FriendlyName;
+    }
 
     /// <summary>"Samsung SSD 990 PRO (disk 0)": the number can have moved to another drive since, so the page says to compare.</summary>
     private static string DiskName(HardwareProfile p, int? number) =>

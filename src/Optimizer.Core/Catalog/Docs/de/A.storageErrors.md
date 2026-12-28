@@ -16,7 +16,12 @@ Windows hat in den letzten 30 Tagen Schäden im Dateisystem von {{disk}} gefunde
 :::
 ::: variant timeouts
 ::: status Problem,Info
+::: if disk
+Ein Laufwerk antwortete in den letzten 30 Tagen nicht rechtzeitig ({{count}}). Windows nennt dieses: {{disk}}. Ein lockeres Kabel, das Laufwerk oder sein Treiber kann dahinterstecken.
+:::
+::: ifnot disk
 Ein Laufwerk antwortete in den letzten 30 Tagen nicht rechtzeitig ({{count}}). Windows versuchte es erneut. Ein lockeres Kabel, das Laufwerk oder sein Treiber kann dahinterstecken.
+:::
 :::
 :::
 ::: variant default

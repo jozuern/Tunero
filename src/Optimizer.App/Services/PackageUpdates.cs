@@ -9,8 +9,8 @@ namespace Optimizer.App.Services;
 /// <summary>
 /// "Update all apps" over every package manager it may run, and Chocolatey's update list. Elevated runs (winget for the
 /// whole PC, Chocolatey from its checked folder with its hardened environment) and the runs as the signed-in user (Scoop and
-/// winget's per-user packages, never elevated) stream their output. The Store is asked for its updates and opened only after a
-/// question of its own. Tests replace <see cref="Launch"/>.
+/// winget's per-user packages, never elevated) stream their output. The Store installs its updates through its own command line, and
+/// opens only after a question of its own. Tests replace <see cref="Launch"/>.
 /// </summary>
 /// <param name="processes">
 /// Runs the elevated managers in this process's rights with their output read line by line
@@ -33,7 +33,7 @@ public sealed class PackageUpdates(Launch launch, Optimizer.Core.Actions.IProces
     {
         var l = Loc.Instance;
         // Several package managers, each downloading and installing: "This can take several minutes" belongs to the run.
-        var parts = new List<string> { Durations.WithSentence(l.Format("Apps_UpdateAllRuns", string.Join(", ", plan.Where(m => m.Kind != ManagerKind.Store).Select(m => m.Name)))) };
+        var parts = new List<string> { Durations.WithSentence(l.Format("Apps_UpdateAllRuns", string.Join(", ", plan.Select(m => m.Name)))) };
         foreach (var m in plan)
             parts.Add(m.Kind switch
             {
@@ -53,7 +53,7 @@ public sealed class PackageUpdates(Launch launch, Optimizer.Core.Actions.IProces
     /// <summary>
     /// Runs the plan one manager after the other and returns one result line per run (two for winget: the whole PC, then
     /// the user's own programs). <paramref name="lines"/> gets their output. Nothing outside the plan's runs starts: an untrusted
-    /// Chocolatey and the developer tools are skipped here too, and the Store has its own step (<see cref="AskStoreAsync"/>).
+    /// Chocolatey and the developer tools are skipped here too, and the Store has its own step (<see cref="UpdateStoreAsync"/>).
     /// </summary>
     public async Task<IReadOnlyList<string>> RunAllAsync(IReadOnlyList<PackageManagerInfo> plan, IProgress<string> lines)
     {
@@ -105,14 +105,20 @@ public sealed class PackageUpdates(Launch launch, Optimizer.Core.Actions.IProces
     }
 
     /// <summary>
-    /// How many apps have an update waiting in the Store, as its own command line says. It only looks.
+    /// Has the Store install the updates that are waiting and waits for them (<see cref="StoreUpdates"/>).
+    /// <paramref name="progress"/> gets a line for each app it starts with.
     /// </summary>
-    public async Task<StoreAnswer> AskStoreAsync()
+    public async Task<StoreAnswer> UpdateStoreAsync(IProgress<string> progress)
     {
         var lines = new List<string>();
-        var code = await launch.RunAsUser(StoreUpdates.Script, elevation, new Collect(lines), StoreUpdates.Limit);
-        Log.Info("apps", "asked the Store for updates", new { exitCode = code });
-        lock (lines) return new(code == 0 ? StoreUpdates.CountOf(lines) : null, code == StoreUpdates.Offline);
+        var code = await launch.RunAsUser(StoreUpdates.Script, elevation, new Collect(lines, line =>
+        {
+            if (StoreUpdates.AppOf(line) is { } app) progress.Report(Loc.Instance.Format("Apps_StoreStarted", app));
+        }), StoreUpdates.Limit);
+        StoreRun? run;
+        lock (lines) run = code == 0 ? StoreUpdates.Read(lines) : null;
+        Log.Info("apps", "store updates", new { exitCode = code, updated = run?.Updated.Count, running = run?.Running.Count, left = run?.Left.Count });
+        return new(run, code == StoreUpdates.Offline);
     }
 
     /// <summary>The Store's page for updates, for somebody who said yes to it; the line says whether it opened.</summary>
@@ -126,11 +132,12 @@ public sealed class PackageUpdates(Launch launch, Optimizer.Core.Actions.IProces
     }
 
     // Called on the reading thread, so the lines are complete when the run's task ends.
-    private sealed class Collect(List<string> lines) : IProgress<string>
+    private sealed class Collect(List<string> lines, Action<string>? each = null) : IProgress<string>
     {
         public void Report(string value)
         {
             lock (lines) lines.Add(value);
+            each?.Invoke(value);
         }
     }
 
@@ -184,7 +191,7 @@ public sealed class PackageUpdates(Launch launch, Optimizer.Core.Actions.IProces
     }
 }
 
-/// <summary>What the Store says about its updates.</summary>
-/// <param name="Count">How many apps have one; null when it did not say (an older Store).</param>
+/// <summary>What the Store did with its updates.</summary>
+/// <param name="Run">Null when it did not say (an older Store without a command line).</param>
 /// <param name="Offline">Nobody asked it: there is no internet connection.</param>
-public sealed record StoreAnswer(int? Count, bool Offline = false);
+public sealed record StoreAnswer(StoreRun? Run, bool Offline = false);

@@ -15,11 +15,8 @@ public enum ManagerRun
     /// <summary>Runs in this (elevated) app with its output read: winget for the whole PC, Chocolatey from its checked folder.</summary>
     Elevated,
 
-    /// <summary>Runs as the signed-in user in a window of its own (Scoop, winget found only as the user's alias).</summary>
+    /// <summary>Runs as the signed-in user, never elevated (Scoop, the Microsoft Store, winget found only as the user's alias).</summary>
     AsUser,
-
-    /// <summary>The Microsoft Store's Downloads and updates page opens as the signed-in user.</summary>
-    StorePage,
 
     /// <summary>Found, but left out: Chocolatey in a folder that users can change would run with administrator rights.</summary>
     NotRun,
@@ -51,7 +48,7 @@ public sealed record PackageManagerInfo(ManagerKind Kind, string Name, string Pa
     /// <summary>Chocolatey in a trusted folder, but older than <see cref="Apps.Chocolatey.MinimumVersion"/>: not run elevated.</summary>
     public bool TooOld { get; init; }
 
-    public bool InUpdateAll => Run is ManagerRun.Elevated or ManagerRun.AsUser or ManagerRun.StorePage;
+    public bool InUpdateAll => Run is ManagerRun.Elevated or ManagerRun.AsUser;
 
     public bool IsDeveloperTool => Kind >= ManagerKind.Npm;
 }
@@ -148,11 +145,12 @@ public static partial class PackageManagers
 
     /// <summary>
     /// The Store's Downloads and updates page (https://learn.microsoft.com/windows/apps/develop/launch/launch-store-app).
-    /// The documented way to start Store app updates without the Store, the MDM bridge's
+    /// Its command line starts the updates (<see cref="StoreUpdates"/>); the page is for a Store without one, and for what it left.
+    /// The documented way to start them without either, the MDM bridge's
     /// MDM_EnterpriseModernAppManagement_AppManagement01.UpdateScanMethod, must run as Local System ("The following
     /// script must be executed under local system user",
     /// https://learn.microsoft.com/windows/client-management/using-powershell-scripting-with-the-wmi-bridge-provider),
-    /// which an admin process is not: the page opens for the signed-in user, who selects Get updates there.
+    /// which an admin process is not.
     /// </summary>
     public const string StoreUpdatesLink = "ms-windows-store://downloadsandupdates";
 
@@ -166,7 +164,7 @@ public static partial class PackageManagers
         return found.OfType<PackageManagerInfo>().ToList();
     }
 
-    /// <summary>What Update all runs, in this order: winget, Chocolatey, Scoop, then the Store page.</summary>
+    /// <summary>What Update all runs, in this order: winget, Chocolatey, Scoop, then the Store.</summary>
     public static IReadOnlyList<PackageManagerInfo> UpdateAllPlan(IEnumerable<PackageManagerInfo> found) =>
         found.Where(m => m.InUpdateAll && !m.IsDeveloperTool).OrderBy(m => m.Kind).ToList();
 
@@ -244,7 +242,7 @@ public static partial class PackageManagers
     }
 
     private static PackageManagerInfo? Store(ManagerSystem s) =>
-        s.StoreVersion() is { } version ? new(ManagerKind.Store, "Microsoft Store", StoreUpdatesLink, ManagerRun.StorePage) { Version = version } : null;
+        s.StoreVersion() is { } version ? new(ManagerKind.Store, "Microsoft Store", StoreUpdatesLink, ManagerRun.AsUser) { Version = version } : null;
 
     /// <summary>npm of a Node.js installed in Program Files; its version from npm's package.json.</summary>
     private static PackageManagerInfo? Npm(ManagerSystem s)
@@ -435,7 +433,7 @@ public static partial class PackageManagers
         },
         new(ManagerKind.Chocolatey, "Chocolatey", @"C:\ProgramData\chocolatey\choco.exe", ManagerRun.Elevated) { Version = "2.4.1", Root = @"C:\ProgramData\chocolatey" },
         new(ManagerKind.Scoop, "Scoop", @"C:\Users\Demo\scoop\shims\scoop.ps1", ManagerRun.AsUser) { Version = "0.5.3" },
-        new(ManagerKind.Store, "Microsoft Store", StoreUpdatesLink, ManagerRun.StorePage) { Version = "22608.1401.7.0" },
+        new(ManagerKind.Store, "Microsoft Store", StoreUpdatesLink, ManagerRun.AsUser) { Version = "22608.1401.7.0" },
         new(ManagerKind.Npm, "npm", @"C:\Program Files\nodejs\npm.cmd", ManagerRun.Copy) { Version = "10.9.2", Commands = ["npm update -g"] },
         new(ManagerKind.Pip, "pip", @"C:\Program Files\Python313\python.exe", ManagerRun.Copy) { Version = "3.13.1", Commands = ["py -m pip list --outdated"] },
         new(ManagerKind.DotnetTools, ".NET tools", @"C:\Program Files\dotnet\dotnet.exe", ManagerRun.Copy)

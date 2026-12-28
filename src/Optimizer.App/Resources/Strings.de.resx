@@ -3303,7 +3303,7 @@ In einer Tabelle wechselst du mit den Pfeiltasten die Zeile, Enter öffnet sie. 
   <data name="Apps_UpdateAllWinget" xml:space="preserve"><value>winget aktualisiert jedes Programm, für das es eine neuere Version kennt: erst die für den ganzen PC, dann die nur für dein Konto.</value></data>
   <data name="Apps_UpdateAllChoco" xml:space="preserve"><value>Chocolatey aktualisiert hier jedes veraltete Paket, mit Administratorrechten. Tunero selbst bleibt außen vor: Es aktualisiert sich über „Jetzt aktualisieren“ in den Einstellungen.</value></data>
   <data name="Apps_UpdateAllScoop" xml:space="preserve"><value>Scoop aktualisiert sich selbst und seine Buckets, dann jede App, ohne Administratorrechte.</value></data>
-  <data name="Apps_UpdateAllStore" xml:space="preserve"><value>Danach sieht Tunero nach Updates im Microsoft Store und fragt, bevor es ihn öffnet.</value></data>
+  <data name="Apps_UpdateAllStore" xml:space="preserve"><value>Der Microsoft Store aktualisiert die Apps deines Kontos, die gerade nicht laufen. Kann Tunero das nicht starten, fragt es, bevor es den Store öffnet.</value></data>
   <data name="Apps_UpdateAllRestart" xml:space="preserve"><value>Geöffnete Programme brauchen eventuell einen Neustart.</value></data>
   <data name="Apps_UpdateAllLeftOut" xml:space="preserve"><value>Dauerhaft ausgelassen, wie von dir gewählt: {0}.</value></data>
   <data name="Apps_ChocoDone" xml:space="preserve"><value>Chocolatey ist mit dem Aktualisieren fertig.</value></data>
@@ -3312,17 +3312,20 @@ In einer Tabelle wechselst du mit den Pfeiltasten die Zeile, Enter öffnet sie. 
   <data name="Apps_UpdateAllUserFailed" xml:space="preserve"><value>Die Programme, die nur für dein Konto installiert sind, ließen sich nicht aktualisieren (winget-Code {0}).</value></data>
   <data name="Apps_ScoopDone" xml:space="preserve"><value>Scoop ist mit den Updates fertig.</value></data>
   <data name="Apps_ScoopFailed" xml:space="preserve"><value>Scoop-Update fehlgeschlagen (Code {0}).</value></data>
+  <data name="Apps_StoreStarted" xml:space="preserve"><value>Der Microsoft Store aktualisiert: {0}</value></data>
+  <data name="Apps_StoreUpdated" xml:space="preserve"><value>Vom Microsoft Store aktualisiert: {0}.</value></data>
+  <data name="Apps_StoreRunning" xml:space="preserve"><value>Läuft noch und wurde darum nicht aktualisiert: {0}. Wähle nach dem Schließen noch einmal „Alle Apps aktualisieren“.</value></data>
+  <data name="Apps_StoreNotFinished" xml:space="preserve"><value>Der Microsoft Store ist noch nicht fertig mit: {0}.</value></data>
   <data name="Apps_StoreNone" xml:space="preserve"><value>Im Microsoft Store warten keine Updates.</value></data>
-  <data name="Apps_StoreWaiting" xml:space="preserve"><value>Wartende Updates im Microsoft Store: {0}.</value></data>
   <data name="Apps_StoreOffline" xml:space="preserve"><value>Der Microsoft Store wurde nicht nach Updates gefragt: Es gibt keine Internetverbindung.</value></data>
-  <data name="Apps_StoreUnknown" xml:space="preserve"><value>Tunero konnte nicht sehen, ob im Microsoft Store Updates warten.</value></data>
+  <data name="Apps_StoreUnknown" xml:space="preserve"><value>Tunero konnte die Apps aus dem Microsoft Store nicht aktualisieren.</value></data>
   <data name="Apps_StoreAskTitle" xml:space="preserve"><value>Microsoft Store öffnen?</value></data>
   <data name="Apps_StoreAskText" xml:space="preserve"><value>Er öffnet sich auf seiner Seite für Updates. Wähle dort „Updates abrufen“.</value></data>
   <data name="Apps_StoreAskOpen" xml:space="preserve"><value>Store öffnen</value></data>
   <data name="Apps_StoreOpened" xml:space="preserve"><value>Der Microsoft Store zeigt seine Seite für Updates: Wähle dort „Updates abrufen“.</value></data>
   <data name="Apps_StoreNotOpened" xml:space="preserve"><value>Der Microsoft Store konnte nicht geöffnet werden.</value></data>
   <data name="Apps_ManagersTitle" xml:space="preserve"><value>Paketmanager</value></data>
-  <data name="Apps_ManagersHint" xml:space="preserve"><value>„Alle Apps aktualisieren“ startet nacheinander alle Paketmanager, bei denen „Wird mit aktualisiert“ steht, und fragt, bevor sich der Microsoft Store öffnet. Jeder lädt aus seinen eigenen Quellen.</value></data>
+  <data name="Apps_ManagersHint" xml:space="preserve"><value>„Alle Apps aktualisieren“ startet nacheinander alle Paketmanager, bei denen „Wird mit aktualisiert“ steht. Jeder lädt aus seinen eigenen Quellen.</value></data>
   <data name="Apps_ManagerVersion" xml:space="preserve"><value>Version {0}</value></data>
   <data name="Apps_ManagerIncluded" xml:space="preserve"><value>Wird mit aktualisiert</value></data>
   <data name="Apps_ManagerExcluded" xml:space="preserve"><value>Wird nicht mit aktualisiert</value></data>
@@ -3331,7 +3334,7 @@ In einer Tabelle wechselst du mit den Pfeiltasten die Zeile, Enter öffnet sie. 
   <data name="Apps_HowChoco" xml:space="preserve"><value>Aktualisiert jedes veraltete Paket, mit Administratorrechten.</value></data>
   <data name="Apps_HowChocoUntrusted" xml:space="preserve"><value>Sein Ordner oder ein Ordner, aus dem es Skripte lädt, lässt sich ohne Administratorrechte ändern, deshalb startet Tunero es nicht mit diesen Rechten. Wenn du ihm vertraust, führe choco upgrade all selbst in einem Terminal aus.</value></data>
   <data name="Apps_HowScoop" xml:space="preserve"><value>Aktualisiert sich selbst, seine Buckets und seine Apps, ohne Administratorrechte.</value></data>
-  <data name="Apps_HowStore" xml:space="preserve"><value>Tunero sieht nach Updates und fragt, bevor es den Store öffnet.</value></data>
+  <data name="Apps_HowStore" xml:space="preserve"><value>Aktualisiert die Apps deines Kontos, die gerade nicht laufen. Kann Tunero das nicht starten, fragt es, bevor es den Store öffnet.</value></data>
   <data name="Apps_DevToolsTitle" xml:space="preserve"><value>Entwicklerwerkzeuge</value></data>
   <data name="Apps_DevToolsHint" xml:space="preserve"><value>Tunero führt diese nicht aus. Kopiere den Befehl und führe ihn in einem eigenen Terminal aus.</value></data>
   <data name="Apps_DevNpm" xml:space="preserve"><value>Aktualisiert die globalen npm-Pakete innerhalb ihrer Hauptversion. Für eine neue Hauptversion nimm npm install -g mit dem Paketnamen.</value></data>
@@ -3353,12 +3356,10 @@ In einer Tabelle wechselst du mit den Pfeiltasten die Zeile, Enter öffnet sie. 
   <data name="Apps_HowWingetMachine" xml:space="preserve"><value>Aktualisiert die Programme für den ganzen PC.</value></data>
   <data name="Apps_ChocoTimeout" xml:space="preserve"><value>Chocolatey hat 2 Minuten lang nicht geantwortet. Versuch es später noch einmal.</value></data>
   <data name="Apps_DevInCommandPrompt" xml:space="preserve"><value>Führe ihn in der Eingabeaufforderung aus.</value></data>
-  <data name="Apps_ManagerOpensPage" xml:space="preserve"><value>Fragt vorher</value></data>
   <data name="Apps_PythonVersion" xml:space="preserve"><value>Python {0}</value></data>
   <data name="Apps_ManagersSummary" xml:space="preserve"><value>{0}; Entwicklerwerkzeuge: {1}</value></data>
   <data name="Apps_DevToolsSummary" xml:space="preserve"><value>Entwicklerwerkzeuge: {0}</value></data>
   <data name="Apps_HowChocoTooOld" xml:space="preserve"><value>Diese Version ist älter als 2.1.0. Tunero startet Chocolatey nur mit ignoriertem Download-Cache, weil Benutzer dort Dateien ablegen können. Die Option dafür gibt es erst seit 2.1.0. Aktualisiere Chocolatey mit choco upgrade chocolatey in einem Terminal mit Administratorrechten.</value></data>
-  <data name="Apps_ManagersHintNoStore" xml:space="preserve"><value>„Alle Apps aktualisieren“ startet nacheinander alle Paketmanager, bei denen „Wird mit aktualisiert“ steht. Jeder lädt aus seinen eigenen Quellen.</value></data>
   <data name="Media_InstallTitle" xml:space="preserve">
     <value>Apps installieren</value>
   </data>

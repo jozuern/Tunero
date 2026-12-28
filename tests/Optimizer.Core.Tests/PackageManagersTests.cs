@@ -61,7 +61,7 @@ public sealed class PackageManagersTests : IDisposable
         var store = Assert.Single(found);
         Assert.Equal(ManagerKind.Store, store.Kind);
         Assert.Equal("22608.1401.7.0", store.Version);
-        Assert.Equal(ManagerRun.StorePage, store.Run);
+        Assert.Equal(ManagerRun.AsUser, store.Run);
         Assert.Empty(PackageManagers.Detect(Pc(store: null)));
     }
 
