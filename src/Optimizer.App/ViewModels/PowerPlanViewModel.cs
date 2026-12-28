@@ -388,8 +388,8 @@ public sealed class PowerSettingRow : InspectorItem, ITableRow
     public string DefaultText => (Setting.Mains.Default, HasBattery ? Setting.Battery.Default : null) switch
     {
         (null, null) => "",
-        ({ } mains, null) => Setting.Info.Text(mains),
-        ({ } mains, { } battery) when mains == battery => Setting.Info.Text(mains),
+        ({ } mains, null) => Text(mains),
+        ({ } mains, { } battery) when mains == battery => Text(mains),
         var (mains, battery) => $"{Text(mains)} / {Text(battery)}",
     };
 
@@ -442,7 +442,9 @@ public sealed class PowerSettingRow : InspectorItem, ITableRow
         OnPropertyChanged("");
     }
 
-    private string Text(uint? value) => value is { } v ? Setting.Info.Text(v) : Loc.Instance["PowerPlan_Unknown"];
+    /// <summary>As Windows names the value; the times of Windows Settings in the words used there: "After 15 minutes" and "Never", not "900 Seconds" and "0 Seconds".</summary>
+    private string Text(uint? value) => value is not { } v ? Loc.Instance["PowerPlan_Unknown"]
+        : PowerAliases.IsTimeout(Setting.Info.Id) ? PowerSide.TextOf(isTime: true, v, Loc.Instance.Language) : Setting.Info.Text(v);
 
     /// <summary>What Windows says about the setting and what it takes, then the page about changing one; no value of now, which would grow old.</summary>
     private static string Document(PowerSettingInfo info, string lang)

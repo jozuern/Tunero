@@ -464,6 +464,11 @@ public sealed class TweaksPageViewTests : IDisposable
 
         Assert.Equal(2, Group(Item(measured, TweakState.NotApplied, 1), Item(measured, TweakState.NotApplied, 2, new Block("block.notElevated")), Item(measured, TweakState.Applied, 5),
             Item(disputed, TweakState.NotApplied, 4), Item(measured, TweakState.NotApplicable, 4), Item(measured, TweakState.NotApplied, 3, new Block("block.notDesktop"))).Best);
+        // Only while it is closed: the rows of an open one have their own.
+        var open = Group(Item(measured, TweakState.NotApplied, 3));
+        Assert.Equal((3, open.BestText), (open.BestShown, open.RowHelp));
+        open.IsExpanded = true;
+        Assert.Equal((3, null, null), (open.Best, open.BestShown, open.RowHelp));
         Assert.Null(Group(Item(measured, TweakState.NotApplied, 0)).Best);
         Assert.Null(Group().Best);
         Assert.Null(new TweakGroupRow("avoid", "", SymbolRegular.Warning24, "", [Item(measured, TweakState.NotApplied, 3)]) { ShowsBest = false }.Best);

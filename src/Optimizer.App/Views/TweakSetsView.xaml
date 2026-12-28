@@ -154,6 +154,10 @@
                 </Border>
             </StackPanel>
 
+            <!-- "Why is that famous one not here?" is asked in the set for games -->
+            <ui:HyperlinkButton Content="{l:Tr TweakSet_LeftOut}" Icon="{ui:SymbolIcon Open20}" Padding="0" Margin="0,16,0,0" HorizontalAlignment="Left" Command="{Binding OpenLinkCommand}" CommandParameter="{Binding LeftOutPage}"
+                                ToolTip="{Binding LeftOutPage}" Visibility="{Binding LeftOutPage, Converter={StaticResource NullToVisibility}}" />
+
             <!-- Changed in the full view, on the Overview or by an import: undone here like the rest -->
             <StackPanel Visibility="{Binding OtherChangedRows.Count, Converter={StaticResource CountToVisibility}}">
                 <ui:TextBlock x:Name="OtherTitle" Style="{StaticResource SectionHeader}" Text="{l:Tr TweakSet_Other}" />

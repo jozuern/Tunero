@@ -8,7 +8,11 @@ namespace Optimizer.Core.Startup;
 
 /// <summary>One start of Windows as its own log has it.</summary>
 /// <param name="At">When Windows began to start (UTC).</param>
-public sealed record BootTime(DateTime At, TimeSpan Took);
+public sealed record BootTime(DateTime At, TimeSpan Took)
+{
+    /// <summary>The two parts Windows splits it into (MainPathBootTime and BootPostBootTime); null when the event has none that add up to it.</summary>
+    public (TimeSpan Main, TimeSpan After)? Parts { get; init; }
+}
 
 public enum BootTimesState
 {
@@ -72,7 +76,11 @@ public sealed record BootTimes(BootTimesState State, IReadOnlyList<BootTime> Sta
         // The event itself is written minutes later, once Windows has settled.
         var at = DateTime.TryParse(e.Text("BootStartTime"), CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var began)
             && began <= e.Time && e.Time - began < TimeSpan.FromDays(1) ? began : e.Time;
-        return new BootTime(at, TimeSpan.FromMilliseconds(ms));
+        return new BootTime(at, TimeSpan.FromMilliseconds(ms))
+        {
+            Parts = e.Number("MainPathBootTime") is { } main and > 0 && e.Number("BootPostBootTime") is { } after and >= 0 && Math.Abs((double)main + after - ms) <= 1000
+                ? (TimeSpan.FromMilliseconds(main), TimeSpan.FromMilliseconds(after)) : null,
+        };
     }
 
     private static bool IsTrue(string? value) => value is "1" || string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);

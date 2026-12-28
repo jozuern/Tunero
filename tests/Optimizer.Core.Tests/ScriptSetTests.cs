@@ -236,6 +236,39 @@ public partial class ScriptSetTests
 
     // ---------------- PowerShell ----------------
 
+    /// <summary>
+    /// As the engine: the change goes to the active plan and writes only its own side, the undo goes to the plan it was made in,
+    /// also when another one is active now. A .reg file cannot do it.
+    /// </summary>
+    [Fact]
+    public async Task APowerSettingIsWrittenWithPowercfg()
+    {
+        using var fx = new EngineFixture();
+        fx.RestorePoints.Enabled = false;
+        var t = Tweak("test.power", new PowerSettingAction { Subgroup = "SUB_SLEEP", Setting = "STANDBYIDLE", Ac = 0 });
+        Guid group = PowerAliases.Resolve("SUB_SLEEP"), setting = PowerAliases.Resolve("STANDBYIDLE");
+        fx.Power.Ac[(FakePower.Balanced, group, setting)] = 900;
+        Assert.Contains($"\r\nInvoke-Powercfg /setacvalueindex SCHEME_CURRENT {group} {setting} 0\r\nInvoke-Powercfg /setactive SCHEME_CURRENT\r\n",
+            Write(fx.Engine.ScriptsFor([t]), ScriptFormat.PowerShell).Text);
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(t, Pc, Options)).Outcome);
+        fx.Power.Active = FakePower.High;
+        var undo = Write(fx.Engine.ScriptsForChanges(), ScriptFormat.PowerShell, undo: true).Text;
+        Assert.Contains($"Invoke-Powercfg /setacvalueindex {FakePower.Balanced} {group} {setting} 900\r\n", undo);
+        Assert.DoesNotContain("/setdcvalueindex", undo);
+        Assert.Equal((0, 1), (Write(fx.Engine.ScriptsFor([t]), ScriptFormat.Reg).Written, Write(fx.Engine.ScriptsFor([t]), ScriptFormat.Reg).LeftOut.Count));
+        AssertParses(undo);
+    }
+
+    /// <summary>The undo gives the hibernation file its size or type back, as the engine does.</summary>
+    [Theory]
+    [InlineData("Off", "/hibernate off")]
+    [InlineData("On", "/hibernate on")]
+    [InlineData("On;size=75;type=2", "/hibernate on|/hibernate /size 75")]
+    [InlineData("On;size=0;type=1", "/hibernate on|/hibernate /size 0|/hibernate /type reduced")]
+    [InlineData("On;size=0;type=2", "/hibernate on|/hibernate /type full")]
+    public void HibernationComesBackWithItsFile(string value, string expected) =>
+        Assert.Equal(expected.Split('|').Select(l => "Invoke-Powercfg " + l), new ScriptHibernation(value != "Off", HibernationAction.ParseFile(value)).PowerShell());
+
     /// <summary>The whole catalog as one script: PowerShell reads it without an error, and only the kinds that need Tunero are left out.</summary>
     [Fact]
     public void TheCatalogAsOneScriptIsValidPowerShell()
@@ -244,7 +277,7 @@ public partial class ScriptSetTests
         var tweaks = Catalog.Visible.ToList();
         var set = fx.Engine.ScriptsFor(tweaks);
         var apply = Write(set, ScriptFormat.PowerShell);
-        Assert.All(apply.LeftOut, t => Assert.Contains(t.Actions, a => a is not (RegistryAction or RegistryBitsAction or RegistryTokenAction or ServiceAction or ScheduledTaskAction)));
+        Assert.All(apply.LeftOut, t => Assert.Contains(t.Actions, a => a is not (RegistryAction or RegistryBitsAction or RegistryTokenAction or ServiceAction or ScheduledTaskAction or PowerSettingAction or HibernationAction)));
         Assert.True(apply.Written > 200, $"only {apply.Written} of {tweaks.Count}");
         Assert.Equal(tweaks.Count, apply.Written + apply.LeftOut.Count);
         AssertParses(apply.Text, Write(set, ScriptFormat.PowerShell, undo: true).Text);

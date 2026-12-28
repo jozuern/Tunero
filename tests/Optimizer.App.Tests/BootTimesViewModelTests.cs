@@ -41,6 +41,9 @@ public class BootTimesViewModelTests
         Assert.Contains("40", vm.LastText, StringComparison.Ordinal);
         Assert.Equal(Loc.Instance["Boot_NoChange"], vm.ComparisonText);
         Assert.False(vm.HasBothSides);
+        Assert.Null(vm.PartsText);
+        var parts = Show(new BootTimes(BootTimesState.Found, [new BootTime(Day, TimeSpan.FromSeconds(34.857)) { Parts = (TimeSpan.FromSeconds(12.657), TimeSpan.FromSeconds(22.2)) }]));
+        Assert.Equal(Loc.Instance.Format("Boot_Parts", "13", "22"), parts.PartsText);
         // The chart in words names every bar.
         Assert.All(vm.Bars, b => Assert.Contains(b.Text, vm.ChartText, StringComparison.Ordinal));
     }

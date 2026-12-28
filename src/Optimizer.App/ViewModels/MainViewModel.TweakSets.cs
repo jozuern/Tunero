@@ -64,6 +64,9 @@ public sealed partial class MainViewModel
     /// <summary>The set whose settings are listed under the tiles.</summary>
     public TweakSetTile? OpenSet => TweakSetTiles.FirstOrDefault(t => t.IsOpen);
 
+    /// <summary>The website's page about popular tweaks that are not here, for somebody who looks for them in the set for games; null in every other set.</summary>
+    public string? LeftOutPage => OpenSet?.Set.Id == TweakSet.Games ? $"{Core.Reports.ReportBuilder.Website}/{(Loc.Instance.Language == "de" ? "de/" : "")}left-out/" : null;
+
     /// <summary>The settings of the open set that one button turns on together.</summary>
     public ObservableCollection<TweakSetRow> SetRows { get; } = [];
 
@@ -124,6 +127,7 @@ public sealed partial class MainViewModel
         SetIsEmpty = byId.Count > 0 && rows.Count == 0;
         SetIsDone = rows.Count > 0 && rows.All(r => r.Tweak.IsOn && !r.Tweak.NeedsAttention);
         OnPropertyChanged(nameof(OpenSet));
+        OnPropertyChanged(nameof(LeftOutPage));
         OnPropertyChanged(nameof(MoreInFullView));
     }
 

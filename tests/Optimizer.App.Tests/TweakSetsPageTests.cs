@@ -59,6 +59,18 @@ public sealed class TweakSetsPageTests : IDisposable
         Assert.Same(tiles, Vm.TweakSetTiles);
     });
 
+    /// <summary>"Where is that famous tweak?" comes up in the set for games: there the page about what is left out is one click away.</summary>
+    [Fact]
+    public void TheSetForGamesLeadsToWhatIsLeftOut() => Run(() =>
+    {
+        Open(TweakSet.Games);
+        Assert.EndsWith("/left-out/", Vm.LeftOutPage, StringComparison.Ordinal);
+        Assert.StartsWith("https://tunero.dev/", Vm.LeftOutPage, StringComparison.Ordinal);
+        Open(TweakSet.Privacy);
+        Assert.Null(Vm.LeftOutPage);
+        return Task.CompletedTask;
+    });
+
     /// <summary>Everyday words in the row; what goes further stands apart and is not part of the button.</summary>
     [Fact]
     public void ASetListsItsSettingsInPlainWords() => Run(() =>

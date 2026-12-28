@@ -69,7 +69,7 @@ public sealed partial class TweakEngine
 
     /// <summary>
     /// What a script writes for <paramref name="a"/>; null for the kinds that go through a driver, a tool, the boot settings or
-    /// the power plans of this PC.
+    /// a power plan as a whole.
     /// </summary>
     /// <param name="value">What the change writes, or with <paramref name="undo"/> the original.</param>
     private static ScriptStep? StepOf(TweakAction a, StoredValue value, bool undo = false)
@@ -94,6 +94,10 @@ public sealed partial class TweakEngine
                 return new ScriptService(s.Name, start);
             case ScheduledTaskAction task:
                 return new ScriptTask(task.Path, value.Data == "Enabled");
+            case PowerSettingAction p when value.Data?.Split(';') is { Length: >= 3 } sides && Guid.TryParse(sides[0], out var plan):
+                return ScriptPower.Of(undo ? plan : null, p.GroupId, p.SettingId, p.Ac is null ? null : sides[1], p.Dc is null ? null : sides[2]);
+            case HibernationAction:
+                return new ScriptHibernation(value.Data != "Off", HibernationAction.ParseFile(value.Data));
             default:
                 return null;
         }

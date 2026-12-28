@@ -54,6 +54,14 @@ public abstract record ScriptStep
         return [];
     }
 
+    /// <summary>powercfg says nothing when it worked; a setting or plan this PC does not have is a warning, and the script goes on.</summary>
+    private protected const string Powercfg = """
+        function Invoke-Powercfg {
+            powercfg.exe $args | Out-Null
+            if ($LASTEXITCODE -ne 0) { Write-Warning "powercfg $($args -join ' '): $LASTEXITCODE" }
+        }
+        """;
+
     private protected static string Number(uint value) => unchecked((int)value).ToString(CultureInfo.InvariantCulture);
 }
 
@@ -196,4 +204,48 @@ internal sealed record ScriptTask(string Path, bool Enabled) : ScriptStep
         if (cut < 0 || Path.AsSpan().ContainsAny("*?[]") || TweakScript.Quote(Path[..(cut + 1)]) is not { } folder || TweakScript.Quote(Path[(cut + 1)..]) is not { } name) return null;
         return [$"Get-ScheduledTask -TaskPath {folder} -TaskName {name} -ErrorAction Ignore | {(Enabled ? "Enable" : "Disable")}-ScheduledTask | Out-Null"];
     }
+}
+
+/// <summary>
+/// A setting of a power plan with powercfg, by ids that are the same in every language of Windows. As in the engine, a change
+/// goes to the active plan, and an undo to the plan it was made in.
+/// </summary>
+/// <param name="Plan">The plan; null for the one that is active when the script runs.</param>
+internal sealed record ScriptPower(Guid? Plan, Guid Group, Guid Setting, uint? Mains, uint? Battery) : ScriptStep
+{
+    /// <summary>Null when a side the change writes has no value.</summary>
+    internal static ScriptPower? Of(Guid? plan, Guid group, Guid setting, string? mains, string? battery)
+    {
+        uint ac = 0, dc = 0;
+        if (mains is not null && !uint.TryParse(mains, NumberStyles.None, CultureInfo.InvariantCulture, out ac)) return null;
+        if (battery is not null && !uint.TryParse(battery, NumberStyles.None, CultureInfo.InvariantCulture, out dc)) return null;
+        return mains is null && battery is null ? null : new ScriptPower(plan, group, setting, mains is null ? null : ac, battery is null ? null : dc);
+    }
+
+    internal override string Function => Powercfg;
+
+    internal override IReadOnlyList<string> PowerShell()
+    {
+        var plan = Plan?.ToString() ?? "SCHEME_CURRENT";
+        var lines = new List<string>();
+        if (Mains is { } ac) lines.Add(FormattableString.Invariant($"Invoke-Powercfg /setacvalueindex {plan} {Group} {Setting} {ac}"));
+        if (Battery is { } dc) lines.Add(FormattableString.Invariant($"Invoke-Powercfg /setdcvalueindex {plan} {Group} {Setting} {dc}"));
+        // Windows takes over new values of the active plan when it is activated again.
+        lines.Add("Invoke-Powercfg /setactive SCHEME_CURRENT");
+        return lines;
+    }
+}
+
+/// <summary>Hibernation on or off with powercfg; on also with the size or type its file had.</summary>
+internal sealed record ScriptHibernation(bool On, (int Size, int Type) File) : ScriptStep
+{
+    internal override string Function => Powercfg;
+
+    internal override IReadOnlyList<string> PowerShell() =>
+        !On ? ["Invoke-Powercfg /hibernate off"]
+        : File.Size > 0 ? ["Invoke-Powercfg /hibernate on", FormattableString.Invariant($"Invoke-Powercfg /hibernate /size {File.Size}")]
+        // A reduced file needs the size left to Windows first (Microsoft's powercfg page).
+        : File.Type == HibernationAction.Reduced ? ["Invoke-Powercfg /hibernate on", "Invoke-Powercfg /hibernate /size 0", "Invoke-Powercfg /hibernate /type reduced"]
+        : File.Type == HibernationAction.Full ? ["Invoke-Powercfg /hibernate on", "Invoke-Powercfg /hibernate /type full"]
+        : ["Invoke-Powercfg /hibernate on"];
 }

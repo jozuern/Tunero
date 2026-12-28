@@ -69,9 +69,11 @@ public sealed partial class PowerSide : ObservableObject
     }
 
     /// <summary>"After 10 minutes", "Never", "Sleep": the words of the confirmation and the Changes page, as an entry of a list.</summary>
-    private static string Text(PowerChoice choice, uint value, string lang)
+    private static string Text(PowerChoice choice, uint value, string lang) => TextOf(choice.IsTime, value, lang);
+
+    internal static string TextOf(bool isTime, uint value, string lang)
     {
-        var text = Labels.Current.Display(lang, FormattableString.Invariant($"{(choice.IsTime ? "@after" : "@button")}:{value};{value}"));
+        var text = Labels.Current.Display(lang, FormattableString.Invariant($"{(isTime ? "@after" : "@button")}:{value};{value}"));
         return text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
     }
 }

@@ -32,6 +32,9 @@ public class BootTimesTests
         Assert.Equal(TimeSpan.FromMilliseconds(34857), start.Took);
         Assert.Equal(new DateTime(2026, 12, 20, 17, 58, 10, DateTimeKind.Utc), start.At, TimeSpan.FromSeconds(1));
         Assert.Equal(DateTimeKind.Utc, start.At.Kind);
+        Assert.Equal((TimeSpan.FromMilliseconds(12657), TimeSpan.FromMilliseconds(22200)), start.Parts);
+        // An event without the two parts, or with some that do not add up, still has its time.
+        Assert.Null(Assert.Single(Read(Start(Day, "40000")).Starts).Parts);
     }
 
     /// <summary>Without administrator rights the log cannot be read, which is not the same as no recorded start.</summary>

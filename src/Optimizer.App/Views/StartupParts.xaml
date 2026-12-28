@@ -99,6 +99,10 @@
                 <Border Width="12" Height="12" CornerRadius="2" Background="{DynamicResource AccentFillColorDefaultBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
                 <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Boot_Since}" VerticalAlignment="Center" />
             </WrapPanel>
+            <!-- For those who know the two names from the log -->
+            <Border Visibility="{Binding DataContext.FullView, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding PartsText}" Margin="0,8,0,0" Visibility="{Binding PartsText, Converter={StaticResource NullToVisibility}}" />
+            </Border>
             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Boot_Limits}" Margin="0,8,0,0" />
         </StackPanel>
     </DataTemplate>

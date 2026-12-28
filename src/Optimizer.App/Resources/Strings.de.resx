@@ -1139,7 +1139,6 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Storage_ForgetFailed" xml:space="preserve"><value>Einige gespeicherte Analysen ließen sich nicht löschen. Welche, steht im Protokoll.</value></data>
   <data name="Storage_FindDuplicates" xml:space="preserve"><value>Duplikate suchen</value></data>
   <data name="Storage_DriveSpace" xml:space="preserve"><value>{0} frei von {1}</value></data>
-  <data name="Storage_EmptyTitle" xml:space="preserve"><value>Analysiere ein Laufwerk, um zu sehen, was Platz belegt</value></data>
   <data name="Storage_EmptyHint" xml:space="preserve"><value>Von einem Laufwerk wird erst etwas gelesen, wenn du „Analysieren“ wählst.</value></data>
   <data name="Storage_Analyzing" xml:space="preserve"><value>{0} wird gelesen. Das Ergebnis erscheint hier, sobald die Analyse fertig ist.</value></data>
   <data name="Storage_NoExtension" xml:space="preserve"><value>Ohne Endung</value></data>
@@ -1918,7 +1917,6 @@ Es wird nichts geändert. Tunero muss offen bleiben, und eine Aufnahme braucht A
   <data name="Drift_ChooseTitle" xml:space="preserve"><value>Nicht mehr aktive Änderungen</value></data>
   <data name="Drift_ChooseIntro" xml:space="preserve"><value>Die angehakten Änderungen wendet Tunero erneut an. Die anderen bleiben, wie sie sind, und Tunero erwähnt sie nicht mehr. Du findest sie auf der Seite „Änderungen“.</value></data>
   <data name="Drift_ChooseFooter" xml:space="preserve"><value>Die Originalwerte von vor der ersten Änderung bleiben gespeichert. Mit „Rückgängig machen“ bekommst du sie weiterhin zurück.</value></data>
-  <data name="Drift_ChooseAll" xml:space="preserve"><value>Alle auswählen</value></data>
   <data name="Drift_ChooseApply" xml:space="preserve"><value>{0} erneut anwenden</value></data>
   <data name="Drift_ChooseApplyOne" xml:space="preserve"><value>1 erneut anwenden</value></data>
   <data name="Drift_ChooseNone" xml:space="preserve"><value>Alle so lassen</value></data>
@@ -4376,7 +4374,6 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Sheet_WaitRestartOne" xml:space="preserve"><value>Das wirkt erst nach einem Neustart</value></data>
   <data name="Sheet_WaitSignOutOne" xml:space="preserve"><value>Das wirkt, sobald du dich ab- und wieder anmeldest</value></data>
   <data name="Tweak_AlreadyOnTipPlain" xml:space="preserve"><value>Das war schon so, bevor Tunero etwas geändert hat. Tunero lässt es, wie es ist.</value></data>
-  <data name="Settings_SectionGeneral" xml:space="preserve"><value>Allgemein</value></data>
   <data name="Trial_MarkBehind" xml:space="preserve"><value>{0} vor der Änderung: Ein anderes Programm war {1} % der Zeit im Vordergrund.</value></data>
   <data name="Trial_MarkBehindAfter" xml:space="preserve"><value>{0} nach der Änderung: Ein anderes Programm war {1} % der Zeit im Vordergrund.</value></data>
   <data name="Trial_MarkLeftOut" xml:space="preserve"><value>{0} vor der Änderung: {1} % der Zeit fehlen, weil das Spiel sein Fenster gewechselt hat.</value></data>
@@ -4390,4 +4387,5 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Changes_HintPlain" xml:space="preserve"><value>Jede Einstellung, die Tunero geändert hat. Du kannst jede hier rückgängig machen, auch nach Monaten.</value></data>
   <data name="Delays_HintPlain" xml:space="preserve"><value>Misst 30 Sekunden lang, welcher Treiber den Prozessor zu lange beschäftigt. Dabei ändert sich nichts.</value></data>
   <data name="Confirm_RestorePointMaybe" xml:space="preserve"><value>Tunero sichert jeden Wert, bevor es ihn ändert. Ist der Computerschutz an, legt Windows vorher zusätzlich eine eigene Sicherung an. Das kann eine Minute dauern.</value></data>
+  <data name="Boot_Parts" xml:space="preserve"><value>Letzter Start, wie Windows ihn aufteilt: {0} Sekunden für den Hauptteil und {1} Sekunden danach (MainPathBootTime und BootPostBootTime in der Aufzeichnung).</value></data>
 </root>

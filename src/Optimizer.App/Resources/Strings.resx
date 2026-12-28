@@ -1139,7 +1139,6 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Storage_ForgetFailed" xml:space="preserve"><value>Some kept analyses could not be deleted. The log says which.</value></data>
   <data name="Storage_FindDuplicates" xml:space="preserve"><value>Find duplicates</value></data>
   <data name="Storage_DriveSpace" xml:space="preserve"><value>{0} free of {1}</value></data>
-  <data name="Storage_EmptyTitle" xml:space="preserve"><value>Analyze a drive to see what takes up space</value></data>
   <data name="Storage_EmptyHint" xml:space="preserve"><value>Nothing on a drive is read before you select Analyze.</value></data>
   <data name="Storage_Analyzing" xml:space="preserve"><value>Reading {0}. The result shows here when the analysis is done.</value></data>
   <data name="Storage_NoExtension" xml:space="preserve"><value>No extension</value></data>
@@ -1918,7 +1917,6 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="Drift_ChooseTitle" xml:space="preserve"><value>Changes no longer in place</value></data>
   <data name="Drift_ChooseIntro" xml:space="preserve"><value>Tunero applies the ticked changes again. The others stay as they are, and Tunero does not mention them again; you find them on Changes.</value></data>
   <data name="Drift_ChooseFooter" xml:space="preserve"><value>The original values from before the first change stay saved, so undo still restores them.</value></data>
-  <data name="Drift_ChooseAll" xml:space="preserve"><value>Select all</value></data>
   <data name="Drift_ChooseApply" xml:space="preserve"><value>Apply {0} again</value></data>
   <data name="Drift_ChooseApplyOne" xml:space="preserve"><value>Apply 1 again</value></data>
   <data name="Drift_ChooseNone" xml:space="preserve"><value>Leave all as they are</value></data>
@@ -4376,7 +4374,6 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Sheet_WaitRestartOne" xml:space="preserve"><value>It takes effect after a restart</value></data>
   <data name="Sheet_WaitSignOutOne" xml:space="preserve"><value>It takes effect after you sign out and in again</value></data>
   <data name="Tweak_AlreadyOnTipPlain" xml:space="preserve"><value>This was already so before Tunero changed anything. Tunero leaves it as it is.</value></data>
-  <data name="Settings_SectionGeneral" xml:space="preserve"><value>General</value></data>
   <data name="Trial_MarkBehind" xml:space="preserve"><value>{0} before the change: another program was in front for {1} % of the time.</value></data>
   <data name="Trial_MarkBehindAfter" xml:space="preserve"><value>{0} after the change: another program was in front for {1} % of the time.</value></data>
   <data name="Trial_MarkLeftOut" xml:space="preserve"><value>{0} before the change: {1} % of the time is missing, because the game changed its window.</value></data>
@@ -4390,4 +4387,5 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Changes_HintPlain" xml:space="preserve"><value>Every setting Tunero changed. You can undo each one here, also months later.</value></data>
   <data name="Delays_HintPlain" xml:space="preserve"><value>Measures for 30 seconds which driver keeps the processor busy for too long. It changes nothing.</value></data>
   <data name="Confirm_RestorePointMaybe" xml:space="preserve"><value>Tunero saves every value before it changes it. If System Protection is on, Windows first makes a backup of its own as well, which can take a minute.</value></data>
+  <data name="Boot_Parts" xml:space="preserve"><value>Last start, as Windows splits it: {0} seconds for the main part and {1} seconds after it (MainPathBootTime and BootPostBootTime in its log).</value></data>
 </root>

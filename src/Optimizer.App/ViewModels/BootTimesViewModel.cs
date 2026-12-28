@@ -39,6 +39,9 @@ public sealed partial class BootTimesViewModel : ObservableObject
     /// <summary>The bars have two colors: the line under the chart names them.</summary>
     [ObservableProperty] private bool _hasBothSides;
 
+    /// <summary>The two parts of the last start, for the full view; null when Windows did not record them.</summary>
+    [ObservableProperty] private string? _partsText;
+
     public bool HasStarts => LastText is not null;
 
     /// <summary>What a screen reader says for the folded card.</summary>
@@ -49,7 +52,7 @@ public sealed partial class BootTimesViewModel : ObservableObject
     {
         if (times.State != BootTimesState.Found)
         {
-            LastText = null;
+            LastText = PartsText = null;
             Bars = [];
             MissingText = Loc.Instance[times.State == BootTimesState.NotReadable ? "Boot_NotReadable" : "Boot_None"];
             return;
@@ -64,6 +67,7 @@ public sealed partial class BootTimesViewModel : ObservableObject
         ChartText = Loc.Instance.Format(bars.Count == 1 ? "Boot_ChartSpokenOne" : "Boot_ChartSpoken", bars.Count, string.Join("; ", bars.Select(b => b.Text)));
         ComparisonText = Compare(comparison);
         LastText = Loc.Instance.Format("Boot_Last", bars[^1].Text);
+        PartsText = times.Starts[^1].Parts is var (main, after) ? Loc.Instance.Format("Boot_Parts", Seconds(main.TotalSeconds), Seconds(after.TotalSeconds)) : null;
     }
 
     /// <summary>The recorded starts before and since the changes. Never that the change is the reason: more differs between two starts.</summary>

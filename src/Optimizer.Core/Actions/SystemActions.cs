@@ -551,7 +551,7 @@ public sealed class HibernationAction : TweakAction
     /// HiberFileType as powercfg writes it; 0 stands for a value that is not there. Microsoft documents the option, not the
     /// numbers: after a restore the value is read again and a difference is reported.
     /// </summary>
-    private const int Reduced = 1, Full = 2;
+    internal const int Reduced = 1, Full = 2;
 
     public override StoredValue? Read(ActionContext c)
     {
@@ -576,7 +576,7 @@ public sealed class HibernationAction : TweakAction
         return (size <= 100 ? size : 0, type is Reduced or Full ? type : 0);
     }
 
-    private static (int Size, int Type) ParseFile(string? data)
+    internal static (int Size, int Type) ParseFile(string? data)
     {
         var parts = data?.Split(';') ?? [];
         int Get(string name) => parts.FirstOrDefault(p => p.StartsWith(name, StringComparison.Ordinal)) is { } p
@@ -725,6 +725,9 @@ public static class PowerAliases
         ("SUB_VIDEO", "VIDEOIDLE", true), ("SUB_SLEEP", "STANDBYIDLE", true), ("SUB_SLEEP", "HIBERNATEIDLE", true),
         ("SUB_BUTTONS", "PBUTTONACTION", false), ("SUB_BUTTONS", "SBUTTONACTION", false), ("SUB_BUTTONS", "LIDACTION", false),
     ];
+
+    /// <summary>One of the times of Windows Settings: seconds without input, and 0 for never.</summary>
+    public static bool IsTimeout(Guid setting) => UserSettings.Any(s => s.IsTime && Resolve(s.Setting) == setting);
 
     private static readonly Dictionary<string, Guid> Map = new(StringComparer.OrdinalIgnoreCase)
     {

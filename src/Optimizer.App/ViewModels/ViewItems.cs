@@ -101,8 +101,13 @@ public sealed partial class TweakGroupRow(string key, string title, SymbolRegula
 
     public string BestText => Best is { } best ? Loc.Instance.Format("Tweaks_GroupBest", best) : "";
 
+    /// <summary>What the heading shows: an open group has the ratings in its rows, and one more over their column read as a rating of its own.</summary>
+    public int? BestShown => IsExpanded ? null : Best;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Chevron))]
+    [NotifyPropertyChangedFor(nameof(BestShown))]
+    [NotifyPropertyChangedFor(nameof(RowHelp))]
     private bool _isExpanded;
 
     public SymbolRegular Chevron => IsExpanded ? SymbolRegular.ChevronDown20 : SymbolRegular.ChevronRight20;
@@ -133,7 +138,7 @@ public sealed partial class TweakGroupRow(string key, string title, SymbolRegula
     /// <summary>What screen readers announce for the heading.</summary>
     public string RowName => $"{Title}, {SummaryShown}";
 
-    public string? RowHelp => BestText;
+    public string? RowHelp => IsExpanded ? null : BestText;
 
     public override string ToString() => RowName;
 }

@@ -74,6 +74,12 @@ public sealed class PowerPlanViewModelTests : IDisposable
         Assert.Equal("Enabled", Row(page, FakePowerSettings.Boost).MainsText);
         Assert.Equal("Aggressive", Row(page, FakePowerSettings.Boost).DefaultText);
         Assert.Equal("15 Milliseconds", Row(page, FakePowerSettings.CheckTime).MainsText);
+        // The times of Windows Settings in its words, not "0 Seconds".
+        var sleep = Core.Actions.PowerAliases.Resolve("STANDBYIDLE");
+        Assert.Equal("After 50 seconds", Row(page, sleep).MainsText);
+        _fx.Pc.Power.Ac[(_fx.Pc.Power.Active, Core.Actions.PowerAliases.Resolve("SUB_SLEEP"), sleep)] = 0;
+        page = await Open();
+        Assert.Equal("Never", Row(page, sleep).MainsText);
         Assert.Single(Row(page, FakePowerSettings.Boost).Badges);
         // Over the boxes with the values stands how they compare with Windows'.
         Assert.Equal((Loc.Instance["PowerPlan_Differs"], Loc.Instance["PowerPlan_ColDefault"], Loc.Instance["PowerPlan_DefaultUnknown"]),

@@ -50,7 +50,7 @@
                 </DockPanel>
                 <!-- Whether a closed group is worth opening: the rating of its strongest tweak that is not set yet -->
                 <Border Grid.Column="2" Visibility="{DynamicResource TagsShown}">
-                    <v:RatingMark Value="{Binding Best, Mode=OneWay}" ToolTip="{Binding BestText}" AutomationProperties.Name="{Binding BestText}" />
+                    <v:RatingMark Value="{Binding BestShown, Mode=OneWay}" ToolTip="{Binding BestText}" AutomationProperties.Name="{Binding BestText}" />
                 </Border>
                 <TextBlock Grid.Column="3" Grid.ColumnSpan="4" Style="{StaticResource Cell}" HorizontalAlignment="Right" Margin="0,0,4,0" Text="{Binding SummaryShown}" ToolTip="{Binding SummaryShown}" />
             </Grid>
