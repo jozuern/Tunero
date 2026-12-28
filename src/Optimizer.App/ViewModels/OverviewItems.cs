@@ -122,14 +122,15 @@ public sealed record ResultCard(string Title, IReadOnlyList<CardLine> Lines)
 /// <summary>"Since your last visit": at most six lines, each opens its place.</summary>
 public sealed record SinceCard(string Title, IReadOnlyList<VisitRow> Rows);
 
-/// <summary>A line of "What's new"; <paramref name="Page"/>: the page it is about, which the line opens.</summary>
-public sealed record NewsRow(string Text, Page? Page)
+/// <summary>A line of "What's new", which opens <paramref name="Page"/>. Its icon is the page's own in the navigation.</summary>
+public sealed record NewsRow(string Title, string Text, Page Page)
 {
-    public string? OpenLabel => Page is { } page ? $"{Loc.Instance["Fix_OpenPage"]}: {Views.PlaceRegistry.NameOf(Views.PlaceRegistry.At(page))}" : null;
-    public override string ToString() => Text;
+    public Wpf.Ui.Controls.SymbolRegular Symbol => Views.PlaceRegistry.At(Page).Place.Icon;
+    public override string ToString() => Title;
 }
 
-public sealed record NewsCard(string Title, IReadOnlyList<NewsRow> Rows);
+/// <summary>"What's new": one line with the most important news, which opens the others.</summary>
+public sealed record NewsCard(string Title, string Text, IReadOnlyList<NewsRow> Rows);
 
 /// <summary>A number of this PC with the page behind it.</summary>
 /// <param name="Share">Used part of a whole, 0 to 1; null: there is none.</param>

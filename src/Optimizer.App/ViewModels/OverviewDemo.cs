@@ -116,7 +116,7 @@ public sealed partial class MainViewModel
             case "news" when _catalog.News.Versions is [var newest, ..]:
                 RunningVersion = newest.Number;
                 OnPropertyChanged(nameof(HasNews));
-                _newsWanted = true;
+                _newsWanted = NewsOpen = true;
                 BuildNews();
                 break;
         }

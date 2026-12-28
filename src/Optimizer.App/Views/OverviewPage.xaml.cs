@@ -37,7 +37,7 @@ public partial class OverviewPage : UserControl
             OverviewPlace.Todo => TodoTitle,
             OverviewPlace.Checks => ChecksTitle,
             OverviewPlace.Result => ResultTitle,
-            OverviewPlace.News => NewsTitle,
+            OverviewPlace.News => NewsRow,
             _ => null,
         };
         // Nothing the user has to do: the sentence at the top says so.

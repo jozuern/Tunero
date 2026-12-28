@@ -807,7 +807,11 @@ public sealed class OverviewPageTests : IDisposable
         await Vm.ScanAsync();
         var news = CatalogData.Current.News.Versions[0];
         Assert.Equal(($"New in {news.Version}", news.Lines.Count), (Vm.News!.Title, Vm.News.Rows.Count));
-        // One of its lines says where the pages went: not twice.
+        // One line, which opens the others.
+        Assert.Equal((news.Summary["en"], false), (Vm.News.Text, Vm.NewsOpen));
+        Vm.ToggleNewsCommand.Execute(null);
+        Assert.True(Vm.NewsOpen);
+        // Not two notes about the same update.
         Assert.DoesNotContain(Vm.Banners, b => b.Text == Loc.Instance["Moved_Text"]);
 
         Vm.DismissNewsCommand.Execute(null);
@@ -816,11 +820,11 @@ public sealed class OverviewPageTests : IDisposable
         await Vm.ScanAsync();
         Assert.Null(Vm.News);
 
-        // Settings, About brings them back.
-        Assert.True(Vm.HasNews);
+        // Settings, About brings them back, open.
+        Assert.Equal((true, false), (Vm.HasNews, Vm.NewsOpen));
         Vm.CurrentPage = Page.Settings;
         Vm.ShowNewsCommand.Execute(null);
-        Assert.NotNull(Vm.News);
+        Assert.True(Vm is { News: not null, NewsOpen: true });
         Assert.Equal((Page.Overview, OverviewPlace.News), (Vm.CurrentPage, _wanted[^1]));
     });
 

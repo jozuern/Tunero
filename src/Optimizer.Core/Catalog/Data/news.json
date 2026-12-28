@@ -1,39 +1,34 @@
 {
-  "_comment": "What is new for the user, shown once on the Overview after an update and under Settings, About. One entry per minor version (2.0, 2.1), at most five lines, the most important first, in plain words: what somebody notices, not what was built. page: the page a line opens (a name of the Page enum). A test wants an entry as soon as the project's version reaches a new minor version.",
+  "_comment": "What is new for the user: one line on the Overview after an update, which opens, and again under Settings, About. One entry per minor version (2.0, 2.1). summary: the most important news in one sentence, all that most people read. lines: at most four, each a page to try, in plain words: what somebody notices, not what was built. page: a name of the Page enum. A test wants an entry as soon as the project's version reaches a new minor version.",
   "versions": [
     {
       "version": "2.0",
+      "summary": {
+        "en": "Two views: Simple shows the essentials, Full every option. You switch at the bottom left.",
+        "de": "Zwei Ansichten: „Einfach“ zeigt das Wichtigste, „Vollständig“ jede Option. Umschalten kannst du unten links."
+      },
       "lines": [
         {
+          "title": { "en": "Fix a problem", "de": "Problem lösen" },
           "text": {
-            "en": "Two views: Simple shows the essentials in everyday words, Full shows every option. You switch at the bottom of the navigation.",
-            "de": "Zwei Ansichten: „Einfach“ zeigt das Wichtigste in Alltagssprache, „Vollständig“ jede Option. Umschalten kannst du unten in der Navigation."
-          }
-        },
-        {
-          "text": {
-            "en": "Fix a problem: choose what you notice, such as stutter, noise or no sound, and see what has to do with it and what helps.",
-            "de": "Problem lösen: Du wählst, was dich stört, etwa Ruckeln, Lärm oder fehlenden Ton, und siehst, was damit zu tun hat und was hilft."
+            "en": "Choose what bothers you, such as stutter or no sound, and see what helps.",
+            "de": "Wähle, was dich stört, etwa Ruckeln oder fehlender Ton, und sieh, was hilft."
           },
           "page": "Symptoms"
         },
         {
+          "title": { "en": "Before and after", "de": "Vorher und nachher" },
           "text": {
-            "en": "Before and after measures a game, makes a change and measures again. So you see whether it gains anything on your PC.",
-            "de": "„Vorher und nachher“ misst ein Spiel, macht eine Änderung und misst noch einmal. So siehst du, ob sie auf deinem PC etwas bringt."
+            "en": "Measures a game before and after a change, so you see whether it gains anything on your PC.",
+            "de": "Misst ein Spiel vor und nach einer Änderung. So siehst du, ob sie auf deinem PC etwas bringt."
           },
           "page": "Games"
         },
         {
+          "title": { "en": "Tables and setups", "de": "Tabellen und Setups" },
           "text": {
-            "en": "One window for every change: it asks, shows how far it is and what came of it, and takes it back with one click.",
-            "de": "Ein Fenster für jede Änderung: Es fragt nach, zeigt den Fortschritt und das Ergebnis und macht sie mit einem Klick rückgängig."
-          }
-        },
-        {
-          "text": {
-            "en": "In the full view: tables to sort and change several entries at once, setups to switch between, and every setting of the power plan.",
-            "de": "In der vollständigen Ansicht: Tabellen, in denen du sortierst und mehrere Einträge auf einmal änderst, Setups zum Wechseln und jede Einstellung des Energiesparplans."
+            "en": "In the full view: sort, change several settings at once, and switch between setups.",
+            "de": "In der vollständigen Ansicht: sortieren, mehrere Einstellungen auf einmal ändern und zwischen Setups wechseln."
           },
           "page": "Tweaks"
         }

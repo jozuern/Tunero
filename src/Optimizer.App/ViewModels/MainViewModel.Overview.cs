@@ -262,6 +262,9 @@ public sealed partial class MainViewModel
 
     [ObservableProperty] private NewsCard? _news;
 
+    /// <summary>The card shows its rows: at first it is one line.</summary>
+    [ObservableProperty] private bool _newsOpen;
+
     /// <summary>The version that runs; a test sets another one.</summary>
     internal Version RunningVersion { get; set; } = AppInfo.Version;
 
@@ -282,16 +285,19 @@ public sealed partial class MainViewModel
             return;
         }
         var lang = Loc.Instance.Language;
-        var rows = news.Lines.Select(l => new NewsRow(l.Text[lang], Views.PageRegistry.Named(l.Page ?? "")?.Id)).ToList();
-        if (News is null || !News.Rows.SequenceEqual(rows)) News = new NewsCard(Loc.Instance.Format("News_Title", news.Version), rows);
+        var rows = news.Lines.Select(l => new NewsRow(l.Title[lang], l.Text[lang], Views.PageRegistry.Named(l.Page)!.Id)).ToList();
+        if (News is null || !News.Rows.SequenceEqual(rows)) News = new NewsCard(Loc.Instance.Format("News_Title", news.Version), news.Summary[lang], rows);
     }
+
+    [RelayCommand]
+    private void ToggleNews() => NewsOpen = !NewsOpen;
 
     [RelayCommand]
     private void DismissNews()
     {
-        _newsWanted = false;
+        _newsWanted = NewsOpen = false;
         _settings.NewsSeenFor = OwnNews?.Version;
-        // One of its lines says where the pages went.
+        // Who has read what is new needs no second note about the pages that moved.
         _settings.MovedPagesSeen = true;
         _settings.Save();
         BuildNews();
@@ -301,7 +307,7 @@ public sealed partial class MainViewModel
     [RelayCommand]
     private void ShowNews()
     {
-        _newsWanted = true;
+        _newsWanted = NewsOpen = true;
         BuildNews();
         BuildBanners();
         CurrentPage = Page.Overview;

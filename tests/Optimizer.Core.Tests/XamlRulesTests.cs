@@ -129,7 +129,7 @@ public partial class XamlRulesTests
             [("Views/HardwarePage.xaml", "16")] = (1, "the tiles in a grid: the same space on every side"),
             [("Views/OverviewPage.xaml", "24")] = (1, "the verdict: the page's one large card, with more room around its sentence than a row has"),
             [("Views/OverviewPage.xaml", "16")] = (1, "the tiles in a grid: the same space on every side"),
-            [("Views/OverviewPage.xaml", "0")] = (3, "cards that hold several rows: the rows set their own insets, and the lines between them reach the edges"),
+            [("Views/OverviewPage.xaml", "0")] = (4, "cards that hold several rows: the rows set their own insets, and the lines between them reach the edges"),
             [("Views/InstallMediaPage.xaml", "16")] = (1, "the finished build: room around a 48 px check mark and a subtitle"),
             [("Views/StoragePage.xaml", "0,8")] = (2, "list cards whose rows' highlights come nearer the edges; the rows set their own insets"),
         };

@@ -331,24 +331,56 @@
                 <!-- The question comes after what the app found: only then is there a reason to keep it -->
                 <v:FirstStartView Margin="0,16,0,-16" Visibility="{Binding InstallOffered, Converter={StaticResource BoolToVisibility}}" />
 
-                <!-- Once after an update: what this version brought -->
-                <ui:Card Padding="{StaticResource CardPadding}" Margin="0,16,0,0" Visibility="{Binding News, Converter={StaticResource NullToVisibility}}">
+                <!-- Once after an update: what this version brought, in one line that opens like the row with the settings above -->
+                <ui:Card Padding="0" Margin="0,16,0,0" Visibility="{Binding News, Converter={StaticResource NullToVisibility}}">
                     <StackPanel>
-                        <DockPanel>
-                            <ui:Button DockPanel.Dock="Right" Appearance="Transparent" Icon="{ui:SymbolIcon Dismiss16}" Padding="8" ToolTip="{l:Tr News_Dismiss}" AutomationProperties.Name="{l:Tr News_Dismiss}"
-                                       Command="{Binding DismissNewsCommand}" Click="Dismiss_Click" />
-                            <ui:TextBlock x:Name="NewsTitle" FontTypography="BodyStrong" Text="{Binding News.Title}" VerticalAlignment="Center" Focusable="True" KeyboardNavigation.IsTabStop="False"
-                                          AutomationProperties.HeadingLevel="Level2" />
-                        </DockPanel>
-                        <v:ItemList ItemsSource="{Binding News.Rows}">
+                        <v:ClickCard x:Name="NewsRow" Style="{StaticResource GroupedRow}" MinHeight="64" IsExpanded="{Binding NewsOpen}" Command="{Binding ToggleNewsCommand}"
+                                     AutomationProperties.Name="{Binding News.Title, FallbackValue=''}" AutomationProperties.HelpText="{Binding News.Text, FallbackValue=''}">
+                            <ui:CardControl.Icon>
+                                <ui:SymbolIcon Symbol="Gift24" FontSize="24" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                            </ui:CardControl.Icon>
+                            <ui:CardControl.Header>
+                                <StackPanel>
+                                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding News.Title}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+                                    <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding News.Text}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </ui:CardControl.Header>
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                    <ui:SymbolIcon.Style>
+                                        <Style TargetType="ui:SymbolIcon">
+                                            <Setter Property="Symbol" Value="ChevronDown20" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding NewsOpen}" Value="True">
+                                                    <Setter Property="Symbol" Value="ChevronUp20" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ui:SymbolIcon.Style>
+                                </ui:SymbolIcon>
+                                <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Dismiss16}" Padding="8" ToolTip="{l:Tr News_Dismiss}" AutomationProperties.Name="{l:Tr News_Dismiss}"
+                                           Command="{Binding DismissNewsCommand}" Click="Dismiss_Click" />
+                            </StackPanel>
+                        </v:ClickCard>
+                        <v:ItemList ItemsSource="{Binding News.Rows}" Visibility="{Binding NewsOpen, Converter={StaticResource BoolToVisibility}}">
                             <v:ItemList.ItemTemplate>
                                 <DataTemplate>
-                                    <DockPanel Margin="0,4">
-                                        <ui:HyperlinkButton DockPanel.Dock="Right" Content="{l:Tr Fix_OpenPage}" AutomationProperties.Name="{Binding OpenLabel, TargetNullValue=''}" Padding="0" Margin="16,0,8,0" VerticalAlignment="Top"
-                                                            Command="{Binding DataContext.OpenPageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Page}"
-                                                            Visibility="{Binding Page, Converter={StaticResource NullToVisibility}}" />
-                                        <ui:TextBlock FontTypography="Body" Text="{Binding Text}" TextWrapping="Wrap" />
-                                    </DockPanel>
+                                    <StackPanel>
+                                        <Border Height="1" Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
+                                        <v:ClickCard Style="{StaticResource GroupedRow}" AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Text}"
+                                                     Command="{Binding DataContext.OpenPageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Page}">
+                                            <ui:CardControl.Icon>
+                                                <ui:SymbolIcon Symbol="{Binding Symbol}" FontSize="24" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                            </ui:CardControl.Icon>
+                                            <ui:CardControl.Header>
+                                                <StackPanel>
+                                                    <ui:TextBlock FontTypography="Body" Text="{Binding Title}" TextWrapping="Wrap" />
+                                                    <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Text}" />
+                                                </StackPanel>
+                                            </ui:CardControl.Header>
+                                            <ui:SymbolIcon Symbol="ChevronRight20" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        </v:ClickCard>
+                                    </StackPanel>
                                 </DataTemplate>
                             </v:ItemList.ItemTemplate>
                         </v:ItemList>

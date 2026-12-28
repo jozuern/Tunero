@@ -19,14 +19,21 @@ public sealed class NewsTests
         Assert.Equal(News.Versions.OrderByDescending(v => v.Number), News.Versions);
         foreach (var version in News.Versions)
         {
-            Assert.InRange(version.Lines.Count, 1, 5);
+            Assert.InRange(version.Lines.Count, 1, 4);
+            Fits(version.Summary, 20, 120);
             foreach (var line in version.Lines)
             {
-                foreach (var lang in new[] { "en", "de" }) Assert.InRange(line.Text.GetValueOrDefault(lang)?.Length ?? 0, 20, 200);
-                Assert.NotEqual(line.Text["en"], line.Text["de"]);
-                if (line.Page is { } page) Assert.NotNull(PageRegistry.Named(page));
+                Fits(line.Title, 4, 40);
+                Fits(line.Text, 20, 120);
+                Assert.NotNull(PageRegistry.Named(line.Page));
             }
         }
+    }
+
+    private static void Fits(Dictionary<string, string> text, int least, int most)
+    {
+        foreach (var lang in new[] { "en", "de" }) Assert.InRange(text.GetValueOrDefault(lang)?.Length ?? 0, least, most);
+        Assert.NotEqual(text["en"], text["de"]);
     }
 
     /// <summary>A new minor version is what an update announces: from 2.0 on its entry has to be there before the release.</summary>
