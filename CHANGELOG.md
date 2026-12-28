@@ -20,6 +20,7 @@
 - **Navigation** by what you want to do. The search finds the old names.
 - **"Expert mode"** is now "Allow risky changes".
 - **Ratings** follow new sources, down as well as up.
+- **Anti-cheats:** what Vanguard, FACEIT, EA Javelin, Easy Anti-Cheat and BattlEye ask for is read again from their makers' pages.
 - **The check for a new version at start** is on for new installations. Settings turns it off.
 
 ### Fixed

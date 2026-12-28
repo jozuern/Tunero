@@ -4,6 +4,14 @@ import { test, expect, visit, saved, seen, confirm, nav, plain, sheet, tunero, w
 
 const watch = 'Watch Tunero fix it';
 
+/**
+ * Waits for the first result of the guided fix, looking at every frame: the cursor closes it after little more than a
+ * second, and an expect looks only once a second by then, so a key pressed after it could come too late.
+ */
+async function firstResult(page: Page) {
+  await page.waitForFunction(() => document.querySelector('[data-sheet="done"]'), undefined, { timeout: 20_000 });
+}
+
 test('with animation effects off, Watch Tunero fix it fixes everything at once and the end card shows', async ({ page }) => {
   await visit(page, { saved: seen });
   await page.getByRole('button', { name: watch }).click();
@@ -31,7 +39,7 @@ test('a key of the visitor stops the guided fix where it is', async ({ page }) =
   await visit(page, { motion: 'on', saved: seen });
   await page.getByRole('button', { name: watch }).click();
   // What the visitor saw confirmed runs to its end, as in the app; the next step must not start.
-  await expect(sheet(page)).toHaveAttribute('data-sheet', 'done', { timeout: 20_000 });
+  await firstResult(page);
   await page.keyboard.press('Shift');
   await expect(page.locator('.guide-cursor')).toHaveCount(0);
   const taken = (await saved(page))!.applied.length;
@@ -43,7 +51,7 @@ test('a key of the visitor stops the guided fix where it is', async ({ page }) =
 test('Esc takes over the guided fix without closing anything; the next ones close the result, then Tunero', async ({ page }) => {
   await visit(page, { motion: 'on', saved: seen });
   await page.getByRole('button', { name: watch }).click();
-  await expect(sheet(page)).toHaveAttribute('data-sheet', 'done', { timeout: 20_000 });
+  await firstResult(page);
   await page.keyboard.press('Escape');
   await expect(page.locator('.guide-cursor')).toHaveCount(0);
   await expect(sheet(page)).toBeVisible();

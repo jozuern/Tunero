@@ -42,12 +42,12 @@ Im Dezember 2025 hat Riot einen Fehler in der Firmware mancher Mainboards von AS
 
 **FACEIT** verlangt seit dem 25. November 2025 von allen Spielern UEFI-Start, TPM 2.0 und Secure Boot [4]. IOMMU zusammen mit virtualisierungsbasierter Sicherheit (VBS) wird in Wellen eingeführt, schon für viele Spieler und für alle über 3.000 Elo [4][5]. Manche Spieler sollen außerdem die Speicherintegrität einschalten [6].
 
-**EA Javelin** kann in einigen EA-Spielen Secure Boot verlangen. EA hat einstellbare Secure-Boot-Anforderungen mit Battlefield 2042 eingeführt, und Battlefield 6 verlangt Secure Boot und TPM 2.0 [7][8].
+**EA Javelin** kann in einigen EA-Spielen Secure Boot verlangen. EA hat einstellbare Secure-Boot-Anforderungen mit Battlefield 2042 eingeführt, und Battlefield 6 verlangt Secure Boot und TPM 2.0 [7][8]. Die Hilfeseite von EA nennt EA SPORTS FC und Spiele mit Javelin als Spiele, die unter Windows 11 Secure Boot verlangen [25].
 ::: if unverified_javelin
 Den Dienstnamen, an dem wir Javelin erkennen, haben wir noch nicht bestätigt. Deshalb ist dieser Eintrag als nicht geprüft markiert.
 :::
 
-**Easy Anti-Cheat** hat keine festen Anforderungen. Der Entwickler jedes Spiels kann Secure Boot, TPM oder IOMMU für einzelne Modi, einzelne Konten oder alle Spieler verlangen [9]. Unter Windows-Insider- und Beta-Builds verlangen Spiele, die es über Epic Online Services nutzen, Secure Boot, TPM und Speicherintegrität [10].
+**Easy Anti-Cheat** hat keine festen Anforderungen. Der Entwickler jedes Spiels kann Secure Boot, TPM, IOMMU oder Speicherintegrität für einzelne Modi, einzelne Konten oder alle Spieler verlangen [9][10]. Unter Windows-Insider- und Beta-Builds verlangen Spiele, die es über Epic Online Services nutzen, Secure Boot, TPM und Speicherintegrität [10].
 
 **BattlEye** verlangt keine dieser Funktionen, aber eine kann es aufhalten: Ist der **Hardware-erzwungene Stapelschutz im Kernelmodus** an, lädt Windows 11 den Treiber von BattlEye nicht, und das Spiel meldet „Driver Load Error (1275)“. Der Hersteller von BattlEye rät, diese eine Funktion in der Windows-Sicherheit unter **Kernisolierung** auszuschalten und neu zu starten [23]. Sie schützt Windows vor einer Art von Angriffen auf Treiber. Schalte sie deshalb nur aus, wenn du ein Spiel mit BattlEye spielst.
 ::: if pawnIo
@@ -181,3 +181,4 @@ Starte den Scan erneut. Jede geforderte Funktion sollte „Ja“ oder „Aktiv�
 22. https://www.asus.com/support/faq/1040820/
 23. https://www.battleye.com/support/faq/
 24. https://support.riotgames.com/en-us/riot/penalties/error-van-restriction
+25. https://help.ea.com/en/articles/technical-issues/secure-boot/

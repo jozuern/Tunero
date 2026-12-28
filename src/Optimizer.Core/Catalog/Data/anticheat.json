@@ -62,7 +62,7 @@
         "https://support.faceit.com/hc/en-us/articles/23117181142556-Windows-Security-Requirements-FAQ",
         "https://support.faceit.com/hc/en-us/articles/22851956652956-Known-issues-with-Anti-Cheat-Requirements"
       ],
-      "checked": "2026-10-10"
+      "checked": "2026-12-28"
     },
     {
       "id": "javelin",
@@ -83,7 +83,7 @@
         "https://www.ea.com/news/ea-javelin-anticheat-2026-update",
         "https://help.ea.com/en/articles/technical-issues/secure-boot/"
       ],
-      "checked": "2026-10-10"
+      "checked": "2026-12-28"
     },
     {
       "id": "eac",
@@ -105,7 +105,7 @@
         "https://www.easy.ac/support/articles/additional-security-requirements",
         "https://dev.epicgames.com/docs/epic-online-services/trust-and-safety/anti-cheat-interfaces/anti-cheat-interfaces"
       ],
-      "checked": "2026-10-10"
+      "checked": "2026-12-28"
     },
     {
       "id": "battleye",

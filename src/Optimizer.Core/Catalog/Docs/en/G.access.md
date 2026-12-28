@@ -42,12 +42,12 @@ In December 2025 Riot described a fault in the firmware of some ASUS, Gigabyte, 
 
 **FACEIT** requires UEFI boot, TPM 2.0 and Secure Boot from all players since 25 November 2025 [4]. IOMMU together with virtualization-based security (VBS) is enforced in waves, already for many players and for everyone above 3,000 Elo [4][5]. Some players are also asked to turn on memory integrity [6].
 
-**EA Javelin** can require Secure Boot in some EA games. EA introduced configurable Secure Boot requirements starting with Battlefield 2042, and Battlefield 6 requires Secure Boot and TPM 2.0 [7][8].
+**EA Javelin** can require Secure Boot in some EA games. EA introduced configurable Secure Boot requirements starting with Battlefield 2042, and Battlefield 6 requires Secure Boot and TPM 2.0 [7][8]. EA's help page names EA SPORTS FC and games with Javelin as games that require Secure Boot on Windows 11 [25].
 ::: if unverified_javelin
 The service name we use to detect Javelin is not confirmed yet, so this entry is marked as not verified.
 :::
 
-**Easy Anti-Cheat** has no fixed requirements. Each game's developer can require Secure Boot, TPM or IOMMU for some modes, some accounts or all players [9]. On Windows Insider and Beta builds, games that use it through Epic Online Services require Secure Boot, TPM and memory integrity [10].
+**Easy Anti-Cheat** has no fixed requirements. Each game's developer can require Secure Boot, TPM, IOMMU or memory integrity for some modes, some accounts or all players [9][10]. On Windows Insider and Beta builds, games that use it through Epic Online Services require Secure Boot, TPM and memory integrity [10].
 
 **BattlEye** asks for none of these features, but one can stop it: with **Kernel-mode Hardware-enforced Stack Protection** on, Windows 11 refuses to load its driver, and the game reports "Driver Load Error (1275)". BattlEye's maker says to turn this one feature off under **Core isolation** in Windows Security and to restart [23]. It protects Windows against a kind of attack on drivers, so turn it off only if you play a game with BattlEye.
 ::: if pawnIo
@@ -181,3 +181,4 @@ Run the scan again. Each required item should show "Yes" or "Running", TPM shoul
 22. https://www.asus.com/support/faq/1040820/
 23. https://www.battleye.com/support/faq/
 24. https://support.riotgames.com/en-us/riot/penalties/error-van-restriction
+25. https://help.ea.com/en/articles/technical-issues/secure-boot/
