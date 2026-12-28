@@ -78,6 +78,7 @@ public sealed class PageRefreshTests : IDisposable
     /// <summary>The changes kept for the service (the first change of a session also keeps one for its restore point).</summary>
     private int ServiceChanges => _fx.Services.Store.All().Count(b => b.Entries.Any(e => e.TargetKey == $"svc:{Service}".ToLowerInvariant()));
 
+    /// <summary>For tests on one thread, as the window has it: elsewhere the row can have its new state a moment before the page hears of it.</summary>
     private static async Task Switch(SwitchRow row, bool on)
     {
         row.SwitchState = on;
@@ -85,7 +86,7 @@ public sealed class PageRefreshTests : IDisposable
     }
 
     [Fact]
-    public async Task AStartupEntryUndoneOnChangesShowsItsState()
+    public void AStartupEntryUndoneOnChangesShowsItsState() => SingleThread.Run(async () =>
     {
         RegistryValue.Write(_fx.Pc.Registry, Hive.User, Run, "Discord", "string", @"C:\Nowhere\Discord.exe");
         var page = await Startup();
@@ -103,14 +104,14 @@ public sealed class PageRefreshTests : IDisposable
         // Once: opening it again reads nothing.
         await page.EnsureLoadedAsync();
         Assert.Equal(2, _startupReads);
-    }
+    });
 
     /// <summary>
     /// Undo all started on Changes, Startup opened while it runs: when it ends, the page in front of the user reads its list
     /// again by itself. It was only marked for the next opening, and its switches showed the state from before.
     /// </summary>
     [Fact]
-    public async Task TheOpenPageIsReadAgainWhenAChangeElsewhereFinishes()
+    public void TheOpenPageIsReadAgainWhenAChangeElsewhereFinishes() => SingleThread.Run(async () =>
     {
         RegistryValue.Write(_fx.Pc.Registry, Hive.User, Run, "Discord", "string", @"C:\Nowhere\Discord.exe");
         var page = await Startup();
@@ -124,7 +125,7 @@ public sealed class PageRefreshTests : IDisposable
         await page.Loading;
         Assert.Equal(2, _startupReads);
         Assert.True(Assert.Single(page.Programs.Lines).Entry!.IsOn);
-    }
+    });
 
     /// <summary>
     /// Task Manager turned a program off, the Services console a service, while Tunero was behind them: the list in front is read
@@ -191,7 +192,7 @@ public sealed class PageRefreshTests : IDisposable
     }
 
     [Fact]
-    public async Task ATaskSwitchedOnOnePageShowsOnTheOther()
+    public void ATaskSwitchedOnOnePageShowsOnTheOther() => SingleThread.Run(async () =>
     {
         _fx.Pc.Tasks.Listed.Add(new ScheduledTaskInfo(@"\Vendor\Updater", true, "Vendor", @"C:\Nowhere\updater.exe", null, true, false, null));
         _fx.Pc.Tasks.Enabled[@"\Vendor\Updater"] = true;
@@ -208,7 +209,7 @@ public sealed class PageRefreshTests : IDisposable
         await services.EnsureLoadedAsync();
         Assert.True(Assert.Single(services.TaskTable.Lines).Entry!.IsOn);
         Assert.Equal((2, 2), (_startupReads, _servicesReads));
-    }
+    });
 
     /// <summary>The change of the switch a service had on Startup before 2.0 (off is Manual): another start type chosen now replaces it instead of being refused as a conflict.</summary>
     [Fact]
@@ -274,7 +275,7 @@ public sealed class PageRefreshTests : IDisposable
     /// page opens, and neither does an unrelated change.
     /// </summary>
     [Fact]
-    public async Task AFeatureUndoneOnChangesShowsItsState()
+    public void AFeatureUndoneOnChangesShowsItsState() => SingleThread.Run(async () =>
     {
         const string name = "TelnetClient";
         var feature = CatalogData.Current.Features.Features.First(f => !f.Capability);
@@ -307,14 +308,14 @@ public sealed class PageRefreshTests : IDisposable
         await page.EnsureLoadedAsync();
         Assert.Equal(2, _featureReads);
         Assert.True(Assert.Single(page.Features).IsOn);
-    }
+    });
 
     /// <summary>
     /// A feature is turned off, and while DISM works the page is read again (F5, or a change made elsewhere): the new row shows
     /// the state from before. When DISM is done the page reads once more, or the switch stayed On over a feature that is off.
     /// </summary>
     [Fact]
-    public async Task ASwitchFlippedWhileThePageReadsShowsItsNewState()
+    public void ASwitchFlippedWhileThePageReadsShowsItsNewState() => SingleThread.Run(async () =>
     {
         var feature = CatalogData.Current.Features.Features.First(f => !f.Capability);
         var state = "Enabled";
@@ -345,7 +346,7 @@ public sealed class PageRefreshTests : IDisposable
         await flipped;
         await page.Loading;
         Assert.False(Assert.Single(page.Features).IsOn);
-    }
+    });
 
     /// <summary>
     /// The scan and both pages share one list of the scheduled tasks for a short time. Refresh reads them anew: a task changed
