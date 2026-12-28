@@ -2845,7 +2845,7 @@ In a table the arrow keys move between rows and Enter opens one. Space ticks a r
   <data name="Crash_Text" xml:space="preserve"><value>Tunero ran into an unexpected error. A report helps to fix it: it opens on GitHub, filled in with the app version, the Windows build and the error details, without your user or computer name. Nothing is sent until you submit it there (you need a GitHub account).</value></data>
   <data name="Crash_TextLastSession" xml:space="preserve"><value>Tunero ended with an unexpected error last time. A report helps to fix it: it opens on GitHub, filled in with the app version, the Windows build and the error details, without your user or computer name. Nothing is sent until you submit it there (you need a GitHub account).</value></data>
   <data name="Crash_Report" xml:space="preserve"><value>Open report</value></data>
-  <data name="Crash_What" xml:space="preserve"><value>Tunero stopped with an error. What I did right before:</value></data>
+  <data name="Crash_What" xml:space="preserve"><value>Tunero stopped with an error. The details are further down, under "Problem report or log". What I did right before:</value></data>
   <data name="Crash_OpenFailed" xml:space="preserve"><value>The browser could not be opened. You can report the error in Settings &gt; Diagnostics.</value></data>
   <data name="ChangeLog_Apply" xml:space="preserve"><value>{0}, {1}: from {2} to {3}</value></data>
   <data name="ChangeLog_Undo" xml:space="preserve"><value>{0}, {1}: undone, back to {2}</value></data>

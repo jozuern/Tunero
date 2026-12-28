@@ -1,8 +1,14 @@
 # Changelog
 
-## 2.0.19
+## 2.0.25
 
-Simple for everyone, every option for those who want it, and one place to undo it all.
+Simple for everyone, every option for those who want it, and one place to undo it all. This is 2.0 again without the faults of 2.0.19, which was withdrawn on the day it came out.
+
+### Fixed since 2.0.19
+
+- **Tables:** scrolling after turning a switch could empty the list, show "Something went wrong" or freeze the window.
+- **Menus and tips** look like the rest of the app again, in light and dark mode.
+- **Error report:** its text says where on the GitHub form the error details are.
 
 ### Added
 
@@ -23,12 +29,16 @@ Simple for everyone, every option for those who want it, and one place to undo i
 - **"Expert mode"** is now "Allow risky changes".
 - **New installations** check for a new version at start. Settings turns it off.
 
-### Fixed
+### Fixed since 1.8.5
 
 - **Laptops:** "Hibernation off" is no longer offered: an empty battery could cost you unsaved work.
 - **Work PCs:** policies of your organization stay as they are.
 - **Clean up** empties the caches of every browser profile.
-- **Drive errors** name the drive.
+- **Drive errors** name the drive, count each dropout once and list when it happened.
+
+## 2.0.19
+
+Withdrawn on the day it came out: its tables could stop working. Everything new in it is in 2.0.25.
 
 ## 1.8.5
 

@@ -12,7 +12,7 @@ body:
     attributes:
       label: Tunero version
       description: Settings > About
-      placeholder: "2.0.19"
+      placeholder: "2.0.25"
     validations:
       required: true
   - type: input
@@ -22,6 +22,26 @@ body:
       placeholder: "26200.6584"
     validations:
       required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Problem report or log
+      description: Filled in already when Tunero opened this form after an error. Otherwise, in the app, Settings > Diagnostics > Save problem report, then paste the file's text here. Copy log gives only the log. Names, folders and device IDs are left out; read it once before you paste it.
+      render: text
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Windows tweaks
+        2. Turn on ...
   - type: dropdown
     id: install
     attributes:
@@ -31,23 +51,3 @@ body:
         - winget
         - Chocolatey
         - Scoop
-  - type: textarea
-    id: what
-    attributes:
-      label: What happened
-      description: What did you do, what did you expect, and what happened instead?
-    validations:
-      required: true
-  - type: textarea
-    id: steps
-    attributes:
-      label: Steps to reproduce
-      placeholder: |
-        1. Open Windows tweaks
-        2. Turn on ...
-  - type: textarea
-    id: log
-    attributes:
-      label: Problem report or log
-      description: In the app, Settings > Diagnostics > Save problem report, then paste the file's text here. Copy log gives only the log. Names, folders and device IDs are left out; read it once before you paste it.
-      render: text

@@ -2845,7 +2845,7 @@ In einer Tabelle wechselst du mit den Pfeiltasten die Zeile, Enter öffnet sie. 
   <data name="Crash_Text" xml:space="preserve"><value>In Tunero ist ein unerwarteter Fehler aufgetreten. Ein Bericht hilft, ihn zu beheben. Er öffnet sich auf GitHub, schon ausgefüllt mit App-Version, Windows-Build und Fehlerdetails, aber ohne deinen Benutzer- oder Computernamen. Gesendet wird erst, wenn du ihn dort abschickst. Dafür brauchst du ein GitHub-Konto.</value></data>
   <data name="Crash_TextLastSession" xml:space="preserve"><value>Tunero ist beim letzten Mal wegen eines unerwarteten Fehlers abgestürzt. Ein Bericht hilft, ihn zu beheben. Er öffnet sich auf GitHub, schon ausgefüllt mit App-Version, Windows-Build und Fehlerdetails, aber ohne deinen Benutzer- oder Computernamen. Gesendet wird erst, wenn du ihn dort abschickst. Dafür brauchst du ein GitHub-Konto.</value></data>
   <data name="Crash_Report" xml:space="preserve"><value>Bericht öffnen</value></data>
-  <data name="Crash_What" xml:space="preserve"><value>Tunero ist mit einem Fehler abgestürzt. Das habe ich direkt davor gemacht:</value></data>
+  <data name="Crash_What" xml:space="preserve"><value>Tunero ist mit einem Fehler abgestürzt. Die Details stehen weiter unten unter "Problem report or log". Das habe ich direkt davor gemacht:</value></data>
   <data name="Crash_OpenFailed" xml:space="preserve"><value>Der Browser konnte nicht geöffnet werden. Du kannst den Fehler unter Einstellungen &gt; Diagnose melden.</value></data>
   <data name="ChangeLog_Apply" xml:space="preserve"><value>{0}, {1}: von {2} auf {3}</value></data>
   <data name="ChangeLog_Undo" xml:space="preserve"><value>{0}, {1}: rückgängig gemacht, wieder {2}</value></data>

@@ -118,4 +118,23 @@ public class CrashReportTests
         Assert.True(url.Length < 4_200, $"link has {url.Length} characters");
         Assert.Contains(Uri.EscapeDataString("(shortened)"), url);
     }
+
+    /// <summary>
+    /// GitHub's bar with "Create" lies over the lower half of the form, and the error stood in its last field: the form looked as
+    /// if only the first sentence had arrived. So that sentence says where the error is, in the form's own words, and the field
+    /// comes right after it.
+    /// </summary>
+    [Fact]
+    public void TheFormShowsWhereTheErrorIs()
+    {
+        var form = File.ReadAllLines(Path.Combine(RepoPaths.Root, ".github", "ISSUE_TEMPLATE", "bug_report.yml"));
+        string[] ids = [.. form.Select(l => l.Trim()).Where(l => l.StartsWith("id: ", StringComparison.Ordinal)).Select(l => l[4..])];
+        Assert.Equal("log", ids[Array.IndexOf(ids, "what") + 1]);
+        var label = form.SkipWhile(l => l.Trim() != "id: log").First(l => l.Trim().StartsWith("label: ", StringComparison.Ordinal)).Trim()[7..];
+        foreach (var file in (string[])["Strings.resx", "Strings.de.resx"])
+        {
+            var said = System.Xml.Linq.XDocument.Load(Path.Combine(RepoPaths.App, "Resources", file)).Descendants("data").Single(d => (string?)d.Attribute("name") == "Crash_What").Value;
+            Assert.Contains($"\"{label}\"", said);
+        }
+    }
 }
