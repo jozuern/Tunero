@@ -251,6 +251,9 @@ public sealed class ChangeSheetTests : IDisposable
         Assert.Equal((SheetState.Done, RowMark.Skipped, T("Sheet_RowNotStarted")), (Sheet.State, Sheet.Rows[2].Mark, Sheet.Rows[2].Result));
         Assert.False(IsOn("c"));
         Assert.Null(Sheet.StopCommand);
+        // Not a green check for a run that somebody ended early.
+        Assert.Equal((true, false), (Sheet.HasTrouble, Sheet.IsGood));
+        Assert.Equal(RowMark.Skipped, Sheet.Results[0].Mark);
     });
 
     /// <summary>The window stays with the result, the bar says nothing twice, and the next change can start meanwhile.</summary>
@@ -446,6 +449,105 @@ public sealed class ChangeSheetTests : IDisposable
         var asked = Dialogs.ConfirmApplyCalls;
         Assert.Null(await _app.Runner.SwitchSetupAsync(Plan("Two", ThisPc)));
         Assert.Equal((asked, T("Sheet_SetupIsOn", "Two")), (Dialogs.ConfirmApplyCalls, _bar[^1].Text));
+    });
+
+    /// <summary>A switch that was stopped, also before the changes with a question of their own, leaves the setup unfinished: the result and the list say so.</summary>
+    [Fact]
+    public void AStoppedSwitchDoesNotSayThatTheSetupIsOn() => SingleThread.Run(async () =>
+    {
+        await Started();
+        const string own = "office.clipboardHistoryOn";
+        var setups = new SetupStore(_app.Services.Store, _app.Services.Catalog);
+        SetupPlan Plan(string name, params string[] ids) =>
+            SetupPlan.Read(new Setup(name, ids.Select(id => new SetupChange(id)).ToList()), _app.Services.Engine, _app.Services.Catalog, _app.Host.Facts);
+        await _app.Runner.SwitchSetupAsync(Plan("One", ThisPc));
+        Assert.Equal("One", setups.Current);
+
+        Answer(sheet =>
+        {
+            sheet.Rows.Single(r => r.Tweak.Id == own).IsTicked = true;
+            var last = sheet.Rows.Single(r => r.Tweak.Id == EndTask);
+            last.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(SheetRow.Mark) && last.Mark == RowMark.Running) sheet.StopCommand!.Execute(null);
+            };
+        });
+        var outcome = await _app.Runner.SwitchSetupAsync(Plan("Two", Extensions, EndTask, own));
+        Assert.True(outcome!.Applied.Stopped);
+        Assert.Null(_app.Services.Store.Get(own));
+        Assert.Equal((RowMark.Skipped, T("Sheet_RowNotStarted")), (Sheet.RowOf(Known(own))!.Mark, Sheet.RowOf(Known(own))!.Result));
+        Assert.Equal((true, false), (Sheet.HasTrouble, Sheet.IsGood));
+        Assert.DoesNotContain("Two", Sheet.Headline, StringComparison.Ordinal);
+        // What the first one turned on is gone, and the second is not complete: neither is in use.
+        Assert.Null(setups.Current);
+
+        Dialogs.Confirming = null;
+        Answer(sheet => sheet.Rows.Single(r => r.Tweak.Id == own).IsTicked = true);
+        await _app.Runner.SwitchSetupAsync(Plan("Two", Extensions, EndTask, own));
+        Assert.Equal((T("Sheet_DoneSetup", "Two"), true, "Two"), (Sheet.Headline, Sheet.IsGood, setups.Current));
+
+        // Taken back in the same window: the setup is no longer complete.
+        await Sheet.UndoRowCommand.ExecuteAsync(Sheet.RowOf(Known(own)));
+        Assert.DoesNotContain("Two", Sheet.Headline, StringComparison.Ordinal);
+    });
+
+    public static TheoryData<string> NotAsWanted() => ["blocked", "no effect", "note not updated"];
+
+    /// <summary>A change that Windows does not use, that something blocked or whose way back was not noted needs a look: no green check, and its row comes first.</summary>
+    [Theory]
+    [MemberData(nameof(NotAsWanted))]
+    public void WhatNeedsALookIsNotGreen(string what)
+    {
+        var rows = new[] { new SheetRow(Test("a"), "A"), new SheetRow(Test("b"), "B") };
+        var sheet = new ChangeSheet(rows, isBatch: true) { Setup = "One" };
+        sheet.Begin("");
+        rows[0].Ended(new ApplyResult(ApplyOutcome.Applied, []));
+        rows[1].Ended(what switch
+        {
+            "blocked" => new ApplyResult(ApplyOutcome.Blocked, [], Blocks: [new Block(TweakEngine.SearchBlock)]),
+            "no effect" => new ApplyResult(ApplyOutcome.AppliedIneffective, []),
+            _ => new ApplyResult(ApplyOutcome.Applied, []) { BackupNotUpdated = true },
+        });
+        sheet.Finish();
+        Assert.Equal((true, false), (sheet.HasTrouble, sheet.IsGood));
+        Assert.Same(rows[1], sheet.Results[0]);
+        Assert.Equal(what != "blocked", sheet.Headline == T("Sheet_DoneSetup", "One"));
+        Assert.Equal(T("Sheet_LookFirst"), sheet.DoneText);
+    }
+
+    /// <summary>What was set already is nothing to look at.</summary>
+    [Fact]
+    public void WhatWasSetAlreadyKeepsTheGreenCheck()
+    {
+        var rows = new[] { new SheetRow(Test("a"), "A"), new SheetRow(Test("b"), "B") };
+        var sheet = new ChangeSheet(rows, isBatch: true) { Setup = "One" };
+        sheet.Begin("");
+        rows[0].Ended(new ApplyResult(ApplyOutcome.Applied, []));
+        rows[1].Ended(new ApplyResult(ApplyOutcome.NothingToDo, []));
+        sheet.Finish();
+        Assert.Equal((false, true, T("Sheet_DoneSetup", "One")), (sheet.HasTrouble, sheet.IsGood, sheet.Headline));
+    }
+
+    /// <summary>An error in the middle of a run: part of it is changed, so the pages read the PC again.</summary>
+    [Fact]
+    public void AfterAnErrorThePagesReadThePcAgain() => SingleThread.Run(async () =>
+    {
+        await Started();
+        var changed = 0;
+        _app.Runner.Changed += (_, _) => changed++;
+        void Broken(object? sender, AppliedChanges e) => throw new InvalidOperationException("broken");
+        _app.Runner.Applied += Broken;
+        try
+        {
+            await Apply(Test("a"), Test("b"));
+        }
+        finally
+        {
+            _app.Runner.Applied -= Broken;
+        }
+        Assert.True(IsOn("a"));
+        Assert.Equal((T("Sheet_DoneFailed"), true), (Sheet.Headline, Sheet.HasTrouble));
+        Assert.Equal(1, changed);
     });
 
     /// <summary>Its tick is the answer to its own question; without one the setup does without it.</summary>

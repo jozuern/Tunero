@@ -252,7 +252,10 @@ public abstract class TweakAction
     /// Undo check: is the value we applied still in place? (If not, Windows or the user changed it and undo leaves it.)
     /// Actions whose target is shared or scheme-specific override this.
     /// </summary>
-    public virtual bool IsStillApplied(ActionContext c, StoredValue applied) => Read(c) is not { } current || current.SameAs(applied);
+    public virtual bool IsStillApplied(ActionContext c, StoredValue applied) => Read(c) is not { } current || HoldsSame(current, applied);
+
+    /// <summary>Two stored values are the same in what this action writes. One that writes only a part of a value overrides this.</summary>
+    internal virtual bool HoldsSame(StoredValue a, StoredValue b) => a.SameAs(b);
 
     /// <summary>
     /// Undo of one target: restores the original unless the value is no longer what this app wrote. Null

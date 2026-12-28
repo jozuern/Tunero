@@ -469,7 +469,8 @@ public sealed partial class ChangesViewModel : ObservableObject
         var open = run.NotDone.Select(c => c == run.HalfDone ? Loc.Instance.Format("Interrupted_Half", TitleOf(c)) : TitleOf(c));
         var undo = run.Kind == RunKind.Undo;
         return new InterruptedCard(
-            Loc.Instance.Format(undo ? "Interrupted_Undo" : "Interrupted_Apply", VisitText.When(run.Started.LocalDateTime, _system.Now()), run.Done.Count, run.Total),
+            undo && run.Setup is { } setup ? Loc.Instance.Format("Interrupted_Switch", setup, VisitText.When(run.Started.LocalDateTime, _system.Now()), run.Done.Count, run.Total)
+                : Loc.Instance.Format(undo ? "Interrupted_Undo" : "Interrupted_Apply", VisitText.When(run.Started.LocalDateTime, _system.Now()), run.Done.Count, run.Total),
             Loc.Instance.Format("Interrupted_NotDone", string.Join("; ", open)),
             run.Done.Count == 0 ? null : Loc.Instance.Format("Interrupted_Done", string.Join("; ", run.Done.Select(TitleOf))),
             !undo && (run.Done.Count > 0 || run.HalfDone is not null));
@@ -479,15 +480,39 @@ public sealed partial class ChangesViewModel : ObservableObject
     private async Task FinishRunAsync()
     {
         if (_interrupted is not { } run) return;
+        // Cut off while it took back the setup before: the rest of the switch is the rest of that and all of the new one.
+        if (run is { Kind: RunKind.Undo, Setup: { } name } && await Task.Run(() => CommandLineApply.SetupNamed(name, _services)) is { } setup)
+        {
+            if (await SwitchToAsync(setup)) await DropRunAsync();
+            return;
+        }
         var tweaks = run.NotDone.Select(Definition).OfType<TweakDefinition>().ToList();
         var title = Loc.Instance["Interrupted_FinishTitle"];
         bool went;
         if (tweaks.Count == 0) went = true;
         else if (run.Kind == RunKind.Undo) went = (await Runner.UndoBatchAsync(tweaks, title)).Count > 0;
         // With the numbers and the setup the run was started with. A change whose tick is taken away is decided too.
-        else went = (await Runner.ApplyTickedAsync(tweaks, title, Loc.Instance["Interrupted_FinishText"], new ApplyOptions { Values = run.Values, Setup = run.Setup })).Decided;
+        else
+        {
+            went = (await Runner.ApplyTickedAsync(tweaks, title, Loc.Instance["Interrupted_FinishText"], new ApplyOptions { Values = run.Values, Setup = run.Setup })).Decided;
+            // The second half of a switch: since its first half no setup is in use.
+            if (went && run.Setup is { } switched) await Task.Run(() => NoteFinished(switched));
+        }
         if (went) await DropRunAsync();
     }
+
+    private void NoteFinished(string setup)
+    {
+        if (CommandLineApply.SetupNamed(setup, _services) is not null && new Optimizer.Core.Setups.SetupStore(_services.Store, _services.Catalog).Current is null) _services.Session.NoteSwitched(setup);
+    }
+
+    /// <summary>True when the PC is on the setup afterwards; not after a Cancel or a stop.</summary>
+    private Task<bool> SwitchToAsync(Optimizer.Core.Setups.Setup setup) => Runner.InTurnAsync(async () =>
+    {
+        var facts = _window.Facts;
+        var plan = await Task.Run(() => Optimizer.Core.Setups.SetupPlan.Read(setup, _services.Engine, _services.Catalog, facts));
+        return await Runner.SwitchSetupAsync(plan) is { Applied.Stopped: false } || plan.IsEmpty;
+    });
 
     [RelayCommand(CanExecute = nameof(CanChange))]
     private async Task UndoRunAsync()

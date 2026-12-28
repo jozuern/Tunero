@@ -913,15 +913,20 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     /// <summary>
     /// Notes the setup that turns the change on, before the first write. A change the user made stays the user's when a setup
     /// contains it too, with their number noted when the setup writes another, and one of a setup becomes the user's when they
-    /// apply it by hand (another number): the next switch then leaves it alone.
+    /// apply it by hand (another number): the next switch then leaves it alone. Their number is the one that is there, when it
+    /// was changed in Windows since Tunero wrote one.
     /// </summary>
-    private static void NoteSetup(TweakBackup backup, TweakDefinition t, ApplyOptions options)
+    private void NoteSetup(TweakBackup backup, TweakDefinition t, ApplyOptions options)
     {
         if (options.Reapplies) return;
         if (options.Owners.TryGetValue(t.Id, out var owner)) owner.NoteIn(backup);
         else if (options.Setup is null) (backup.Setup, backup.OwnValue) = (null, null);
         else if (backup.Entries.Count == 0 || backup.Setup is not null) backup.Setup = options.Setup;
-        else if ((backup.OwnValue ?? backup.Value ?? t.RecommendedValue) is { } own) backup.OwnValue = own == t.WrittenValue ? null : own;
+        else if (t.Value is not null)
+        {
+            var own = NumberNow(t) is { } now && t.Value.Accepts(now) && now != backup.Value ? now : backup.OwnValue ?? backup.Value ?? t.RecommendedValue;
+            backup.OwnValue = own == t.WrittenValue ? null : own;
+        }
     }
 
     /// <summary>

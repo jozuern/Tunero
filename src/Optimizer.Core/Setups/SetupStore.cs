@@ -95,20 +95,25 @@ public sealed class SetupStore(BackupStore store, TweakCatalog catalog, string a
     /// The setup this account switched to last; null before the first switch and after Undo all. What is on can differ since:
     /// <see cref="SetupPlan"/> says by how much.
     /// </summary>
-    public string? Current
+    public string? Current => CurrentOf(store);
+
+    private static string? CurrentOf(BackupStore store)
     {
-        get
+        try
         {
-            try
-            {
-                return store.ReadState(CurrentFile(store)) is { } json ? JsonSerializer.Deserialize<CurrentSetup>(json)?.Name : null;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
-            {
-                Log.Warn("setups", $"the current setup is not known: {ex.Message}");
-                return null;
-            }
+            return store.ReadState(CurrentFile(store)) is { } json ? JsonSerializer.Deserialize<CurrentSetup>(json)?.Name : null;
         }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            Log.Warn("setups", $"the current setup is not known: {ex.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>A switch to <paramref name="name"/> began: another setup is no longer the one in use.</summary>
+    internal static void NoteLeft(BackupStore store, string name)
+    {
+        if (CurrentOf(store) is { } before && !Setup.SameName(before, name)) NoteCurrent(store, null);
     }
 
     internal static void NoteCurrent(BackupStore store, string? name)

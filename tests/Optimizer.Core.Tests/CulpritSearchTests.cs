@@ -64,6 +64,35 @@ public sealed class CulpritSearchTests : IDisposable
     private Task<SearchStep> Start(Symptom? symptom = null) => _session.SearchAsync(s => s.Start(symptom));
     private Task<SearchStep> Answer(bool gone) => _session.SearchAsync(s => s.Answer(gone));
 
+    /// <summary>
+    /// A power setting has one number for mains and one for battery, and a change can write only one of them. The other one
+    /// changed since: the search left the change out, so it could not find it.
+    /// </summary>
+    [Fact]
+    public async Task AChangeForMainsIsSearchedAlsoWhenTheBatteryValueChangedSince()
+    {
+        PowerSettingAction Power(uint? ac, uint? dc) => new() { Subgroup = "SUB_PROCESSOR", Setting = "PERFBOOSTMODE", Ac = ac, Dc = dc };
+        await Apply(Tweak("test.mains", Power(2, null)));
+        await Apply(Tweak("test.battery", Power(null, 0)));
+        await Apply(Tweak("test.other", Reg("other")));
+        var power = _fx.Power;
+        var key = (FakePower.Balanced, FakePowerSettings.Processor, FakePowerSettings.Boost);
+        (uint?, uint?) Now() => (power.ReadAc(key.Item1, key.Item2, key.Item3), power.ReadDc(key.Item1, key.Item2, key.Item3));
+        Assert.Equal((2u, 0u), Now());
+
+        await Start();
+        Assert.Equal(["test.battery", "test.mains", "test.other"], OnDisk!.Items.Select(i => i.TweakId).Order());
+        await _session.SearchAsync(s => s.Cancel());
+        Assert.Equal((2u, 0u), Now());
+
+        // The battery value is the user's own by now: the change for mains is searched all the same, and leaves it alone.
+        power.WriteDc(key.Item1, key.Item2, key.Item3, 1);
+        await Start();
+        Assert.Equal(["test.mains", "test.other"], OnDisk!.Items.Select(i => i.TweakId).Order());
+        await _session.SearchAsync(s => s.Cancel());
+        Assert.Equal((2u, 1u), Now());
+    }
+
     public static TheoryData<int, int> EveryCulprit()
     {
         var data = new TheoryData<int, int>();

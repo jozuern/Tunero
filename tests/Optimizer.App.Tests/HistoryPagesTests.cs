@@ -92,6 +92,24 @@ public sealed class HistoryPagesTests : IDisposable
             Assert.EndsWith(".", Strings.GetString($"Quick_{id}Done", System.Globalization.CultureInfo.GetCultureInfo(lang))!, StringComparison.Ordinal);
     }
 
+    /// <summary>Checking a disk takes minutes. The view or the language was changed meanwhile, which makes new cards: the report was written into the old one.</summary>
+    [Fact]
+    public async Task AReportFindsItsCardAfterTheViewChanged()
+    {
+        var tools = new ToolsViewModel(_fx.Host, _fx.Services, _fx.Runner, _fx.Dialogs) { ReadFeatures = () => new Dictionary<string, string>() };
+        await tools.EnsureLoadedAsync();
+        var row = tools.QuickFixRows.Single(r => r.Fix.Id == "DiskScan");
+        _fx.Pc.Processes.Handler = (_, _) =>
+        {
+            tools.RebuildRepairs();
+            return (0, "Windows has scanned the file system and found no problems.");
+        };
+        await tools.RunQuickFixCommand.ExecuteAsync(row);
+        var now = tools.QuickFixRows.Single(r => r.Fix.Id == "DiskScan");
+        Assert.NotSame(row, now);
+        Assert.Contains("no problems", now.Output, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task RepairsAndCleanupsAreRecordedWithTheirResult()
     {

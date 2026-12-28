@@ -40,10 +40,19 @@ public sealed partial class TweakEngine
         var undo = new List<ScriptPart>();
         foreach (var a in actions.Reverse())
         {
-            if (SafeRead(a) is not { } now) return null;
-            undo.Add(new ScriptPart(a.TargetLabel(ctx), StepOf(a, now, undo: true)));
+            StoredValue? now;
+            try
+            {
+                now = a.Read(ctx);
+            }
+            catch (Exception)
+            {
+                return null; // there, and not known: an undo without it would leave a part of the change
+            }
+            // Not on this PC (a service that is not installed): nothing to change, and nothing to bring back.
+            if (now is not null) undo.Add(new ScriptPart(a.TargetLabel(ctx), StepOf(a, now, undo: true)));
         }
-        return undo;
+        return undo.Count > 0 || actions.Count == 0 ? undo : null;
     }
 
     /// <summary>As <see cref="Revert"/> goes through a backup: every entry, by the action that wrote it.</summary>

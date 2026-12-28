@@ -51,7 +51,8 @@ public static partial class CommandLineApply
             }
             if (number is null)
             {
-                changes.Add(new SetupChange(t.Id));
+                // Named, not left open: a change that is on with another number is not "already like this".
+                changes.Add(new SetupChange(t.Id, t.RecommendedValue));
                 continue;
             }
             if (long.TryParse(number, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value) && t.Value?.Accepts(value) == true)
@@ -92,6 +93,9 @@ public static partial class CommandLineApply
     {
         // The last one counts when an id is there twice.
         var plan = SetupPlan.Read(new Setup("", changes.Reverse().ToList()), services.Engine, services.Catalog, facts).Apply;
+        // A switch to a setup also brings back the user's own numbers that another one replaced; nobody named those here.
+        bool Named(TweakDefinition t) => changes.Any(c => c.TweakId == t.Id);
+        plan = plan with { Together = [.. plan.Together.Where(Named)], OneByOne = [.. plan.OneByOne.Where(Named)] };
         return AsAsked(await ApplyPlanAsync(services, facts, plan, allow, withoutRestorePoint, null, report, nameSkipped: true), report);
     }
 
@@ -110,12 +114,16 @@ public static partial class CommandLineApply
         return code;
     }
 
+    private static SetupStore SetupsOf(AppServices services) => new(services.Store, services.Catalog, AppInfo.Text, services.Os.BuildString);
+
+    /// <summary>One of the user's own, or a suggestion by its name in any language; null when there is none.</summary>
+    internal static Setup? SetupNamed(string name, AppServices services) => SetupsOf(services).Get(name) ?? StarterSetup.Find(name)?.ToSetup(Loc.Instance.Language);
+
     internal static Setup? FindSetup(string name, AppServices services, CliReport report)
     {
         var lang = Loc.Instance.Language;
-        var store = new SetupStore(services.Store, services.Catalog, AppInfo.Text, services.Os.BuildString);
-        if (store.Get(name) is { } own) return own;
-        if (StarterSetup.Find(name) is { } starter) return starter.ToSetup(lang);
+        if (SetupNamed(name, services) is { } found) return found;
+        var store = SetupsOf(services);
         report.Lines.Add(Loc.Instance.Format("Cli_UnknownSetup", name, string.Join(", ", store.All().Select(s => s.Name).Concat(StarterSetup.All.Select(s => s.NameIn(lang))).Distinct(StringComparer.OrdinalIgnoreCase))));
         return null;
     }
@@ -141,6 +149,7 @@ public static partial class CommandLineApply
             report.Lines.Add(Loc.Instance["Cli_NoRestorePoint"]);
             return NoRestorePoint;
         }
+        services.Session.NoteSwitched(setup.Name);
         foreach (var t in inApp) report.NeedsApp(t);
         var all = new BatchOutcome([.. outcome.Applied.Results, .. more]);
         if (plan.Undo.Count > 0) report.Lines.Add(Loc.Instance.Format("Cli_UndoSummary", outcome.Undone.Undone, outcome.Undone.Failed));

@@ -107,7 +107,7 @@ public sealed partial class TweakEngine
     {
         var a = ActionOf(e) ?? throw new InvalidOperationException($"\"{e.TargetKey}\": the stored change cannot be read");
         // Already so (a step that was cut off runs once more): a deleted startup file, for one, cannot be written twice.
-        if (!a.TakesEffectAfterRestart && a.Read(ctx) is { } now && now.SameAs(on ? e.Before : e.Original)) return;
+        if (!a.TakesEffectAfterRestart && a.Read(ctx) is { } now && a.HoldsSame(now, on ? e.Before : e.Original)) return;
         switch (a)
         {
             // Only switched: the plan the change created stays, with its settings, for the way back.
@@ -125,7 +125,7 @@ public sealed partial class TweakEngine
                 break;
         }
         // Written without an error, and still not there (a policy or a program holds the value).
-        if (on && !a.TakesEffectAfterRestart && a.Read(ctx) is { } after && !(e.Applies ? SafeState(a) == ActionState.Applied : after.SameAs(e.Before)))
+        if (on && !a.TakesEffectAfterRestart && a.Read(ctx) is { } after && !(e.Applies ? SafeState(a) == ActionState.Applied : a.HoldsSame(after, e.Before)))
             throw new InvalidOperationException($"\"{e.TargetKey}\" did not take the value");
     }
 

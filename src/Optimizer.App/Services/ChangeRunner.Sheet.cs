@@ -45,6 +45,8 @@ public sealed partial class ChangeRunner
             catch (Exception ex) when (slot.Sheet is { IsDone: false })
             {
                 slot.Sheet.Fail(ex.Message);
+                // Part of it may be changed: the pages read the PC again.
+                Changed?.Invoke(this, null);
                 throw;
             }
         }, whenNotRun);
@@ -679,11 +681,13 @@ public sealed partial class ChangeRunner
             return null;
         }
         foreach (var (t, result) in outcome.Undone.Results) sheet.RowOf(t)?.Ended(result);
-        if (chosen.Apply.OneByOne.Count > 0 && !stop.IsCancellationRequested)
+        if (chosen.Apply.OneByOne.Count > 0)
         {
-            // The question about the restore point was answered before the first undo.
-            var singles = await ApplyTogetherAsync(chosen.Apply.OneByOne, options with { ContinueWithoutRestorePoint = true }, protection, steps, stop.Token);
-            outcome = outcome with { Applied = new BatchOutcome([.. outcome.Applied.Results, .. singles?.Results ?? []]) { Stopped = outcome.Applied.Stopped || singles?.Stopped == true } };
+            // The question about the restore point was answered before the first undo. Stopped before them, none of them is done.
+            var singles = outcome.Applied.Stopped || stop.IsCancellationRequested ? null
+                : await ApplyTogetherAsync(chosen.Apply.OneByOne, options with { ContinueWithoutRestorePoint = true }, protection, steps, stop.Token);
+            outcome = outcome with { Applied = new BatchOutcome([.. outcome.Applied.Results, .. singles?.Results ?? []]) { Stopped = singles is null or { Stopped: true } } };
+            if (!outcome.Applied.Stopped) Session.NoteSwitched(plan.Setup.Name);
         }
         NoteSignOut(outcome.Undone.Results);
         Finished(outcome.Applied, chosen.Apply.Together.Count + chosen.Apply.OneByOne.Count, sheet, outcome.Undone.Results.Count > 0 ? outcome.Undone : null);

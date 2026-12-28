@@ -36,6 +36,9 @@ public sealed class BeforeAfterTests : IDisposable
     private int _run;
     private double _clock;
 
+    /// <summary>Runs once while the games are listed: the reader does something meanwhile.</summary>
+    private Action? _whileListing;
+
     private BenchmarkViewModel Bench { get; }
     private BeforeAfterViewModel Test { get; }
 
@@ -51,7 +54,11 @@ public sealed class BeforeAfterTests : IDisposable
         {
             BenchFolder = _benchFolder,
             ReadConditions = () => Task.FromResult(_app.Host.Profile!),
-            ListWindows = () => _windows,
+            ListWindows = () =>
+            {
+                Interlocked.Exchange(ref _whileListing, null)?.Invoke();
+                return _windows;
+            },
             Say = _said.Add,
             StopSession = () => { },
             PlayTones = count =>
@@ -215,7 +222,35 @@ public sealed class BeforeAfterTests : IDisposable
         Assert.Equal((true, "Play"), (IsOn(Windowed), _app.Services.Store.Get(Windowed)?.Setup));
     });
 
+    /// <summary>The tick of a change was taken away in the question: it is kept on purpose, not a change that could not be put back.</summary>
+    [Fact]
+    public void WhatTheReaderKeepsIsNoFailure() => SingleThread.Run(async () =>
+    {
+        Measures(100, 101, 99.5);
+        await UpToTheChange(GameMode, Windowed);
+        Test.StopCommand.Execute(null);
+        _app.Dialogs.Confirming = request =>
+        {
+            request.Sheet!.Rows.Single(r => r.Tweak.Id == Windowed).IsTicked = false;
+            return _app.Dialogs.ConfirmApplyResult;
+        };
+        await Test.TakeBackCommand.ExecuteAsync(null);
+        Assert.Equal((false, true), (IsOn(GameMode), IsOn(Windowed)));
+        Assert.Equal((TrialStep.Ended, Loc.Instance["Trial_KeptOn"]), (Test.Step, Test.StepText));
+    });
+
     // ---------------- Stopped or gone wrong ----------------
+
+    /// <summary>Closed while the games are listed again: the test does not start behind the reader's back.</summary>
+    [Fact]
+    public void ClosedBeforeItStartsItStaysClosed() => SingleThread.Run(async () =>
+    {
+        Measures(100, 101, 99.5);
+        await Setup(GameMode);
+        _whileListing = () => Test.CloseCommand.Execute(null);
+        await Test.MeasureCommand.ExecuteAsync(null);
+        Assert.Equal((TrialStep.Closed, 0), (Test.Step, _run));
+    });
 
     /// <summary>Stopped during the runs before the change: nothing was changed, and it says so.</summary>
     [Fact]

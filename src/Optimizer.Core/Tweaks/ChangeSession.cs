@@ -351,9 +351,10 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     }
 
     /// <summary>Undoes a set as one run, in the given order (the newest change first).</summary>
-    public Task<UndoAllOutcome> UndoSetAsync(IReadOnlyList<TweakDefinition> tweaks, IProgress<BatchStep>? progress = null) => Locked(() => Task.Run(() =>
+    /// <param name="setup">The setup this makes room for (<see cref="SwitchSetupAsync"/>): a run that is cut off is finished by switching to it.</param>
+    public Task<UndoAllOutcome> UndoSetAsync(IReadOnlyList<TweakDefinition> tweaks, IProgress<BatchStep>? progress = null, string? setup = null) => Locked(() => Task.Run(() =>
     {
-        using var journal = Journal(RunKind.Undo, tweaks);
+        using var journal = Journal(RunKind.Undo, tweaks, setup is null ? null : new ApplyOptions { Setup = setup });
         var steps = Journaled(journal, progress);
         var results = new List<(TweakDefinition, RevertResult)>();
         engine.Context.NotStarted.Clear();
@@ -374,7 +375,8 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     /// together (<see cref="ImportPlan.Together"/>). The changes that need a confirmation of their own
     /// (<see cref="ImportPlan.OneByOne"/>) are applied by the caller with <see cref="ApplyAsync"/> and
     /// <see cref="ApplyOptions.Setup"/>, best inside the same <see cref="ExclusiveAsync"/>; the plan passed here has only those
-    /// that will be. The question about the restore point comes before the first undo, so a Cancel leaves everything as it was.
+    /// that will be, and with any of them the caller says when all is done (<see cref="NoteSwitched"/>). The question about the
+    /// restore point comes before the first undo, so a Cancel leaves everything as it was.
     /// </summary>
     public Task<Setups.SetupOutcome> SwitchSetupAsync(Setups.SetupPlan plan, Facts facts, ApplyOptions options, Func<RestorePointChoice> decide,
         IProgress<BatchStep>? progress = null, CancellationToken stop = default) => Locked(async () =>
@@ -388,9 +390,11 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
             options = again;
             if (!await RestorePointReady(options)) return Setups.SetupOutcome.Nothing with { Refused = new Block(NoRestorePointBlock) };
         }
-        var undone = plan.Undo.Count == 0 ? new UndoAllOutcome([]) : await UndoSetAsync(plan.Undo, progress);
+        var undone = plan.Undo.Count == 0 ? new UndoAllOutcome([]) : await UndoSetAsync(plan.Undo, progress, plan.Setup.Name);
+        // What the setup before turned on is gone; until this one is complete, none is in use.
+        Setups.SetupStore.NoteLeft(engine.Store, plan.Setup.Name);
         var applied = plan.Apply.Together.Count == 0 ? new BatchOutcome([]) : await ApplyBatchAsync(plan.Apply.Together, facts, options, decide, progress, stop);
-        if (!applied.Stopped) Setups.SetupStore.NoteCurrent(engine.Store, plan.Setup.Name);
+        if (!applied.Stopped && plan.Apply.OneByOne.Count == 0) NoteSwitched(plan.Setup.Name);
         Logging.Log.Info("setups", $"switched to \"{plan.Setup.Name}\"", new { undone = undone.Undone, applied = applied.Applied, failed = undone.Failed + applied.Failed });
         return new Setups.SetupOutcome(undone, applied);
 
@@ -405,6 +409,9 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
             return ready;
         }
     });
+
+    /// <summary>A switch is complete, with the changes that have a confirmation of their own: this setup is the one in use.</summary>
+    public void NoteSwitched(string setup) => Setups.SetupStore.NoteCurrent(engine.Store, setup);
 
     public Task<UndoAllOutcome> UndoAllAsync(IProgress<BatchStep>? progress = null) => Locked(async () => new UndoAllOutcome(await Task.Run(() =>
     {

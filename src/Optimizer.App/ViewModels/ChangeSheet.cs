@@ -136,6 +136,12 @@ public sealed partial class SheetRow : ObservableObject
     // What screen readers announce for this item in a list.
     public override string ToString() => MarkText.Length == 0 ? Title : $"{Title}, {MarkText}";
 
+    /// <summary>It did not fail and is not as wanted either: not started, blocked, without effect, or its way back was not noted.</summary>
+    internal bool NeedsLook { get; private set; }
+
+    /// <summary>Not started or blocked: the PC does not have it.</summary>
+    internal bool IsLeftOut => NeedsLook && Mark == RowMark.Skipped;
+
     /// <summary>The change was applied, or was not, with what the engine said.</summary>
     internal void Ended(ApplyResult result)
     {
@@ -152,6 +158,7 @@ public sealed partial class SheetRow : ObservableObject
             _ => (RowMark.Failed, Loc.Instance["Sheet_RowFailed"], result.ErrorIn(lang)),
         };
         if (result.BackupNotUpdated) Result = Loc.Instance["Result_BackupNotUpdated"];
+        NeedsLook = result.BackupNotUpdated || result.Outcome is ApplyOutcome.AppliedIneffective or ApplyOutcome.Blocked or ApplyOutcome.NeedsRestorePointDecision;
         var written = result.Outcome is ApplyOutcome.Applied or ApplyOutcome.AppliedIneffective;
         CanUndo = written && !TakesBack;
         Wait = !written ? RowWait.None : Tweak.Restart ? RowWait.Restart : Tweak.SignOut ? RowWait.SignOut : RowWait.None;
@@ -165,12 +172,13 @@ public sealed partial class SheetRow : ObservableObject
         (Mark, Result, Details) = result.Success
             ? (TakesBack ? RowMark.Done : RowMark.Undone, kept ?? (TakesBack ? null : Loc.Instance["Sheet_RowUndone"]), null)
             : (RowMark.Failed, Loc.Instance["Sheet_RowUndoFailed"], string.Join("\n", result.Errors.Select(e => e.In(lang))));
+        NeedsLook = false;
         CanUndo = !result.Success && !TakesBack;
         Wait = result.Restart ? RowWait.Restart : result.SignOut ? RowWait.SignOut : RowWait.None;
     }
 
     /// <summary>The user stopped before this one.</summary>
-    internal void NotStarted() => (Mark, Result) = (RowMark.Skipped, Loc.Instance["Sheet_RowNotStarted"]);
+    internal void NotStarted() => (NeedsLook, Mark, Result) = (true, RowMark.Skipped, Loc.Instance["Sheet_RowNotStarted"]);
 }
 
 /// <summary>
@@ -341,8 +349,8 @@ public sealed partial class ChangeSheet : ObservableObject
     /// <summary>The rows that were part of it: a row without a tick was left out and is not in the result.</summary>
     public IReadOnlyList<SheetRow> Shown => IsQuestion ? Rows : Rows.Where(r => r.Mark != RowMark.None).ToList();
 
-    /// <summary>The same for the result: what did not work stands first, so nobody has to look for it among forty.</summary>
-    public IReadOnlyList<SheetRow> Results => [.. Shown.OrderBy(r => r.Mark != RowMark.Failed)];
+    /// <summary>The same for the result: what did not work or not as wanted stands first, so nobody has to look for it among forty.</summary>
+    public IReadOnlyList<SheetRow> Results => [.. Shown.OrderBy(r => r.Mark == RowMark.Failed ? 0 : r.NeedsLook ? 1 : 2)];
 
     private List<SheetRow> Undoable => Rows.Where(r => r.CanUndo).ToList();
 
@@ -382,19 +390,21 @@ public sealed partial class ChangeSheet : ObservableObject
         var undone = shown.Count(r => r.Mark == RowMark.Undone);
         var failed = shown.Count(r => r.Mark == RowMark.Failed);
         var open = shown.Count(r => r.Mark is RowMark.Failed or RowMark.Skipped);
+        var look = shown.Exists(r => r.NeedsLook);
         var t = Loc.Instance;
-        HasTrouble = failed > 0 || nothing is not null || _error is not null;
+        HasTrouble = failed > 0 || look || nothing is not null || _error is not null;
         IsGood = !HasTrouble && done + undone > 0;
         Headline =
             _error is not null ? t["Sheet_DoneFailed"]
             : nothing is not null ? t["Sheet_DoneNothing"]
             : done + undone == 0 ? t[failed > 0 ? "Sheet_DoneFailed" : "Sheet_DoneNothing"]
             : done == 0 ? Count("Sheet_DoneUndone", undone)
-            : Setup is not null && failed == 0 ? t.Format("Sheet_DoneSetup", Setup)
+            // Only with all of it in place: not after a stop, a block or an undo from here.
+            : Setup is not null && failed == 0 && undone == 0 && !shown.Exists(r => r.IsLeftOut) ? t.Format("Sheet_DoneSetup", Setup)
             : _undoes ? open == 0 ? Count("Sheet_DoneUndone", done) : t.Format("Sheet_DoneUndoneSome", done, shown.Count)
             : open > 0 ? t.Format("Sheet_DoneSome", done, shown.Count)
             : Count(Improves ? "Sheet_DoneImproved" : "Sheet_DoneChanged", done);
-        DoneText = _error ?? nothing ?? (failed > 0 && done + undone > 0 ? t["Sheet_FailedFirst"] : null) ?? (!_undoes && shown.Any(r => r is { Mark: RowMark.Done, Notice: not null, TakesBack: false }) ? t["Sheet_WillNotice"] : null);
+        DoneText = _error ?? nothing ?? (done + undone == 0 ? null : failed > 0 ? t["Sheet_FailedFirst"] : look && shown.Count > 1 ? t["Sheet_LookFirst"] : null) ?? (!_undoes && shown.Any(r => r is { Mark: RowMark.Done, Notice: not null, TakesBack: false }) ? t["Sheet_WillNotice"] : null);
 
         var restart = shown.Where(r => r.Wait == RowWait.Restart).ToList();
         var signOut = restart.Count > 0 ? [] : shown.Where(r => r.Wait == RowWait.SignOut).ToList();

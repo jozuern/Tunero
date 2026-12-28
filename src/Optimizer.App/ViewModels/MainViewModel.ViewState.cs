@@ -111,6 +111,7 @@ public sealed partial class MainViewModel
             SelectedItem = null;
             return;
         }
+        var typed = SelectedItem is TweakItemViewModel { Editor: OwnNumber box } before && before.Key == key ? box : null;
         var (games, others) = AllRows();
         SelectedItem = FindRow(key, CurrentPage == Page.Games, games, others) ?? HiddenByProfile(_state, f => FindingItemViewModel.KeyOf(f) == key)
             ?? (keepExpert && HiddenExpertTweak(_state.Profiled, key, ExpertMode) is { } p ? PaneRow(p) : (InspectorItem?)null)
@@ -120,6 +121,7 @@ public sealed partial class MainViewModel
             ?? SymptomRowOf(key)
             ?? (SelectedItem is LeftOutDetails left && left.Key == key ? LeftOutDetails.Of(left.Id) : (InspectorItem?)null)
             ?? PassedRowOf(key);
+        if (typed is not null && SelectedItem is TweakItemViewModel { Editor: OwnNumber now } && !ReferenceEquals(now, typed)) now.TakeOver(typed);
     }
 
     /// <summary>A passed check has no row, and a bar or the search opened it in the pane alone: it stays open while it passes.</summary>

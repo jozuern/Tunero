@@ -194,6 +194,32 @@ public sealed class SetupsViewModelTests : IDisposable
         Assert.Equal([Mouse], Vm.PickedSetup().Changes.Select(c => c.TweakId));
     });
 
+    /// <summary>
+    /// The page Setups can be opened from the search in the simple view, where the Tweaks page has four sets: what leads from
+    /// it to the list opens the list, with the button that saves the setup. The message named a button that was not there.
+    /// </summary>
+    [Fact]
+    public void ASetupIsChangedInTheTableOfTheSimpleViewToo() => SingleThread.Run(async () =>
+    {
+        _window.Settings.FullView = false;
+        await OpenAsync(new Setup("Work", [new(Extensions)]));
+        Assert.False(Vm.CanSavePicks);
+        Setups.EditCommand.Execute(Setups.Own[0]);
+        Assert.Equal((Page.Tweaks, true, true), (Vm.CurrentPage, Vm.ShowsTweakTable, Vm.CanSavePicks));
+        Row(Extensions).IsPicked = false;
+        Assert.False(Vm.CanSavePicks);
+
+        Vm.CurrentPage = Page.Setups;
+        Setups.ShowTableCommand.Execute(null);
+        Assert.Equal((Page.Tweaks, true), (Vm.CurrentPage, Vm.ShowsTweakTable));
+
+        Vm.CurrentPage = Page.PowerPlan;
+        Vm.PowerPlan.ChoosePlanCommand.Execute(null);
+        Assert.Equal((Page.Tweaks, true), (Vm.CurrentPage, Vm.ShowsTweakTable));
+        Vm.FullView = true;
+        Assert.True(Vm.CanSavePicks);
+    });
+
     /// <summary>However the ticks of a setup went, the next ones are a new setup and never replace that one.</summary>
     [Theory]
     [InlineData(true)]
@@ -254,6 +280,23 @@ public sealed class SetupsViewModelTests : IDisposable
         var saved = Assert.Single(Store.All());
         Assert.Equal((T("Setups_MineName"), Mouse), (saved.Name, Assert.Single(saved.Changes).TweakId));
         Assert.True(Assert.Single(Setups.Own).IsOpen);
+    });
+
+    /// <summary>Before the first scan nobody knows what Tunero turned on, and "nothing yet" was wrong. While one runs the button waits for it.</summary>
+    [Fact]
+    public void SavingWhatIsOnWaitsForTheScan() => SingleThread.Run(async () =>
+    {
+        Vm.CurrentPage = Page.Setups;
+        await Setups.EnsureLoadedAsync();
+        await Setups.SaveMineCommand.ExecuteAsync(null);
+        Assert.Equal((0, T("TweakSet_Reading")), (Dialogs.NameQuestions.Count, LastResult));
+
+        await Vm.ScanAsync();
+        await Vm.Runner.ApplyAsync(TweakCatalog.Current.Get(Mouse)!);
+        var scan = Vm.ScanAsync();
+        await Setups.SaveMineCommand.ExecuteAsync(null);
+        await scan;
+        Assert.Equal(Mouse, Assert.Single(Assert.Single(Store.All()).Changes).TweakId);
     });
 
     [Fact]
@@ -332,6 +375,33 @@ public sealed class SetupsPageTests(RealWindow real)
         {
             if (message is not null && BindingMessages.Problem(message) is { } problem) problems.Add(problem);
         }
+    }
+
+    /// <summary>A switch makes the cards anew: the keyboard stays on the card, not at the start of the window.</summary>
+    [Fact]
+    public void TheKeyboardStaysOnTheSetupAfterASwitch()
+    {
+        using var fixture = new WindowFixture("input.mouseAccelOff", "explorer.fileExtensions");
+        fixture.App.Pc.RestorePoints.Enabled = true;
+        fixture.Settings.FullView = true;
+        var store = new SetupStore(fixture.App.Services.Store, TweakCatalog.Current);
+        store.Save(new Setup("Home", [new("input.mouseAccelOff")]));
+        store.Save(new Setup("Work", [new("explorer.fileExtensions")]));
+        real.Run(fixture, async window =>
+        {
+            fixture.Vm.CurrentPage = Page.Setups;
+            await Until(() => fixture.Vm.Setups.Own.Count == 2, "the saved setups");
+            await Settle();
+            var page = View(window, Page.Setups);
+            var work = fixture.Vm.Setups.Own.Single(s => s.Name == "Work");
+            var button = Shown<Wpf.Ui.Controls.Button>(page).Single(b => ReferenceEquals(b.CommandParameter, work) && b.Command == fixture.Vm.Setups.SwitchCommand);
+            button.Focus();
+            button.Command.Execute(button.CommandParameter);
+            await Until(() => fixture.Vm.Setups.Own.Any(s => s is { Name: "Work", IsCurrent: true }), "the switch");
+            await fixture.Settled();
+            await Settle();
+            Assert.Equal("Work", ((Keyboard.FocusedElement as FrameworkElement)?.DataContext as SetupRow)?.Name);
+        });
     }
 
     [Fact]

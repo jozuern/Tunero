@@ -530,6 +530,49 @@ public sealed class ChangesPageTests : IDisposable
         Assert.Null(_window.App.Services.Session.InterruptedRun());
     });
 
+    /// <summary>
+    /// A switch of setups that was cut off while it took back the first one: finishing it is the rest of the switch. It undid
+    /// the rest and never turned on the second.
+    /// </summary>
+    [Fact]
+    public void ACutOffSwitchIsFinishedAsASwitch() => SingleThread.Run(async () =>
+    {
+        const string extensions = "explorer.fileExtensions";
+        await ReadyToChange();
+        await Vm.Runner.ApplyBatchAsync([Test("a"), Test("b")], "", "", new ApplyOptions { Setup = "Home" });
+        new Optimizer.Core.Setups.SetupStore(Store, TweakCatalog.Current).Save(new Optimizer.Core.Setups.Setup("Work", [new(extensions)]));
+        Assert.True((await _window.App.Services.Session.UndoAsync(Test("a"))).Success);
+        CutOffRun([Test("a"), Test("b")], done: 1, setup: "Work", kind: RunKind.Undo);
+        Assert.Contains("Work", Page.InterruptedCard!.Text, StringComparison.Ordinal);
+        Assert.False(Page.InterruptedCard.OffersUndo);
+
+        // Cancelled: nothing is decided.
+        Dialogs.ConfirmApplyResult = null;
+        await Page.FinishRunCommand.ExecuteAsync(null);
+        Assert.NotNull(Page.InterruptedCard);
+
+        Dialogs.ConfirmApplyResult = new ConfirmResult(false);
+        await Page.FinishRunCommand.ExecuteAsync(null);
+        Assert.Equal((false, false, "Work"), (IsOn("a"), IsOn("b"), Store.Get(extensions)?.Setup));
+        Assert.Null(Page.InterruptedCard);
+        Assert.Null(_window.App.Services.Session.InterruptedRun());
+        Assert.Equal("Work", Setups.Current);
+    });
+
+    private Optimizer.Core.Setups.SetupStore Setups => new(Store, TweakCatalog.Current);
+
+    /// <summary>Cut off in its second half: with the rest of it applied the setup is the one in use.</summary>
+    [Fact]
+    public void ASwitchCutOffWhileItAppliesIsInUseAfterwards() => SingleThread.Run(async () =>
+    {
+        await ReadyToChange();
+        Setups.Save(new Optimizer.Core.Setups.Setup("Work", [new(Mouse)]));
+        CutOffRun([TweakCatalog.Current.Get(Mouse)!], done: 0, setup: "Work");
+        Assert.Null(Setups.Current);
+        await Page.FinishRunCommand.ExecuteAsync(null);
+        Assert.Equal(("Work", "Work"), (Store.Get(Mouse)?.Setup, Setups.Current));
+    });
+
     [Fact]
     public void ACutOffRunIsUndone() => SingleThread.Run(async () =>
     {

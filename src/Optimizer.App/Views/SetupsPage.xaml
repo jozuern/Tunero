@@ -83,10 +83,10 @@
                     <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr Setups_None}" />
                     <ui:HyperlinkButton Content="{l:Tr Setups_OpenTable}" Command="{Binding Setups.ShowTableCommand}" Padding="4,2" Margin="-5,4,0,0" />
                 </StackPanel>
-                <v:ItemList ItemsSource="{Binding Setups.Own}" ItemTemplate="{StaticResource SetupCard}" Focusable="False" AutomationProperties.Name="{l:Tr Setups_Own}" />
+                <v:ItemList x:Name="OwnList" ItemsSource="{Binding Setups.Own}" ItemTemplate="{StaticResource SetupCard}" Focusable="False" AutomationProperties.Name="{l:Tr Setups_Own}" />
                 <StackPanel Visibility="{Binding Setups.HasStarters, Converter={StaticResource BoolToVisibility}}">
                     <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Setups_Starters}" />
-                    <v:ItemList ItemsSource="{Binding Setups.Starters}" ItemTemplate="{StaticResource SetupCard}" Focusable="False" AutomationProperties.Name="{l:Tr Setups_Starters}" />
+                    <v:ItemList x:Name="StarterList" ItemsSource="{Binding Setups.Starters}" ItemTemplate="{StaticResource SetupCard}" Focusable="False" AutomationProperties.Name="{l:Tr Setups_Starters}" />
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>

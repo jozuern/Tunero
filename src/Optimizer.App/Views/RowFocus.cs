@@ -216,6 +216,7 @@ internal static class RowFocus
         ChangeGroupRow g => "changes:" + g.Key,
         UnreadableRow u => "backup:" + u.File,
         GameRow g => g.Key,
+        SetupRow s => "setup:" + s.Name,
         PowerRow p => "power:" + p.Kind,
         Banner b => "banner:" + b.Text,
         PowerSide p => PowerChoices.IdFor(p.Choice.Kind, p.Choice.Battery),

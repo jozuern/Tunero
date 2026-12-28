@@ -29,9 +29,14 @@ public sealed record SetupPlan(Setup Setup, ImportPlan Apply, IReadOnlyList<Twea
         var undo = made.Where(b => b is { Setup: not null, LeftAt: null } && !target.Contains(b.TweakId))
             .OrderByDescending(b => b.LastApplied).Select(resolve).OfType<TweakDefinition>().ToList();
         var apply = ChangeTransfer.Plan(target.ToFile(catalog, "", ""), catalog, facts, applied, new TransferTargets(null, null, null) { Values = values }, leftToPolicy);
-        var own = made.Where(b => HasOwnNumberFor(target, b) && applied.Contains(b.TweakId) && values.GetValueOrDefault(b.TweakId) != b.OwnValue)
+        // Only over the number a setup wrote: another one that is there now is newer than theirs, and was not Tunero's.
+        bool HasSetupsNumber(TweakBackup b) => values.GetValueOrDefault(b.TweakId) is var now && now != b.OwnValue && (b.Value is null || now == b.Value);
+        var own = made.Where(b => HasOwnNumberFor(target, b) && applied.Contains(b.TweakId) && HasSetupsNumber(b))
             .Select(b => catalog.Get(b.TweakId) is { Value: { } value } t && value.Accepts(b.OwnValue!.Value) ? t.WithValue(b.OwnValue.Value) : null).OfType<TweakDefinition>().ToList();
-        return new SetupPlan(target, own.Count == 0 ? apply : apply with { Together = [.. apply.Together, .. own] }, undo);
+        return new SetupPlan(target, own.Count == 0 ? apply : apply with
+        {
+            Together = [.. apply.Together, .. own.Where(t => t.IsBatchSafe)], OneByOne = [.. apply.OneByOne, .. own.Where(t => !t.IsBatchSafe)],
+        }, undo);
     }
 
     /// <summary>A setup wrote its number over the user's, and this one leaves the change alone.</summary>

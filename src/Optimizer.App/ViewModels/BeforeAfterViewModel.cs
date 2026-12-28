@@ -424,6 +424,8 @@ public sealed partial class BeforeAfterViewModel : ObservableObject
         {
             // It may have been started, or have ended, since the list was read.
             await Benchmark.RefreshProcessesCommand.ExecuteAsync(null);
+            // Closed or started meanwhile.
+            if (Step != TrialStep.Setup) return;
             if (Benchmark.Processes.FirstOrDefault(p => BenchmarkViewModel.SameProgram(p.Exe, Benchmark.SelectedProcess)) is not { Status: "" } game)
             {
                 SetNote("Trial_NotRunning");
@@ -549,13 +551,16 @@ public sealed partial class BeforeAfterViewModel : ObservableObject
     private Task TakeBackAsync() => _owner.Runner.InTurnAsync(async () =>
     {
         var open = StillChanged();
+        IReadOnlyList<TweakDefinition> tried = [];
         if (_off) await _owner.Runner.ApplyBatchAsync(open, T("Trial_Title"), T("Trial_ApplyBack"), _asBefore);
-        else await _owner.Runner.UndoBatchAsync(open, T("Trial_Title"));
+        else tried = await _owner.Runner.UndoBatchAsync(open, T("Trial_Title"));
         var left = StillChanged();
         // Cancelled at the confirmation, or none of it worked, which the result line says: the choice stays.
         if (left.Count > 0 && left.Count == open.Count) return;
         // What stays off is no entry of the page Changes.
-        _end = (left.Count == 0 ? "Trial_TakenBack" : _off ? "Trial_KeptOff" : "Trial_SomeLeft", left);
+        // One whose tick was taken away in the question stays because the reader wants it.
+        var stuck = left.Where(t => tried.Any(x => x.Id == t.Id)).ToList();
+        _end = left.Count == 0 ? ("Trial_TakenBack", left) : _off ? ("Trial_KeptOff", left) : stuck.Count > 0 ? ("Trial_SomeLeft", stuck) : ("Trial_KeptOn", left);
         Step = TrialStep.Ended;
     });
 

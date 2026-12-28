@@ -195,13 +195,13 @@ public sealed partial class SetupsViewModel : PageViewModel
 
     /// <summary>A setup of everything Tunero turned on and that is on now.</summary>
     [RelayCommand]
-    private Task SaveMineAsync()
+    private Task SaveMineAsync() => Owner.Runner.InTurnAsync(async () =>
     {
-        var mine = Setup.Of("", Setup.MadeByTunero(States()));
-        if (mine.Changes.Count > 0) return SaveAsync(mine, Loc.Instance["Setups_MineName"]);
-        Owner.ShowResult(Loc.Instance["Setups_NoneMine"]);
-        return Task.CompletedTask;
-    }
+        var states = States();
+        var mine = Setup.Of("", Setup.MadeByTunero(states));
+        if (mine.Changes.Count > 0) await SaveAsync(mine, Loc.Instance["Setups_MineName"]);
+        else Owner.ShowResult(Loc.Instance[states.Count == 0 ? "TweakSet_Reading" : "Setups_NoneMine"]);
+    });
 
     /// <summary>Asks for the name and saves; false when the user cancelled or the folder refused.</summary>
     /// <param name="name">The name to begin with.</param>

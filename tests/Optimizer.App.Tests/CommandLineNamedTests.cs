@@ -78,6 +78,33 @@ public sealed class CommandLineNamedTests : IDisposable
         Assert.Empty(_report.Lines);
     }
 
+    /// <summary>Without a number it is the recommended one, as the README says. One that was on with another number kept that, and the run said it was done.</summary>
+    [Fact]
+    public async Task WithoutANumberItIsTheRecommendedOne()
+    {
+        await Set(null, new SetupChange(Days, 21));
+        _report.Items.Clear();
+        var changes = new List<SetupChange>();
+        Assert.Null(CommandLineApply.ReadChanges(Days, TweakCatalog.Current, changes, _report));
+        Assert.Equal(CommandLineApply.Done, await Set(null, [.. changes]));
+        Assert.Equal([(Days, "applied")], Results);
+        Assert.Equal(Tweak(Days).RecommendedValue, Number(Days));
+    }
+
+    /// <summary>--set changes what it names. A number of the user's own that the setup in use had replaced came back with it.</summary>
+    [Fact]
+    public async Task SetLeavesTheNumbersOfASetupInUseAlone()
+    {
+        await Set(null, new SetupChange(Days, 21));
+        await CommandLineApply.SwitchCoreAsync(_fx.Services, _fx.Host.Facts, new Setup("Work", [new SetupChange(Days, 3)]), new CliAllow(), withoutRestorePoint: true, _report);
+        Assert.Equal((3, 21), (Number(Days), _fx.Services.Store.Get(Days)!.OwnValue));
+        _report.Items.Clear();
+
+        Assert.Equal(CommandLineApply.Done, await Set(null, new SetupChange(Extensions)));
+        Assert.Equal([(Extensions, "applied")], Results);
+        Assert.Equal((3, 21), (Number(Days), _fx.Services.Store.Get(Days)!.OwnValue));
+    }
+
     [Fact]
     public async Task TheNumberIsSetAndSetAgain()
     {

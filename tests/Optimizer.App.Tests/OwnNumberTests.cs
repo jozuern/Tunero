@@ -50,6 +50,27 @@ public sealed class OwnNumberTests : IDisposable
         return Task.CompletedTask;
     });
 
+    /// <summary>A scan that ends while the reader types makes new rows: what was typed stays, and a number that was applied is the start of the next one.</summary>
+    [Fact]
+    public void WhatWasTypedStaysAfterAScan() => Run(async () =>
+    {
+        Vm.SelectedItem = Row(Files);
+        var first = Field(Files);
+        var typed = (Row(Files).Tweak.Value!.Min + 4).ToString();
+        first.Text = typed;
+        await Vm.ScanAsync();
+        var second = (OwnNumber)Assert.IsType<TweakItemViewModel>(Vm.SelectedItem).Editor!;
+        Assert.NotSame(first, second);
+        Assert.Equal(typed, second.Text);
+
+        await second.ApplyCommand.ExecuteAsync(null);
+        await _window.Settled();
+        await Vm.Runner.UndoAsync(Row(Files).Tweak);
+        await _window.Settled();
+        var after = (OwnNumber)Assert.IsType<TweakItemViewModel>(Vm.SelectedItem).Editor!;
+        Assert.Equal(Row(Files).Status_.NextValue.ToString(), after.Text);
+    });
+
     /// <summary>The number goes to Windows, the row names it, and another one takes its place with one undo for both.</summary>
     [Fact]
     public void AnotherNumberIsAppliedOverTheFirst() => Run(async () =>

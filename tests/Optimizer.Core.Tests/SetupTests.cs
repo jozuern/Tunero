@@ -1,3 +1,4 @@
+using Optimizer.Core.Actions;
 using Optimizer.Core.Backup;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
@@ -131,6 +132,47 @@ public sealed class SetupTests : IDisposable
         Assert.Equal(21, NumberOf(Updates));
     }
 
+    /// <summary>The number that is there counts, also when it was changed in Windows since: the one Tunero wrote before that is not the user's any more.</summary>
+    [Fact]
+    public async Task ANumberChangedInWindowsIsTheUsersOwn()
+    {
+        void InWindows(int number)
+        {
+            var action = Assert.IsType<RegistryAction>(Catalog.Get(Updates)!.Actions.First(a => Catalog.Get(Updates)!.Value!.TargetOf(a) is not null));
+            RegistryValue.Write(_fx.Registry, action.Hive, action.Path, action.Name, action.Kind, number.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            Assert.Equal(number, NumberOf(Updates));
+        }
+        await ByHand(Updates, 14);
+        InWindows(21);
+        await Switch(new Setup("One", [new SetupChange(Updates, 5)]));
+        await Switch(Make("Two", Extensions));
+        Assert.Equal(21, NumberOf(Updates));
+
+        // Changed while a setup's number was there: that is the newest one of the user, and stays.
+        await Switch(new Setup("One", [new SetupChange(Updates, 5)]));
+        InWindows(9);
+        await Switch(Make("Two", Extensions));
+        Assert.Equal(9, NumberOf(Updates));
+    }
+
+    /// <summary>One that needs a confirmation of its own gets it here too: together with the others the engine refuses it, and the number never came back.</summary>
+    [Fact]
+    public async Task AnOwnNumberThatNeedsAConfirmationIsAskedForByItself()
+    {
+        const string window = "updates.maintenanceWindow";
+        Assert.False(Catalog.Get(window)!.IsBatchSafe);
+        var (own, other) = (Catalog.Get(window)!.RecommendedValue!.Value, Catalog.Get(window)!.Value!.Min);
+        Assert.NotEqual(own, other);
+        var expert = Options with { ExpertMode = true };
+        Task Set(long number, string? setup) => _session.ApplyAsync(Catalog.Get(window)!, Facts, expert with { Setup = setup, Values = new Dictionary<string, long> { [window] = number } }, () => RestorePointChoice.Continue);
+        await Set(own, null);
+        await Set(other, "One");
+        Assert.Equal((other, own), (NumberOf(window), _fx.Store.Get(window)!.OwnValue));
+        var plan = SetupPlan.Read(Make("Two", Extensions), _fx.Engine, Catalog, Facts);
+        Assert.Equal([Extensions], plan.Apply.Together.Select(t => t.Id));
+        Assert.Equal([(window, own)], plan.Apply.OneByOne.Select(t => (t.Id, t.WrittenValue!.Value)));
+    }
+
     /// <summary>A run that fails and is rolled back leaves the change to the setup that made it.</summary>
     [Fact]
     public async Task AFailedChangeByHandDoesNotTakeItOutOfItsSetup()
@@ -238,6 +280,27 @@ public sealed class SetupTests : IDisposable
         await _session.UndoAllAsync();
         Assert.Null(_setups.Current);
         Assert.False(IsOn(Extensions));
+    }
+
+    /// <summary>Also while it takes back the setup before: the note of that part said only "undo", and finishing it ended there.</summary>
+    [Fact]
+    public async Task ASwitchCutOffWhileItUndoesKnowsItsSetup()
+    {
+        await Switch(Make("One", Extensions));
+        var note = "";
+        var plan = SetupPlan.Read(Make("Two", EndTask), _fx.Engine, Catalog, Facts);
+        await _session.SwitchSetupAsync(plan, Facts, Options, () => RestorePointChoice.Continue, new Now(step =>
+        {
+            if (step.Tweak?.Id == Extensions) note = File.ReadAllText(Path.Combine(_fx.Store.Root, RunJournal.FileName));
+        }));
+        Assert.NotEmpty(note);
+        using var run = System.Text.Json.JsonDocument.Parse(note);
+        Assert.Equal(("undo", "Two"), (run.RootElement.GetProperty("Kind").GetString(), run.RootElement.GetProperty("Setup").GetString()));
+    }
+
+    private sealed class Now(Action<BatchStep> see) : IProgress<BatchStep>
+    {
+        public void Report(BatchStep value) => see(value);
     }
 
     [Fact]

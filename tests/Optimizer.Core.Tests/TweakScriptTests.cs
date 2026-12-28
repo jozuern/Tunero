@@ -56,6 +56,20 @@ public class TweakScriptTests
         Assert.Contains("$key.DeleteValue('New', $false)", undo);
     }
 
+    /// <summary>A service or task that this PC does not have is left out of the change, and of its undo: there was no undo script for the whole change.</summary>
+    [Fact]
+    public void WhatThisPcDoesNotHaveDoesNotTakeTheUndoAway()
+    {
+        using var fx = new EngineFixture();
+        fx.Services.Start["DiagTrack"] = ServiceStart.Automatic;
+        ServiceAction Off(string name) => new() { Name = name, StartType = ServiceStart.Disabled };
+        var undo = Script(fx, Tweak(Off("DiagTrack"), Off("NotHere")), undo: true).Text;
+        Assert.Contains("DiagTrack", undo);
+        Assert.DoesNotContain("NotHere", undo);
+        // With none of it here there is nothing to bring back.
+        Assert.Null(Assert.Single(fx.Engine.ScriptsFor([Tweak(Off("NotHere"))]).Changes).Undo);
+    }
+
     [Fact]
     public void WithoutAnOriginalThereIsNoUndo()
     {

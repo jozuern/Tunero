@@ -17,13 +17,14 @@ public sealed partial class OwnNumber : ObservableObject
     private readonly TweakValue _value;
     private readonly string _lang;
     private readonly long? _now;
+    private readonly string _start;
     private string _text;
 
     internal OwnNumber(TweakItemViewModel row, TweakValue value, IPageHost owner, string lang)
     {
         (_row, _value, _owner, _lang) = (row, value, owner, lang);
         _now = row.IsOn ? row.Status_.CurrentValue : null;
-        _text = Plain(_now ?? row.Status_.NextValue ?? row.Tweak.RecommendedValue ?? value.Min);
+        _text = _start = Plain(_now ?? row.Status_.NextValue ?? row.Tweak.RecommendedValue ?? value.Min);
         Hint = row.Tweak.RecommendedValue is { } suggested
             ? Loc.Instance.Format("Value_Hint", value.RangeText(lang), value.Text(lang, suggested))
             : Loc.Instance.Format("Value_HintRange", value.RangeText(lang));
@@ -55,6 +56,12 @@ public sealed partial class OwnNumber : ObservableObject
             MoreCommand.NotifyCanExecuteChanged();
             ApplyCommand.NotifyCanExecuteChanged();
         }
+    }
+
+    /// <summary>The PC was read again, which makes a new row: what somebody typed into the box of the old one stays.</summary>
+    internal void TakeOver(OwnNumber old)
+    {
+        if (old._text != old._start) Text = old._text;
     }
 
     /// <summary>The number in the box; null while it holds none the setting takes.</summary>

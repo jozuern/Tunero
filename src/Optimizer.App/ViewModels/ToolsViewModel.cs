@@ -499,7 +499,8 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
             if (!ok && output.Contains(QuickFixes.InstallRunning, StringComparison.OrdinalIgnoreCase)) output = Loc.Instance["Quick_InstallRunning"];
             ShowQuickResult(ok, Loc.Instance[$"Quick_{fix.Id}Done"], output);
             // A report worth reading (chkdsk, reagentc) stays in the card that ran it; the result bar closes by itself.
-            if (ok && fix.ShowOutput) row.Output = string.Join("\n", output.Trim().Split('\n').Select(l => l.TrimEnd()).TakeLast(8));
+            // Another view or language made new cards meanwhile: the one that is there now.
+            if (ok && fix.ShowOutput) Fix(fix.Id).Output = string.Join("\n", output.Trim().Split('\n').Select(l => l.TrimEnd()).TakeLast(8));
         }, slow: fix.TakesMinutes);
         return worked;
     }

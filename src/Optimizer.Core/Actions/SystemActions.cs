@@ -189,6 +189,13 @@ public sealed class PowerSettingAction : TweakAction
         if (c.Power.ActiveScheme() == scheme) c.Power.SetActive(scheme); // re-activating applies the new values
     }
 
+    /// <summary>The plan and the sides it writes: the other side belongs to another change, or to the user.</summary>
+    internal override bool HoldsSame(StoredValue a, StoredValue b)
+    {
+        if (a.Data?.Split(';') is not { Length: >= 3 } x || b.Data?.Split(';') is not { Length: >= 3 } y) return base.HoldsSame(a, b);
+        return x[0].Equals(y[0], StringComparison.OrdinalIgnoreCase) && (Ac is null || x[1] == y[1]) && (Dc is null || x[2] == y[2]);
+    }
+
     /// <summary>
     /// Compared on the scheme that was changed, not on whatever plan is active now. Mains and battery are compared and
     /// restored on their own: when the user changed only the mains value since, the
