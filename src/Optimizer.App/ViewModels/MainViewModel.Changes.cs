@@ -105,7 +105,7 @@ public sealed partial class MainViewModel
             ShowResult(Loc.Instance["Rec_NoneSelected"]);
             return;
         }
-        await Runner.ApplyBatchAsync(chosen, Loc.Instance["Rec_Title"], Loc.Instance["Rec_Intro"]);
+        await Runner.ApplyBatchAsync(chosen, Loc.Instance["Rec_Title"], Loc.Instance["Rec_Intro"], new ApplyOptions(), improves: true);
     });
 
     /// <summary>

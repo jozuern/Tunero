@@ -1,7 +1,7 @@
 # Starttyp eines Dienstes ändern
 
 ## Zusammenfassung
-Ändert, wann dieser Dienst startet: automatisch mit Windows, etwas später, bei Bedarf (Manuell) oder nie (Deaktiviert).
+Ändert, wann dieser Dienst startet: automatisch mit Windows, etwas später, bei Bedarf (Manuell) oder nie (Deaktiviert). Nur „Deaktiviert“ beendet ihn auch sofort.
 
 ## So funktioniert es
 Tunero ändert den Starttyp über den Dienststeuerungs-Manager [1], so wie in der Konsole Dienste. Automatisch startet den Dienst mit Windows, Automatisch (verzögert) nach den anderen; bei Diensten einer Gruppe mit fester Startreihenfolge lässt Windows das nicht zu [2]. Auf Manuell startet ihn ein Programm, ein anderer Dienst, der ihn braucht, oder Windows selbst bei einem Ereignis, etwa einem neuen Gerät [3]. Ein deaktivierter Dienst lässt sich gar nicht starten [1].

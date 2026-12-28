@@ -275,20 +275,20 @@ public sealed partial class ChangeRunner
         };
     }
 
-    private ChangeSheet NewSheet(IReadOnlyList<SheetRow> rows, bool isBatch, bool undoes = false, IEnumerable<TweakDefinition>? looks = null, string? setup = null, string? gone = null) =>
+    private ChangeSheet NewSheet(IReadOnlyList<SheetRow> rows, bool isBatch, bool undoes = false, IEnumerable<TweakDefinition>? looks = null, string? setup = null, string? gone = null, bool improves = false) =>
         new(rows, isBatch, undoes)
         {
             ShowsValues = FullView(), Restart = RestartWindows, SignOut = SignOut, Setup = setup, Gone = gone,
             Looks = LooksText(looks ?? rows.Select(r => r.Tweak)),
-            // "Improved" is said of what Tunero recommends, not of a value set back, a startup entry or a service.
-            Improves = isBatch && rows.All(r => !WindowsDefaults.IsDefaultId(r.Tweak.Id) && services?.Catalog.Get(r.Tweak.Id) is not null),
+            // "Improved" is said of what Tunero recommends, not of what somebody ticked, a value set back or a service.
+            Improves = improves,
         };
 
     /// <summary>The confirmation of a batch: its changes with their ticks and every value (also used by the --confirm-shot developer switch).</summary>
     internal Task<ConfirmRequest> BatchRequestAsync(IReadOnlyList<TweakDefinition> tweaks, string title, string summary) =>
         BatchRequestAsync(tweaks, title, summary, new ApplyOptions());
 
-    private async Task<ConfirmRequest> BatchRequestAsync(IReadOnlyList<TweakDefinition> tweaks, string title, string summary, ApplyOptions with)
+    private async Task<ConfirmRequest> BatchRequestAsync(IReadOnlyList<TweakDefinition> tweaks, string title, string summary, ApplyOptions with, bool improves = false)
     {
         var lang = Loc.Instance.Language;
         var asks = tweaks.Any(t => AsksAlone(t, with));
@@ -309,7 +309,7 @@ public sealed partial class ChangeRunner
         var items = rows.Select(r => new ConfirmItem(r.Title, TweakItemViewModel.BadgesFor(r.Tweak, Labels.Current, lang).Find(b => b.Caution), ChangeRecordItem.NoticeOf(r.Tweak.CanAffect))).ToList();
         return new ConfirmRequest(title, summary, LinesOf(rows), badges, [], null, false)
         {
-            Duration = duration, Note = RestorePointNote(), Items = items, Sheet = NewSheet(rows, isBatch: true),
+            Duration = duration, Note = RestorePointNote(), Items = items, Sheet = NewSheet(rows, isBatch: true, improves: improves),
             // Not every change of such a list can be taken back whole, and its own line says so.
             Footer = asks || FullView() ? null : Loc.Instance["Sheet_CanUndo"],
         };
@@ -321,16 +321,17 @@ public sealed partial class ChangeRunner
 
     /// <inheritdoc cref="ApplyBatchAsync(IReadOnlyList{TweakDefinition}, string, string)"/>
     /// <param name="with">The user's own numbers (<see cref="ApplyOptions.Values"/>) and the setup that asks.</param>
-    public async Task<IReadOnlyList<BatchItemResult>> ApplyBatchAsync(IReadOnlyList<TweakDefinition> tweaks, string title, string summary, ApplyOptions with) =>
-        (await ApplyTickedAsync(tweaks, title, summary, with)).Results;
+    /// <param name="improves">Tunero recommends every one of them, so the result says "improved" (<see cref="ChangeSheet.Improves"/>).</param>
+    public async Task<IReadOnlyList<BatchItemResult>> ApplyBatchAsync(IReadOnlyList<TweakDefinition> tweaks, string title, string summary, ApplyOptions with, bool improves = false) =>
+        (await ApplyTickedAsync(tweaks, title, summary, with, improves)).Results;
 
     /// <summary>The same, and what the user left out.</summary>
-    internal Task<TickedRun> ApplyTickedAsync(IReadOnlyList<TweakDefinition> tweaks, string title, string summary, ApplyOptions with) =>
+    internal Task<TickedRun> ApplyTickedAsync(IReadOnlyList<TweakDefinition> tweaks, string title, string summary, ApplyOptions with, bool improves = false) =>
         tweaks.Count == 0 ? Task.FromResult(TickedRun.None) : InSheetAsync("apply batch", async slot =>
     {
         if (await RefusedBySearchAsync()) return TickedRun.None;
         foreach (var t in tweaks) ChangeLogText.Remember(t);
-        var request = await BatchRequestAsync(tweaks, title, summary, with);
+        var request = await BatchRequestAsync(tweaks, title, summary, with, improves);
         if (await AskAsync(request, slot) is null) return TickedRun.None;
         var ticked = request.Sheet!.Ticked.Select(r => r.Tweak).ToList();
         if (await RunBatchAsync(ticked, request.Sheet, with) is not { } results) return TickedRun.None;

@@ -17,6 +17,7 @@ public sealed class ServiceAction : TweakAction
 
     public override string TargetKey => $"svc:{Name}".ToLowerInvariant();
     public override TargetText TargetLabel(ActionContext c) => TargetText.Of("target.service", Name);
+    protected override bool UnreadIsMissing => true;
 
     private const string Kind = "service", RunningPart = "running", DelayedPart = "delayed";
 
@@ -507,6 +508,7 @@ public sealed class ScheduledTaskAction : TweakAction
 
     public override string TargetKey => $"task:{Path}".ToLowerInvariant();
     public override TargetText TargetLabel(ActionContext c) => TargetText.Of("target.task", Path);
+    protected override bool UnreadIsMissing => true;
     public override StoredValue Desired(ActionContext c) => new(true, "task", Enabled ? "Enabled" : "Disabled");
 
     public override StoredValue? Read(ActionContext c) =>

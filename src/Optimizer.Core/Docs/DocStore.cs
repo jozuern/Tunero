@@ -481,6 +481,8 @@ public sealed partial class Labels
         _ when value.Length > 4 && ulong.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var big) && big >= 0x10000 =>
             FormattableString.Invariant($"{value} (0x{big:X})"),
         "(unavailable)" or "(unreadable)" => Get(lang, "value.unknown"),
+        "(not here)" => Get(lang, "value.notHere"),
+        "(nothing to do)" => Get(lang, "value.nothingToDo"),
         // Windows' own power plans, named in the language of the app (PowerSchemeAction)
         _ when value.StartsWith("@plan.", StringComparison.Ordinal) => Value(lang, value),
         // Times and buttons a new power plan takes over (PowerSchemeAction), and a hibernation file with a size or type of its own

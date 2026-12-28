@@ -447,7 +447,7 @@ public sealed partial class MainViewModel
         var inEffect = applied.Except(restart).Except(signOut).Select(w => (w, RatingOf(w, solved)));
         if (InGamingProfile && NoticeText(inEffect, t.Language) is { } notice) Info(t.Format("Done_Notice", notice), SymbolRegular.Eye20);
         foreach (var r in before.Done.Results.Where(r => !applied.Contains(r.Tweak) && (on.Contains(r.Tweak) || !written.Contains(r.Tweak))))
-            Caution(ChangeRunner.ResultLine(r.Tweak, NameOf(r.Tweak), r.Result));
+            Caution(FailedLine(r) ?? ChangeRunner.ResultLine(r.Tweak, NameOf(r.Tweak), r.Result));
         if (before.Done.NotStarted > 0) Caution(t.Format("Done_NotStarted", before.Done.NotStarted));
         if (before.Done.BackupsNotUpdated) Caution(t["Result_BackupsNotUpdated"]);
         return new ResultCard(applied.Count switch
@@ -459,6 +459,9 @@ public sealed partial class MainViewModel
         };
 
         string Names(IEnumerable<TweakDefinition> tweaks) => string.Join("; ", tweaks.Select(NameOf));
+        // A reason in words is worth reading here; a bare code is not (it stands in the confirmation and in the log).
+        string? FailedLine(BatchItemResult r) => r.Result is not { Outcome: ApplyOutcome.Failed, LeftChanged: false } ? null
+            : $"{t.Format("Done_Failed", NameOf(r.Tweak))} {(r.Result.ErrorIn(t.Language) is { } why && why.Contains(' ', StringComparison.Ordinal) ? why : "")}".TrimEnd();
         void Good(string text) => lines.Add(new CardLine(text, SymbolRegular.CheckmarkCircle20, StatusIcons.BrushKey("Ok")));
         void Info(string text, SymbolRegular icon) => lines.Add(new CardLine(text, icon, "TextFillColorSecondaryBrush"));
         void Caution(string text) => lines.Add(new CardLine(text, SymbolRegular.Warning20, StatusIcons.BrushKey("Problem")));

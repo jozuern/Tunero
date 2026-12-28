@@ -511,7 +511,10 @@ public sealed class OverviewPageTests : IDisposable
         var card = Vm.ResultCard!;
         Assert.Equal(("Done: 3 changes applied", 1, true), (card.Title, card.Restart.Count, card.OffersRestart));
         var restart = Assert.Single(card.Lines, l => l.Text.StartsWith("Take effect after a restart: ", StringComparison.Ordinal));
-        Assert.Contains("0x80070005", Assert.Single(card.Lines, l => l.BrushKey == StatusIcons.BrushKey("Problem")).Text, StringComparison.Ordinal);
+        // In words: the bare code of Windows stands in the confirmation, under "Technical details".
+        var failed = Assert.Single(card.Lines, l => l.BrushKey == StatusIcons.BrushKey("Problem")).Text;
+        Assert.StartsWith("This did not work: ", failed, StringComparison.Ordinal);
+        Assert.DoesNotContain("0x", failed, StringComparison.Ordinal);
         Assert.NotEqual(restart, card.Lines[^1]);
         // Read out as one text when the focus comes to it.
         Assert.StartsWith("Done: 3 changes applied. ", card.Spoken, StringComparison.Ordinal);

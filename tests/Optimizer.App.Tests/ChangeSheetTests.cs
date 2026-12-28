@@ -53,6 +53,16 @@ public sealed class ChangeSheetTests : IDisposable
         Actions = [new RegistryAction { Hive = Hive.Machine, Path = TestKey, Name = name, Kind = "dword", Value = JsonSerializer.SerializeToElement(1) }, .. more],
     };
 
+    /// <summary>"Improved" is what Tunero says of its own suggestions; what somebody ticked in the list is changed.</summary>
+    [Fact]
+    public async Task OnlyWhatTuneroRecommendsIsImproved()
+    {
+        await _app.Runner.ApplyBatchAsync([Test("a"), Test("b")], "Title", "Text");
+        Assert.Equal(T("Sheet_DoneChanged", 2), Sheet.Headline);
+        await _app.Runner.ApplyBatchAsync([Test("c"), Test("d")], "Title", "Text", new ApplyOptions(), improves: true);
+        Assert.Equal(T("Sheet_DoneImproved", 2), Sheet.Headline);
+    }
+
     /// <summary>A change that Windows refuses half-way.</summary>
     private TweakDefinition Refused(string name)
     {

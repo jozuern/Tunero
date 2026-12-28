@@ -307,13 +307,19 @@ public abstract class TweakAction
     {
     }
 
+    /// <summary>
+    /// Nothing to read means that the thing itself is not there (a service, a scheduled task), not that Windows keeps it to
+    /// itself: the list of values says so, and that there is nothing to change.
+    /// </summary>
+    protected virtual bool UnreadIsMissing => false;
+
     /// <param name="original">What was there before this app changed it, when it did.</param>
     public ChangeLine Change(ActionContext c, StoredValue? original = null)
     {
         var current = Read(c);
         var desired = Desired(c);
         var label = TargetLabel(c);
-        var (now, then) = current is null ? ("(unavailable)", Show(c, desired)) : StoredValue.Apart(current, Show(c, current), desired, Show(c, desired));
+        var (now, then) = current is null ? UnreadIsMissing ? ("(not here)", "(nothing to do)") : ("(unavailable)", Show(c, desired)) : StoredValue.Apart(current, Show(c, current), desired, Show(c, desired));
         return new ChangeLine(Docs.Labels.Current.Render("en", label), now, then, label)
         {
             Same = current is null ? null : HoldsSame(current, desired),

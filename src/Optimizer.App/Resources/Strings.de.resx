@@ -449,7 +449,7 @@
     <value>Fixes für erkannte Probleme und Tweaks, deren Bedingungen zu diesem PC passen. Nur sichere, vollständig umkehrbare Änderungen.</value>
   </data>
   <data name="Rec_None" xml:space="preserve">
-    <value>Es gibt nichts zu empfehlen.</value>
+    <value>Tunero hat gerade nichts zu empfehlen.</value>
   </data>
   <data name="Rec_ExcludedTitle" xml:space="preserve">
     <value>Nicht in der Ein-Klick-Liste: Entscheide hier einzeln</value>
@@ -2760,8 +2760,9 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
 F5 liest die Seite oder den PC neu ein.
 F6 springt zum nächsten Bereich des Fensters, Umschalt+F6 zum vorherigen.
 Strg+Pfeil nach unten springt zum nächsten Abschnitt, Strg+Pfeil nach oben zum vorherigen.
-Esc schließt die Details.
-In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value></data>
+Esc schließt die Details, Alt+Pfeil nach links geht zurück.
+Strg+1 bis Strg+9 öffnen die Seiten in der Reihenfolge der Navigation. Dort wechselst du auch mit den Pfeiltasten.
+In einer Tabelle wechselst du mit den Pfeiltasten die Zeile, Enter öffnet sie. Leertaste setzt ein Häkchen, Umschalt+Leertaste setzt sie bis dorthin, Umschalt mit einer Pfeiltaste unterwegs, und Strg+A setzt alle.</value></data>
   <data name="Startup_TagUnsigned" xml:space="preserve"><value>Nicht signiert</value></data>
   <data name="Startup_TagUnsignedTip" xml:space="preserve"><value>Der Herausgeber hat diese Datei nicht signiert, Windows kann also nicht bestätigen, wer sie erstellt hat. Viele kleine oder ältere Tools sind nicht signiert: Das allein ist kein Zeichen für Schadsoftware.</value></data>
   <data name="Startup_TagBadSignature" xml:space="preserve"><value>Ungültige Signatur</value></data>
@@ -2965,6 +2966,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Done_TitleNone" xml:space="preserve"><value>Es wurde keine Änderung angewendet</value></data>
   <data name="Done_TitleNoEffect" xml:space="preserve"><value>Angewendet, aber ohne Wirkung</value></data>
   <data name="Done_Solved" xml:space="preserve"><value>Gelöst: {0}</value></data>
+  <data name="Done_Failed" xml:space="preserve"><value>Das hat nicht geklappt: {0}. Dabei ist alles wie vorher geblieben.</value></data>
   <data name="Done_Restart" xml:space="preserve"><value>Wirken nach einem Neustart: {0}</value></data>
   <data name="Done_SignOut" xml:space="preserve"><value>Wirken, wenn du dich ab- und wieder anmeldest: {0}</value></data>
   <data name="Done_Notice" xml:space="preserve"><value>Das kannst du hier bemerken: {0}</value></data>
@@ -4145,11 +4147,11 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Section_Symptoms" xml:space="preserve"><value>Was stört dich?</value></data>
   <data name="Section_SymptomsHint" xml:space="preserve"><value>Wähle, was dich stört. Tunero zeigt dir, was helfen kann.</value></data>
   <data name="Symptom_Back" xml:space="preserve"><value>Alle Probleme</value></data>
-  <data name="Symptom_Honest" xml:space="preserve"><value>Die Ursache kennt Tunero nicht. Geh von oben nach unten vor und hör auf, sobald es weg ist.</value></data>
+  <data name="Symptom_Honest" xml:space="preserve"><value>Die Ursache kennt Tunero nicht. Geh von oben nach unten vor, bis das Problem weg ist.</value></data>
   <data name="Symptom_TileFound" xml:space="preserve"><value>Mögliche Ursache gefunden</value></data>
   <data name="Symptom_Found" xml:space="preserve"><value>Auf diesem PC schon gefunden</value></data>
   <data name="Symptom_FoundHint" xml:space="preserve"><value>Das hat der letzte Scan gefunden. Fang hier an.</value></data>
-  <data name="Symptom_First" xml:space="preserve"><value>Das zuerst</value></data>
+  <data name="Symptom_First" xml:space="preserve"><value>Das probierst du zuerst</value></data>
   <data name="Symptom_FirstHint" xml:space="preserve"><value>Das kostet nichts und geht gleich.</value></data>
   <data name="Symptom_Change" xml:space="preserve"><value>Das kann Tunero ändern</value></data>
   <data name="Symptom_ChangeHint" xml:space="preserve"><value>Hake an, was du willst. Du kannst alles rückgängig machen, außer wo eine Zeile etwas anderes sagt.</value></data>
@@ -4391,7 +4393,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Delays_HintPlain" xml:space="preserve"><value>Misst 30 Sekunden lang, welcher Treiber den Prozessor zu lange beschäftigt. Dabei ändert sich nichts.</value></data>
   <data name="Confirm_RestorePointMaybe" xml:space="preserve"><value>Tunero sichert jeden Wert, bevor es ihn ändert. Ist der Computerschutz an, legt Windows vorher zusätzlich eine eigene Sicherung an. Das kann eine Minute dauern.</value></data>
   <data name="Boot_Parts" xml:space="preserve"><value>Letzter Start, wie Windows ihn aufteilt: {0} Sekunden für den Hauptteil und {1} Sekunden danach (MainPathBootTime und BootPostBootTime in der Aufzeichnung).</value></data>
-  <data name="Symptom_HonestFound" xml:space="preserve"><value>Was der Scan gefunden hat, kann die Ursache sein, muss es aber nicht. Geh von oben nach unten vor und hör auf, sobald es weg ist.</value></data>
+  <data name="Symptom_HonestFound" xml:space="preserve"><value>Was der Scan gefunden hat, kann die Ursache sein, muss es aber nicht. Geh von oben nach unten vor, bis das Problem weg ist.</value></data>
   <data name="Changes_BackupsPlain" xml:space="preserve"><value>Wie jede Einstellung war, bevor Tunero sie geändert hat. „Rückgängig“ holt es von hier.</value></data>
   <data name="NewUsers_TextPlain" xml:space="preserve"><value>Konten, die später auf diesem PC angelegt werden, bekommen die Einstellungen, die du für deines geändert hast, soweit sie sich kopieren lassen. Vorhandene Konten behalten ihre. Das kannst du auf dieser Seite rückgängig machen.</value></data>
 </root>

@@ -449,7 +449,7 @@
     <value>Fixes for detected problems and the tweaks whose conditions match this PC. Only safe and fully reversible changes.</value>
   </data>
   <data name="Rec_None" xml:space="preserve">
-    <value>There is nothing recommended to apply.</value>
+    <value>Tunero has nothing to recommend right now.</value>
   </data>
   <data name="Rec_ExcludedTitle" xml:space="preserve">
     <value>Not in the one-click list: decide on each of these yourself</value>
@@ -2760,8 +2760,9 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
 F5 reads the page or the PC again.
 F6 goes to the next part of the window, Shift+F6 to the one before.
 Ctrl+Down goes to the next section, Ctrl+Up to the one before.
-Esc closes the details.
-In the navigation the arrow keys move between pages.</value></data>
+Esc closes the details, Alt+Left goes back.
+Ctrl+1 to Ctrl+9 open the pages in the order of the navigation, where the arrow keys move between them too.
+In a table the arrow keys move between rows and Enter opens one. Space ticks a row, Shift+Space ticks up to it, Shift with an arrow key ticks along the way, and Ctrl+A ticks all.</value></data>
   <data name="Startup_TagUnsigned" xml:space="preserve"><value>Not signed</value></data>
   <data name="Startup_TagUnsignedTip" xml:space="preserve"><value>The publisher did not sign this file, so Windows cannot confirm who made it. Many small or old tools are not signed: by itself that is no sign of malware.</value></data>
   <data name="Startup_TagBadSignature" xml:space="preserve"><value>Invalid signature</value></data>
@@ -2965,6 +2966,7 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Done_TitleNone" xml:space="preserve"><value>No change was applied</value></data>
   <data name="Done_TitleNoEffect" xml:space="preserve"><value>Applied, but without effect</value></data>
   <data name="Done_Solved" xml:space="preserve"><value>Solved: {0}</value></data>
+  <data name="Done_Failed" xml:space="preserve"><value>This did not work: {0}. Everything about it is as it was before.</value></data>
   <data name="Done_Restart" xml:space="preserve"><value>Take effect after a restart: {0}</value></data>
   <data name="Done_SignOut" xml:space="preserve"><value>Take effect after you sign out and in again: {0}</value></data>
   <data name="Done_Notice" xml:space="preserve"><value>You can notice it in: {0}</value></data>
@@ -3995,7 +3997,7 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Goal_Change" xml:space="preserve"><value>Change</value></data>
   <data name="Goal_ChangeName" xml:space="preserve"><value>Change what this PC is used for</value></data>
   <data name="Goal_Title" xml:space="preserve"><value>What is this PC for?</value></data>
-  <data name="Goal_Text" xml:space="preserve"><value>Tunero picks its suggestions by that. You can change it any time, and choosing changes nothing on this PC.</value></data>
+  <data name="Goal_Text" xml:space="preserve"><value>Tunero's suggestions depend on it. You can change it any time, and choosing changes nothing on this PC.</value></data>
   <data name="Goal_Suggested" xml:space="preserve"><value>Suggested for this PC</value></data>
   <data name="Goal_gaming" xml:space="preserve"><value>For playing. Speed comes first.</value></data>
   <data name="Goal_laptopGaming" xml:space="preserve"><value>For playing on a laptop. Full speed on the power adapter, and nothing that drains the battery on the go.</value></data>
@@ -4145,7 +4147,7 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Section_Symptoms" xml:space="preserve"><value>What do you notice?</value></data>
   <data name="Section_SymptomsHint" xml:space="preserve"><value>Pick what bothers you, and Tunero shows what can help.</value></data>
   <data name="Symptom_Back" xml:space="preserve"><value>All problems</value></data>
-  <data name="Symptom_Honest" xml:space="preserve"><value>Tunero does not know the cause. Go from top to bottom and stop when it is gone.</value></data>
+  <data name="Symptom_Honest" xml:space="preserve"><value>Tunero does not know the cause. Go from top to bottom and stop when the problem is gone.</value></data>
   <data name="Symptom_TileFound" xml:space="preserve"><value>Possible cause found</value></data>
   <data name="Symptom_Found" xml:space="preserve"><value>Already found on this PC</value></data>
   <data name="Symptom_FoundHint" xml:space="preserve"><value>The last scan found this. Start here.</value></data>
@@ -4391,7 +4393,7 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Delays_HintPlain" xml:space="preserve"><value>Measures for 30 seconds which driver keeps the processor busy for too long. It changes nothing.</value></data>
   <data name="Confirm_RestorePointMaybe" xml:space="preserve"><value>Tunero saves every value before it changes it. If System Protection is on, Windows first makes a backup of its own as well, which can take a minute.</value></data>
   <data name="Boot_Parts" xml:space="preserve"><value>Last start, as Windows splits it: {0} seconds for the main part and {1} seconds after it (MainPathBootTime and BootPostBootTime in its log).</value></data>
-  <data name="Symptom_HonestFound" xml:space="preserve"><value>What the scan found can be the cause, but it does not have to be. Go from top to bottom and stop when it is gone.</value></data>
+  <data name="Symptom_HonestFound" xml:space="preserve"><value>What the scan found can be the cause, but it does not have to be. Go from top to bottom and stop when the problem is gone.</value></data>
   <data name="Changes_BackupsPlain" xml:space="preserve"><value>How every setting was before Tunero changed it. Undo takes it from here.</value></data>
   <data name="NewUsers_TextPlain" xml:space="preserve"><value>Accounts created later on this PC get the settings you changed for yours, as far as they can be copied. Existing accounts keep theirs. You can undo this on this page.</value></data>
 </root>

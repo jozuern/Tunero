@@ -124,6 +124,22 @@ public class UndoTests
         Assert.Null(fx.Store.Get(tweak.Id));
     }
 
+    /// <summary>
+    /// "Telemetry to minimum" turns off tasks that a newer Windows no longer has: the list of values read "now: Unknown, new:
+    /// Disabled" for them. A task or a service that is not there says so, and that nothing happens to it.
+    /// </summary>
+    [Fact]
+    public void WhatThisPcDoesNotHaveIsNoChange()
+    {
+        using var fx = new EngineFixture();
+        fx.Tasks.Enabled[@"\Vendor\Here"] = true;
+        var tweak = Tweak("test.task", new ScheduledTaskAction { Path = @"\Vendor\Here" }, new ScheduledTaskAction { Path = @"\Vendor\Gone" }, new ServiceAction { Name = "Gone", StartType = ServiceStart.Disabled });
+        var lines = fx.Engine.Preview(tweak);
+        string[] Shown(string lang) => [.. lines.Select(l => $"{Docs.Labels.Current.Display(lang, l.Before)} > {Docs.Labels.Current.Display(lang, l.After)}")];
+        Assert.Equal(["Enabled > Disabled", "not on this PC > nothing to change", "not on this PC > nothing to change"], Shown("en"));
+        Assert.Equal("nicht auf diesem PC > nichts zu ändern", Shown("de")[^1]);
+    }
+
     [Fact]
     public void ChangeOfARemovedTweakCanStillBeUndone()
     {
