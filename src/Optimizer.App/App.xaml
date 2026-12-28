@@ -29,12 +29,20 @@
             <v:EdgeMarginConverter x:Key="EdgeSide" ToBottom="False" />
             <v:SameItemConverter x:Key="SameItem" />
 
-            <!-- Tips and menus as large as the page's text (TextScale) -->
+            <!-- Tips and menus as large as the page's text (TextScale). Based on WPF-UI's styles by their names: with the type as the key a
+                 style in this dictionary finds itself and is based on nothing, and both had the white look of old Windows. -->
             <ScaleTransform x:Key="PopupScale" />
-            <Style TargetType="{x:Type ToolTip}" BasedOn="{StaticResource {x:Type ToolTip}}">
+            <Style TargetType="{x:Type ToolTip}" BasedOn="{StaticResource DefaultToolTipStyle}">
                 <Setter Property="LayoutTransform" Value="{DynamicResource PopupScale}" />
             </Style>
-            <Style TargetType="{x:Type ContextMenu}" BasedOn="{StaticResource {x:Type ContextMenu}}">
+            <Style TargetType="{x:Type ContextMenu}" BasedOn="{StaticResource UiContextMenu}">
+                <Style.Resources>
+                    <!-- 16 px as in Windows 11, and in line with the letters: centered in the line they stood 1 px above them -->
+                    <Style TargetType="{x:Type ui:SymbolIcon}">
+                        <Setter Property="FontSize" Value="16" />
+                        <Setter Property="Margin" Value="0,1,0,-1" />
+                    </Style>
+                </Style.Resources>
                 <Setter Property="LayoutTransform" Value="{DynamicResource PopupScale}" />
             </Style>
 
@@ -45,8 +53,8 @@
             <!-- The turning progress ring, which rests while nobody sees it. WPF-UI's template starts its endless animation whenever
                  the ring is loaded, also while it is hidden: after a page was opened a second time the window was redrawn at the
                  speed of the screen until the app closed, with nothing moving on it. -->
-            <Style TargetType="{x:Type ui:ProgressRing}" BasedOn="{StaticResource {x:Type ui:ProgressRing}}">
-                <!-- As in WPF-UI. Its own setters did not take effect under this style: the ring was white on black and a Tab stop without a name. -->
+            <Style TargetType="{x:Type ui:ProgressRing}">
+                <!-- As in WPF-UI, whose style has no name to be based on: without these the ring was white on black and a Tab stop without a name. -->
                 <Setter Property="Focusable" Value="False" />
                 <Setter Property="SnapsToDevicePixels" Value="True" />
                 <Setter Property="Foreground" Value="{DynamicResource ProgressRingForegroundThemeBrush}" />
@@ -93,7 +101,7 @@
             <!-- Navigation badges as in Windows 11: a 16 px circle for one digit, a pill for more. WPF-UI's template lets the
                  line height of the number stretch it to an upright oval. Digits have no descender, so in a 16 px line they
                  sat 1 px below the middle (5 px above, 3 px below); the render offset centers them without changing the size. -->
-            <Style TargetType="{x:Type ui:InfoBadge}" BasedOn="{StaticResource {x:Type ui:InfoBadge}}">
+            <Style TargetType="{x:Type ui:InfoBadge}">
                 <!-- A count to look at, not a control: it was a Tab stop without a name between two pages of the rail -->
                 <Setter Property="Focusable" Value="False" />
                 <Setter Property="IsTabStop" Value="False" />

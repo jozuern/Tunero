@@ -73,7 +73,6 @@ public sealed class ProgressRingTests
     {
         var app = XDocument.Load(Path.Combine(RepoPaths.App, "App.xaml"));
         var style = new XElement(app.Descendants().Single(e => e.Name.LocalName == "Style" && (string?)e.Attribute("TargetType") == "{x:Type ui:ProgressRing}"));
-        style.Attribute("BasedOn")!.Remove();
         foreach (var name in app.Root!.Attributes().Where(a => a.IsNamespaceDeclaration && a.Name.LocalName is "x" or "ui")) style.SetAttributeValue(name.Name, name.Value);
         // The converter only sets the width of the line; the parser cannot look it up in the library.
         return (Style)XamlReader.Parse(style.ToString().Replace(", Converter={StaticResource ProgressThicknessConverter}", ""));
