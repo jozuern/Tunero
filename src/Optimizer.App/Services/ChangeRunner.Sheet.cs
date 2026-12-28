@@ -173,7 +173,7 @@ public sealed partial class ChangeRunner
         var values = services.Engine.Preview(Numbered(t, options));
         var number = NumberOf(t, options);
         if (!AsksAlone(t, options)) return new SheetRow(t, ShownTitle(t)) { Notice = WillNotice(t), Tags = TagsOf(t, number), Values = values, Group = group, Note = note };
-        var request = ConfirmRequestFor(t, services.Engine.Detect(t, facts()), expertMode(), "", "", []);
+        var request = ConfirmRequestFor(t, services.Engine.Detect(t, facts()), expertMode(), "", "", [], plain: !FullView());
         var asks = request.AntiCheatWarning is { } antiCheat ? [.. request.Warnings, antiCheat] : request.Warnings;
         return new SheetRow(t, ShownTitle(t))
         {
@@ -261,7 +261,7 @@ public sealed partial class ChangeRunner
         });
         // The simple view says what people notice; what the page's summary explains is one click away in the details.
         var plain = FullView() ? null : PlainTexts.Of(t.Id, Loc.Instance.Language)?.Notice;
-        var request = ConfirmRequestFor(t, status, expertMode(), row.Title, plain ?? Summary(t), row.Values);
+        var request = ConfirmRequestFor(t, status, expertMode(), row.Title, plain ?? Summary(t), row.Values, plain: !FullView());
         if (plain is not null) request = request with { Badges = row.Tags };
         else if (NumberOf(t, with) is not null && row.Tags is [var number, ..]) request = request with { Badges = [number, .. request.Badges] };
         // A service turned off takes the ones that need it along: named where it is decided, from what runs right now.
@@ -676,7 +676,7 @@ public sealed partial class ChangeRunner
         }
         if (outcome.Refused is { } refused)
         {
-            var why = BlockText(refused, Loc.Instance.Language);
+            var why = BlockText(refused, Loc.Instance.Language, !FullView());
             Report(why, InfoBarSeverity.Warning, sheet);
             sheet.Finish(why);
             return null;

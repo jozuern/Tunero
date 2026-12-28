@@ -112,16 +112,35 @@ public sealed partial class MainViewModel
     private void ShowHiddenTweakMatches()
     {
         if (HiddenTweakMatches is null) return;
-        var before = new Widening(TweakSearch, _hiddenMatchesView, TweakViewMode, TweakImpactMin, TweakFilters.Where(f => f.IsOn).ToList(), _onlySet);
+        var before = WidenedFrom(TweakSearch, _hiddenMatchesView);
         ShowTweaksUnfiltered(_hiddenMatchesView);
         _widening = before;
         AnnounceTweakCount();
     }
 
-    /// <summary>What "Show matches outside the filters" took away, and for which search.</summary>
-    private sealed record Widening(string Search, TweakView To, TweakView View, int ImpactMin, IReadOnlyList<TweakFilterOption> Filters, TweakSet? Only);
+    /// <summary>What "Show matches outside the filters" took away, and for which search; without a search it was the way to one tweak.</summary>
+    private sealed record Widening(string? Search, TweakView To, TweakView View, int ImpactMin, IReadOnlyList<TweakFilterOption> Filters, TweakSet? Only);
 
     private Widening? _widening;
+
+    private Widening WidenedFrom(string? search, TweakView to) => new(search, to, TweakViewMode, TweakImpactMin, TweakFilters.Where(f => f.IsOn).ToList(), _onlySet);
+
+    /// <summary>The way to a tweak that is not for this PC, in the view that lists it. That view ends with the next search or when the page is opened from the navigation.</summary>
+    private void ShowNotForThisPc()
+    {
+        // From one such tweak to the next: what was chosen before the first one counts.
+        var before = _widening is { Search: null } first && TweakViewMode == first.To ? first : WidenedFrom(null, TweakView.NotForThisPc);
+        ShowTweaksUnfiltered(TweakView.NotForThisPc, "");
+        _widening = before;
+    }
+
+    /// <summary>The page is opened from the navigation: the view of a way to one tweak is over.</summary>
+    private void LeaveNotForThisPc()
+    {
+        if (_widening is not { Search: null }) return;
+        TakeBackWidening("");
+        RefillTweaks();
+    }
 
     /// <summary>
     /// Another search starts from the view and the filters chosen before: left at "Not for this PC", the next one found
@@ -129,7 +148,7 @@ public sealed partial class MainViewModel
     /// </summary>
     private void TakeBackWidening(string search)
     {
-        if (_widening is not { } before || search.StartsWith(before.Search, StringComparison.CurrentCultureIgnoreCase)) return;
+        if (_widening is not { } before || before.Search is { } same && search.StartsWith(same, StringComparison.CurrentCultureIgnoreCase)) return;
         _widening = null;
         if (TweakViewMode != before.To || HasTweakFilters) return;
         _filling = true;

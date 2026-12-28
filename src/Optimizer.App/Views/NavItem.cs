@@ -28,6 +28,8 @@ public class NavItem : NavigationViewItem
     {
         var item = new NavItem { Place = place, Icon = new SymbolIcon { Symbol = place.Icon } };
         item.SetBinding(ContentProperty, TrExtension.BindingTo(place.NameKey));
+        // WPF-UI's item takes its corners from here and has none by default: the open page's fill was a sharp box.
+        item.SetValue(System.Windows.Controls.Border.CornerRadiusProperty, new CornerRadius(4));
         if (place.Badge is { } count)
         {
             var badge = new InfoBadge { Severity = count.Severity };

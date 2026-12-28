@@ -59,7 +59,7 @@
                 <TextBox x:Name="ContentText" Style="{StaticResource ScrollingTextBox}" Text="{Binding Text, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" TextAlignment="Left"
                          FontFamily="{StaticResource MonoFont}" FontSize="12" HorizontalScrollBarVisibility="Disabled" VerticalContentAlignment="Top"
                          AutomationProperties.Name="{l:Tr Report_Content}" Visibility="{Binding IsText, Converter={StaticResource BoolToVisibility}}" />
-                <v:ReadingBox x:Name="PageViewer" Margin="16,12,0,0" AutomationProperties.Name="{l:Tr Report_Content}" Visibility="{Binding IsWebPage, Converter={StaticResource BoolToVisibility}}" />
+                <v:ReadingBox x:Name="PageViewer" Margin="4,12,0,0" AutomationProperties.Name="{l:Tr Report_Content}" Visibility="{Binding IsWebPage, Converter={StaticResource BoolToVisibility}}" />
                 <!-- A stop for the keyboard, so a screen reader can read the words of the picture -->
                 <Viewbox Margin="16" StretchDirection="DownOnly" Visibility="{Binding IsPicture, Converter={StaticResource BoolToVisibility}}">
                     <Image Source="{Binding Picture}" Stretch="None" Focusable="True" AutomationProperties.Name="{Binding PictureText}" />

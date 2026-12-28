@@ -85,7 +85,7 @@ public sealed class TweakItemViewModel : InspectorItem, IPickRow
         var hard = status.Blocks.Where(b => !b.CanOverride).ToList();
         // "Needs administrator rights" applies to every row; the page shows it once as a banner instead.
         var first = status.Blocks.FirstOrDefault(b => b.ReasonKey != "block.notElevated");
-        BlockText = first is null ? null : ChangeRunner.BlockText(first, lang);
+        BlockText = first is null ? null : ChangeRunner.BlockText(first, lang, plain: owner is { FullView: false });
         IsOn = status.IsOn;
         HasBackup = status.HasBackup;
         _switch = IsOn;
@@ -261,7 +261,7 @@ public sealed class TweakItemViewModel : InspectorItem, IPickRow
         TweakState.Unsupported => Loc.Instance["Tweak_CannotReadTip"],
         TweakState.EnforcedByPolicy => Labels.Current.Get(lang, TweakEngine.PolicyBlock),
         TweakState.NotApplicable when status.WhyNot is { } why and not NotApplicableReason.Other =>
-            Labels.Current.Get(lang, $"notApplicable.{why}") + (status.SettingsUri is null ? "" : " " + Labels.Current.Get(lang, "notApplicable.settings")),
+            Labels.Current.Get(lang, $"notApplicable.{why}{(status.Hardware is { } part ? $".{part}" : "")}") + (status.SettingsUri is null ? "" : " " + Labels.Current.Get(lang, "notApplicable.settings")),
         TweakState.NotApplicable => Loc.Instance["Tweak_NotApplicableTip"],
         _ => null,
     };

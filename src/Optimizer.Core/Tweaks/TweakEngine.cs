@@ -47,6 +47,9 @@ public sealed record TweakStatus(
     /// <summary>Why the tweak does not apply (<see cref="TweakState.NotApplicable"/>); null in every other state.</summary>
     public NotApplicableReason? WhyNot { get; init; }
 
+    /// <summary>With <see cref="NotApplicableReason.Hardware"/>: which part it is about; null when it is about several or another one.</summary>
+    public HardwareInTheWay? Hardware { get; init; }
+
     /// <summary>
     /// The page of Windows Settings to offer in place of the switch: only where Windows itself keeps the tweak from working.
     /// Missing hardware or a missing program has nothing to change there either.
@@ -408,6 +411,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             NextValue = NextNumber(t, number, backup),
             LeftAsIs = state == TweakState.RevertedByWindows && backup?.LeftAt is not null,
             WhyNot = state == TweakState.NotApplicable ? WhyNotApplicable(t, facts) : null,
+            Hardware = state == TweakState.NotApplicable ? WhichHardware(t, facts) : null,
             IgnoredByEdge = t.IgnoredInMicrosoftProfile && facts.Get("edge.microsoftProfile") is true,
             DiffersFromDefault = state == TweakState.NotApplicable ? null : DiffersFromDefault(t, view),
             HeldByPolicy = state != TweakState.NotApplicable && HoldsForeignPolicy(t.Id, ActionsOf(t, view), facts, view),
@@ -571,6 +575,32 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         NotApplicableReason[] order = [NotApplicableReason.Hardware, NotApplicableReason.Program, NotApplicableReason.Other, NotApplicableReason.Edition,
             NotApplicableReason.ProtectionDriver, NotApplicableReason.BalancedPlan];
         return order.Where(reasons.Contains).Cast<NotApplicableReason?>().FirstOrDefault() ?? NotApplicableReason.Other;
+    }
+
+    /// <summary>The part of the PC that keeps <paramref name="t"/> from applying, where it is one part.</summary>
+    public static HardwareInTheWay? WhichHardware(TweakDefinition t, Facts facts)
+    {
+        if (WhyNotApplicable(t, facts) != NotApplicableReason.Hardware) return null;
+        var a = t.AppliesTo;
+        if (a.FormFactor == "desktop" && facts.Get("system.laptop") is true) return HardwareInTheWay.Desktop;
+        if (a.FormFactor == "laptop" && facts.Get("system.laptop") is false) return HardwareInTheWay.Laptop;
+        // The conditions come after the vendors: with none, or while they hold, a vendor is what is in the way.
+        if (a.When is not { } when || when.Evaluate(facts))
+            return a.CpuVendor is { Count: > 0 } cpus && facts.Get("cpu.vendor") is string cpu && !cpus.Contains(cpu, StringComparer.OrdinalIgnoreCase)
+                ? HardwareInTheWay.Processor : HardwareInTheWay.GraphicsCard;
+        var parts = (when.All ?? [when]).Where(c => !c.Evaluate(facts) && ReasonOf(c, facts) == NotApplicableReason.Hardware).SelectMany(c => c.ReferencedFacts()).Select(f => f switch
+        {
+            "system.laptop" => facts.Get(f) is true ? HardwareInTheWay.Desktop : HardwareInTheWay.Laptop,
+            _ => f.Split('.')[0] switch
+            {
+                "cpu" => HardwareInTheWay.Processor,
+                "gpu" => HardwareInTheWay.GraphicsCard,
+                "memory" => HardwareInTheWay.Memory,
+                "storage" => HardwareInTheWay.Drives,
+                _ => (HardwareInTheWay?)null,
+            },
+        }).Distinct().ToList();
+        return parts.Count == 1 ? parts[0] : null;
     }
 
     /// <summary>What a condition that does not hold is about, by its facts. An unknown fact says nothing about this PC.</summary>

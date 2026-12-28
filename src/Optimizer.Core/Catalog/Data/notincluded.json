@@ -140,7 +140,7 @@
         "en": "Desktops already keep all cores unparked on mains power, and on hybrid processors the setting misses the performance cores. No measurement shows a gain in games.",
         "de": "Desktops lassen am Netz schon alle Kerne aktiv, und auf Hybrid-Prozessoren erreicht die Einstellung die Leistungskerne nicht. Keine Messung zeigt einen Gewinn in Spielen."
       },
-      "keywords": ["core parking", "cpmincores", "parkcontrol", "unpark cores", "kernparken"]
+      "keywords": ["core parking", "cpmincores", "parkcontrol", "unpark cores", "unpark cpu cores", "unpark cpu", "disable core parking", "kernparken"]
     },
     {
       "id": "minProcessorState100",

@@ -104,10 +104,11 @@ public sealed class ReadingBoxTests
     [Fact]
     public void ThePageKeepsItsPadding() => Host(box =>
     {
-        Assert.Equal(new Thickness(0, 0, 24, 24), box.Document.PagePadding);
+        var own = new Thickness(MarkdownFlow.TextInset, 0, 24, 24);
+        Assert.Equal(own, box.Document.PagePadding);
         box.Show(Page());
         Settle(box);
-        Assert.Equal(new Thickness(0, 0, 24, 24), box.Document.PagePadding);
+        Assert.Equal(own, box.Document.PagePadding);
     });
 
     /// <summary>The tip of an explained word opens under the word, not at the edge of the page.</summary>

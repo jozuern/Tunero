@@ -206,6 +206,17 @@
             <!-- The right-hand column of rows with a switch: wide enough for the longest label ("Nicht angewendet") -->
             <sys:Double x:Key="SwitchColumnWidth">168</sys:Double>
 
+            <!-- WPF-UI leaves a transparent button its border, and an icon in a row stood in a box of its own. Windows draws such
+                 a button (a subtle one) without: its fill shows under the pointer, the focus mark with the keyboard. Based on
+                 WPF-UI's style by its name: by the type, this style finds itself, and every button lost its template. -->
+            <Style TargetType="{x:Type ui:Button}" BasedOn="{StaticResource DefaultUiButtonStyle}">
+                <Style.Triggers>
+                    <Trigger Property="Appearance" Value="Transparent">
+                        <Setter Property="BorderBrush" Value="Transparent" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
             <!-- A thin line between the parts of a card (filters above, counts and actions below) -->
             <Style x:Key="Divider" TargetType="Border">
                 <Setter Property="Height" Value="1" />
@@ -216,6 +227,7 @@
             <!-- Section heading inside a page -->
             <Style x:Key="SectionHeader" TargetType="ui:TextBlock">
                 <Setter Property="FontTypography" Value="Subtitle" />
+                <Setter Property="TextWrapping" Value="Wrap" />
                 <Setter Property="Margin" Value="0,24,0,8" />
                 <!-- Narrator jumps between headings (H in its scan mode); NVDA has no such key in a program's window, so the
                      app has its own for everybody: Ctrl+Down and Ctrl+Up (Views/Headings.cs) -->

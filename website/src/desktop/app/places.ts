@@ -22,7 +22,7 @@ export interface Place {
   full?: boolean;
   /** At the bottom of the rail. */
   footer?: boolean;
-  /** A thin line above it, in the full view only. */
+  /** A thin line above it: in the full view only, in the footer in both. */
   line?: boolean;
   sections: Section[];
 }
@@ -121,7 +121,7 @@ export const places: Place[] = [
     ],
   },
   { page: 'reinstall', label: 'Nav_InstallMedia', icon: 'usb', full: true, sections: [{ title: 'Nav_InstallMedia', hint: 'Media_Intro', full: true }] },
-  { page: 'changes', label: 'Nav_Changes', icon: 'history', footer: true, sections: [{ title: 'Nav_Changes', live: true }] },
+  { page: 'changes', label: 'Nav_Changes', icon: 'history', footer: true, line: true, sections: [{ title: 'Nav_Changes', live: true }] },
   { page: 'settings', label: 'Nav_Settings', icon: 'gear', footer: true, sections: [{ title: 'Nav_Settings', hint: 'Settings_Hint' }] },
 ];
 

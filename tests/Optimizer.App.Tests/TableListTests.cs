@@ -88,8 +88,9 @@ public sealed class TableRowsTests
     [InlineData(-1, false, "Impact_None")]
     [InlineData(1, false, "Impact_Small")]
     [InlineData(2, false, "Impact_Noticeable")]
-    [InlineData(3, false, "Impact_Large")]
-    [InlineData(5, false, "Impact_Large")]
+    [InlineData(3, false, "Impact_Considerable")]
+    [InlineData(4, false, "Impact_Large")]
+    [InlineData(5, false, "Impact_VeryLarge")]
     [InlineData(3, true, "Impact_Disputed")]
     [InlineData(0, true, "Impact_None")]
     public void TheImpactHasAWord(int rating, bool disputed, string key)

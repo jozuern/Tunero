@@ -75,6 +75,9 @@ public enum NotApplicableReason
     Other,
 }
 
+/// <summary>What a PC would need another one of (<see cref="NotApplicableReason.Hardware"/>). Labels: "notApplicable.Hardware.*".</summary>
+public enum HardwareInTheWay { Processor, GraphicsCard, Memory, Drives, Laptop, Desktop }
+
 /// <summary>A Windows version down to the monthly update: build and update revision ("26300.9974").</summary>
 public record WindowsRevision
 {

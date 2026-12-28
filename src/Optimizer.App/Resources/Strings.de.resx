@@ -2641,6 +2641,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="TweakFilter_ActiveHide" xml:space="preserve"><value>Ausgeblendet: {0}</value></data>
   <data name="TweakFilter_Clear" xml:space="preserve"><value>Filter löschen</value></data>
   <data name="Tweaks_Picked" xml:space="preserve"><value>Ausgewählt: {0}</value></data>
+  <data name="Tweaks_PickedHidden" xml:space="preserve"><value>Ausgewählt: {0} (nicht in dieser Liste: {1})</value></data>
   <data name="Tweaks_GroupPicked" xml:space="preserve"><value>{0}, {1} ausgewählt</value></data>
   <data name="Tweaks_GroupPickName" xml:space="preserve"><value>Alle auswählen in {0}</value></data>
   <data name="Tweaks_PickedTurnOn" xml:space="preserve"><value>{0} anwenden</value></data>
@@ -2762,7 +2763,7 @@ F6 springt zum nächsten Bereich des Fensters, Umschalt+F6 zum vorherigen.
 Strg+Pfeil nach unten springt zum nächsten Abschnitt, Strg+Pfeil nach oben zum vorherigen.
 Esc schließt die Details, Alt+Pfeil nach links geht zurück.
 Strg+1 bis Strg+9 öffnen die Seiten in der Reihenfolge der Navigation. Dort wechselst du auch mit den Pfeiltasten.
-In einer Tabelle wechselst du mit den Pfeiltasten die Zeile, Enter öffnet sie. Leertaste setzt ein Häkchen, Umschalt+Leertaste setzt sie bis dorthin, Umschalt mit einer Pfeiltaste unterwegs, und Strg+A setzt alle.</value></data>
+In einer Tabelle wechselst du mit den Pfeiltasten die Zeile, Enter öffnet sie. Die Leertaste setzt ein Häkchen, Umschalt+Leertaste alle bis zu dieser Zeile und Strg+A alle.</value></data>
   <data name="Startup_TagUnsigned" xml:space="preserve"><value>Nicht signiert</value></data>
   <data name="Startup_TagUnsignedTip" xml:space="preserve"><value>Der Herausgeber hat diese Datei nicht signiert, Windows kann also nicht bestätigen, wer sie erstellt hat. Viele kleine oder ältere Tools sind nicht signiert: Das allein ist kein Zeichen für Schadsoftware.</value></data>
   <data name="Startup_TagBadSignature" xml:space="preserve"><value>Ungültige Signatur</value></data>
@@ -3629,7 +3630,9 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Impact_None" xml:space="preserve"><value>Keine</value></data>
   <data name="Impact_Small" xml:space="preserve"><value>Klein</value></data>
   <data name="Impact_Noticeable" xml:space="preserve"><value>Spürbar</value></data>
+  <data name="Impact_Considerable" xml:space="preserve"><value>Deutlich</value></data>
   <data name="Impact_Large" xml:space="preserve"><value>Groß</value></data>
+  <data name="Impact_VeryLarge" xml:space="preserve"><value>Sehr groß</value></data>
   <data name="Impact_Disputed" xml:space="preserve"><value>Umstritten</value></data>
   <data name="Import_Why_NoPowerSetting" xml:space="preserve">
     <value>Das Windows dieses PCs hat diese Einstellung des Energiesparplans nicht.</value>

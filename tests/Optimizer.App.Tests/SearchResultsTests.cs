@@ -53,6 +53,16 @@ public sealed class SearchResultsTests : IDisposable
         Assert.Equal(page, Vm.CurrentPage);
     });
 
+    /// <summary>A check that was evaluated has the title of its result: "Memory integrity is on" stood over "Memory integrity is off."</summary>
+    [Fact]
+    public void AnEvaluatedCheckHasTheTitleOfItsResult() => SingleThread.Run(async () =>
+    {
+        Loc.Instance.SetLanguage("en");
+        _window.Scan.Findings = _ => [new Optimizer.Core.Findings.Finding { Id = "A.virtualization", Kind = Optimizer.Core.Findings.FindingKind.Advisor, Status = Optimizer.Core.Findings.FindingStatus.Ok }];
+        await Vm.ScanAsync();
+        Assert.Equal("Hardware virtualization", (await FindAsync("hardware virtualization", SearchKind.Finding)).Title);
+    });
+
     /// <summary>The window is told what the page was opened for, so the focus goes there; for a page as a whole, only that it opened.</summary>
     [Fact]
     public void AHitNamesItsPlaceOnThePage() => SingleThread.Run(async () =>

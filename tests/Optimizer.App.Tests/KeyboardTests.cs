@@ -239,6 +239,39 @@ public sealed class KeyboardTests(RealWindow real)
         }
     });
 
+    /// <summary>The same words again, or a click into the box that still holds them, bring back the results that an opened one closed.</summary>
+    [Fact]
+    public void TheSameWordsShowTheirResultsAgain() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        await Press(Key.F, ModifierKeys.Control);
+        await Type("mouse");
+        await Until(() => fixture.Vm.SearchResultsOpen, "the results");
+        await Press(Key.Enter);
+        await Until(() => !fixture.Vm.SearchResultsOpen, "the opened result");
+
+        await Press(Key.F, ModifierKeys.Control);
+        await Type("mouse");
+        Assert.Equal("mouse", window.SearchBox.Text);
+        await Until(() => fixture.Vm.SearchResultsOpen, "the results of the same words");
+        Assert.Same(window.SearchBox, Focus);
+
+        // Enter right after the last letter opens the first one, and the list stays closed.
+        await Press(Key.Enter);
+        await Press(Key.F, ModifierKeys.Control);
+        await Type("mouse");
+        await Press(Key.Enter);
+        await Until(() => !fixture.Vm.SearchResultsOpen, "the opened result");
+        await Task.Delay(600);
+        Assert.False(fixture.Vm.SearchResultsOpen);
+
+        await Press(Key.F, ModifierKeys.Control);
+        Assert.False(fixture.Vm.SearchResultsOpen);
+        foreach (var click in new[] { System.Windows.UIElement.PreviewMouseLeftButtonDownEvent, System.Windows.UIElement.PreviewMouseLeftButtonUpEvent })
+            window.SearchBox.RaiseEvent(new MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = click });
+        await Until(() => fixture.Vm.SearchResultsOpen, "the results after a click");
+    });
+
     /// <summary>The way to a tweak far down the list opens its group and scrolls there, also in a table that was built just now and gets narrower as the details open.</summary>
     [Fact]
     public void AWayToATweakBringsItsRowIntoView() => Open(async (window, fixture) =>

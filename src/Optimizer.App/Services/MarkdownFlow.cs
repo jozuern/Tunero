@@ -25,17 +25,21 @@ public static class MarkdownFlow
     // Bare addresses (the numbered sources at the end of every page) become links too.
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().UseAutoLinks().Build();
 
+    /// <summary>From the edge of the box to its text.</summary>
+    internal const double TextInset = 12;
+
     public static FlowDocument Render(string markdown, Brush foreground, Brush secondary, Brush codeBackground, Brush line, Action<string>? openLink = null,
         Brush? linkBrush = null, PageTerms? terms = null)
     {
         var doc = new FlowDocument
         {
             FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI"),
-            FontSize = 14.5,
+            FontSize = 14,
             Foreground = foreground,
             // The right padding is the pane's gutter: the text ends where the header above it does, and the scroll bar
-            // runs in the gutter instead of over the ends of the lines.
-            PagePadding = new Thickness(0, 0, 24, 24),
+            // runs in the gutter instead of over the ends of the lines. The left one is room for the focus mark, which
+            // ran through the first letters; the box itself stands as far out (Views/ReadingBox.cs), so the text does not move.
+            PagePadding = new Thickness(TextInset, 0, 24, 24),
             TextAlignment = TextAlignment.Left,
             // The paragraphs' LineHeight holds for every line: by default a line grows to its tallest run, so the lines of
             // a registry path in the mono font stood further apart than the text around them.
@@ -89,7 +93,7 @@ public static class MarkdownFlow
                 var title = new Paragraph
                 {
                     FontFamily = new FontFamily("Segoe UI Variable Display, Segoe UI"),
-                    FontSize = 22,
+                    FontSize = 20,
                     FontWeight = FontWeights.SemiBold,
                     LineHeight = 28,
                     Margin = new Thickness(0, 4, 0, 10),
@@ -101,7 +105,7 @@ public static class MarkdownFlow
                 // smaller or paler than the body text, so the sections stand out when the reader skims the pane.
                 var hp = new Paragraph
                 {
-                    FontSize = 15,
+                    FontSize = 16,
                     FontWeight = FontWeights.SemiBold,
                     LineHeight = 22,
                     BorderBrush = ctx.Line,
@@ -112,7 +116,7 @@ public static class MarkdownFlow
                 AddInlines(hp.Inlines, h.Inline, ctx with { Terms = null });
                 return hp;
             case ParagraphBlock p:
-                var para = new Paragraph { Margin = new Thickness(0, 0, 0, 8), LineHeight = 22 };
+                var para = new Paragraph { Margin = new Thickness(0, 0, 0, 8), LineHeight = 20 };
                 AddInlines(para.Inlines, p.Inline, ctx);
                 return para;
             case ListBlock l:

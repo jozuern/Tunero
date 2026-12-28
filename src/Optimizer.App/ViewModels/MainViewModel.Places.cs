@@ -165,6 +165,7 @@ public sealed partial class MainViewModel
     {
         var place = PlaceRegistry.Of(id);
         if (place == CurrentPlace) return;
+        if (id == Place.Tweaks) LeaveNotForThisPc();
         OpenSection(_lastSections.TryGetValue(id, out var last) && Shows(last) ? last : place.Sections.FirstOrDefault(Shows) ?? place.Sections[0]);
     }
 

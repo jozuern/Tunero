@@ -35,7 +35,10 @@
 - **Links and Windows settings** open in front of Tunero, not behind it.
 - **Uninstall:** a program that another one took along counts as uninstalled, and Tunero says when nothing is left behind.
 - **Startup:** "Other vendors" leaves out Microsoft's own programs.
-- **Windows tweaks:** a new search starts from the filters you chose, also after "Show matches outside the filters".
+- **Windows tweaks:** a new search starts from the filters you chose, also after "Show matches outside the filters" or a search result. Applying clears the selection, and it says how many selected rows are not in the list.
+- **Search:** the same words, or a click into the box, show their results again. Checks have the title of their result.
+- **"Not for this PC"** names the part it needs, for example another processor.
+- **Large text** no longer cuts headings and buttons, and ratings 3, 4 and 5 have a word each.
 - **Clearer words:** a change that failed on the Overview, tasks this PC does not have, and all keys in the list of shortcuts.
 - **Programs busy in the background** no longer names the virus protection of Windows as something to close.
 - **Undo** names power plans and times as the question before the change did.

@@ -35,7 +35,7 @@
     "focus.notificationSoundsOff": ["notification sound", "benachrichtigungston"],
     "focus.updateNotificationsReduced": ["update popups", "update meldungen"],
     "focus.finishSetupOff": ["finish setup popup", "einrichtung abschließen"],
-    "gpu.gameDvrOff": ["screen recording", "clips", "xbox game bar", "bildschirmaufnahme", "disable game bar", "game bar ausschalten", "background recording", "hintergrundaufzeichnung"],
+    "gpu.gameDvrOff": ["screen recording", "clips", "xbox game bar", "bildschirmaufnahme", "disable game bar", "game bar ausschalten", "background recording", "hintergrundaufzeichnung", "game dvr", "gamedvr", "xbox dvr"],
     "gpu.gameMode": ["game mode", "gaming mode", "spielmodus"],
     "gpu.hags": ["gpu scheduling", "frame generation", "gpu planung"],
     "gpu.mpoOff": ["flicker", "flickering", "black flicker", "flackern", "bildschirm flackert"],

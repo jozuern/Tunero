@@ -26,7 +26,7 @@ public sealed record PlaceSection(string NameKey, Page Page, int? Tab, ViewLevel
 /// <summary>An entry of the navigation: what somebody wants to do, with the parts that serve it.</summary>
 /// <param name="Level">Full: the entry shows only in the full view; a link or the search still opens its sections.</param>
 /// <param name="Footer">Below the list, always in view.</param>
-/// <param name="LineBefore">In the full view a thin line stands above it.</param>
+/// <param name="LineBefore">In the full view a thin line stands above it, above the first one of the footer in both views.</param>
 public sealed record PlaceInfo(Place Id, string NameKey, SymbolRegular Icon, ViewLevel Level, bool Footer, bool LineBefore, PageBadge? Badge, IReadOnlyList<PlaceSection> Sections)
 {
     public string Name => Loc.Instance[NameKey];
@@ -106,7 +106,7 @@ public static class PlaceRegistry
         ]),
         new(Place.Reinstall, "Nav_InstallMedia", SymbolRegular.UsbStick24, Full, Footer: false, LineBefore: false, null,
             [new("Nav_InstallMedia", Page.InstallMedia, null, Full)]),
-        new(Place.Changes, "Nav_Changes", SymbolRegular.History24, Simple, Footer: true, LineBefore: false, null,
+        new(Place.Changes, "Nav_Changes", SymbolRegular.History24, Simple, Footer: true, LineBefore: true, null,
             [new("Nav_Changes", Page.Changes, null, Simple)]),
         new(Place.Settings, "Nav_Settings", SymbolRegular.Settings24, Simple, Footer: true, LineBefore: false,
             // A new version is available: the update is under Settings > Updates.

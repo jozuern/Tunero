@@ -2641,6 +2641,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="TweakFilter_ActiveHide" xml:space="preserve"><value>Hidden: {0}</value></data>
   <data name="TweakFilter_Clear" xml:space="preserve"><value>Clear filters</value></data>
   <data name="Tweaks_Picked" xml:space="preserve"><value>Selected: {0}</value></data>
+  <data name="Tweaks_PickedHidden" xml:space="preserve"><value>Selected: {0} (not in this list: {1})</value></data>
   <data name="Tweaks_GroupPicked" xml:space="preserve"><value>{0}, {1} selected</value></data>
   <data name="Tweaks_GroupPickName" xml:space="preserve"><value>Select all in {0}</value></data>
   <data name="Tweaks_PickedTurnOn" xml:space="preserve"><value>Apply {0}</value></data>
@@ -2762,7 +2763,7 @@ F6 goes to the next part of the window, Shift+F6 to the one before.
 Ctrl+Down goes to the next section, Ctrl+Up to the one before.
 Esc closes the details, Alt+Left goes back.
 Ctrl+1 to Ctrl+9 open the pages in the order of the navigation, where the arrow keys move between them too.
-In a table the arrow keys move between rows and Enter opens one. Space ticks a row, Shift+Space ticks up to it, Shift with an arrow key ticks along the way, and Ctrl+A ticks all.</value></data>
+In a table the arrow keys move between rows and Enter opens one. Space ticks a row, Shift+Space every row up to it, and Ctrl+A all of them.</value></data>
   <data name="Startup_TagUnsigned" xml:space="preserve"><value>Not signed</value></data>
   <data name="Startup_TagUnsignedTip" xml:space="preserve"><value>The publisher did not sign this file, so Windows cannot confirm who made it. Many small or old tools are not signed: by itself that is no sign of malware.</value></data>
   <data name="Startup_TagBadSignature" xml:space="preserve"><value>Invalid signature</value></data>
@@ -3629,7 +3630,9 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Impact_None" xml:space="preserve"><value>None</value></data>
   <data name="Impact_Small" xml:space="preserve"><value>Small</value></data>
   <data name="Impact_Noticeable" xml:space="preserve"><value>Noticeable</value></data>
+  <data name="Impact_Considerable" xml:space="preserve"><value>Considerable</value></data>
   <data name="Impact_Large" xml:space="preserve"><value>Large</value></data>
+  <data name="Impact_VeryLarge" xml:space="preserve"><value>Very large</value></data>
   <data name="Impact_Disputed" xml:space="preserve"><value>Disputed</value></data>
   <data name="Import_Why_NoPowerSetting" xml:space="preserve">
     <value>The Windows of this PC does not have this power plan setting.</value>

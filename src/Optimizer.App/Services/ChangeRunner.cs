@@ -193,12 +193,12 @@ public sealed partial class ChangeRunner(AppServices services, IDialogs dialogs,
 
     /// <summary>
     /// A block reason as text. A conflict names the other change by id; the user sees its title instead (a fix built for
-    /// this PC is not in the catalog: the block carries its definition).
+    /// this PC is not in the catalog: the block carries its definition), in everyday words where the open view has those.
     /// </summary>
-    public static string BlockText(Block b, string lang)
+    public static string BlockText(Block b, string lang, bool plain = false)
     {
         var detail = b.Detail ?? "";
-        if (b.ReasonKey is "block.conflict" && (b.Other ?? TweakCatalog.Current.Get(detail)) is { } other) detail = TitleOf(other, lang);
+        if (b.ReasonKey is "block.conflict" && (b.Other ?? TweakCatalog.Current.Get(detail)) is { } other) detail = plain ? PlainTitle(other, lang) : TitleOf(other, lang);
         return Labels.Current.Get(lang, b.ReasonKey) + detail;
     }
 
@@ -409,7 +409,7 @@ public sealed partial class ChangeRunner(AppServices services, IDialogs dialogs,
     }
 
     /// <summary>The confirmation dialog of one tweak (also used by the --confirm-shot developer switch).</summary>
-    public static ConfirmRequest ConfirmRequestFor(TweakDefinition t, TweakStatus status, bool expert, string title, string summary, IReadOnlyList<ChangeLine> preview)
+    public static ConfirmRequest ConfirmRequestFor(TweakDefinition t, TweakStatus status, bool expert, string title, string summary, IReadOnlyList<ChangeLine> preview, bool plain = false)
     {
         var lang = Loc.Instance.Language;
         var labels = Labels.Current;
@@ -427,7 +427,7 @@ public sealed partial class ChangeRunner(AppServices services, IDialogs dialogs,
         // The footer promises undo for every change: a change that deletes data says here what undo cannot bring back.
         if (t.Reversibility == Reversibility.Permanent) warnings.Add(labels.Get(lang, "undo.permanent"));
         // What stops the change goes first and keeps Apply off; notes about the change stay warnings below it.
-        var blocks = status.Blocks.Where(b => b.ReasonKey is not ("block.antiCheat" or "block.antiCheatUnread" or "block.expertMode")).Select(b => BlockText(b, lang)).ToList();
+        var blocks = status.Blocks.Where(b => b.ReasonKey is not ("block.antiCheat" or "block.antiCheatUnread" or "block.expertMode")).Select(b => BlockText(b, lang, plain)).ToList();
         if (t.EffectiveRisk == Risk.Expert && !expert) blocks.Add(labels.Get(lang, "block.expertMode"));
         var antiCheat = status.Blocks.FirstOrDefault(b => b.ReasonKey is "block.antiCheat" or "block.antiCheatUnread") is { } ac ? labels.Get(lang, ac.ReasonKey) + ac.Detail : null;
         return new ConfirmRequest(title, summary, preview, badges, warnings, antiCheat, false) { Blocks = blocks, Duration = Durations.For(t), Notice = ChangeRecordItem.NoticeOf(t.CanAffect) };

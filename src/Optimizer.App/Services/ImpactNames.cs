@@ -18,6 +18,8 @@ public static class ImpactNames
         _ when disputed => "Impact_Disputed",
         1 => "Impact_Small",
         2 => "Impact_Noticeable",
-        _ => "Impact_Large",
+        3 => "Impact_Considerable",
+        4 => "Impact_Large",
+        _ => "Impact_VeryLarge",
     };
 }

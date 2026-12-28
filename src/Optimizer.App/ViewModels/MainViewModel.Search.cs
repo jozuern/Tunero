@@ -8,7 +8,7 @@ namespace Optimizer.App.ViewModels;
 
 /// <summary>One line in the search results: what it is, a line about it, and where it is.</summary>
 /// <param name="LiveSnippet">For a check: its summary for this PC's result (the index holds the text for a problem).</param>
-public sealed record SearchResultItem(SearchResult Result, string Where, string? LiveSnippet = null)
+public sealed record SearchResultItem(SearchResult Result, string Where, string? LiveSnippet = null, string? LiveTitle = null)
 {
     /// <summary>What kind of thing it is, at a glance: a tweak, a check, a program, a service, a tool; a page has its icon of the navigation.</summary>
     public Wpf.Ui.Controls.SymbolRegular Icon => Result.Kind switch
@@ -28,7 +28,8 @@ public sealed record SearchResultItem(SearchResult Result, string Where, string?
         _ => Wpf.Ui.Controls.SymbolRegular.Search20,
     };
 
-    public string Title => Result.Title;
+    public string Title => LiveTitle ?? Result.Title;
+
     /// <summary>
     /// The line under the title, or null when it would only repeat the title: a service without a description shows its
     /// service name, which is often the title without spaces ("GameInputRedistService" under "GameInput Redist Service").
@@ -99,7 +100,7 @@ public sealed partial class MainViewModel
         var answer = await Task.Run(() => _services.Search.Find(q, 20));
         if (generation != _searchGeneration) return; // a newer query is on its way
         SearchResults.Clear();
-        foreach (var r in answer.Results) SearchResults.Add(new SearchResultItem(r, WhereText(r), LiveSnippet(r)));
+        foreach (var r in answer.Results) SearchResults.Add(new SearchResultItem(r, WhereText(r), LiveSnippet(r), LiveTitle(r)));
         SearchEmpty = SearchResults.Count == 0;
         SearchEmptyText = Loc.Instance[answer.Match == SearchMatch.UnknownRegistryValue ? "Search_NoSuchValue" : "Search_Empty"];
         SearchNote = answer.Match switch
@@ -109,9 +110,20 @@ public sealed partial class MainViewModel
             _ => null,
         };
         SearchResultsOpen = true;
-        // The list opens beside the box without taking the focus: say that it is there and how to reach it.
-        _system.Say(SearchEmpty ? SearchEmptyText : string.Join(' ', new[] { SearchNote, Loc.Instance.Format("Search_Announce", SearchResults.Count) }.OfType<string>()));
+        AnnounceSearch();
     }
+
+    /// <summary>The results of the last search once more: the same words typed again start no new one. Nothing before the first and for a text too short.</summary>
+    internal void ShowSearchAgain(string text)
+    {
+        if (SearchResultsOpen || text != GlobalSearch || text.Trim().Length < 2 || SearchResults.Count == 0 && !SearchEmpty) return;
+        SearchResultsOpen = true;
+        AnnounceSearch();
+    }
+
+    /// <summary>The list opens beside the box without taking the focus: say that it is there and how to reach it.</summary>
+    private void AnnounceSearch() =>
+        _system.Say(SearchEmpty ? SearchEmptyText : string.Join(' ', new[] { SearchNote, Loc.Instance.Format("Search_Announce", SearchResults.Count) }.OfType<string>()));
 
     /// <summary>
     /// A check that the scan evaluated: its summary for the result on this PC ("All required features are on" for a passed
@@ -119,12 +131,18 @@ public sealed partial class MainViewModel
     /// </summary>
     private string? LiveSnippet(SearchResult r)
     {
-        if (r.Kind != SearchKind.Finding || _state.ProfiledFindings.FirstOrDefault(f => f.Id == r.ItemId) is not { } finding) return null;
+        if (Evaluated(r) is not { } finding) return null;
         return Optimizer.Core.Docs.DocStore.GetOrEnglish(finding.Id, Loc.Instance.Language) is { } page
                && Optimizer.Core.Docs.DocStore.Summary(page, finding, _state.Usage.Goal) is { Length: > 0 } summary
             ? DateText.Regional(string.Join(' ', summary.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)))
             : null;
     }
+
+    /// <summary>The title its result has on this PC, for the same reason: the index has the one of the problem.</summary>
+    private string? LiveTitle(SearchResult r) => Evaluated(r) is { } finding ? FindingItemViewModel.TitleOf(finding, Loc.Instance.Language) : null;
+
+    private Optimizer.Core.Findings.Finding? Evaluated(SearchResult r) =>
+        r.Kind == SearchKind.Finding ? _state.ProfiledFindings.FirstOrDefault(f => f.Id == r.ItemId) : null;
 
     /// <summary>"Windows tweaks", "Startup, Services" or "Not included in Tunero": where it is, by the names of the navigation; "Page" for the place itself.</summary>
     private static string WhereText(SearchResult r) => r.Kind switch

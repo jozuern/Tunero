@@ -160,6 +160,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             else if (MoveByKey(e.Key, Keyboard.Modifiers)) e.Handled = true;
         };
         SetUpKeyboard();
+        ReopenResults();
         // Escape closes the details pane, but only once no control used the key: bubbling, so an open drop-down (a filter
         // of the page) closes its list first and the explanation being read stays. The search box clears itself.
         KeyDown += (_, e) =>
@@ -169,7 +170,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     }
 
     /// <summary>The lines between the items, which show in the full view.</summary>
-    private readonly List<FrameworkElement> _lines = [];
+    private readonly List<(FrameworkElement Line, bool Footer)> _lines = [];
 
     /// <summary>
     /// The navigation from <see cref="PlaceRegistry"/>, in its order. An item has no page type of its own: several places can
@@ -183,8 +184,8 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             if (place.LineBefore)
             {
                 var line = new NavigationViewItemSeparator { Style = (Style)FindResource("NavLine") };
-                _lines.Add(line);
-                Nav.MenuItems.Add(line);
+                _lines.Add((line, place.Footer));
+                (place.Footer ? Nav.FooterMenuItems : Nav.MenuItems).Add(line);
             }
             var item = NavItem.For(place);
             item.Click += (_, _) => OpenFromNavigation(place);
@@ -314,6 +315,42 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     }
 
     /// <summary>
+    /// Shows the results again when somebody types the same words once more, or clicks into the box that still holds them: to
+    /// the search it is the same text, so nothing ran and no list came.
+    /// </summary>
+    private void ReopenResults()
+    {
+        // A moment after the box has handed its text over (its Delay).
+        _sameWords = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+        _sameWords.Tick += (_, _) =>
+        {
+            _sameWords.Stop();
+            ShowResultsAgainAsync().Forget("search");
+        };
+        SearchBox.TextChanged += (_, _) =>
+        {
+            _sameWords.Stop();
+            if (SearchBox.IsKeyboardFocusWithin) _sameWords.Start();
+        };
+        var closed = false;
+        SearchBox.PreviewMouseLeftButtonDown += (_, _) => closed = !_vm.SearchResultsOpen;
+        SearchBox.PreviewMouseLeftButtonUp += (_, _) =>
+        {
+            // After the click: on the box's clear button it empties the text.
+            if (closed) Dispatcher.BeginInvoke(() => ShowResultsAgainAsync().Forget("search"), System.Windows.Threading.DispatcherPriority.Input);
+            closed = false;
+        };
+    }
+
+    private System.Windows.Threading.DispatcherTimer? _sameWords;
+
+    private async Task ShowResultsAgainAsync()
+    {
+        await _vm.SearchDone;
+        if (SearchBox.IsKeyboardFocusWithin) _vm.ShowSearchAgain(SearchBox.Text);
+    }
+
+    /// <summary>
     /// Acts on the results of what is in the box now: the box hands its text over 200 ms after the last key and the search
     /// takes a moment more, so a quick Enter opened the first result of the search before. Nothing happens without results,
     /// or when typing went on meanwhile.
@@ -348,6 +385,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
 
     private void OpenResult(SearchResultItem item)
     {
+        _sameWords?.Stop();
         _vm.OpenSearchResultCommand.Execute(item);
         SearchList.SelectedItem = null;
     }
@@ -566,7 +604,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     {
         if (ActualHeight <= 0) return;
         var compact = LayoutHeight < CompactHeight;
-        foreach (var line in _lines) line.Visibility = _vm.FullView && !compact ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var (line, footer) in _lines) line.Visibility = footer || _vm.FullView && !compact ? Visibility.Visible : Visibility.Collapsed;
         if (compact != _compactNav)
         {
             _compactNav = compact;

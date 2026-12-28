@@ -160,7 +160,9 @@ export const appKeys = [
   'Impact_Words',
   'Impact_Small',
   'Impact_Noticeable',
+  'Impact_Considerable',
   'Impact_Large',
+  'Impact_VeryLarge',
   'Impact_Disputed',
   // The window for every change
   'Confirm_RestorePointOn',

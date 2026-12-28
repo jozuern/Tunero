@@ -5,7 +5,8 @@
 
   let { value, basis = '', app }: { value: number; basis?: string; app: AppStrings } = $props();
   const disputed = $derived(basis === 'disputed');
-  const word = $derived(disputed ? app.Impact_Disputed : value <= 1 ? app.Impact_Small : value === 2 ? app.Impact_Noticeable : app.Impact_Large);
+  const words = $derived([app.Impact_Small, app.Impact_Noticeable, app.Impact_Considerable, app.Impact_Large, app.Impact_VeryLarge]);
+  const word = $derived(disputed ? app.Impact_Disputed : words[Math.min(Math.max(value, 1), 5) - 1]);
   const label = $derived(fill(app.Impact_Words, word, value));
 </script>
 

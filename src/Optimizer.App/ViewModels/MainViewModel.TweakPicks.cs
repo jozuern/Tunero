@@ -21,8 +21,10 @@ public sealed partial class MainViewModel
 
     public bool HasPicks => _picks.Count > 0;
 
-    /// <summary>"Selected: 3" (hidden ones included: a search does not drop them).</summary>
-    public string TweaksPickedText => Loc.Instance.Format("Tweaks_Picked", _picks.Count);
+    /// <summary>"Selected: 3", and how many of them a search or a filter hides: they stay ticked and are applied too.</summary>
+    public string TweaksPickedText => _picks.Count - Tweaks.Count(t => t.IsPicked) is > 0 and var hidden
+        ? Loc.Instance.Format("Tweaks_PickedHidden", _picks.Count, hidden)
+        : Loc.Instance.Format("Tweaks_Picked", _picks.Count);
 
     public string TurnOnPickedText => Loc.Instance.Format("Tweaks_PickedTurnOn", PickedOnCount);
 
@@ -193,8 +195,10 @@ public sealed partial class MainViewModel
     [RelayCommand(CanExecute = nameof(CanChange))]
     private Task TurnOnPickedAsync() => Runner.InTurnAsync(async () =>
     {
+        // What is set already is done as well: ticked on, it would be one to apply again after an undo.
+        var set = _picks.Where(p => p.Value.IsOn && !p.Value.Pick.HasFlag(PickKind.TurnOn)).Select(p => p.Key).ToList();
         var results = await Runner.ApplyBatchAsync(Picked(PickKind.TurnOn), Loc.Instance["Tweaks_PickedTurnOnTitle"], Loc.Instance["Tweaks_PickedTurnOnIntro"]);
-        Unpick(results.Select(r => r.Tweak.Id));
+        Unpick(results.Count > 0 ? results.Select(r => r.Tweak.Id).Concat(set) : []);
     });
 
     [RelayCommand(CanExecute = nameof(CanChange))]

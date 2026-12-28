@@ -33,7 +33,13 @@
             <ui:TitleBar.Header>
                 <StackPanel Orientation="Horizontal">
                     <ui:Button x:Name="BackButton" Appearance="Transparent" BorderThickness="0" Icon="{ui:SymbolIcon ArrowLeft20}" Width="40" Height="36" Padding="0" Margin="4,6,0,6" VerticalAlignment="Center"
-                               Command="{Binding GoBackCommand}" ToolTip="{l:Tr Keys_Back}" AutomationProperties.Name="{l:Tr Keys_Back}" />
+                               Command="{Binding GoBackCommand}" ToolTip="{l:Tr Keys_Back}" AutomationProperties.Name="{l:Tr Keys_Back}">
+                        <!-- Nothing to go back to: a pale arrow without a box around it, as in Windows -->
+                        <ui:Button.Resources>
+                            <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="Transparent" />
+                            <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="Transparent" />
+                        </ui:Button.Resources>
+                    </ui:Button>
                     <ui:ImageIcon x:Name="TitleIcon" Source="pack://application:,,,/Assets/icon-16.png" Width="16" Height="16" Margin="12,0,0,0" />
                     <ui:TextBlock FontTypography="Caption" Text="Tunero" Margin="12,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
@@ -57,7 +63,8 @@
 
             <ui:NavigationView x:Name="Nav" Grid.Column="0" PaneDisplayMode="Left" OpenPaneLength="248"
                                IsEnabled="{Binding SetupShown, Converter={StaticResource InverseBool}}"
-                               IsBackButtonVisible="Collapsed" IsPaneToggleVisible="True" FrameMargin="0">
+                               IsBackButtonVisible="Collapsed" IsPaneToggleVisible="True" FrameMargin="0"
+                               IsTopSeparatorVisible="False" IsFooterSeparatorVisible="False">
                 <!-- The items come from PlaceRegistry (MainWindow.BuildNavigation), the content is the PageFrame -->
                 <ui:NavigationView.PaneFooter>
                     <!-- A scan that runs is seen from every page; its line keeps its room, so nothing below the pages moves -->
@@ -325,7 +332,7 @@
                         <ui:Button Content="{l:Tr Tweak_OpenRegedit}" Icon="{ui:SymbolIcon Open20}" Margin="0,0,0,4" Command="{Binding OpenRegistryKeyCommand}" CommandParameter="{Binding SelectedItem}"
                                    Visibility="{Binding SelectedItem.HasRegistryKey, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
                     </WrapPanel>
-                    <v:ReadingBox x:Name="DetailsViewer" AutomationProperties.Name="{Binding PaneName.Title}" DataObject.Copying="DetailsViewer_Copying" />
+                    <v:ReadingBox x:Name="DetailsViewer" Margin="-12,0,0,0" AutomationProperties.Name="{Binding PaneName.Title}" DataObject.Copying="DetailsViewer_Copying" />
                 </DockPanel>
             </Border>
             <Thumb Grid.Column="1" Width="6" HorizontalAlignment="Left" Cursor="SizeWE" DragDelta="DetailsResize_DragDelta"

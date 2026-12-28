@@ -380,6 +380,71 @@ public sealed class TweaksPageViewTests : IDisposable
         Assert.Equal([Mouse], Vm.Tweaks.Where(t => t.IsPicked).Select(t => t.Tweak.Id));
     });
 
+    /// <summary>
+    /// What was set before is done as well once the ticked rows are applied. It kept its tick, and after "Undo all" the list
+    /// had things ticked that nobody had ticked since.
+    /// </summary>
+    [Fact]
+    public void NothingStaysTickedForAnUndoOfEverything() => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        Row(Mouse).IsPicked = true;
+        await Vm.TurnOnPickedCommand.ExecuteAsync(null);
+        await _window.Settled();
+        Assert.True(Row(Mouse).IsOn);
+
+        Row(Mouse).IsPicked = Row(Extensions).IsPicked = true;
+        await Vm.TurnOnPickedCommand.ExecuteAsync(null);
+        await _window.Settled();
+        Assert.False(Vm.HasPicks);
+        await ((CommunityToolkit.Mvvm.Input.IAsyncRelayCommand)Vm.UndoAllCommand).ExecuteAsync(null);
+        await _window.Settled();
+        Assert.Equal((false, 0), (Vm.HasPicks, Vm.PickedOnCount));
+    });
+
+    /// <summary>
+    /// A link or the search opens a tweak that is not for this PC in the view that lists it. Opened from the navigation later,
+    /// the page has the view from before: every row said "Not applicable", and nobody had chosen that.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AWayToATweakNotForThisPcLeavesNoViewBehind(bool search) => SingleThread.Run(async () =>
+    {
+        const string laptopOnly = "battery.boostOffDc";
+        _window.Scan.Detect = facts => _window.App.Services.Engine.DetectAll([TweakCatalog.Current.Get(Extensions)!, TweakCatalog.Current.Get(laptopOnly)!], facts);
+        _window.Scan.BaseFacts.Set("system.laptop", false);
+        await Vm.ScanAsync();
+        Vm.TweakViewMode = TweakView.NotSet;
+        Vm.ShowTweakCommand.Execute(laptopOnly);
+        Assert.Equal([laptopOnly], Listed);
+        Assert.Equal(TweakView.NotForThisPc, Vm.TweakViewMode);
+        if (search)
+        {
+            Vm.TweakSearch = Extensions;
+        }
+        else
+        {
+            Vm.OpenPlace(Views.Place.Overview);
+            Vm.OpenPlace(Views.Place.Tweaks);
+        }
+        Assert.Equal(TweakView.NotSet, Vm.TweakViewMode);
+        Assert.Equal([Extensions], Listed);
+    });
+
+    /// <summary>Ticks the filters hide still count, and the bar says how many there are.</summary>
+    [Fact]
+    public void TheBarSaysWhatIsTickedOutsideTheList() => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        Row(Mouse).IsPicked = Row(Extensions).IsPicked = true;
+        Assert.Equal(Loc.Instance.Format("Tweaks_Picked", 2), Vm.TweaksPickedText);
+        Vm.TweakSearch = Row(Extensions).Title;
+        Assert.Equal(Loc.Instance.Format("Tweaks_PickedHidden", 2, 1), Vm.TweaksPickedText);
+        Vm.TweakSearch = "";
+        Assert.Equal(Loc.Instance.Format("Tweaks_Picked", 2), Vm.TweaksPickedText);
+    });
+
     /// <summary>The details copy paths without the invisible breaks they are shown with, and show a script for the values and their undo.</summary>
     [Fact]
     public void TheDetailsCopyPathsAndScripts() => SingleThread.Run(async () =>

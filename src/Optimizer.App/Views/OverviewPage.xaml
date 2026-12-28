@@ -172,24 +172,29 @@
         <StackPanel x:Name="Page" Style="{StaticResource PageRoot}">
             <!-- What the PC is for decides what counts as a problem: it stands over the sentence it shapes -->
             <v:PageHeader Title="{l:Tr Dash_Title}" Intro="{Binding HeadlineShown}">
-                <StackPanel Orientation="Horizontal" Visibility="{Binding GoalOpen, Converter={StaticResource InverseBoolToVisibility}}">
-                    <ui:TextBlock FontTypography="Body" Text="{Binding UsedForText}" VerticalAlignment="Center" ToolTip="{l:Tr Profile_Hint}" />
-                    <ui:HyperlinkButton Content="{l:Tr Goal_Change}" Command="{Binding ChangeGoalCommand}" Padding="8,4" Margin="4,0,0,0"
-                                        AutomationProperties.Name="{l:Tr Goal_ChangeName}" AutomationProperties.HelpText="{l:Tr Profile_Hint}" />
-                    <!-- Everything that can leave the PC from here: one command each, all in MainViewModel.Report.cs -->
-                    <ui:DropDownButton Content="{l:Tr Report_Share}" Icon="{ui:SymbolIcon Share20}" ToolTip="{l:Tr Report_ShareTip}" AutomationProperties.Name="{l:Tr Report_Share}" Margin="12,0,0,0"
-                                       Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
-                        <ui:DropDownButton.Flyout>
-                            <ContextMenu>
-                                <MenuItem Header="{l:Tr Report_CopyResult}" Icon="{ui:SymbolIcon Copy20}" Command="{Binding CopyResultCommand}" ToolTip="{l:Tr Report_HintShort}" />
-                                <MenuItem Header="{l:Tr Report_SaveReport}" Icon="{ui:SymbolIcon Save20}" Command="{Binding SaveReportCommand}" ToolTip="{l:Tr Report_HintWebPage}" />
-                                <MenuItem Header="{l:Tr Report_SharePicture}" Icon="{ui:SymbolIcon Image20}" Command="{Binding SharePictureCommand}" ToolTip="{l:Tr Report_HintPicture}" />
-                            </ContextMenu>
-                        </ui:DropDownButton.Flyout>
-                    </ui:DropDownButton>
-                    <ui:Button Content="{l:Tr Scan_Again}" Icon="{ui:SymbolIcon ArrowSync20}" Command="{Binding ScanCommand}" ToolTip="F5" Margin="8,0,0,0"
-                               Visibility="{Binding PrimaryScans, Converter={StaticResource InverseBoolToVisibility}}" />
-                </StackPanel>
+                <!-- With large text in a small window the buttons take a second line: "Scan again" was cut off -->
+                <WrapPanel Visibility="{Binding GoalOpen, Converter={StaticResource InverseBoolToVisibility}}">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                        <ui:TextBlock FontTypography="Body" Text="{Binding UsedForText}" VerticalAlignment="Center" ToolTip="{l:Tr Profile_Hint}" />
+                        <ui:HyperlinkButton Content="{l:Tr Goal_Change}" Command="{Binding ChangeGoalCommand}" Padding="8,4" Margin="4,0,0,0"
+                                            AutomationProperties.Name="{l:Tr Goal_ChangeName}" AutomationProperties.HelpText="{l:Tr Profile_Hint}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <!-- Everything that can leave the PC from here: one command each, all in MainViewModel.Report.cs -->
+                        <ui:DropDownButton Content="{l:Tr Report_Share}" Icon="{ui:SymbolIcon Share20}" ToolTip="{l:Tr Report_ShareTip}" AutomationProperties.Name="{l:Tr Report_Share}" Margin="0,0,8,0"
+                                           Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
+                            <ui:DropDownButton.Flyout>
+                                <ContextMenu>
+                                    <MenuItem Header="{l:Tr Report_CopyResult}" Icon="{ui:SymbolIcon Copy20}" Command="{Binding CopyResultCommand}" ToolTip="{l:Tr Report_HintShort}" />
+                                    <MenuItem Header="{l:Tr Report_SaveReport}" Icon="{ui:SymbolIcon Save20}" Command="{Binding SaveReportCommand}" ToolTip="{l:Tr Report_HintWebPage}" />
+                                    <MenuItem Header="{l:Tr Report_SharePicture}" Icon="{ui:SymbolIcon Image20}" Command="{Binding SharePictureCommand}" ToolTip="{l:Tr Report_HintPicture}" />
+                                </ContextMenu>
+                            </ui:DropDownButton.Flyout>
+                        </ui:DropDownButton>
+                        <ui:Button Content="{l:Tr Scan_Again}" Icon="{ui:SymbolIcon ArrowSync20}" Command="{Binding ScanCommand}" ToolTip="F5"
+                                   Visibility="{Binding PrimaryScans, Converter={StaticResource InverseBoolToVisibility}}" />
+                    </StackPanel>
+                </WrapPanel>
             </v:PageHeader>
             <v:GoalView x:Name="GoalQuestion" Visibility="{Binding GoalOpen, Converter={StaticResource BoolToVisibility}}" />
 
@@ -288,7 +293,7 @@
                                                         <v:RatingMark Style="{StaticResource RowRating}" Value="{Binding Result.Rating}" Disputed="{Binding Result.IsDisputed, FallbackValue=False}"
                                                                       ToolTip="{Binding Result.ImpactTooltip}" AutomationProperties.Name="{Binding Result.ImpactText, FallbackValue=''}" />
                                                     </Border>
-                                                    <ui:Button Content="{Binding ButtonText}" MinWidth="120" AutomationProperties.Name="{Binding ButtonLabel}" AutomationProperties.AutomationId="Do"
+                                                    <ui:Button Content="{Binding ButtonText}" MinWidth="136" AutomationProperties.Name="{Binding ButtonLabel}" AutomationProperties.AutomationId="Do"
                                                                Command="{Binding DataContext.TakeTodoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                                         <ui:Button.Style>
                                                             <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">

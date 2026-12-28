@@ -86,6 +86,15 @@ public class CatalogTraitsTests
         Assert.Equal(offered, status.SettingsUri is not null);
     }
 
+    /// <summary>"Other hardware" leaves the reader to guess which: the part is named where it is one part.</summary>
+    [Theory]
+    [InlineData("memory.sysmainOff", "storage.ssdOnly", false, HardwareInTheWay.Drives)]
+    [InlineData("memory.compressionOff", "memory.totalGb", 8, HardwareInTheWay.Memory)]
+    [InlineData("battery.boostOffDc", "system.laptop", false, HardwareInTheWay.Laptop)]
+    [InlineData("memory.sysmainOff", "storage.ssdOnly", true, null)]
+    public void TheHardwareInTheWayIsNamed(string id, string fact, object value, HardwareInTheWay? part) =>
+        Assert.Equal(part, TweakEngine.WhichHardware(T(id), Pc().Set(fact, value)));
+
     /// <summary>What Home has in place of a policy is no setting that Pro ignores: no reason to name, nothing to open.</summary>
     [Theory]
     [InlineData("personalize.taskViewHiddenHome", "personalize.taskViewHidden")]
@@ -257,6 +266,7 @@ public class CatalogTraitsTests
     {
         var keys = Enum.GetNames<Symptom>().Select(s => $"symptom.{s}").Concat(Enum.GetNames<Touched>().Select(s => $"touches.{s}"))
             .Concat(Enum.GetNames<NotApplicableReason>().Where(r => r != nameof(NotApplicableReason.Other)).Select(r => $"notApplicable.{r}"))
+            .Concat(Enum.GetNames<HardwareInTheWay>().Select(h => $"notApplicable.Hardware.{h}"))
             .Concat(["notApplicable.settings", "block.brokenFrom", "badge.edgeIgnores"]);
         Assert.Empty(keys.SelectMany(k => DocStore.Languages.Where(l => !Labels.Current.Has(l, k)).Select(l => $"[{l}] {k}")));
     }

@@ -68,8 +68,10 @@
         {@render entry(place)}
       {/each}
       <span class="spacer"></span>
-      <span class="line" aria-hidden="true"></span>
-      {#each shown.filter((p) => p.footer) as place (place.page)}{@render entry(place)}{/each}
+      {#each shown.filter((p) => p.footer) as place (place.page)}
+        {#if place.line}<span class="line" aria-hidden="true"></span>{/if}
+        {@render entry(place)}
+      {/each}
     </div>
     <div class="view">
       <span class="view-title" id="view-title">{app.View_Title}</span>

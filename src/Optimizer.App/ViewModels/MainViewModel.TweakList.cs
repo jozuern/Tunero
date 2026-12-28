@@ -217,19 +217,19 @@ public sealed partial class MainViewModel
 
     // ---- the rows ----
 
-    private readonly Dictionary<string, (ProfiledTweak Of, string Lang, TweakItemViewModel Row)> _tweakRowCache = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (ProfiledTweak Of, string Lang, bool Full, TweakItemViewModel Row)> _tweakRowCache = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// The row of a tweak, the same object until a scan, a change, another profile or another language gives it something new
+    /// The row of a tweak, the same object until a scan, a change, another profile, view or language gives it something new
     /// to say: a search built over two hundred rows on every key.
     /// </summary>
     private TweakItemViewModel TweakRow(ProfiledTweak p, string lang, bool offersIgnore)
     {
-        if (!_tweakRowCache.TryGetValue(p.Tweak.Id, out var known) || !ReferenceEquals(known.Of, p) || known.Lang != lang || known.Row.OffersIgnore != offersIgnore)
+        if (!_tweakRowCache.TryGetValue(p.Tweak.Id, out var known) || !ReferenceEquals(known.Of, p) || known.Lang != lang || known.Full != FullView || known.Row.OffersIgnore != offersIgnore)
         {
             // A tick on the old row, whoever still holds it, is none of this list.
             if (known.Row is { } old) old.PickChanged = null;
-            known = (p, lang, new TweakItemViewModel(p.Status, lang, _services.Engine, this, profiled: p, profile: _state.Usage) { OffersIgnore = offersIgnore });
+            known = (p, lang, FullView, new TweakItemViewModel(p.Status, lang, _services.Engine, this, profiled: p, profile: _state.Usage) { OffersIgnore = offersIgnore });
             _tweakRowCache[p.Tweak.Id] = known;
         }
         TakePick(known.Row);
@@ -428,7 +428,8 @@ public sealed partial class MainViewModel
         }
         else
         {
-            ShowTweaksUnfiltered(BelongsHere(p) ? TweakView.All : TweakView.NotForThisPc, "");
+            if (BelongsHere(p)) ShowTweaksUnfiltered(TweakView.All, "");
+            else ShowNotForThisPc();
             WantTweakTable(!FullView);
         }
         CurrentPage = Page.Tweaks;
