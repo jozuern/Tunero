@@ -298,6 +298,23 @@ public sealed class DriverDelayHistoryTests : IDisposable
         Assert.Equal(Entry(12), DriverDelayHistory.Load(_folder)[0]);
     }
 
+    /// <summary>
+    /// Somebody has the file open while a new result is added: whether it can be kept or not, the earlier ones stay. They
+    /// were gone when the file could not be read for a moment and could be written right after.
+    /// </summary>
+    [Fact]
+    public async Task AFileInUseLosesNoEarlierMeasurement()
+    {
+        for (var i = 1; i <= 3; i++) DriverDelayHistory.Add(_folder, Entry(i));
+        var other = new FileStream(File, FileMode.Open, FileAccess.Read, FileShare.None);
+        var adding = Task.Run(() => DriverDelayHistory.Add(_folder, Entry(4)));
+        await Task.Delay(100);
+        other.Dispose();
+        var failed = await Record.ExceptionAsync(() => adding);
+        Assert.True(failed is null or IOException, failed?.ToString());
+        Assert.Equal(failed is null ? [4, 3, 2, 1] : [3, 2, 1], DriverDelayHistory.Load(_folder).Select(e => e.Calls));
+    }
+
     [Fact]
     public void ADamagedEntryOnlyCostsItself()
     {

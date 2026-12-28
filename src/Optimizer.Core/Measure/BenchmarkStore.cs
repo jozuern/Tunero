@@ -178,7 +178,7 @@ public static class BenchmarkStore
         try
         {
             if (!File.Exists(file)) return (null, true);
-            using var json = JsonDocument.Parse(File.ReadAllText(file));
+            using var json = JsonDocument.Parse(Platform.DurableFile.ReadAllText(file));
             var root = json.RootElement;
             if (root.ValueKind != JsonValueKind.Object || Text(root, nameof(SavedBenchmark.Game)) is not { } name || !string.Equals(name, game, StringComparison.OrdinalIgnoreCase)) return (null, false);
 

@@ -465,11 +465,12 @@ public sealed class ChangesPageTests : IDisposable
         CutOffRun([Test("a"), Test("b"), Test("c")], done: 1, kind: kind);
     }
 
-    private void CutOffRun(TweakDefinition[] tweaks, int done, string? setup = null, Dictionary<string, long>? numbers = null, RunKind kind = RunKind.Apply)
+    private void CutOffRun(TweakDefinition[] tweaks, int done, string? setup = null, Dictionary<string, long>? numbers = null, RunKind kind = RunKind.Apply, TweakDefinition[]? next = null)
     {
-        var changes = tweaks.Select(t => new PlannedChange(t.Id) { Definition = JsonSerializer.Serialize(t, TweakCatalog.JsonOptions), Value = numbers?.TryGetValue(t.Id, out var n) == true ? n : null }).ToList();
+        List<PlannedChange> Planned(TweakDefinition[] of) => of.Select(t => new PlannedChange(t.Id)
+            { Definition = JsonSerializer.Serialize(t, TweakCatalog.JsonOptions), Value = numbers?.TryGetValue(t.Id, out var n) == true ? n : null }).ToList();
         File.WriteAllText(Path.Combine(Store.Root, RunJournal.FileName), JsonSerializer.Serialize(
-            new RunState { Kind = kind, Started = DateTimeOffset.Now.AddMinutes(-5), Changes = changes, Done = done, Setup = setup },
+            new RunState { Kind = kind, Started = DateTimeOffset.Now.AddMinutes(-5), Changes = Planned(tweaks), Next = next is null ? null : Planned(next), Done = done, Setup = setup },
             new JsonSerializerOptions { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter(JsonNamingPolicy.CamelCase) } }));
         var run = _window.App.Services.Session.InterruptedRun();
         Assert.NotNull(run);
@@ -573,6 +574,22 @@ public sealed class ChangesPageTests : IDisposable
         Assert.Null(Setups.Current);
         await Page.FinishRunCommand.ExecuteAsync(null);
         Assert.Equal(("Work", "Work"), (Store.Get(Mouse)?.Setup, Setups.Current));
+    });
+
+    /// <summary>Cut off when the first setup was taken back and nothing of the second was on: it is named, and finishing it turns the second one on.</summary>
+    [Fact]
+    public void ASwitchCutOffBetweenItsHalvesIsFinished() => SingleThread.Run(async () =>
+    {
+        await ReadyToChange();
+        Setups.Save(new Optimizer.Core.Setups.Setup("Work", [new(Mouse)]));
+        var mouse = TweakCatalog.Current.Get(Mouse)!;
+        CutOffRun([Test("a")], done: 0, setup: "Work", kind: RunKind.Undo, next: [mouse]);
+        Assert.False(Page.InterruptedCard!.OffersUndo);
+        Assert.Contains(ChangeRunner.TitleOf(mouse, Loc.Instance.Language), Page.InterruptedCard.NotDone, StringComparison.Ordinal);
+        await Page.FinishRunCommand.ExecuteAsync(null);
+        Assert.Equal(("Work", "Work"), (Store.Get(Mouse)?.Setup, Setups.Current));
+        Assert.Null(Page.InterruptedCard);
+        Assert.Null(_window.App.Services.Session.InterruptedRun());
     });
 
     [Fact]

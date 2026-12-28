@@ -298,6 +298,104 @@ public sealed class SetupTests : IDisposable
         Assert.Equal(("undo", "Two"), (run.RootElement.GetProperty("Kind").GetString(), run.RootElement.GetProperty("Setup").GetString()));
     }
 
+    private string Note => Path.Combine(_fx.Store.Root, RunJournal.FileName);
+
+    /// <summary>What the next start would name as not done if the PC were cut off now; the note stays as it is.</summary>
+    private IEnumerable<string> LeftIfCutOffNow()
+    {
+        var text = File.ReadAllText(Note);
+        var run = RunJournal.Interrupted(_fx.Store);
+        RunJournal.Dismiss(_fx.Store);
+        File.WriteAllText(Note, text);
+        return run?.NotDone.Select(c => c.TweakId) ?? [];
+    }
+
+    /// <summary>Everything is taken back and nothing of the new setup is on: the note of the undo was done with that, and nobody heard of the rest.</summary>
+    [Fact]
+    public async Task ASwitchCutOffBetweenItsHalvesSaysWhatIsLeft()
+    {
+        await Switch(Make("One", Extensions));
+        Assert.Equal("One", _setups.Current);
+        var (note, inUse) = ("", "");
+        var plan = SetupPlan.Read(Make("Two", EndTask, ThisPc), _fx.Engine, Catalog, Facts);
+        await _session.SwitchSetupAsync(plan, Facts, Options, () => RestorePointChoice.Continue, new Now(step =>
+        {
+            if (step.Tweak?.Id == Extensions) (note, inUse) = (File.ReadAllText(Note), _setups.Current);
+        }));
+        // From the first undo on: finishing a run that was cut off names the new setup only when none is in use.
+        Assert.Null(inUse);
+        Assert.All(plan.Apply.Together, t => Assert.True(_fx.Engine.Revert(t).Success));
+        File.WriteAllText(Note, note);
+
+        var run = _session.InterruptedRun();
+        Assert.NotNull(run);
+        Assert.Equal((RunKind.Apply, "Two", 0), (run.Kind, run.Setup, run.Done.Count));
+        Assert.Equal(plan.Apply.Together.Select(t => t.Id), run.NotDone.Select(c => c.TweakId));
+
+        // Turned on in another way since: there is nothing left to say.
+        await _session.ApplyBatchAsync(plan.Apply.Together, Facts, Options, () => RestorePointChoice.Continue);
+        Assert.Null(_session.InterruptedRun());
+    }
+
+    /// <summary>From the first undo to the last change with a confirmation of its own, in whatever order the caller applies those.</summary>
+    [Fact]
+    public async Task ASwitchHasOneNoteForAllOfIt()
+    {
+        await Switch(Make("One", Extensions));
+        var read = SetupPlan.Read(Make("Two", EndTask), _fx.Engine, Catalog, Facts);
+        var plan = read with { Apply = read.Apply with { OneByOne = [Catalog.Get(ThisPc)!, Catalog.Get(Dark)!] } };
+        Assert.True(await _session.ExclusiveAsync(async () =>
+        {
+            await _session.SwitchSetupAsync(plan, Facts, Options, () => RestorePointChoice.Continue);
+            Assert.Equal([ThisPc, Dark], LeftIfCutOffNow());
+            await ByHand(Dark);
+            Assert.Equal([ThisPc], LeftIfCutOffNow());
+            await ByHand(ThisPc);
+            Assert.True(File.Exists(Note));
+            _session.NoteSwitched("Two");
+            Assert.False(File.Exists(Note));
+        }));
+        Assert.Null(_session.InterruptedRun());
+    }
+
+    /// <summary>The caller gave up the changes with a confirmation of their own: the note ends with the hold, or with the next run in it.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ASwitchThatIsGivenUpLeavesNoNote(bool anotherRunFollows)
+    {
+        var read = SetupPlan.Read(Make("One", EndTask), _fx.Engine, Catalog, Facts);
+        var plan = read with { Apply = read.Apply with { OneByOne = [Catalog.Get(ThisPc)!] } };
+        Assert.True(await _session.ExclusiveAsync(async () =>
+        {
+            await _session.SwitchSetupAsync(plan, Facts, Options, () => RestorePointChoice.Continue);
+            Assert.Equal([ThisPc], LeftIfCutOffNow());
+            if (anotherRunFollows) await ByHand(Dark);
+            Assert.NotEqual(anotherRunFollows, File.Exists(Note));
+        }));
+        Assert.False(File.Exists(Note));
+        Assert.Null(_session.InterruptedRun());
+    }
+
+    /// <summary>A second switch in the same hold has a note of its own, and the one given up before it is not reported as cut off.</summary>
+    [Fact]
+    public async Task AnotherSwitchReplacesTheNoteOfOneThatWasGivenUp()
+    {
+        SetupPlan WithOwn(string name, string together, string own)
+        {
+            var read = SetupPlan.Read(Make(name, together), _fx.Engine, Catalog, Facts);
+            return read with { Apply = read.Apply with { OneByOne = [Catalog.Get(own)!] } };
+        }
+        Assert.True(await _session.ExclusiveAsync(async () =>
+        {
+            await _session.SwitchSetupAsync(WithOwn("One", EndTask, ThisPc), Facts, Options, () => RestorePointChoice.Continue);
+            await _session.SwitchSetupAsync(WithOwn("Two", Extensions, Dark), Facts, Options, () => RestorePointChoice.Continue);
+            Assert.False(File.Exists(Path.Combine(_fx.Store.Root, RunJournal.InterruptedFileName)));
+            Assert.Equal([Dark], LeftIfCutOffNow());
+        }));
+        Assert.Null(_session.InterruptedRun());
+    }
+
     /// <summary>Stop ends a switch after the change that is running, also while it still takes back the setup before.</summary>
     [Fact]
     public async Task StopEndsASwitchWhileItStillUndoes()
@@ -310,6 +408,7 @@ public sealed class SetupTests : IDisposable
 
         Assert.True(outcome.Applied.Stopped);
         Assert.Single(outcome.Undone.Results);
+        Assert.Null(_session.InterruptedRun());
         Assert.Equal(2, new[] { Extensions, EndTask, ThisPc }.Count(IsOn));
         Assert.False(IsOn(Dark));
         // Neither setup is complete, so none is the one in use; the next switch does the rest.

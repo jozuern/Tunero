@@ -31,14 +31,30 @@ public static class HealthStore
     /// </summary>
     public static IReadOnlyList<ThrottleResult> LoadThrottles(string folder)
     {
-        var file = Path.Combine(folder, "throttle.json");
         try
         {
-            if (!File.Exists(file) || JsonNode.Parse(File.ReadAllText(file)) is not JsonObject root) return [];
+            return ReadThrottles(folder);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Warn("health", $"throttle results unreadable: {ex.Message}");
+            return [];
+        }
+    }
+
+    /// <summary>Throws when the file is there and cannot be read now: that is not an empty one.</summary>
+    private static List<ThrottleResult> ReadThrottles(string folder)
+    {
+        var file = Path.Combine(folder, "throttle.json");
+        if (!File.Exists(file)) return [];
+        var json = Platform.DurableFile.ReadAllText(file);
+        try
+        {
+            if (JsonNode.Parse(json) is not JsonObject root) return [];
             var earlier = root[Earlier] as JsonArray;
             return new[] { (JsonNode?)root }.Concat(earlier ?? []).Select(ReadThrottle).OfType<ThrottleResult>().Take(MaxThrottleResults).ToList();
         }
-        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
+        catch (JsonException ex)
         {
             Log.Warn("health", $"throttle results unreadable: {ex.Message}");
             return [];
@@ -88,13 +104,13 @@ public static class HealthStore
         }
     }
 
-    /// <summary>Saves a new result in front of the kept ones; the oldest goes when there are too many.</summary>
+    /// <summary>Saves a new result in front of the kept ones; the oldest goes when there are too many. Throws, and keeps the file, when it cannot be read or written now.</summary>
     public static void SaveThrottle(string folder, ThrottleResult result)
     {
         Directory.CreateDirectory(folder);
         var root = JsonSerializer.SerializeToNode(result)!.AsObject();
         root[Format] = 1;
-        root[Earlier] = new JsonArray(LoadThrottles(folder).Take(MaxThrottleResults - 1).Select(r => JsonSerializer.SerializeToNode(r)).ToArray());
+        root[Earlier] = new JsonArray(ReadThrottles(folder).Take(MaxThrottleResults - 1).Select(r => JsonSerializer.SerializeToNode(r)).ToArray());
         Platform.DurableFile.WriteAllText(Path.Combine(folder, "throttle.json"), root.ToJsonString(Json));
     }
 }

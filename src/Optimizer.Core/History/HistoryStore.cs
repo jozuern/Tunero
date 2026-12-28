@@ -67,7 +67,7 @@ public sealed class HistoryStore(string folder, bool secure, Func<DateTimeOffset
             var records = seed().ToList();
             if (Exists)
             {
-                var known = Read().OfType<TweakRecord>().Select(Change).ToHashSet();
+                var known = ReadLines().Select(Parse).OfType<TweakRecord>().Select(Change).ToHashSet();
                 records.RemoveAll(r => r is not TweakRecord own || own.Account != account || known.Contains(Change(own)));
             }
             Write(records, SeededLine(account));
@@ -103,12 +103,13 @@ public sealed class HistoryStore(string folder, bool secure, Func<DateTimeOffset
     public void Prune()
     {
         if (!Exists) return;
-        var oldest = (now?.Invoke() ?? DateTimeOffset.Now) - MaxAge;
-        if (Lines() is var seen && !TooLarge(seen) && !seen.Any(l => TimeOf(l) < oldest)) return;
+        var limit = Oldest();
+        if (Lines() is var seen && !TooLarge(seen) && !seen.Any(l => TimeOf(l) < limit)) return;
         Locked("not pruned", () =>
         {
-            // Read again: a line added meanwhile stays.
-            var lines = Lines();
+            var oldest = Oldest();
+            // Read again: a line added meanwhile stays. When that fails now, the file stays as it is.
+            var lines = ReadLines();
             var kept = lines.Where(l => IsSeeded(l) || TimeOf(l) is { } time && time >= oldest).ToList();
             // A tenth below the limit, so that not every start rewrites a full file.
             var excess = kept.Sum(SizeOf) - (TooLarge(kept) ? MaxBytes / 10 * 9 : long.MaxValue);
@@ -126,6 +127,7 @@ public sealed class HistoryStore(string folder, bool secure, Func<DateTimeOffset
             Log.Info("history", "older history removed", new { kept = kept.Count, removed = lines.Count - kept.Count });
         });
 
+        DateTimeOffset Oldest() => (now?.Invoke() ?? DateTimeOffset.Now) - MaxAge;
         static bool TooLarge(IReadOnlyList<string> lines) => lines.Sum(SizeOf) > MaxBytes;
         static long SizeOf(string line) => Utf8.GetByteCount(line) + 1;
     }
@@ -159,22 +161,27 @@ public sealed class HistoryStore(string folder, bool secure, Func<DateTimeOffset
         if (secure && !SecureFolder.IsOwnedByAdmins(file)) SecureFolder.MakeOwnedByAdmins(file);
     }
 
-    /// <summary>The non-empty lines; none when the file is missing, locked or not this app's.</summary>
+    /// <summary>
+    /// The non-empty lines, none when the file is missing. Throws when it cannot be read now (locked) or is not this app's: who
+    /// writes the file from what it read must not take that for an empty history.
+    /// </summary>
+    private List<string> ReadLines()
+    {
+        if (!Exists) return [];
+        if (secure && !SecureFolder.IsOwnedByAdmins(File)) throw new UnauthorizedAccessException($"{File} is not owned by Administrators or SYSTEM");
+        using var reader = new StreamReader(new FileStream(File, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete), Utf8);
+        var lines = new List<string>();
+        while (reader.ReadLine() is { } line)
+            if (line.Length > 0) lines.Add(line);
+        return lines;
+    }
+
+    /// <summary>The lines to show: none also when the file cannot be read now.</summary>
     private IReadOnlyList<string> Lines()
     {
         try
         {
-            if (!Exists) return [];
-            if (secure && !SecureFolder.IsOwnedByAdmins(File))
-            {
-                Log.Warn("history", $"{File} is not owned by Administrators or SYSTEM, so it is not read");
-                return [];
-            }
-            using var reader = new StreamReader(new FileStream(File, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete), Utf8);
-            var lines = new List<string>();
-            while (reader.ReadLine() is { } line)
-                if (line.Length > 0) lines.Add(line);
-            return lines;
+            return ReadLines();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

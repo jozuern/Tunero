@@ -90,6 +90,16 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     private sealed class Hold
     {
         public volatile bool Active = true;
+
+        /// <summary>The note of the switch of setups that goes on in this hold, over several runs (<see cref="SwitchSetupAsync"/>).</summary>
+        public volatile RunJournal.Entry? Switch;
+
+        /// <summary>The switch is complete, stopped or given up: its note goes.</summary>
+        public void EndSwitch()
+        {
+            Switch?.Dispose();
+            Switch = null;
+        }
     }
 
     private bool IsHolding => _hold.Value is { Active: true };
@@ -118,6 +128,7 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
         }
         finally
         {
+            hold.EndSwitch();
             hold.Active = false;
             _hold.Value = null;
         }
@@ -175,14 +186,27 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
 
     // ---------------- a run that is cut off ----------------
 
-    /// <summary>The note of a run (<see cref="RunJournal"/>): gone when the run ends, there at the next start when it did not.</summary>
-    private RunJournal.Entry Journal(RunKind kind, IEnumerable<TweakDefinition> tweaks, ApplyOptions? options = null) =>
-        RunJournal.Begin(engine.Store, kind, tweaks, id => TweakCatalog.Current.Get(id) is not null, options?.Values, options?.Setup);
+    /// <summary>
+    /// The note of a run (<see cref="RunJournal"/>): gone when the run ends, there at the next start when it did not. What
+    /// belongs to the switch that is going on is noted there; anything else means that the rest of the switch was given up.
+    /// </summary>
+    private RunJournal.Part Journal(RunKind kind, IReadOnlyCollection<TweakDefinition> tweaks, ApplyOptions? options = null)
+    {
+        if (_hold.Value is { Switch: { } going } hold)
+        {
+            if (going.PartOf(kind, [.. tweaks.Select(t => t.Id)]) is { } part) return part;
+            hold.EndSwitch();
+        }
+        return Begin(kind, tweaks, options).Whole;
+    }
 
-    private static StepNote Journaled(RunJournal.Entry journal, IProgress<BatchStep>? progress) => new(journal, progress);
+    private RunJournal.Entry Begin(RunKind kind, IReadOnlyCollection<TweakDefinition> tweaks, ApplyOptions? options, IReadOnlyCollection<TweakDefinition>? next = null) =>
+        RunJournal.Begin(engine.Store, kind, tweaks, id => TweakCatalog.Current.Get(id) is not null, options?.Values, options?.Setup, next);
+
+    private static StepNote Journaled(RunJournal.Part journal, IProgress<BatchStep>? progress) => new(journal, progress);
 
     /// <summary>Writes each step into the note before it starts, on the thread that makes the change.</summary>
-    private sealed class StepNote(RunJournal.Entry journal, IProgress<BatchStep>? inner) : IProgress<BatchStep>
+    private sealed class StepNote(RunJournal.Part journal, IProgress<BatchStep>? inner) : IProgress<BatchStep>
     {
         public void Report(BatchStep value)
         {
@@ -351,11 +375,10 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     }
 
     /// <summary>Undoes a set as one run, in the given order (the newest change first).</summary>
-    /// <param name="setup">The setup this makes room for (<see cref="SwitchSetupAsync"/>): a run that is cut off is finished by switching to it.</param>
     /// <param name="stop">Ends it before the next undo: the changes after the last result stay as they are.</param>
-    public Task<UndoAllOutcome> UndoSetAsync(IReadOnlyList<TweakDefinition> tweaks, IProgress<BatchStep>? progress = null, string? setup = null, CancellationToken stop = default) => Locked(() => Task.Run(() =>
+    public Task<UndoAllOutcome> UndoSetAsync(IReadOnlyList<TweakDefinition> tweaks, IProgress<BatchStep>? progress = null, CancellationToken stop = default) => Locked(() => Task.Run(() =>
     {
-        using var journal = Journal(RunKind.Undo, tweaks, setup is null ? null : new ApplyOptions { Setup = setup });
+        using var journal = Journal(RunKind.Undo, tweaks);
         var steps = Journaled(journal, progress);
         var results = new List<(TweakDefinition, RevertResult)>();
         engine.Context.NotStarted.Clear();
@@ -378,7 +401,9 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     /// (<see cref="ImportPlan.OneByOne"/>) are applied by the caller with <see cref="ApplyAsync"/> and
     /// <see cref="ApplyOptions.Setup"/>, best inside the same <see cref="ExclusiveAsync"/>; the plan passed here has only those
     /// that will be, and with any of them the caller says when all is done (<see cref="NoteSwitched"/>). The question about the
-    /// restore point comes before the first undo, so a Cancel leaves everything as it was.
+    /// restore point comes before the first undo, so a Cancel leaves everything as it was. All of it has one note
+    /// (<see cref="RunJournal"/>): a switch that is cut off, at whatever place, is known at the next start with what it has not
+    /// done, and is finished by switching to the setup.
     /// </summary>
     public Task<Setups.SetupOutcome> SwitchSetupAsync(Setups.SetupPlan plan, Facts facts, ApplyOptions options, Func<RestorePointChoice> decide,
         IProgress<BatchStep>? progress = null, CancellationToken stop = default) => Locked(async () =>
@@ -392,12 +417,18 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
             options = again;
             if (!await RestorePointReady(options)) return Setups.SetupOutcome.Nothing with { Refused = new Block(NoRestorePointBlock) };
         }
-        var undone = plan.Undo.Count == 0 ? new UndoAllOutcome([]) : await UndoSetAsync(plan.Undo, progress, plan.Setup.Name, stop);
-        // What the setup before turned on is gone; until this one is complete, none is in use.
+        List<TweakDefinition> turnsOn = [.. plan.Apply.Together, .. plan.Apply.OneByOne];
+        var hold = _hold.Value!;
+        hold.EndSwitch();
+        if (plan.Undo.Count + turnsOn.Count > 0)
+            hold.Switch = await Task.Run(() => plan.Undo.Count > 0 ? Begin(RunKind.Undo, plan.Undo, options, turnsOn) : Begin(RunKind.Apply, turnsOn, options));
+        // What the setup before turned on goes; until this one is complete, none is in use.
         Setups.SetupStore.NoteLeft(engine.Store, plan.Setup.Name);
+        var undone = plan.Undo.Count == 0 ? new UndoAllOutcome([]) : await UndoSetAsync(plan.Undo, progress, stop);
         var applied = undone.Results.Count < plan.Undo.Count ? new BatchOutcome([]) { Stopped = true }
             : plan.Apply.Together.Count == 0 ? new BatchOutcome([]) : await ApplyBatchAsync(plan.Apply.Together, facts, options, decide, progress, stop);
-        if (!applied.Stopped && plan.Apply.OneByOne.Count == 0) NoteSwitched(plan.Setup.Name);
+        if (applied.Stopped) hold.EndSwitch();
+        else if (plan.Apply.OneByOne.Count == 0) NoteSwitched(plan.Setup.Name);
         Logging.Log.Info("setups", $"switched to \"{plan.Setup.Name}\"", new { undone = undone.Undone, applied = applied.Applied, failed = undone.Failed + applied.Failed });
         return new Setups.SetupOutcome(undone, applied);
 
@@ -414,11 +445,15 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     });
 
     /// <summary>A switch is complete, with the changes that have a confirmation of their own: this setup is the one in use.</summary>
-    public void NoteSwitched(string setup) => Setups.SetupStore.NoteCurrent(engine.Store, setup);
+    public void NoteSwitched(string setup)
+    {
+        Setups.SetupStore.NoteCurrent(engine.Store, setup);
+        _hold.Value?.EndSwitch();
+    }
 
     public Task<UndoAllOutcome> UndoAllAsync(IProgress<BatchStep>? progress = null) => Locked(async () => new UndoAllOutcome(await Task.Run(() =>
     {
-        using var journal = Journal(RunKind.Undo, engine.Store.All().Select(engine.Resolve).OfType<TweakDefinition>());
+        using var journal = Journal(RunKind.Undo, engine.Store.All().Select(engine.Resolve).OfType<TweakDefinition>().ToList());
         var search = new CulpritSearch(engine);
         var results = engine.RevertAll(Journaled(journal, progress), t => search.UndoOff(t.Id));
         _history.Undone(results);

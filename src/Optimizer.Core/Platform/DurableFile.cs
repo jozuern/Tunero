@@ -34,6 +34,25 @@ public static class DurableFile
     }
 
     /// <summary>
+    /// Reads a data file, waiting half a second for whoever has it open like <see cref="Move"/>, then throws. For a file that
+    /// is written again from what was read: taken for empty, it would lose everything that was in it.
+    /// </summary>
+    public static string ReadAllText(string file)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                return File.ReadAllText(file);
+            }
+            catch (IOException ex) when (attempt < 4 && ex is not (FileNotFoundException or DirectoryNotFoundException))
+            {
+                Thread.Sleep(50 * (attempt + 1));
+            }
+        }
+    }
+
+    /// <summary>
     /// Moves <paramref name="from"/> to <paramref name="to"/>. Windows refuses that while somebody has one of the two open
     /// (a page of the app, a virus scanner that looks at a new exe, the search index): a matter of milliseconds, so it is
     /// tried again for half a second before the error counts. Not over a write-protected file: nobody lets go of that.

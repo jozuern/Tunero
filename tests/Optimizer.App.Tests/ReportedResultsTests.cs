@@ -95,7 +95,7 @@ public sealed class ReportedResultsTests : IDisposable
         Assert.True(changed);
     });
 
-    /// <summary>Changes with a confirmation of their own are in the same sheet as the others: one line names what failed, and a cancelled sheet reports nothing.</summary>
+    /// <summary>Changes with a confirmation of their own are in the same sheet as the others: one line names what failed, and a cancelled sheet ends the import.</summary>
     [Fact]
     public void AnImportKeepsWhatTheSingleChangesReported() => SingleThread.Run(async () =>
     {
@@ -108,7 +108,7 @@ public sealed class ReportedResultsTests : IDisposable
 
         _fx.Dialogs.ConfirmApplyResult = null;
         var (cancelled, changed) = await Import(new ImportPlan([], [_good], 1, 0, 0), "Skipped: 1.");
-        Assert.Equal(new ResultMessage("Skipped: 1.", InfoBarSeverity.Informational), cancelled);
+        Assert.Null(cancelled);
         Assert.False(changed);
     });
 

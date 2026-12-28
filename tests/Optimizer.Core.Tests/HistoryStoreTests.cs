@@ -116,6 +116,27 @@ public sealed class HistoryStoreTests : IDisposable
         Assert.True(Store.Start(() => [], "second"));
     }
 
+    /// <summary>A virus scanner or a backup program has the file when it is read for the second time: not readable now is not empty.</summary>
+    [Fact]
+    public void AFileThatCannotBeReadNowIsNotReplaced()
+    {
+        Store.Append([Fix("old", daysAgo: 731), Fix("kept")]);
+        FileStream? other = null;
+        var asked = 0;
+        var store = new HistoryStore(_folder, secure: false, () =>
+        {
+            // The clock is asked before each of the two reads. Others may delete or replace the file, but not read it.
+            if (++asked == 2) other = new FileStream(Store.File, FileMode.Open, FileAccess.Read, FileShare.Delete);
+            return Now;
+        });
+        store.Prune();
+        Assert.NotNull(other);
+        other.Dispose();
+        Assert.Equal(["old", "kept"], Fixes());
+        store.Prune();
+        Assert.Equal(["kept"], Fixes());
+    }
+
     [Fact]
     public void NothingToPruneLeavesTheFileAlone()
     {

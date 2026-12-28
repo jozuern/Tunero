@@ -726,6 +726,31 @@ public class HardwareFactTests
         }
     }
 
+    /// <summary>
+    /// Somebody has the file open while a new result is added: whether it can be kept or not, the earlier ones stay. They
+    /// were gone when the file could not be read for a moment and could be written right after.
+    /// </summary>
+    [Fact]
+    public async Task AFileInUseLosesNoEarlierCheck()
+    {
+        var folder = TestFolders.Create("throttles");
+        try
+        {
+            for (var i = 1; i <= 3; i++) HealthStore.SaveThrottle(folder, Check(4, 16) with { Samples = i });
+            var other = new FileStream(Path.Combine(folder, "throttle.json"), FileMode.Open, FileAccess.Read, FileShare.None);
+            var saving = Task.Run(() => HealthStore.SaveThrottle(folder, Check(4, 16) with { Samples = 4 }));
+            await Task.Delay(100);
+            other.Dispose();
+            var failed = await Record.ExceptionAsync(() => saving);
+            Assert.True(failed is null or IOException, failed?.ToString());
+            Assert.Equal(failed is null ? [4, 3, 2, 1] : [3, 2, 1], HealthStore.LoadThrottles(folder).Select(r => r.Samples));
+        }
+        finally
+        {
+            TestFolders.Delete(folder);
+        }
+    }
+
     // ---------------- background programs ----------------
 
     /// <summary>One busy thread counts on every processor, however small its share of all threads is.</summary>

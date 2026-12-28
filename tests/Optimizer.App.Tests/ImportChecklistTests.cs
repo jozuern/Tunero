@@ -33,6 +33,7 @@ public sealed class ImportChecklistTests : IDisposable
     private bool HasBackup(string id) => _window.App.Services.Store.Exists(id);
 
     private static readonly TweakDefinition Preview = TweakCatalog.Current.Visible.First(t => t.Preview && t.EffectiveRisk != Risk.Expert);
+    private static readonly TweakDefinition Own = Tweak("personalize.taskbarMainDisplayOnly");
     private static readonly TweakDefinition Expert = TweakCatalog.Current.Visible.First(t => t.EffectiveRisk == Risk.Expert);
 
     private static ImportPlan Plan() => new([Tweak(Mouse), Tweak(GameMode)], [Preview, Expert], 1, 1, 1)
@@ -242,6 +243,31 @@ public sealed class ImportChecklistTests : IDisposable
         await Import(FileWith(Mouse, Extensions));
         Assert.Equal((false, false, false), (HasBackup(Mouse), HasBackup(Extensions), Vm.HasFinishList));
         Assert.Equal("gaming", _window.Settings.Profile);
+    });
+
+    /// <summary>
+    /// Cancel in the window with the changes ends the whole import, also when every one of them has a confirmation of its
+    /// own: the profile and the programs of the file still came after it.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ACancelledChangeWindowEndsTheImport(bool onlyWithTheirOwnConfirmation) => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        Vm.Apps.UseWinget(@"C:\Trusted\winget.exe", null);
+        Dialogs.OnImport = list =>
+        {
+            foreach (var row in list.Rows.Where(r => r.Key is Mouse || r.Key == Own.Id)) row.IsChecked = onlyWithTheirOwnConfirmation == (row.Key == Own.Id);
+            return true;
+        };
+        Dialogs.ConfirmApplyResult = null;
+        await Import(FileWith(Mouse, Own.Id) with { Installed = [CatalogData.Current.Apps.Apps.First(a => a.Scope != AppScope.User).Id] });
+        Assert.Equal([onlyWithTheirOwnConfirmation ? Own.Id : Mouse], Assert.Single(Dialogs.ConfirmApplyRequests).Sheet!.Rows.Select(r => r.Tweak.Id));
+        Assert.Equal((false, false, false), (HasBackup(Mouse), HasBackup(Own.Id), Vm.HasFinishList));
+        Assert.Equal("gaming", _window.Settings.Profile);
+        Assert.DoesNotContain(Loc.Instance["Transfer_InstallTitle"], Dialogs.Asked);
+        Assert.Equal(Loc.Instance["Transfer_Cancelled"], Vm.ResultText);
     });
 
     /// <summary>

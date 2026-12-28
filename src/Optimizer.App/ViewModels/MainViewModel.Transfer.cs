@@ -165,7 +165,11 @@ public sealed partial class MainViewModel
         using var reported = new ReportedResults(Runner);
         // The batch, the changes with their own confirmation and the removed apps are one import in the history.
         using var run = _services.History.BeginRun();
-        if (await ImportAsync(Runner, chosen, skipped, new ImportSteps(TakeProfile, RemoveImportedAppsAsync, InstallImportedAppsAsync), reported) is not { } line) return;
+        if (await ImportAsync(Runner, chosen, skipped, new ImportSteps(TakeProfile, RemoveImportedAppsAsync, InstallImportedAppsAsync), reported) is not { } line)
+        {
+            if (reported is { Line: null, Changed: false }) ShowResult(Loc.Instance["Transfer_Cancelled"]);
+            return;
+        }
         ShowFinishList();
         ShowResult(line.Text, line.Severity);
         ResultShowsChanges = reported.Changed;
@@ -189,7 +193,7 @@ public sealed partial class MainViewModel
         // with that word and without a tick, also when it was ticked in the import's list, which does not say all of it.
         var run = await runner.ApplyTickedAsync([.. plan.Together, .. plan.OneByOne], Loc.Instance["Transfer_Title"], Loc.Instance["Transfer_Intro"], new ApplyOptions());
         // Cancelled, or stopped (fewer results than changes): the rest of the import does not follow.
-        if (plan.Together.Count > 0 && !run.Decided) return null;
+        if (plan.Together.Count + plan.OneByOne.Count > 0 && !run.Decided) return null;
         if (plan.Profile is { } profile && steps.Profile(profile) is { } taken) reported.Add(taken.Text, taken.Severity);
         // A removal or an install that was refused reported why itself.
         if (plan.Apps.Count > 0 && await steps.RemoveApps(plan.Apps) is { } removal) reported.Add(removal.Text, removal.Severity);

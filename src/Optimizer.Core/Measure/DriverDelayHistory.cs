@@ -31,10 +31,25 @@ public static class DriverDelayHistory
     {
         try
         {
-            if (!File.Exists(FileIn(folder)) || JsonNode.Parse(File.ReadAllText(FileIn(folder))) is not JsonObject root || root[Results] is not JsonArray results) return [];
-            return [.. results.Select(Read).OfType<DriverDelayEntry>().Take(MaxEntries)];
+            return ReadAll(folder);
         }
-        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Warn("delays", $"kept driver delays unreadable: {ex.Message}");
+            return [];
+        }
+    }
+
+    /// <summary>Throws when the file is there and cannot be read now: that is not an empty one.</summary>
+    private static List<DriverDelayEntry> ReadAll(string folder)
+    {
+        if (!File.Exists(FileIn(folder))) return [];
+        var json = DurableFile.ReadAllText(FileIn(folder));
+        try
+        {
+            return JsonNode.Parse(json) is JsonObject root && root[Results] is JsonArray results ? [.. results.Select(Read).OfType<DriverDelayEntry>().Take(MaxEntries)] : [];
+        }
+        catch (JsonException ex)
         {
             Log.Warn("delays", $"kept driver delays unreadable: {ex.Message}");
             return [];
@@ -54,11 +69,11 @@ public static class DriverDelayHistory
         }
     }
 
-    /// <summary>Puts a new one in front; the oldest goes when there are too many.</summary>
+    /// <summary>Puts a new one in front; the oldest goes when there are too many. Throws, and keeps the file, when it cannot be read or written now.</summary>
     public static void Add(string folder, DriverDelayEntry entry)
     {
         Directory.CreateDirectory(folder);
-        var root = new JsonObject { [Format] = 1, [Results] = new JsonArray([.. Load(folder).Take(MaxEntries - 1).Prepend(entry).Select(e => JsonSerializer.SerializeToNode(e))]) };
+        var root = new JsonObject { [Format] = 1, [Results] = new JsonArray([.. ReadAll(folder).Take(MaxEntries - 1).Prepend(entry).Select(e => JsonSerializer.SerializeToNode(e))]) };
         DurableFile.WriteAllText(FileIn(folder), root.ToJsonString(Json));
     }
 }
