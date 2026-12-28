@@ -6,8 +6,8 @@ Components shipped in Tunero.exe. Their full license texts are embedded in the e
 |---|---|---|
 | WPF-UI 4.3.0 and WPF-UI.Abstractions 4.3.0 (lepoco) | MIT | Window chrome, Fluent controls (NavigationView, cards, toggle switches, info bars), theme |
 | CommunityToolkit.Mvvm 8.4.2 | MIT | MVVM source generators |
-| Markdig 1.6.0 | BSD-2-Clause | Markdown parsing for explanation pages |
-| System.Management 10.0.15 | MIT (.NET) | WMI access |
+| Markdig 1.8.0 | BSD-2-Clause | Markdown parsing for explanation pages |
+| System.Management 10.0.16 | MIT (.NET) | WMI access |
 | LibreHardwareMonitorLib 0.9.6 | MPL-2.0 | Opt-in sensor readings on the Measure page. Unmodified; source: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor |
 | PawnIO Modules release 0.1.6 (12 compiled modules embedded as resources in LibreHardwareMonitorLib 0.9.6: AMDFamily0F, AMDFamily10, AMDFamily17, IntelMSR, IsaBridgeEC, LpcACPIEC, LpcCrOSEC, LpcIO, RyzenSMU, SmbusI801, SmbusNCT6793, SmbusPIIX4) | LGPL-2.1-or-later | Loaded into the PawnIO driver for processor and mainboard sensors, only after you install PawnIO on the Measure page or on the Updates and new apps page. Unmodified; copyright namazso; source: https://github.com/namazso/PawnIO.Modules/releases/tag/0.1.6 |
 | DiskInfoToolkit 1.1.2 | MPL-2.0 | Dependency of LibreHardwareMonitorLib (drive sensors). Unmodified; source: https://github.com/Blacktempel/DiskInfoToolkit |
