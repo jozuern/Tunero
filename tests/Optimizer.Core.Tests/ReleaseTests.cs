@@ -300,6 +300,24 @@ public class ReleaseTests
     }
 
     /// <summary>
+    /// The release workflow runs no tests of its own: it takes only a commit whose "Build and test" on main passed, and
+    /// looks before it hands the exe on. That run counts as passed only when every one of its jobs did.
+    /// </summary>
+    [Fact]
+    public void AReleaseNeedsThePassedTestsOfItsCommit()
+    {
+        var workflows = Path.Combine(RepoPaths.Root, ".github", "workflows");
+        var release = File.ReadAllText(Path.Combine(workflows, "release.yml"));
+        var gate = release.IndexOf("gh run list --workflow dotnet-desktop.yml --commit $env:GITHUB_SHA --branch main --event push", StringComparison.Ordinal);
+        Assert.InRange(gate, 0, release.IndexOf("name: release-exe", StringComparison.Ordinal));
+        Assert.Contains("if ($conclusion -ne 'success')", release);
+        var tests = File.ReadAllText(Path.Combine(workflows, "dotnet-desktop.yml")).ReplaceLineEndings("\n");
+        Assert.Contains("  build:\n    if: always()\n    needs: [exe, check]\n", tests);
+        // The third part of the app's tests is what the first two do not name, so no class can be left out.
+        Assert.Contains("($one + $two | ForEach-Object { \"&FullyQualifiedName!~.$_.\" })", tests);
+    }
+
+    /// <summary>
     /// A signed release passes two hands: the maintainer's PC (sign-release.ps1) and the second run of release.yml. Both
     /// sign or accept only this tag's attested build, from GitHub's runners, signed by the configured publisher, with
     /// nothing changed but the signature; a check that drifted in one of them would let the other's guard stand alone.

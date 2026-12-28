@@ -1,4 +1,4 @@
-# Release: on a version tag (v1.2.3) of a commit on main, build and test like CI, publish the single exe, attest its
+# Release: on a version tag (v1.2.3) of a commit on main that passed "Build and test", publish the single exe, attest its
 # build provenance, sign its SHA-256 for the in-app update and create a DRAFT GitHub release. Check the draft, then
 # publish it by hand. The app's opt-in update check only sees published releases. The tag must match <Version> in
 # src/Optimizer.App/Optimizer.App.csproj.
@@ -11,7 +11,7 @@
 # only by the signature (scripts/check-signed-build.ps1). Then it attests the signed exe, adds .sha256 and .sig and
 # removes Tunero-unsigned.exe.
 #
-# Two jobs on purpose: the build job runs third-party package code (restore, build, tests) with a read-only token and
+# Two jobs on purpose: the build job runs third-party package code (restore, build) with a read-only token and
 # without the signing key; only the release job, which builds nothing and runs no package code (its only scripts from the
 # repository are scripts/check-signed-build.ps1 and scripts/verify-release.ps1), gets write access and the key.
 # Actions are pinned to commit SHAs; to update one, look up the new tag's commit (gh api repos/<action>/commits/<tag> --jq .sha).
@@ -35,7 +35,10 @@ jobs:
   build:
     if: github.event_name == 'push'
     runs-on: windows-2025
-    timeout-minutes: 30
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
 
     env:
       DOTNET_NOLOGO: true
@@ -74,36 +77,28 @@ jobs:
     - name: Restore
       run: dotnet restore Tunero.sln --locked-mode
 
-    - name: Build
-      run: dotnet build Tunero.sln --configuration Release --no-restore
-
-    # Some tests run Windows PowerShell as the app does: without PSModuleAnalysisCachePath, which could name a file of
-    # somebody else's (ProcessHardening). The runner has PowerShell's list of all modules only there. Without the list every
-    # start reads the runner's many modules, over 30 s while the tests use every core. So the list goes to its usual place.
-    - name: PowerShell's list of modules in its usual place
-      timeout-minutes: 5
-      shell: pwsh
-      run: |
-        $list = "$env:LOCALAPPDATA\Microsoft\Windows\PowerShell\ModuleAnalysisCache"
-        New-Item -ItemType Directory -Force (Split-Path $list) | Out-Null
-        $machine = $env:PSModuleAnalysisCachePath
-        if ($machine -and (Test-Path -LiteralPath $machine -PathType Leaf)) { Copy-Item -LiteralPath $machine $list -Force }
-        Remove-Item Env:PSModuleAnalysisCachePath -ErrorAction SilentlyContinue
-        $env:PSModulePath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\Modules"
-        $exe = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
-        function Start-Once { (Measure-Command { & $exe -NoProfile -NonInteractive -Command "Get-Item C:\Windows | Out-Null" }).TotalSeconds }
-        "start: {0:0.0} s, again: {1:0.0} s" -f (Start-Once), ($again = Start-Once)
-        if ($again -gt 2) {
-          # PowerShell writes the list ten seconds after it has read the modules.
-          & $exe -NoProfile -NonInteractive -Command "Get-Module -ListAvailable | Out-Null; Start-Sleep 15"
-          "with a new list: {0:0.0} s" -f (Start-Once)
-        }
-
-    - name: Test
-      run: dotnet test Tunero.sln --configuration Release --no-build --filter "Category!=Hardware"
-
     - name: Publish single exe
       run: dotnet publish src/Optimizer.App -p:PublishProfile=SingleFile
+
+    # The tests do not run a second time here: the run of "Build and test" that main started for this very commit has to have
+    # passed, all of it, the run through the window too. It is waited for while it is going (main and the tag are often
+    # pushed together). Without such a run, or with a failed one, there is no release.
+    - name: Build and test passed for this commit
+      shell: pwsh
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+      run: |
+        for ($i = 0; $i -lt 20; $i++) {
+          $id = gh run list --workflow dotnet-desktop.yml --commit $env:GITHUB_SHA --branch main --event push --limit 1 --json databaseId --jq '.[0].databaseId // empty'
+          if ($id) { break }
+          Start-Sleep 15
+        }
+        if (-not $id) { Write-Error "No Build and test run of main for $env:GITHUB_SHA"; exit 1 }
+        gh run watch $id --interval 15 | Out-Null
+        $conclusion = gh run view $id --json conclusion --jq .conclusion
+        if ($conclusion -ne 'success') { Write-Error "Build and test ended with '$conclusion' for $env:GITHUB_SHA (run $id)"; exit 1 }
+        "Build and test passed for $env:GITHUB_SHA (run $id)" | Out-File -Encoding utf8 -Append $env:GITHUB_STEP_SUMMARY
 
     - name: Upload exe
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

@@ -45,7 +45,8 @@ jobs:
       run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
 
   # The site goes live only from a commit that passed "Build and test" (dotnet-desktop.yml, which runs on every push to
-  # main and also checks the catalog and explanation pages the site reads). It waits for that run while it is going.
+  # main and also checks the catalog and explanation pages the site reads). It waits for that run while it is going; the
+  # site is built and tested at the same time, and only the last job, which publishes it, needs both.
   # A push that changes only website/ (or this file) leaves everything the site reads from the app as the commit before
   # it had: then the run of that earlier commit counts, which has usually ended already, so the site does not wait
   # minutes for a build of the same app. The pre-commit hook raises <Version> in the app's csproj with every commit, so
@@ -78,19 +79,19 @@ jobs:
           fi
         fi
         id=
-        for attempt in $(seq 1 20); do
+        for attempt in $(seq 1 40); do
           id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow dotnet-desktop.yml --commit "$commit" --limit 1 --json databaseId --jq '.[0].databaseId // empty')
           [ -n "$id" ] && break
-          sleep 30
+          sleep 15
         done
         if [ -z "$id" ]; then echo "::error::No Build and test run for $commit: the site is not published"; exit 1; fi
-        gh run watch "$id" --repo "$GITHUB_REPOSITORY" --interval 30 > /dev/null || true
+        gh run watch "$id" --repo "$GITHUB_REPOSITORY" --interval 10 > /dev/null || true
         conclusion=$(gh run view "$id" --repo "$GITHUB_REPOSITORY" --json conclusion --jq .conclusion)
         if [ "$conclusion" != "success" ]; then echo "::error::Build and test ended with '$conclusion' for $commit: the site is not published"; exit 1; fi
         echo "Build and test passed for $commit (run $id)" >> "$GITHUB_STEP_SUMMARY"
 
   build:
-    needs: ci
+    if: github.event_name != 'release'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     # Astro sends usage data from every build unless this is set; the project sends none.
@@ -123,8 +124,55 @@ jobs:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # reads the latest release for the version on the page
       run: npm run build # astro check, svelte-check (warnings fail), then astro build
 
-    # The demo desktop in a browser (e2e/), against the site just built: windows, focus, the saved session, the guided
-    # fix and the wallpaper's stills.
+    - name: Configure Pages
+      uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+    - name: Upload site
+      uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      with:
+        path: website/dist
+
+  # The demo desktop in a browser (e2e/), against the very files that go online: windows, focus, the saved session, the guided
+  # fix and the wallpaper's stills.
+  # Three machines take a third of the tests each.
+  browser:
+    name: browser tests ${{ matrix.part }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        persist-credentials: false
+
+    - name: Set up Node
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24
+        cache: npm
+        cache-dependency-path: website/package-lock.json
+
+    - name: Install
+      working-directory: website
+      run: npm ci --ignore-scripts --no-audit --no-fund
+
+    - name: Get the built site
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      with:
+        name: github-pages
+        path: built
+
+    # -m: the files count as new, or the tests take them for older than the sources just checked out (e2e/fresh-build.ts).
+    - name: Unpack it
+      run: mkdir website/dist && tar -xmf built/artifact.tar -C website/dist
+
     # The browser itself (about 150 MB) comes from the cache while Playwright's version stays the same; the system
     # libraries it needs are installed on every run, as the runner starts clean.
     - name: Cache Chromium
@@ -141,18 +189,10 @@ jobs:
 
     - name: Browser tests
       working-directory: website
-      run: npm run test:e2e
-
-    - name: Configure Pages
-      uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-
-    - name: Upload site
-      uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-      with:
-        path: website/dist
+      run: npm run test:e2e -- --shard=${{ matrix.part }}/3
 
   deploy:
-    needs: build
+    needs: [ci, build, browser]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

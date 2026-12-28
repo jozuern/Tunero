@@ -1,6 +1,8 @@
 # Build, test and publish Tunero (WPF, .NET 10, Windows x64).
 # Runs the unit tests (sandbox registry and fakes; nothing on the runner is changed) and the docs lint,
-# opens every page and dialog of the window once (--smoke), then publishes the single self-contained exe and keeps it as a build artifact.
+# opens every page and dialog of the window once (--smoke) and publishes the single self-contained exe, kept as a build artifact.
+# All of it runs at the same time on machines of its own: in one job, one after another, it took 14 minutes, and the tests
+# of the app's window, which run one by one, waited for the core tests on the same processor.
 # Tests marked Category=Hardware read the real PC (Store apps, sensors, GPU driver) and only make sense on a
 # gaming PC, not on the Windows Server runner: they are skipped here.
 # Actions are pinned to commit SHAs; to update one, look up the new tag's commit (gh api repos/<action>/commits/<tag> --jq .sha).
@@ -25,9 +27,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
+  # The version, and the exe as a release builds it.
+  exe:
     runs-on: windows-2025
-    timeout-minutes: 30
+    timeout-minutes: 15
 
     env:
       DOTNET_NOLOGO: true
@@ -85,13 +88,59 @@ jobs:
     - name: Restore
       run: dotnet restore Tunero.sln --locked-mode
 
+    - name: Publish single exe
+      run: dotnet publish src/Optimizer.App -p:PublishProfile=SingleFile
+
+    - name: Upload exe
+      continue-on-error: true
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      with:
+        name: Tunero-${{ github.sha }}
+        path: artifacts/publish/Tunero.exe
+        if-no-files-found: error
+        retention-days: 14
+
+  check:
+    name: ${{ matrix.name }}
+    runs-on: windows-2025
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "core tests", project: tests/Optimizer.Core.Tests, part: all }
+          - { name: "app tests 1", project: tests/Optimizer.App.Tests, part: "1" }
+          - { name: "app tests 2", project: tests/Optimizer.App.Tests, part: "2" }
+          - { name: "app tests 3", project: tests/Optimizer.App.Tests, part: rest }
+          - { name: "window in English", project: src/Optimizer.App, smoke: en }
+          - { name: "window in German", project: src/Optimizer.App, smoke: de }
+
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        persist-credentials: false
+
+    - name: Install .NET (version from global.json)
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+      with:
+        global-json-file: global.json
+
+    - name: Restore
+      run: dotnet restore Tunero.sln --locked-mode
+
     - name: Build
-      run: dotnet build Tunero.sln --configuration Release --no-restore
+      run: dotnet build ${{ matrix.project }} --configuration Release --no-restore
 
     # Some tests run Windows PowerShell as the app does: without PSModuleAnalysisCachePath, which could name a file of
     # somebody else's (ProcessHardening). The runner has PowerShell's list of all modules only there. Without the list every
     # start reads the runner's many modules, over 30 s while the tests use every core. So the list goes to its usual place.
     - name: PowerShell's list of modules in its usual place
+      if: matrix.part
       timeout-minutes: 5
       shell: pwsh
       run: |
@@ -110,26 +159,41 @@ jobs:
           "with a new list: {0:0.0} s" -f (Start-Once)
         }
 
+    # The app's test classes run one after another, so they are divided among three machines by the time they take. Part 3 is
+    # every class that parts 1 and 2 do not name: a new or renamed class runs there, and none can be left out.
     - name: Test
-      run: dotnet test Tunero.sln --configuration Release --no-build --filter "Category!=Hardware" --logger "trx;LogFilePrefix=results" --results-directory TestResults
+      if: matrix.part
+      shell: pwsh
+      env:
+        PROJECT: ${{ matrix.project }}
+        PART: ${{ matrix.part }}
+        PART_1: StartScrollTests DriftChoiceTests PlaceWindowTests PageSymbolTests StartPageViewTests PowerPlanPageTests ChangesPageTests
+        PART_2: KeyboardTests GuidesByKeyboardTests OverviewPageTests ChangeSheetTests InstallMediaViewModelTests ConfirmWindowTests WindowFlowTests LargeTextAndKeysTests SymptomsPageTests SetupsViewModelTests TweaksPageViewTests StorageViewModelTests
+      run: |
+        $one = -split $env:PART_1; $two = -split $env:PART_2
+        $filter = 'Category!=Hardware' + $(switch ($env:PART) {
+          '1' { '&(' + (($one | ForEach-Object { "FullyQualifiedName~.$_." }) -join '|') + ')' }
+          '2' { '&(' + (($two | ForEach-Object { "FullyQualifiedName~.$_." }) -join '|') + ')' }
+          'rest' { ($one + $two | ForEach-Object { "&FullyQualifiedName!~.$_." }) -join '' }
+        })
+        dotnet test $env:PROJECT --configuration Release --no-build --filter $filter --logger "trx;LogFilePrefix=results" --results-directory TestResults
 
     # The only step that creates the window: every page, tab, row kind and dialog, both themes and languages, once started in
     # each language. It reads the runner and changes nothing. Exit code 1 with an unhandled exception, an error the window
     # logged or a binding to something that is not there; the report names the step.
     - name: Smoke run of the window
+      if: matrix.smoke
       timeout-minutes: 20
       shell: pwsh
+      env:
+        LANGUAGE: ${{ matrix.smoke }}
       run: |
         New-Item -ItemType Directory -Force TestResults | Out-Null
         $exe = Resolve-Path src/Optimizer.App/bin/Release/net10.0-windows/win-x64/Tunero.exe
-        $failed = $false
-        foreach ($lang in 'en', 'de') {
-          $report = Join-Path $PWD "TestResults/smoke-$lang.txt"
-          $run = Start-Process $exe -ArgumentList '--smoke', "`"$report`"", '--lang', $lang, '--media-demo', 'expand', '--pm-demo', 'expand' -PassThru -Wait
-          if (Test-Path $report) { Get-Content $report } else { Write-Host "no report for $lang" }
-          if ($run.ExitCode -ne 0) { Write-Host "::error::smoke run in ${lang}: exit code $($run.ExitCode)"; $failed = $true }
-        }
-        if ($failed) { exit 1 }
+        $report = Join-Path $PWD "TestResults/smoke-$env:LANGUAGE.txt"
+        $run = Start-Process $exe -ArgumentList '--smoke', "`"$report`"", '--lang', $env:LANGUAGE, '--media-demo', 'expand', '--pm-demo', 'expand' -PassThru -Wait
+        if (Test-Path $report) { Get-Content $report } else { Write-Host "no report for $env:LANGUAGE" }
+        if ($run.ExitCode -ne 0) { Write-Host "::error::smoke run in $env:LANGUAGE`: exit code $($run.ExitCode)"; exit 1 }
 
     # Artifacts count against the account's storage quota: a full quota must not fail the build.
     - name: Upload test results
@@ -137,19 +201,21 @@ jobs:
       continue-on-error: true
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       with:
-        name: test-results
+        name: test-results-${{ strategy.job-index }}
         path: TestResults
         if-no-files-found: ignore
         retention-days: 7
 
-    - name: Publish single exe
-      run: dotnet publish src/Optimizer.App -p:PublishProfile=SingleFile
-
-    - name: Upload exe
-      continue-on-error: true
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-      with:
-        name: Tunero-${{ github.sha }}
-        path: artifacts/publish/Tunero.exe
-        if-no-files-found: error
-        retention-days: 14
+  # "Protect main" asks for a check of this name: it passes only when every job above did.
+  build:
+    if: always()
+    needs: [exe, check]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+    - name: Everything passed
+      env:
+        RESULTS: ${{ join(needs.*.result, ' ') }}
+      run: |
+        echo "exe, checks: $RESULTS"
+        for result in $RESULTS; do if [ "$result" != success ]; then exit 1; fi; done
