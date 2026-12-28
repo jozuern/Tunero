@@ -171,6 +171,14 @@ internal static class RowFocus
         if (list.Items.IndexOf(item) is >= 0 and var index) FocusRow(list, index, null);
     }
 
+    /// <summary>The row with the focus was scrolled out of view (by the wheel): the list goes back to it.</summary>
+    internal static void BringBack(ItemsControl list, DependencyObject focused)
+    {
+        if (ItemsControl.ContainerFromElement(list, focused) is not { } row || list.ItemContainerGenerator.IndexFromContainer(row) is not (>= 0 and var index)) return;
+        Panel(list)?.BringIndexIntoViewPublic(index);
+        list.UpdateLayout();
+    }
+
     /// <summary>The same for a heading: it goes to the top of the list, with what is under it in view.</summary>
     public static void ShowAtTop(ItemsControl list, object item)
     {

@@ -176,20 +176,36 @@ public partial class MainWindow
         // The place's name and the notices stand over the page: down from them comes its first heading, up there is only the name.
         if (from is not null && !RowFocus.IsWithin(from, view))
         {
-            if (step > 0 ? Headings.First(view) is { } first && Headings.Focus(first) : !ReferenceEquals(from, PageStart) && FocusTitle()) return true;
-            Announcer.Say(Loc.Instance["Keys_NoMoreSections"]);
-            return true;
+            if (step < 0)
+            {
+                if (ReferenceEquals(from, PageStart) || !FocusTitle()) Announcer.Say(Loc.Instance["Keys_NoMoreSections"]);
+                return true;
+            }
+            from = null;
         }
-        // A long list builds only the rows in view: with no heading left among them, one with headings in its rows scrolls on
-        // and looks again.
-        var lists = Headings.Under(view).OfType<ScrollViewer>().Where(v => v.ScrollableHeight > 0 && v.TemplatedParent is ItemsControl list && Headings.GetInRows(list)).Select(v => (Viewer: v, Was: v.VerticalOffset)).ToList();
-        do
+        // A long list builds only the rows in view, so one with headings in its rows is left only when it has none further on:
+        // it scrolls and looks again. Somebody who comes from outside starts at its near end, wherever it was scrolled to.
+        var lists = Headings.Under(view).OfType<ScrollViewer>().Where(v => v.ScrollableHeight > 0 && v.TemplatedParent is ItemsControl list && Headings.GetInRows(list))
+            .Select(v => (Viewer: v, List: (ItemsControl)v.TemplatedParent, Was: v.VerticalOffset)).ToList();
+        var heading = Headings.Next(view, from, step);
+        foreach (var (viewer, list, _) in step > 0 ? lists : Enumerable.Reverse(lists))
         {
-            if (Headings.Next(view, from, step) is { } heading) return Headings.Focus(heading);
+            bool InList() => heading is not null && RowFocus.IsWithin(heading, list);
+            if (from is not null && RowFocus.IsWithin(from, list)) RowFocus.BringBack(list, from);
+            else if (InList() || Headings.LiesBetween(view, from, list, heading, step))
+            {
+                if (step > 0) viewer.ScrollToTop();
+                else viewer.ScrollToEnd();
+                viewer.UpdateLayout();
+            }
+            else continue;
+            do heading = Headings.Next(view, from, step);
+            while (!InList() && Scroll(viewer, step));
+            if (InList()) break;
         }
-        while (lists.Any(l => Scroll(l.Viewer, step)));
+        if (heading is not null) return Headings.Focus(heading);
         if (step < 0 && _vm.ShowsSections && FocusTitle()) return true;
-        foreach (var (viewer, was) in lists) viewer.ScrollToVerticalOffset(was);
+        foreach (var l in lists) l.Viewer.ScrollToVerticalOffset(l.Was);
         Announcer.Say(Loc.Instance["Keys_NoMoreSections"]);
         return true;
     }

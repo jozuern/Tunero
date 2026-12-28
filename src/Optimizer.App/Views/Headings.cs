@@ -51,6 +51,15 @@ public static class Headings
         return step > 0 ? null : from is null || !passed ? last : null;
     }
 
+    /// <summary>On the way from <paramref name="from"/> to <paramref name="to"/> (null: the end of the page) <paramref name="list"/> is passed.</summary>
+    internal static bool LiesBetween(DependencyObject view, DependencyObject? from, DependencyObject list, DependencyObject? to, int step)
+    {
+        var order = Under(view).ToList();
+        var (start, at, end) = (from is null ? -1 : order.IndexOf(from), order.IndexOf(list), to is null ? -1 : order.IndexOf(to));
+        if (step > 0) return at > start && (to is null || at < end);
+        return (start < 0 || at < start) && (to is null || at > end);
+    }
+
     /// <summary>
     /// Focuses a heading or any other text of the page, in view; <paramref name="help"/> is read after it, else the text below
     /// it. In a table its row takes the focus, so that the arrow keys go on from there.

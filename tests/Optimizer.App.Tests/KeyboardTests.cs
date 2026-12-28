@@ -120,6 +120,51 @@ public sealed class KeyboardTests(RealWindow real)
     });
 
     /// <summary>The window gets the key before the text: it must not take it for a page without sections.</summary>
+    /// <summary>
+    /// The table was scrolled before: from the title the first group comes first, not the first one in view, and up from the
+    /// last one comes every group before the title.
+    /// </summary>
+    [Fact]
+    public void AScrolledTableHidesNoHeadingFromTheKeyboard() => Open(async (window, fixture) =>
+    {
+        fixture.Scan.Detect = null;
+        fixture.Scan.States = SamplePc.States();
+        await fixture.Vm.ScanAsync();
+        await GoTo(window, fixture, Page.Tweaks);
+        var groups = fixture.Vm.TweakRows.OfType<TweakGroupRow>().Select(string? (g) => g.Title).ToList();
+        Assert.True(groups.Count > 2, $"{groups.Count} groups");
+        var table = Shown<TableList>(View(window, Page.Tweaks)).Single();
+        var viewer = Shown<ScrollViewer>(table).First();
+        viewer.ScrollToEnd();
+        await Settle();
+        Assert.True(viewer.VerticalOffset > 0);
+
+        string? Heading() => Focus switch { TextBlock t => t.Text, TableRow row => Headings.First(row)?.Text, _ => null };
+        Assert.True(Headings.Focus(window.PageStart!));
+        var title = Heading();
+        var down = new List<string?>();
+        for (var i = 0; i < groups.Count; i++)
+        {
+            await Press(Key.Down, ModifierKeys.Control);
+            down.Add(Heading());
+        }
+        Assert.Equal(groups, down);
+        var up = new List<string?>();
+        for (var i = 0; i < groups.Count; i++)
+        {
+            await Press(Key.Up, ModifierKeys.Control);
+            up.Add(Heading());
+        }
+        Assert.Equal([.. Enumerable.Reverse(groups).Skip(1), title], up);
+
+        // Scrolled away by the wheel in between: it goes on from the row with the focus.
+        await Press(Key.Down, ModifierKeys.Control);
+        viewer.ScrollToEnd();
+        await Settle();
+        await Press(Key.Down, ModifierKeys.Control);
+        Assert.Equal(groups[1], Heading());
+    });
+
     [Fact]
     public void CtrlDownAndCtrlUpGoThroughAnExplanation() => Open(async (window, fixture) =>
     {
