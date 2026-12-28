@@ -5,6 +5,7 @@ using Optimizer.Core.Actions;
 using Optimizer.Core.Backup;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
+using Optimizer.Core.History;
 using Optimizer.Core.Profiles;
 using Optimizer.Core.Setups;
 using Optimizer.Core.Tests;
@@ -428,6 +429,32 @@ public sealed class ChangeSheetTests : IDisposable
         await Runner(full: false).UndoAllAsync();
         Assert.Null(Sheet.Gone);
         Assert.False(IsOn("a"));
+    });
+
+    /// <summary>Another value was set since, and it stays: that is no undo, so no tick, no "undone", and the history says the same.</summary>
+    [Fact]
+    public void AnUndoThatPutNothingBackDoesNotSayItDid() => SingleThread.Run(async () =>
+    {
+        await Started();
+        await Apply(Test("a"), Test("b"));
+        RegistryValue.Write(Pc.Registry, Hive.Machine, TestKey, "a", "dword", "5");
+        _bar.Clear();
+        await Runner(full: true).UndoAllAsync();
+        Assert.Equal((RowMark.Skipped, T("Sheet_RowUndoLeft")), (Sheet.RowOf(Test("a"))!.Mark, Sheet.RowOf(Test("a"))!.Result));
+        Assert.Equal((T("Sheet_DoneUndoneSome", 1, 2), true, false), (Sheet.Headline, Sheet.HasTrouble, Sheet.IsGood));
+
+        await Apply(Test("c"));
+        RegistryValue.Write(Pc.Registry, Hive.Machine, TestKey, "c", "dword", "5");
+        await Runner(full: true).UndoAsync(Test("c"));
+        Assert.Equal((T("Sheet_DoneNothing"), true, false), (Sheet.Headline, Sheet.HasTrouble, Sheet.IsGood));
+        var last = _app.Services.History.Read().OfType<UndoRecord>().Last();
+        Assert.Equal($"{T("Past_NotUndone", "test.c")} ({T("Past_ChangedSince")})", HistoryText.Of(last, "en"));
+
+        RevertResult kept = new(true, ["x"], []) { Kept = true }, back = new(true, [], []);
+        var outcome = new UndoAllOutcome([(Test("a"), kept), (Test("b"), back)]);
+        Assert.Equal((1, 0), (outcome.Undone, outcome.Failed));
+        Assert.Equal($"{T("Result_UndoAll", 1)} {T("Result_UndoAllLeft", "test.a")}", ChangeRunner.UndoneText(outcome));
+        Assert.Equal(T("Result_UndoLeft", "A"), ChangeRunner.UndoneText("A", kept));
     });
 
     /// <summary>One sentence and when the change was made: the values it writes back stay folded.</summary>

@@ -169,10 +169,11 @@ public sealed partial class SheetRow : ObservableObject
     {
         var lang = Loc.Instance.Language;
         var kept = result.AlreadyRevertedByWindows.Count > 0 ? Loc.Instance["Sheet_RowUndoKept"] : null;
-        (Mark, Result, Details) = result.Success
+        // Nothing went back: no tick, and the window does not call it undone.
+        (Mark, Result, Details) = result.Kept ? (RowMark.Skipped, Loc.Instance["Sheet_RowUndoLeft"], null) : result.Success
             ? (TakesBack ? RowMark.Done : RowMark.Undone, kept ?? (TakesBack ? null : Loc.Instance["Sheet_RowUndone"]), null)
             : (RowMark.Failed, Loc.Instance["Sheet_RowUndoFailed"], string.Join("\n", result.Errors.Select(e => e.In(lang))));
-        NeedsLook = false;
+        NeedsLook = result.Kept;
         CanUndo = !result.Success && !TakesBack;
         Wait = result.Restart ? RowWait.Restart : result.SignOut ? RowWait.SignOut : RowWait.None;
     }

@@ -127,7 +127,7 @@ public sealed class HistoryRecorder(HistoryStore? store, string app, string wind
     internal void Undone(IEnumerable<(TweakDefinition Tweak, RevertResult Result)> results) =>
         Write(results.Select(x => For(new UndoRecord { Tweak = x.Tweak.Id }, x.Tweak) with
         {
-            Result = x.Result.Success ? HistoryResult.Done : HistoryResult.Failed,
+            Result = !x.Result.Success ? HistoryResult.Failed : x.Result.Kept ? HistoryResult.NoEffect : HistoryResult.Done,
             Error = x.Result.Success ? null : Error(string.Join("; ", x.Result.Errors)),
             Failures = Failures(x.Result.Errors),
         }).ToList());

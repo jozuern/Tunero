@@ -218,6 +218,9 @@ public sealed record RevertResult(bool Success, IReadOnlyList<string> AlreadyRev
 
     /// <summary>A restored value takes effect only after signing out and in again.</summary>
     public bool SignOut { get; init; }
+
+    /// <summary>Nothing went back: you, Windows or another program had set another value since, and it stays. No success to report.</summary>
+    public bool Kept { get; init; }
 }
 
 /// <summary>
@@ -1253,6 +1256,8 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         var errors = new List<ChangeFailure>();
         var kept = new List<BackupEntry>();
         var restartBound = new List<BackupEntry>();
+        // How many values went back (or were back already), and how many hold something else since.
+        var (back, foreign) = (0, 0);
         var pending = IsRestartPending(backup);
         // Applied and undone without a restart in between: the change never took effect, so nothing waits.
         var waitsForBoot = t.Restart && !(pending && BootTime() < backup.Created);
@@ -1280,8 +1285,11 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
                 if (outcome == RestoreOutcome.ChangedSince)
                 {
                     skipped.Add(entry.Description);
+                    if (SafeRead(a) is { } now && !a.HoldsSame(now, entry.Original)) foreign++;
+                    else back++;
                     continue;
                 }
+                back++;
                 // Parts changed since (one side of a power setting, one adapter keyword) keep the value set since.
                 if (outcome == RestoreOutcome.PartlyRestored) skipped.Add(entry.Description);
                 // Also a value that is back at once but that Windows reads only at the start (HAGS): until then the change
@@ -1311,7 +1319,10 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         }
         // Restored values that take effect after a restart: shown as "off after restart" until then.
         if (restartBound.Count > 0) SaveAfterChange(() => store.SavePendingUndo(new PendingUndo { TweakId = t.Id, Entries = restartBound, UntilBoot = waitsForBoot, InEffect = waitsForBoot && !pending }), t.Id);
-        return new RevertResult(errors.Count == 0, skipped, errors) { Restart = restartBound.Count > 0, SignOut = t.SignOut && skipped.Count < backup.Entries.Count };
+        return new RevertResult(errors.Count == 0, skipped, errors)
+        {
+            Restart = restartBound.Count > 0, SignOut = t.SignOut && skipped.Count < backup.Entries.Count, Kept = errors.Count == 0 && back == 0 && foreign > 0,
+        };
     }
 
     /// <summary>

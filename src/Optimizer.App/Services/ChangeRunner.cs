@@ -480,6 +480,7 @@ public sealed partial class ChangeRunner(AppServices services, IDialogs dialogs,
     {
         var skipped = result.AlreadyRevertedByWindows.Count;
         var text = !result.Success ? Loc.Instance.Format("Result_UndoIncomplete", title, string.Join("; ", result.Errors.Select(e => e.In(Loc.Instance.Language))).TrimEnd('.'))
+            : result.Kept ? Loc.Instance.Format("Result_UndoLeft", title)
             : skipped > 0 ? Loc.Instance.Format(skipped == 1 ? "Result_UndoneSkippedOne" : "Result_UndoneSkipped", title, skipped)
             : Loc.Instance.Format("Result_Undone", title);
         return ToFinish(text, result.Restart, result.SignOut);

@@ -208,6 +208,8 @@
   <data name="Result_UndoneSkipped" xml:space="preserve"><value>Rückgängig gemacht: {0}. {1} der Werte wurden inzwischen von dir, Windows oder einem anderen Programm geändert und bleiben, wie sie sind.</value></data>
   <data name="Result_UndoneSkippedOne" xml:space="preserve"><value>Rückgängig gemacht: {0}. Einer der Werte wurde inzwischen von dir, Windows oder einem anderen Programm geändert und bleibt, wie er ist.</value></data>
   <data name="Result_UndoAll" xml:space="preserve"><value>Rückgängig gemachte Änderungen: {0}.</value></data>
+  <data name="Result_UndoAllLeft" xml:space="preserve"><value>Seitdem geändert und so gelassen: {0}.</value></data>
+  <data name="Result_UndoLeft" xml:space="preserve"><value>Nicht rückgängig gemacht: {0}. Du, Windows oder ein anderes Programm haben seitdem einen anderen Wert gesetzt, und der bleibt.</value></data>
   <data name="Changes_Title" xml:space="preserve"><value>Änderungen</value></data>
   <data name="Changes_Hint" xml:space="preserve"><value>Jede Einstellung, die Tunero geändert hat, mit den Originalwerten, die „Rückgängig“ wiederherstellt.</value></data>
   <data name="Changes_TabActive" xml:space="preserve"><value>Aktiv</value></data>
@@ -370,6 +372,7 @@
   <data name="Past_FixDism" xml:space="preserve"><value>Windows-Abbild repariert (DISM)</value></data>
   <data name="Past_Updated" xml:space="preserve"><value>Tunero von {0} auf {1} aktualisiert</value></data>
   <data name="Past_NoEffect" xml:space="preserve"><value>Windows hat es nicht übernommen</value></data>
+  <data name="Past_ChangedSince" xml:space="preserve"><value>seitdem geändert, so gelassen</value></data>
   <data name="Past_Partly" xml:space="preserve"><value>ein Teil ist noch geändert</value></data>
   <data name="Past_ByCommandLine" xml:space="preserve"><value>Über die Befehlszeile.</value></data>
   <data name="Past_BySignInTask" xml:space="preserve"><value>Durch die Aufgabe bei der Anmeldung.</value></data>
@@ -3895,6 +3898,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Sheet_RowFailed" xml:space="preserve"><value>Diese Änderung hat nicht geklappt, und dabei ist alles wie vorher geblieben. Versuch es noch einmal. Klappt es wieder nicht, starte den PC neu und versuch es dann.</value></data>
   <data name="Sheet_RowFailedPartly" xml:space="preserve"><value>Diese Änderung hat nicht geklappt, und ein Teil davon ließ sich nicht zurücksetzen. Er steht unter „Änderungen“: Wähle dort „Rückgängig“.</value></data>
   <data name="Sheet_RowUndoKept" xml:space="preserve"><value>Ein Teil davon wurde seitdem von dir, Windows oder einem anderen Programm geändert und bleibt, wie er ist.</value></data>
+  <data name="Sheet_RowUndoLeft" xml:space="preserve"><value>Du, Windows oder ein anderes Programm haben seitdem einen anderen Wert gesetzt. Er bleibt, und Tunero führt diese Änderung nicht mehr auf.</value></data>
   <data name="Sheet_RowUndoFailed" xml:space="preserve"><value>Nicht alles ging zurück. Der Rest bleibt unter „Änderungen“, und mit „Rückgängig“ versuchst du es dort noch einmal.</value></data>
   <data name="Sheet_DoneImproved" xml:space="preserve"><value>{0} Einstellungen sind verbessert</value></data>
   <data name="Sheet_DoneImprovedOne" xml:space="preserve"><value>1 Einstellung ist verbessert</value></data>

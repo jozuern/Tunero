@@ -208,6 +208,7 @@ public class TransactionTests
         var r = fx.Engine.Revert(t);
         Assert.True(r.Success);
         Assert.Single(r.AlreadyRevertedByWindows);
+        Assert.False(r.Kept);
         Assert.Equal(3u, fx.Power.ReadAc(s, g, k));  // the user's choice stays
         Assert.Equal(50u, fx.Power.ReadDc(s, g, k)); // the battery value goes back
         Assert.Null(fx.Store.Get(t.Id));

@@ -42,6 +42,7 @@
 - **Large text** no longer cuts headings and buttons, and ratings 3, 4 and 5 have a word each.
 - **Clearer words:** a change that failed on the Overview, tasks this PC does not have, and all keys in the list of shortcuts.
 - **Programs busy in the background** no longer names the virus protection of Windows as something to close.
+- **Undo** brings a startup program back also after "Find the cause", and no longer says "undone" where another value was set since and stays.
 - **Undo** names power plans and times as the question before the change did.
 
 ## 1.8.5

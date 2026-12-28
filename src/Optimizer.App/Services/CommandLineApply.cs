@@ -613,8 +613,8 @@ public static partial class CommandLineApply
         {
             var title = ChangeRunner.TitleOf(tweak, Loc.Instance.Language);
             report.Lines.Add(ChangeRunner.UndoneText(title, result));
-            report.Items.Add(new CliItem("change", tweak.Id, title, result.Success ? "undone" : "notUndone")
-                { Restart = result.Restart ? true : null, Text = result.Success ? null : ChangeRunner.UndoneText(title, result) });
+            report.Items.Add(new CliItem("change", tweak.Id, title, result is { Success: true, Kept: false } ? "undone" : "notUndone")
+                { Restart = result.Restart ? true : null, Text = result is { Success: true, Kept: false } ? null : ChangeRunner.UndoneText(title, result) });
         }
     }
 

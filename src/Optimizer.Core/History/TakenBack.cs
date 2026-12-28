@@ -22,7 +22,7 @@ public static class TakenBack
         {
             if (r.Account is { } whose && account is not null && whose != account) continue;
             // An undo that failed left the change in place, and an apply that failed as a whole changed nothing.
-            if (r is UndoRecord { Result: HistoryResult.Done }) taken[r.Tweak] = r.Time;
+            if (r is UndoRecord { Result: HistoryResult.Done or HistoryResult.NoEffect }) taken[r.Tweak] = r.Time;
             else if (r is not UndoRecord && r.Result is not HistoryResult.Failed) taken.Remove(r.Tweak);
         }
         return Without(taken, recommendedAgain);

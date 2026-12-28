@@ -227,7 +227,8 @@ public sealed class PowerPlanViewModelTests : IDisposable
         await page.Loading;
         Assert.Equal((99u, false), (Mains(FakePowerSettings.Boost), Side(page, FakePowerSettings.Boost).CanUndo));
         Assert.DoesNotContain(_fx.Services.Store.All(), b => PowerSettings.IsOwn(b.TweakId));
-        Assert.Contains("left as it is", _fx.Host.Results[^1].Text);
+        Assert.StartsWith("Not undone: ", _fx.Host.Results[^1].Text, StringComparison.Ordinal);
+        Assert.EndsWith("and it stays.", _fx.Host.Results[^1].Text, StringComparison.Ordinal);
     });
 
     /// <summary>The value from before is the undo: nothing stays listed on the Changes page.</summary>

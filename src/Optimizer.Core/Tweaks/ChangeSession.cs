@@ -28,8 +28,8 @@ public sealed record BatchOutcome(IReadOnlyList<BatchItemResult> Results)
 /// <summary>Undo of every change: each tweak with its result, and the counts.</summary>
 public sealed record UndoAllOutcome(IReadOnlyList<(TweakDefinition Tweak, RevertResult Result)> Results)
 {
-    public int Undone => Results.Count(r => r.Result.Success);
-    public int Failed => Results.Count - Undone;
+    public int Undone => Results.Count(r => r.Result is { Success: true, Kept: false });
+    public int Failed => Results.Count(r => !r.Result.Success);
     public bool Restart => Results.Any(r => r.Result.Restart);
     public bool SignOut => Results.Any(r => r.Result.SignOut);
 }

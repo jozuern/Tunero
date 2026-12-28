@@ -818,6 +818,9 @@ public sealed class StartupApprovedAction : TweakAction
 
     public override StoredValue Desired(ActionContext c) => new(true, "startupapproved", Enabled ? "Enabled" : "Disabled");
 
+    /// <summary>On or off decides, not the time in the bytes: switched off again later (by the search for a cause, in Task Manager), it is still off.</summary>
+    internal override bool HoldsSame(StoredValue a, StoredValue b) => a.Data == b.Data;
+
     public override StoredValue? Read(ActionContext c) => Semantic(RegistryValue.Read(c.Registry, Hive, Path, Name));
 
     public override void Apply(ActionContext c) => RegistryValue.Write(c.Registry, Hive, Path, Name, "binary", Bytes(Enabled, DateTime.UtcNow));

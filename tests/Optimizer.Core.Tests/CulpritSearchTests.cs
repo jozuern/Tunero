@@ -188,6 +188,39 @@ public sealed class CulpritSearchTests : IDisposable
         Assert.Equal(before, Backups());
     }
 
+    /// <summary>
+    /// Windows keeps the time a startup program was switched off at in the same value. The search switches it off anew, at
+    /// another time: undo took that for somebody else's value, left the program off and said it was undone.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AStartupProgramIsOnAgainAfterASearchAndAnUndo(bool found)
+    {
+        const string approved = @"SOFTWARE\PCOTest\StartupApproved\Run";
+        const string on = "020000000000000000000000";
+        RegistryValue.Write(_fx.Registry, Hive.User, approved, "Steam", "binary", on);
+        StoredValue Raw() => RegistryValue.Read(_fx.Registry, Hive.User, approved, "Steam");
+        var off = Tweak("startup.off.steam", new Startup.StartupApprovedAction { Hive = Hive.User, Path = approved, Name = "Steam", Enabled = false });
+        await Apply(off);
+        var written = Raw().Data;
+        await Start();
+        Assert.Equal(on, Raw().Data);
+        if (found)
+        {
+            for (var step = await Answer(gone: true); step.State!.Phase != SearchPhase.Found;) step = await Answer(gone: true);
+            await _session.SearchAsync(s => s.TurnOn());
+        }
+        else await _session.SearchAsync(s => s.Cancel());
+        Assert.False(Startup.StartupApprovedAction.IsEnabled(Raw()));
+        Assert.NotEqual(written, Raw().Data);
+
+        var result = await _session.UndoAsync(off);
+        Assert.Equal((true, false), (result.Success, result.Kept));
+        Assert.Empty(result.AlreadyRevertedByWindows);
+        Assert.Equal(on, Raw().Data);
+    }
+
     [Fact]
     public async Task TheFoundChangeCanGoOnAgain()
     {

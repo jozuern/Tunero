@@ -108,8 +108,13 @@ public sealed partial class ChangeRunner
     }
 
     /// <summary>The result line of several undone changes.</summary>
-    private static string UndoneText(UndoAllOutcome outcome) =>
-        ToFinish(outcome.Failed == 0 ? Loc.Instance.Format("Result_UndoAll", outcome.Undone) : UndoAllIncompleteText(outcome), outcome.Restart, outcome.SignOut);
+    internal static string UndoneText(UndoAllOutcome outcome)
+    {
+        var text = outcome.Failed == 0 ? Loc.Instance.Format("Result_UndoAll", outcome.Undone) : UndoAllIncompleteText(outcome);
+        var left = outcome.Results.Where(r => r.Result.Kept).Select(r => TitleOf(r.Tweak, Loc.Instance.Language)).ToList();
+        if (left.Count > 0) text = $"{text} {Loc.Instance.Format("Result_UndoAllLeft", string.Join("; ", left))}";
+        return ToFinish(text, outcome.Restart, outcome.SignOut);
+    }
 
     /// <summary>The steps of a run, for the bar at the bottom of the window and for the rows of the sheet.</summary>
     private Progress<BatchStep> StepsOf(WorkProgress.Scope work, ChangeSheet? sheet) => new(s =>

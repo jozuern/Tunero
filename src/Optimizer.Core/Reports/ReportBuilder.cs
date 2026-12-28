@@ -270,7 +270,7 @@ public static partial class ReportBuilder
             return record switch
             {
                 ChangeRecord c when failed => new ReportChange(T("notApplied", Title(c))),
-                UndoRecord u => new ReportChange(T(failed ? "notUndone" : "undone", Title(u))),
+                UndoRecord u => new ReportChange(T(failed || u.Result == HistoryResult.NoEffect ? "notUndone" : "undone", Title(u))),
                 ReapplyRecord r => new ReportChange(T(failed ? "notReapplied" : "reapplied", Title(r))),
                 CleanupRecord c => new ReportChange(c.Bytes is { } bytes ? T("cleanedBytes", ByteSize.Format(bytes), Areas(c)) : T("cleaned", Areas(c)), null, T("undo.files")),
                 AppRemovedRecord a => Removed(a.Name),

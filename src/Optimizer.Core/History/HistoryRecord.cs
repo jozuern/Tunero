@@ -39,7 +39,7 @@ public enum HistoryResult
     Unknown,
     Done,
 
-    /// <summary>Applied, but Windows did not take the value over.</summary>
+    /// <summary>Applied, but Windows did not take the value over. In an undo: another value was set since, and it stays.</summary>
     NoEffect,
     Failed,
 

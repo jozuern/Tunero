@@ -89,6 +89,7 @@ public class EngineTests
         var undo = fx.Engine.Revert(t);
 
         Assert.Single(undo.AlreadyRevertedByWindows);
+        Assert.True(undo.Kept);
         Assert.Equal("3", Reg(fx, Hive.Machine, path, "HwSchMode").Data);
     }
 

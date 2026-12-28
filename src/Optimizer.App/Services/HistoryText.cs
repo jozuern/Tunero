@@ -22,7 +22,7 @@ internal static class HistoryText
         {
             ScanRecord s => t.Format("Past_Scan", s.Results.Count(r => r.Status is Core.Findings.FindingStatus.Problem), s.Score),
             ChangeRecord c => t.Format(failed ? "Past_NotApplied" : "Past_Applied", ChangeRunner.TitleOf(c, lang)),
-            UndoRecord u => t.Format(failed ? "Past_NotUndone" : "Past_Undone", ChangeRunner.TitleOf(u, lang)),
+            UndoRecord u => t.Format(failed || result == HistoryResult.NoEffect ? "Past_NotUndone" : "Past_Undone", ChangeRunner.TitleOf(u, lang)),
             ReapplyRecord r => t.Format(failed ? "Past_NotReapplied" : "Past_Reapplied", ChangeRunner.TitleOf(r, lang)),
             CleanupRecord c => c.Bytes is { } bytes ? t.Format("Past_CleanedBytes", ByteSize.Format(bytes), Areas(c, lang)) : t.Format("Past_Cleaned", Areas(c, lang)),
             AppRemovedRecord a => t.Format("Past_AppRemoved", CatalogData.Current.Appx.Apps.FirstOrDefault(k => k.Matches(a.Name))?.Label(lang) ?? a.Name),
@@ -33,7 +33,7 @@ internal static class HistoryText
         };
         return (result, (record as ActionRecord)?.Error) switch
         {
-            (HistoryResult.NoEffect, _) => $"{text} ({t["Past_NoEffect"]})",
+            (HistoryResult.NoEffect, _) => $"{text} ({t[record is UndoRecord ? "Past_ChangedSince" : "Past_NoEffect"]})",
             (HistoryResult.FailedPartly, { Length: > 0 } why) => $"{text} ({t["Past_Partly"]}: {why.TrimEnd('.')})",
             (HistoryResult.FailedPartly, _) => $"{text} ({t["Past_Partly"]})",
             (HistoryResult.Failed, { Length: > 0 } why) => $"{text} ({why.TrimEnd('.')})",
