@@ -1,6 +1,7 @@
 <script lang="ts">
   // The simple view of Windows tweaks (Views/TweakSetsView.xaml): four sets of the catalog (tweak-sets.json) to choose
   // from, the open one with a switch per setting in everyday words and one button for all of them.
+  import { fromAction } from 'svelte/attachments';
   import { untrack } from 'svelte';
   import { slide } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
@@ -55,7 +56,7 @@
 {#snippet rows(items: DemoItem[])}
   <ul class="rows">
     {#each items as item (item.id)}
-      <li class="tweak" class:selected={selected === item.id} use:flash={{ value: on(item) }}>
+      <li class={['tweak', { selected: selected === item.id }]} {@attach fromAction(flash, () => ({ value: on(item) }))}>
         <div class="row">
           <button type="button" class="pick" aria-expanded={selected === item.id} onclick={() => (selected = selected === item.id ? null : item.id)}>
             <strong>{item.plain}</strong>
@@ -64,7 +65,7 @@
           </button>
           {#if item.alreadySet}<span class="set" title={app.Tweak_AlreadyOnTipIsDefault}>{app.Tweak_AlreadyOnShort}</span>
           {:else}<Toggle checked={applied(item)} label={item.plain} auto="tweak:{item.id}" on={app.Tweak_SwitchOn} off={app.Tweak_SwitchOff} onchange={(value) => flip(item, value)} />{/if}
-          <span class="chevron" class:turned={selected === item.id} aria-hidden="true"><Icon name="chevronRight" size={16} /></span>
+          <span class={['chevron', { turned: selected === item.id }]} aria-hidden="true"><Icon name="chevronRight" size={16} /></span>
         </div>
         {#if selected === item.id}<div class="inline" transition:unfold><Details {item} {app} {copy} /></div>{/if}
       </li>
@@ -78,7 +79,7 @@
 <div class="frame">
   <div class="sets" role="group" aria-label={app.TweakSet_Label}>
     {#each demo.sets as set (set.id)}
-      <button type="button" class:current={set.id === openId} aria-pressed={set.id === openId} data-auto="set:{set.id}" onclick={() => choose(set.id)}>
+      <button type="button" class={{ current: set.id === openId }} aria-pressed={set.id === openId} data-auto="set:{set.id}" onclick={() => choose(set.id)}>
         <Icon name={icons[set.id]} size={24} />
         <span class="what">
           <strong>{set.title}</strong>

@@ -30,8 +30,8 @@
     { anchor: 'tray', icon: 'desktop', count: startup, label: copy.tray, short: copy.short.tray },
     { anchor: 'start', icon: 'apps', count: apps, label: copy.apps, short: copy.short.apps },
   ] as chip (chip.anchor)}
-    {@const text = chip.label.replace('{0}', String(chip.count))}
-    <span data-anchor={chip.anchor} class:clear={chip.count === 0} title={text} aria-label={text} role="img">
+    {const text = $derived(chip.label.replace('{0}', String(chip.count)))}
+    <span data-anchor={chip.anchor} class={{ clear: chip.count === 0 }} title={text} aria-label={text} role="img">
       <Icon name={chip.icon as IconName} size={16} />{chip.short}<b>{chip.count}</b>
     </span>
   {/each}

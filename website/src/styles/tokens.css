@@ -232,7 +232,7 @@ html[data-boot='pending'] .desktop {
 }
 
 /* What just shattered: gone at once, its specks carry on. Beats the out transition still running on it. */
-.shattered {
+[data-shattered] {
   opacity: 0 !important;
   pointer-events: none;
 }
@@ -268,11 +268,11 @@ html[data-boot='pending'] .desktop {
 
 /* A row that just changed lights up (desktop/app/flash.ts): a tint layer whose opacity is animated, over the row's own
    background, so the compositor does it without repainting the row. */
-.flash-host {
+[data-flash] {
   position: relative;
 }
 
-.flash-host::after {
+[data-flash]::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -283,15 +283,15 @@ html[data-boot='pending'] .desktop {
 }
 
 /* What the guided fix's cursor rests on shows the hover state a mouse would give it. */
-[data-window='tunero'] .btn.guide-hover:not(.primary),
-[data-window='tunero'] [data-nav].guide-hover:not(.current) {
+[data-window='tunero'] .btn[data-guide-hover]:not(.primary),
+[data-window='tunero'] [data-nav][data-guide-hover]:not(.current) {
   background: var(--stroke);
 }
 
-[data-window='tunero'] .btn.primary.guide-hover {
+[data-window='tunero'] .btn.primary[data-guide-hover] {
   filter: brightness(1.08);
 }
 
-[data-window='tunero'] .toggle.guide-hover .track {
+[data-window='tunero'] .toggle[data-guide-hover] .track {
   border-color: var(--ink);
 }

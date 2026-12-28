@@ -92,7 +92,7 @@
   <div class="start" bind:this={panel} role="dialog" aria-label={copy.start} transition:motion>
     <label class="searchbox">
       <Icon name="search" size={16} />
-      <input type="search" bind:value={query} placeholder={copy.searchPlaceholder} aria-label={copy.searchPlaceholder} use:focusNow />
+      <input type="search" bind:value={query} placeholder={copy.searchPlaceholder} aria-label={copy.searchPlaceholder} {@attach focusNow} />
       {#if store.active('search-highlights')}
         <span class="trend" data-effect="search-highlights" title={copy.searchHighlight} transition:appMotion><Icon name="star" size={16} /><span class="trend-text">{copy.searchHighlight}</span></span>
       {/if}
@@ -102,8 +102,8 @@
       <section class="results" aria-live="polite">
         <h2>{copy.search.results}</h2>
         {#each results as key (key)}
-          {@const item = copy.search.items[key]}
-          {@const target = targets[key]}
+          {const item = $derived(copy.search.items[key])}
+          {const target = $derived(targets[key])}
           {#snippet glyph()}
             {#if target.icon === 'tunero'}<TuneroMark size={24} />{:else}<Icon name={target.icon} size={24} />{/if}
           {/snippet}

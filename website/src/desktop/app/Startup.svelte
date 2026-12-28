@@ -1,6 +1,7 @@
 <script lang="ts">
   // Startup: the programs that start at sign-in, each with the app's switch. The simple view shows them as cards; the full
   // one as a table where several can be ticked and turned off at once.
+  import { fromAction } from 'svelte/attachments';
   import type { DesktopStrings } from '../../i18n/desktop-en.ts';
   import { useStore } from '../store.svelte.ts';
   import Icon from '../Icon.svelte';
@@ -38,7 +39,7 @@
   </div>
 {/if}
 
-<ul class:table={full}>
+<ul class={{ table: full }}>
   {#if full}
     <li class="heads">
       <label data-auto="startup:all"
@@ -49,7 +50,7 @@
     </li>
   {/if}
   {#each items as item, i (item.id)}
-    <li class:card={!full} use:flash={{ value: isOff(item.id) }}>
+    <li class={{ card: !full }} {@attach fromAction(flash, () => ({ value: isOff(item.id) }))}>
       {#if full}
         <input
           type="checkbox"

@@ -34,7 +34,7 @@
       <ul class="files">
         {#each items as file, i (file.title)}
           <li>
-            <button type="button" class:current={i === selected} onclick={() => (selected = i)}>
+            <button type="button" class={{ current: i === selected }} onclick={() => (selected = i)}>
               <Icon name="notepad" size={20} />
               <span>{file.title}</span>
             </button>

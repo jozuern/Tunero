@@ -130,7 +130,7 @@ test.describe('on a screen with room for the notifications beside a window', () 
     await sheet(page).getByRole('button', { name: /^Undo/ }).press('Enter');
     await page.waitForTimeout(1000);
     await expect(tips).toBeVisible();
-    await expect(tips).not.toHaveClass(/\bshattered\b/);
+    await expect(tips).not.toHaveAttribute('data-shattered');
   });
 });
 

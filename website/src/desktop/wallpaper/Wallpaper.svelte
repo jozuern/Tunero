@@ -56,9 +56,7 @@
 
 <canvas class="wallpaper" bind:this={canvas} aria-hidden="true"></canvas>
 <div
-  class="fallback"
-  class:live
-  class:calm={clutter < 1}
+  class={['fallback', { live, calm: clutter < 1 }]}
   style:--clutter={Math.min(1, Math.max(0, clutter))}
   aria-hidden="true"
 ></div>

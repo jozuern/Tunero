@@ -145,8 +145,8 @@
 <!-- Not a live region: the demo's nags would be read out every few seconds. -->
 <div class="toasts" data-anchor="toasts" bind:this={list}>
   {#each visible as key (key)}
-    {@const toast = copy.toasts[key]}
-    {@const source = sources.find((s) => s.key === key)!}
+    {const toast = $derived(copy.toasts[key])}
+    {const source = $derived(sources.find((s) => s.key === key)!)}
     <div class="toast" data-toast={key} {...source.mark} in:motion out:motion animate:flip={{ duration: animated(220) }}>
       <div class="head">
         <Icon name={source.icon} size={16} />

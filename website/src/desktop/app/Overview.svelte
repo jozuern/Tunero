@@ -193,8 +193,8 @@
         {#if listOpen}
           <div class="plan" transition:unfold>
             {#each left as change (changeKey(change))}
-              {@const item = itemOf(demo, change)}
-              {@const key = changeKey(change)}
+              {const item = $derived(itemOf(demo, change))}
+              {const key = $derived(changeKey(change))}
               <div class="line">
                 <input
                   type="checkbox"
@@ -207,7 +207,7 @@
                   <p>{changeWords(demo, change).notice}</p>
                 </div>
                 <Rating value={item.impact} basis={item.basis} {app} />
-                <button type="button" class="chevron" class:turned={detailed === key} aria-expanded={detailed === key} aria-label={fill(app.Card_DetailsName, name(change))} title={app.Common_Details} onclick={() => toggle(key)}><Icon name="chevronRight" size={16} /></button>
+                <button type="button" class={['chevron', { turned: detailed === key }]} aria-expanded={detailed === key} aria-label={fill(app.Card_DetailsName, name(change))} title={app.Common_Details} onclick={() => toggle(key)}><Icon name="chevronRight" size={16} /></button>
               </div>
               {#if detailed === key}<div class="details" transition:unfold><Details {item} {app} {copy} rated /></div>{/if}
             {/each}

@@ -65,7 +65,7 @@
   <button type="button" class="btn primary" data-auto="apps:remove" disabled={chosen.length === 0 || store.removing !== null} onclick={() => remove(chosen)}><Icon name="trash" size={16} />{app.Debloat_RemoveSelected}</button>
 </div>
 
-<p class="run" role="status" class:empty={!store.removing && gone.length === 0}>
+<p class={['run', { empty: !store.removing && gone.length === 0 }]} role="status">
   {#if store.removing}{app.Debloat_Removing}: {fill(app.Work_Count, store.removing.done, store.removing.total)}
   {:else if gone.length === 1}{fill(app.Debloat_Removed, gone[0].title)}
   {:else if gone.length > 1}{fill(app.Debloat_RemovedCount, gone.length)}{/if}

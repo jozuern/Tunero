@@ -1,7 +1,7 @@
 // A row that just changed lights up for a moment, so a change made by a click (the visitor's or the guided fix's) is
-// seen where it happened. A Svelte action on the row: `use:flash={{ value, tone }}` tints it whenever `value`
+// seen where it happened. An action on the row, `{@attach fromAction(flash, () => ({ value, tone }))}`, tints it whenever `value`
 // changes, never on the first render, and not at all with animation effects off. The tint is a layer over the row
-// (.flash-host::after in tokens.css) whose opacity is animated, which the compositor does without repainting the row.
+// ([data-flash]::after in tokens.css) whose opacity is animated, which the compositor does without repainting the row.
 import { reducedMotion } from '../motion.ts';
 
 export interface FlashOptions {
@@ -13,7 +13,7 @@ export interface FlashOptions {
 
 export function flash(node: HTMLElement, options: FlashOptions) {
   let last = options.value;
-  node.classList.add('flash-host');
+  node.toggleAttribute('data-flash', true);
   return {
     update(next: FlashOptions) {
       if (Object.is(next.value, last)) return;

@@ -54,7 +54,7 @@
   <h2>{entries.length === 1 ? fill(app.Changes_GroupDayOne, app.Past_Days1) : fill(app.Changes_GroupDay, app.Past_Days1, entries.length)}</h2>
   <ul bind:this={list}>
     {#each entries as change, index (changeKey(change))}
-      {@const item = itemOf(demo, change)}
+      {const item = $derived(itemOf(demo, change))}
       <li class="card" out:motion>
         <span class="mark"><Icon name="check" size={20} /></span>
         <div class="text">

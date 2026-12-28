@@ -52,7 +52,7 @@
 </script>
 
 {#snippet entry(place: Place)}
-  <button type="button" data-nav={place.page} data-changes={place.page === 'changes' ? '' : undefined} class:current={page === place.page} aria-current={page === place.page ? 'page' : undefined} title={app[place.label]} onclick={() => go(place.page)}>
+  <button type="button" data-nav={place.page} data-changes={place.page === 'changes' ? '' : undefined} class={{ current: page === place.page }} aria-current={page === place.page ? 'page' : undefined} title={app[place.label]} onclick={() => go(place.page)}>
     {#if place.page === 'changes'}{#key store.undoable.length}<span class="pop" in:bump><Icon name={place.icon} size={16} /></span>{/key}
     {:else}<Icon name={place.icon} size={16} />{/if}
     <span class="label">{app[place.label]}</span>
@@ -77,7 +77,7 @@
       <span class="view-title" id="view-title">{app.View_Title}</span>
       <div class="switch" role="group" aria-labelledby="view-title">
         {#each views as v (v.view)}
-          <button type="button" data-auto="view:{v.view}" class:on={store.view === v.view} aria-pressed={store.view === v.view} title="{app[v.label]}: {app[v.hint]}" onclick={() => store.setView(v.view)}
+          <button type="button" data-auto="view:{v.view}" class={{ on: store.view === v.view }} aria-pressed={store.view === v.view} title="{app[v.label]}: {app[v.hint]}" onclick={() => store.setView(v.view)}
             ><span class="view-icon"><Icon name={v.icon} size={16} /></span><span class="label">{app[v.label]}</span></button
           >
         {/each}

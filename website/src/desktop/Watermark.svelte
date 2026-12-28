@@ -4,7 +4,7 @@
   let { lines, wrap = false }: { lines: string[]; wrap?: boolean } = $props();
 </script>
 
-<p class="watermark" class:wrap>
+<p class={['watermark', { wrap }]}>
   {#each lines as line (line)}<span>{line}</span>{/each}
 </p>
 

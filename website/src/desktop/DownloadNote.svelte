@@ -46,7 +46,7 @@
   const motion = (node: Element) => fly(node, { x: animated(360), duration: animated(260), opacity: 0 });
 </script>
 
-<div class="note" class:alone role="status" in:motion out:motion>
+<div class={['note', { alone }]} role="status" in:motion out:motion>
   <div class="head">
     <TuneroMark size={16} />
     <span>Tunero</span>

@@ -81,9 +81,8 @@
   <div class="center">
     <button
       type="button"
-      class="tb start"
+      class={['tb start', { pressed: store.startOpen }]}
       data-anchor="start"
-      class:pressed={store.startOpen}
       aria-label={copy.start}
       aria-expanded={store.startOpen}
       title={copy.start}
@@ -112,14 +111,12 @@
       {/if}
     </button>
     {#each pinned as app (app.id)}
-      {@const frame = store.windows[app.id]}
+      {const frame = $derived(store.windows[app.id])}
       <button
         type="button"
-        class="tb"
+        class={['tb', { running: frame.open, active: frame.open && !frame.minimized && store.focused === app.id }]}
         data-anchor={app.id === 'trust' ? 'explorer' : app.id}
         data-taskbar={app.id}
-        class:running={frame.open}
-        class:active={frame.open && !frame.minimized && store.focused === app.id}
         aria-label={app.label}
         title={app.label}
         onclick={() => store.toggle(app.id)}

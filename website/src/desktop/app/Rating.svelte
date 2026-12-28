@@ -11,9 +11,9 @@
 </script>
 
 <!-- An image to screen readers, named with word and number ("Impact: Large (4 of 5)"); a 0 says nothing. -->
-<span class="rating" class:none={value <= 0} class:disputed title={value > 0 ? label : undefined} role={value > 0 ? 'img' : undefined} aria-label={value > 0 ? label : undefined} aria-hidden={value > 0 ? undefined : 'true'}>
+<span class={['rating', { none: value <= 0, disputed }]} title={value > 0 ? label : undefined} role={value > 0 ? 'img' : undefined} aria-label={value > 0 ? label : undefined} aria-hidden={value > 0 ? undefined : 'true'}>
   <span class="bars" aria-hidden="true">
-    {#each [1, 2, 3, 4, 5] as bar (bar)}<span class:on={bar <= value}></span>{/each}
+    {#each [1, 2, 3, 4, 5] as bar (bar)}<span class={{ on: bar <= value }}></span>{/each}
   </span>
   <span class="word" aria-hidden="true">{word}</span>
 </span>

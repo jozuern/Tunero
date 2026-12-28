@@ -9,7 +9,7 @@
 
 <ul class="values">
   {#each writes as write (write.where)}
-    <li class:words={!write.registry}>
+    <li class={{ words: !write.registry }}>
       <span class="where">{write.where}</span>
       <span>{undo ? fill(app.Sheet_ValueSet, write.to) : fill(app.Sheet_ValueNow, write.from)}</span>
       <span class="new">{undo ? fill(app.Sheet_ValueBack, write.from) : fill(app.Sheet_ValueNew, write.to)}</span>

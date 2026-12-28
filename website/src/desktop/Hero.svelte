@@ -75,16 +75,14 @@
       store.finale = false;
     };
     node.addEventListener('keydown', onKeydown);
-    return {
-      destroy() {
-        node.removeEventListener('keydown', onKeydown);
-        requestAnimationFrame(() => {
-          const lost = !document.activeElement || document.activeElement === document.body || node.contains(document.activeElement);
-          if (!lost) return;
-          const next = canTakeFocus(opener) ? opener : (windowFrame(store.focused) ?? document.querySelector<HTMLElement>('.hero .cta, .taskbar .start'));
-          next?.focus({ preventScroll: true });
-        });
-      },
+    return () => {
+      node.removeEventListener('keydown', onKeydown);
+      requestAnimationFrame(() => {
+        const lost = !document.activeElement || document.activeElement === document.body || node.contains(document.activeElement);
+        if (!lost) return;
+        const next = canTakeFocus(opener) ? opener : (windowFrame(store.focused) ?? document.querySelector<HTMLElement>('.hero .cta, .taskbar .start'));
+        next?.focus({ preventScroll: true });
+      });
     };
   }
 
@@ -107,7 +105,7 @@
 
 {#if intro}
   <!-- Its lines rise in by CSS (below): held while it waits, so they rise when it shows, after the boot or at once. -->
-  <section class="hero" class:waiting={!ready} aria-labelledby="hero-title" out:leave>
+  <section class={['hero', { waiting: !ready }]} aria-labelledby="hero-title" out:leave>
     <h2 id="hero-title" style:--delay="150ms">{copy.hero.title}</h2>
     <p class="body" style:--delay="300ms">{copy.hero.body}</p>
     <div class="actions" style:--delay="450ms">
@@ -152,7 +150,7 @@
 {/if}
 
 {#if end}
-  <div class="end" role="dialog" aria-labelledby="end-title" use:dialog in:pop out:quick>
+  <div class="end" role="dialog" aria-labelledby="end-title" {@attach dialog} in:pop out:quick>
     <span class="seal"><Icon name="check" size={32} /></span>
     <h2 id="end-title">{copy.end.title}</h2>
     <ul>

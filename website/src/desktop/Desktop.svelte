@@ -141,7 +141,7 @@
   });
 </script>
 
-<div class="desktop" class:ready class:comparing={store.compare}>
+<div class={['desktop', { ready, comparing: store.compare }]}>
   <Wallpaper clutter={store.clutter} {theme} paused={covered} />
   <DesktopIcons {copy} {links} />
   <Widget copy={copy.widget} />

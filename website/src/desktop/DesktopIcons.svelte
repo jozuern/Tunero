@@ -24,11 +24,10 @@
 <!-- Under the before/after comparison the icons and links stay in the picture but take no focus. -->
 <ul class="icons" inert={store.compare}>
   {#each items as item (item.id)}
-    <li class:roomy={item.id === 'screens'}>
+    <li class={{ roomy: item.id === 'screens' }}>
       <button
         type="button"
-        class="tile"
-        class:hint={item.id === 'tunero' && !opened && !store.state.scanned && !store.windows.tunero.open}
+        class={['tile', { hint: item.id === 'tunero' && !opened && !store.state.scanned && !store.windows.tunero.open }]}
         onclick={() => {
           if (item.id === 'tunero') opened = true;
           store.open(item.id);

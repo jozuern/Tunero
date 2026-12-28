@@ -112,7 +112,7 @@ export function shatterGone(before: DemoState, after: DemoState, fresh: Change[]
     const clip = element.closest('[data-clip]')?.getBoundingClientRect();
     if (clip && (rect.top >= clip.bottom || rect.bottom <= clip.top || rect.left >= clip.right || rect.right <= clip.left)) continue;
     shatter(element);
-    element.classList.add('shattered');
+    element.toggleAttribute('data-shattered', true);
     ripple(rect.left + rect.width / 2, rect.top + rect.height / 2, Math.max(rect.width, rect.height));
     for (const effect of gone) if (element.matches(`[data-effect~="${effect}"]`)) burst.add(effect);
     for (const c of fresh) if (element.matches(`[data-change="${c.kind}:${c.id}"]`)) {
@@ -130,11 +130,11 @@ export function shatterGone(before: DemoState, after: DemoState, fresh: Change[]
  */
 export function revive(state: DemoState, demo: Demo) {
   if (typeof document === 'undefined') return;
-  for (const element of document.querySelectorAll<HTMLElement>('.shattered')) {
+  for (const element of document.querySelectorAll<HTMLElement>('[data-shattered]')) {
     const marked = element.dataset.change;
     const back = marked
       ? !isApplied(state, { kind: marked.slice(0, marked.indexOf(':')) as ChangeKind, id: marked.slice(marked.indexOf(':') + 1) })
       : (element.dataset.effect ?? '').split(/\s+/).some((effect) => effect !== '' && isActive(state, demo, effect as Effect));
-    if (back) element.classList.remove('shattered');
+    if (back) element.toggleAttribute('data-shattered', false);
   }
 }

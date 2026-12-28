@@ -26,17 +26,17 @@
 
 <aside class="widget" aria-label={copy.title}>
   <h2>{copy.title}</h2>
-  <div class="row" class:good={refreshOn} data-anchor="refresh">
+  <div class={['row', { good: refreshOn }]} data-anchor="refresh">
     <Icon name="desktop" size={20} />
     <span class="label">{copy.refresh}</span>
     <strong class="value">{Math.round(rate.current)} Hz</strong>
   </div>
-  <div class="row" class:good={turboOn} data-anchor="turbo">
+  <div class={['row', { good: turboOn }]} data-anchor="turbo">
     <Icon name="sparkle" size={20} />
     <span class="label">{copy.turbo}</span>
     <strong class="value small">{turboOn ? copy.turboOn : copy.turboOff}</strong>
   </div>
-  <div class="row" class:good={startup === 0}>
+  <div class={['row', { good: startup === 0 }]}>
     <Icon name="apps" size={20} />
     <span class="label">{copy.startup}</span>
     <strong class="value">{startup}</strong>

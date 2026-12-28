@@ -31,7 +31,7 @@
   }
 </script>
 
-<label class="toggle" class:state-first={stateFirst} data-auto={auto} title={wordless ? (checked ? on : off) : undefined}>
+<label class={['toggle', { 'state-first': stateFirst }]} data-auto={auto} title={wordless ? (checked ? on : off) : undefined}>
   <input type="checkbox" role="switch" {checked} aria-label={label} onchange={clicked} />
   <span class="track" aria-hidden="true"><span class="thumb"></span></span>
   {#if !wordless}<span class="state">{checked ? on : off}</span>{/if}

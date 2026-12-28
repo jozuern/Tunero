@@ -21,7 +21,7 @@
   </figure>
   <div class="strip" role="group" aria-label={copy.label}>
     {#each screens as item, i (item.id)}
-      <button type="button" aria-pressed={i === selected} class:current={i === selected} onclick={() => (selected = i)}>{copy.pages[item.id]}</button>
+      <button type="button" aria-pressed={i === selected} class={{ current: i === selected }} onclick={() => (selected = i)}>{copy.pages[item.id]}</button>
     {/each}
   </div>
 </div>

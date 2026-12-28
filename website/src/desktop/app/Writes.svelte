@@ -11,7 +11,7 @@
   {#each writes as write (write.where)}
     <li>
       {#if write.registry}<code>{write.where}</code>{:else}<span class="setting">{write.where}</span>{/if}<span class="change"
-        >: {fill(copy.fromTo, write.from, '')}<b class:value={write.registry}>{write.to}</b></span
+        >: {fill(copy.fromTo, write.from, '')}<b class={{ value: write.registry }}>{write.to}</b></span
       >
       {#if ondive && write.registry}
         <button type="button" class="dive" onclick={() => ondive(write)}>{copy.showWhere}</button>

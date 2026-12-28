@@ -65,7 +65,7 @@ function makeCursor(from: Point) {
     },
     /** Rests on the button, which shows its hover state meanwhile. */
     async hover(target: Element, ms: number) {
-      target.classList.add('guide-hover');
+      target.toggleAttribute('data-guide-hover', true);
       await wait(ms);
     },
     /** Presses: the cursor and the button dip, and a ring spreads from the point. */
@@ -88,7 +88,7 @@ function makeCursor(from: Point) {
       arrowElement.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.82)' }, { transform: 'scale(1)' }], { duration: 160 });
       // The click lands at the bottom of the dip.
       await wait(80);
-      target.classList.remove('guide-hover');
+      target.toggleAttribute('data-guide-hover', false);
     },
     remove() {
       element.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).onfinish = () => element.remove();
@@ -232,7 +232,7 @@ export async function playGuide(store: DesktopStore, from: Point) {
   } finally {
     window.removeEventListener('pointerdown', stop, true);
     window.removeEventListener('keydown', stop, true);
-    hovered?.classList.remove('guide-hover');
+    hovered?.toggleAttribute('data-guide-hover', false);
     cursor.remove();
     store.guideStep = null;
     store.guiding = false;

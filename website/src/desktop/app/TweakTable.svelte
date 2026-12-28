@@ -1,6 +1,7 @@
 <script lang="ts">
   // The full view of Windows tweaks (Views/TweakTableView.xaml): exact names in groups, the impact on games, the state,
   // and a pane with everything the selected tweak writes.
+  import { fromAction } from 'svelte/attachments';
   import type { DesktopStrings } from '../../i18n/desktop-en.ts';
   import type { DemoItem } from '../../lib/demo.ts';
   import { tweakGroups } from './tweakGroups.ts';
@@ -38,7 +39,7 @@
 {/snippet}
 
 <div class="wrap">
-  <div class="layout" class:open={item}>
+  <div class={['layout', { open: item }]}>
     <div class="list">
       <h1 tabindex="-1">{app.Nav_Tweaks}</h1>
       <p class="sub">{app.Tweaks_Hint} {fill(copy.tweaksHint, tweaks.length, tweakCount)}</p>
@@ -49,7 +50,7 @@
           <section>
             <header><h2>{app[group.key]}</h2><span>{fill(app.Tweaks_GroupCount, group.items.length, group.items.filter(on).length)}</span></header>
             {#each group.items as x (x.id)}
-              <div class="tweak" class:selected={selected === x.id} use:flash={{ value: on(x) }}>
+              <div class={['tweak', { selected: selected === x.id }]} {@attach fromAction(flash, () => ({ value: on(x) }))}>
                 <button type="button" class="pick" aria-pressed={selected === x.id} onclick={() => (selected = x.id)}>{x.title}</button>
                 <span class="impact"><Rating value={x.impact} basis={x.basis} {app} /></span>
                 <span class="state">

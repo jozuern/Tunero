@@ -67,11 +67,8 @@
 
 <div
   bind:this={element}
-  class="window"
+  class={['window', { maximized: frame.maximized, minimized: frame.minimized, focused: store.focused === id }]}
   data-window={id}
-  class:maximized={frame.maximized}
-  class:minimized={frame.minimized}
-  class:focused={store.focused === id}
   role="dialog"
   aria-label={title}
   tabindex="-1"

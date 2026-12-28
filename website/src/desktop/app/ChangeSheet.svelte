@@ -117,8 +117,7 @@
 <div class="smoke" transition:fade={{ duration: animated(140) }}>
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div
-    class="sheet"
-    class:small={sheet.kind === 'remove'}
+    class={['sheet', { small: sheet.kind === 'remove' }]}
     data-sheet={sheet.phase}
     bind:this={box}
     role="dialog"
@@ -131,7 +130,7 @@
     <div class="main">
       {#if sheet.phase === 'done'}
         <div class="result">
-          <span class="seal" class:quiet={undoing || done === 0}><Icon name={undoing || done === 0 ? 'undo' : 'tick'} size={24} /></span>
+          <span class={['seal', { quiet: undoing || done === 0 }]}><Icon name={undoing || done === 0 ? 'undo' : 'tick'} size={24} /></span>
           <div>
             <h2 id="sheet-title">{title}</h2>
             {#if !undoing && done > 0}<p class="text">{app.Sheet_WillNotice}</p>{/if}
@@ -175,7 +174,7 @@
       {#if sheet.kind !== 'remove' && (several || sheet.phase !== 'ask')}
         <ul class="rows">
           {#each rows as change (changeKey(change))}
-            {@const mark = sheet.phase === 'ask' ? null : markOf(sheet, change, store.state)}
+            {const mark = $derived(sheet.phase === 'ask' ? null : markOf(sheet, change, store.state))}
             <li>
               {#if mark}
                 <span class="mark {mark}" title={app[markTexts[mark]]}><Icon name={markIcons[mark]} size={20} /><span class="visually-hidden">{app[markTexts[mark]]}</span></span>
@@ -210,7 +209,7 @@
       {/if}
     </div>
 
-    <footer class:idle={sheet.phase === 'running'}>
+    <footer class={{ idle: sheet.phase === 'running' }}>
       {#if sheet.phase === 'done'}
         {#if !undoing && several && done > 1}
           <button type="button" class="btn" disabled={store.rewinding} onclick={() => void store.rewind([...ticked].reverse().filter((c) => isApplied(store.state, c)))}>{fill(app.Sheet_UndoAll, done)}</button>

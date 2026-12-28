@@ -46,7 +46,7 @@
 <div class="settings">
   <nav aria-label={label}>
     {#each sections as item (item.id)}
-      <button type="button" class:current={section === item.id} aria-current={section === item.id ? 'page' : undefined} onclick={() => (section = item.id)}>
+      <button type="button" class={{ current: section === item.id }} aria-current={section === item.id ? 'page' : undefined} onclick={() => (section = item.id)}>
         <Icon name={item.icon} size={16} />{copy.nav[item.id]}
       </button>
     {/each}
@@ -67,7 +67,7 @@
         <h2>{copy.theme}</h2>
         <div class="modes">
           {#each ['light', 'dark'] as const as mode (mode)}
-            <button type="button" class="mode {mode}" class:current={theme === mode} aria-pressed={theme === mode} onclick={() => setTheme(mode)}>
+            <button type="button" class={['mode', mode, { current: theme === mode }]} aria-pressed={theme === mode} onclick={() => setTheme(mode)}>
               <span class="swatch"></span>{copy[mode]}
             </button>
           {/each}
@@ -77,8 +77,8 @@
       <section class="card">
         <h2>{copy.language}</h2>
         <div class="modes">
-          <a class="mode" class:current={lang === 'en'} href={lang === 'en' ? undefined : otherHref} hreflang="en" lang="en" data-lang-choice aria-current={lang === 'en' ? 'true' : undefined}>English</a>
-          <a class="mode" class:current={lang === 'de'} href={lang === 'de' ? undefined : otherHref} hreflang="de" lang="de" data-lang-choice aria-current={lang === 'de' ? 'true' : undefined}>Deutsch</a>
+          <a class={['mode', { current: lang === 'en' }]} href={lang === 'en' ? undefined : otherHref} hreflang="en" lang="en" data-lang-choice aria-current={lang === 'en' ? 'true' : undefined}>English</a>
+          <a class={['mode', { current: lang === 'de' }]} href={lang === 'de' ? undefined : otherHref} hreflang="de" lang="de" data-lang-choice aria-current={lang === 'de' ? 'true' : undefined}>Deutsch</a>
         </div>
       </section>
     {:else}
