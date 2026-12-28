@@ -765,6 +765,14 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         }).ToList();
     }
 
+    /// <summary>What this app wrote (before) and what an undo brings back (after), for every target of a backup, worded as in <see cref="Preview"/>.</summary>
+    public IReadOnlyList<ChangeLine> Saved(TweakBackup backup) => [.. backup.Entries.Select(e =>
+    {
+        var action = StoredAction(e);
+        string Words(StoredValue value) => action?.InWords(ctx, value) ?? value.Display;
+        return new ChangeLine(e.Description, e.Applied is { } applied ? Words(applied) : "?", Words(e.Original), e.Label);
+    })];
+
     // ---------------- apply ----------------
 
     /// <summary>
@@ -1243,7 +1251,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
                 // Also a value that is back at once but that Windows reads only at the start (HAGS): until then the change
                 // is still in effect.
                 if (a.TakesEffectAfterRestart || waitsForBoot) restartBound.Add(entry);
-                Log.Info("change", $"{t.Id}: undo {entry.Description}", new { tweak = t.Id, kind = "undo", target = entry.Description, label = entry.Label, restored = entry.Original.Display });
+                Log.Info("change", $"{t.Id}: undo {entry.Description}", new { tweak = t.Id, kind = "undo", target = entry.Description, label = entry.Label, restored = a.InWords(ctx, entry.Original) });
             }
             catch (Exception ex)
             {

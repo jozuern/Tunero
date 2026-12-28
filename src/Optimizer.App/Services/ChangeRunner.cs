@@ -434,8 +434,7 @@ public sealed partial class ChangeRunner(AppServices services, IDialogs dialogs,
             Report(Loc.Instance["Tweak_NoBackup"], InfoBarSeverity.Warning);
             return;
         }
-        var lines = backup.Entries.Select(e => new ChangeLine(e.Description, e.Applied?.Display ?? "?", e.Original.Display, e.Label)).ToList();
-        dialogs.ConfirmApply(new ConfirmRequest(title, Loc.Instance["Changes_ValuesSummary"], lines, [], [], null, true)
+        dialogs.ConfirmApply(new ConfirmRequest(title, Loc.Instance["Changes_ValuesSummary"], services.Engine.Saved(backup), [], [], null, true)
         {
             ViewOnly = true,
             Footer = Loc.Instance.Format("Changes_ValuesFooter", DateText.DateAndClock(backup.LastApplied.LocalDateTime)),

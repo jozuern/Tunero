@@ -206,7 +206,7 @@
     </v:TableList>
 
     <!-- What several rows can get at once -->
-    <Border Grid.Row="2" Style="{StaticResource Surface}" BorderBrush="{DynamicResource AccentControlElevationBorderBrush}" Padding="16,12" Margin="0,8,0,0"
+    <v:ActionBar Grid.Row="2" Style="{StaticResource Surface}" BorderBrush="{DynamicResource AccentControlElevationBorderBrush}" Padding="16,12" Margin="0,8,0,0"
             Visibility="{Binding HasPicks, Converter={StaticResource BoolToVisibility}}">
         <DockPanel>
             <ui:Button DockPanel.Dock="Right" Appearance="Transparent" Icon="{ui:SymbolIcon Dismiss20}" Command="{Binding ClearPicksCommand}" ToolTip="{l:Tr Tweaks_PickNone}" AutomationProperties.Name="{l:Tr Tweaks_PickNone}" VerticalAlignment="Top" />
@@ -222,5 +222,5 @@
                 <ui:Button Content="{l:Tr Start_CopyList}" Icon="{ui:SymbolIcon Copy20}" Command="{Binding CopyListCommand}" Margin="0,4,8,4" />
             </WrapPanel>
         </DockPanel>
-    </Border>
+    </v:ActionBar>
 </Grid>

@@ -375,7 +375,7 @@ public sealed partial class ChangesViewModel : ObservableObject
             var plan = new CulpritSearch(_services.Engine).Plan(symptom);
             var backups = _services.Store.All().ToDictionary(b => b.TweakId, StringComparer.Ordinal);
             var lines = plan.Items.SelectMany(i => backups.TryGetValue(i.TweakId, out var b)
-                ? b.Entries.Select(e => new ChangeLine($"{TitleOf(i)}\n{e.Description}", e.Applied?.Display ?? "?", e.Original.Display, e.Label)) : []).ToList();
+                ? _services.Engine.Saved(b).Select(l => l with { Target = $"{TitleOf(i)}\n{l.Target}" }) : []).ToList();
             return (plan, lines, plan.Items.Exists(i => _services.Engine.Resolve(i.TweakId)?.IsBootCritical == true));
         });
         if (plan.Items.Count == 0)

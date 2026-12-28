@@ -293,4 +293,18 @@ public abstract class TweakAction
 
     /// <summary>A value as the preview shows it. Actions that store an id (a power plan GUID) show its name instead.</summary>
     protected virtual string Show(ActionContext c, StoredValue value) => value.Display;
+
+    /// <summary>A value of a backup in the words of the preview; as the file has it when it cannot be read any more.</summary>
+    internal string InWords(ActionContext c, StoredValue value)
+    {
+        try
+        {
+            return Show(c, value);
+        }
+        catch (Exception ex)
+        {
+            Logging.Log.Warn("engine", $"{TargetKey}: stored value not worded: {ex.Message}");
+            return value.Display;
+        }
+    }
 }

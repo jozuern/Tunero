@@ -581,6 +581,44 @@ public sealed class KeyboardTests(RealWindow real)
             Shown<System.Windows.Controls.TextBlock>(window.Body).Where(t => t.ActualHeight > 0 && !InScrollBar(t) && !window.Area.WorkBanner.IsAncestorOf(t) && !window.ResultPane.IsAncestorOf(t)).ToDictionary(t => t, Top);
     });
 
+    /// <summary>
+    /// "Change the ticks, then choose Save as setup below the list" lay over Apply, Undo and Script, the bar it spoke of. The
+    /// message stays above that bar, also when the bar comes later, and goes back down with it.
+    /// </summary>
+    [Fact]
+    public void AResultStaysAboveTheBarForTickedRows() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        fixture.Vm.ShowResult("What was done before.");
+        await Settle();
+        var bar = Shown<TweakTableView>(View(window, Page.Tweaks)).Single().PickBar;
+        Assert.False(bar.IsVisible);
+        var low = Bottom(window.ResultPane);
+        Assert.Equal(window.Body.ActualHeight - window.ResultPane.Margin.Bottom, low, 1.0);
+
+        fixture.Vm.TweakRows.OfType<TweakItemViewModel>().First(t => t.CanPick).IsPicked = true;
+        await Settle();
+        Assert.True(bar.IsVisible && bar.ActualHeight > 20, "the bar for ticked rows");
+        Assert.Equal(Top(bar) - 8, Bottom(window.ResultPane), 1.0);
+
+        // Another page has no such bar, and coming back to this one shows it at once.
+        await GoTo(window, fixture, Page.Settings);
+        fixture.Vm.ShowResult("Something else.");
+        await Settle();
+        Assert.Equal(low, Bottom(window.ResultPane), 1.0);
+        await GoTo(window, fixture, Page.Tweaks);
+        fixture.Vm.ShowResult("Back again.");
+        await Settle();
+        Assert.True(Bottom(window.ResultPane) <= window.Body.ActualHeight - bar.ActualHeight, "the result lies on the bar again");
+
+        fixture.Vm.ClearTweakPicksCommand.Execute(null);
+        await Settle();
+        Assert.Equal(low, Bottom(window.ResultPane), 1.0);
+
+        double Top(System.Windows.UIElement e) => e.TransformToAncestor(window.Body).Transform(default).Y;
+        double Bottom(FrameworkElement e) => Top(e) + e.ActualHeight;
+    });
+
     /// <summary>The bar stands under the page: up from it comes the page's last heading, and down there is nothing more.</summary>
     [Fact]
     public void FromTheBarTheKeysGoBackToThePage() => Open(async (window, fixture) =>

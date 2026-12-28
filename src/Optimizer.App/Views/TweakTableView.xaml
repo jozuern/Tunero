@@ -301,7 +301,7 @@
         </v:TableList>
 
         <!-- What the ticked rows get: one confirmation each for applying, for undoing and for Windows' own values -->
-        <Border Grid.Row="2" Style="{StaticResource Surface}" BorderBrush="{DynamicResource AccentControlElevationBorderBrush}" Padding="16,12" Margin="0,8,0,0" x:Name="PickBar"
+        <v:ActionBar Grid.Row="2" Style="{StaticResource Surface}" BorderBrush="{DynamicResource AccentControlElevationBorderBrush}" Padding="16,12" Margin="0,8,0,0" x:Name="PickBar"
                 Visibility="{Binding HasPicks, Converter={StaticResource BoolToVisibility}}">
             <DockPanel>
                 <WrapPanel DockPanel.Dock="Right" HorizontalAlignment="Right" x:Name="PickActions">
@@ -322,6 +322,6 @@
                     <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding PickedNote}" Visibility="{Binding PickedNote, Converter={StaticResource NullToVisibility}}" />
                 </StackPanel>
             </DockPanel>
-        </Border>
+        </v:ActionBar>
     </Grid>
 </UserControl>

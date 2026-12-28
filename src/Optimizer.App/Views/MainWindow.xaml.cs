@@ -34,9 +34,14 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         _vm = vm;
         DataContext = vm;
         Area.DataContext = vm;
-        // The result of the last action lies over the end of the page: above the bar about a run, not on it.
-        Area.WorkBanner.SizeChanged += (_, _) => LiftResult();
-        Area.WorkBanner.IsVisibleChanged += (_, _) => LiftResult();
+        // The result of the last action lies over the end of the page: above the bars that stand there, not on them.
+        ResultPane.RenderTransform = _resultLift;
+        ResultPane.IsVisibleChanged += (_, e) =>
+        {
+            Body.LayoutUpdated -= LiftResult;
+            if (e.NewValue is true) Body.LayoutUpdated += LiftResult;
+        };
+        AddHandler(ActionBar.ShownEvent, (RoutedEventHandler)((_, e) => _actionBar = e.OriginalSource as ActionBar));
         Area.SectionChosen += (_, section) => Choose(() => vm.OpenSection(section));
         BuildNavigation();
         // Left open over midnight, "Last scan today" would be wrong when the user comes back.
@@ -215,8 +220,23 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         FitHeight();
     }
 
-    private void LiftResult() =>
-        ResultPane.RenderTransform = Area.WorkBanner.IsVisible ? new TranslateTransform(0, -Area.WorkBanner.ActualHeight) : Transform.Identity;
+    private readonly TranslateTransform _resultLift = new();
+
+    /// <summary>The bar for ticked rows that came up last; it may be on a page that is not open.</summary>
+    private ActionBar? _actionBar;
+
+    /// <summary>After each layout while a result shows: above the bar about a run, and 8 px above the bar for ticked rows.</summary>
+    private void LiftResult(object? sender, EventArgs e)
+    {
+        var lift = Area.WorkBanner.IsVisible ? Area.WorkBanner.ActualHeight : 0;
+        if (_actionBar is { IsVisible: true } bar && Area.Page is { } page && page.IsAncestorOf(bar) && VisualTreeHelper.GetParent(page) is UIElement host)
+        {
+            // Where the page is laid out, not where it is on its way in: it slides for a moment when it opens.
+            var top = host.TranslatePoint(default, Body).Y + VisualTreeHelper.GetOffset(page).Y + bar.TranslatePoint(default, page).Y;
+            lift = Math.Max(lift, Body.ActualHeight - ResultPane.Margin.Bottom - (top - 8));
+        }
+        _resultLift.Y = -lift;
+    }
 
     /// <summary>The page of the open section, and its place marked in the navigation.</summary>
     private void ShowOpenPage()

@@ -232,7 +232,7 @@ public sealed partial class DriverDelaysViewModel : PageViewModel
         CopyCommand.NotifyCanExecuteChanged();
     }
 
-    /// <summary>The rows in the measurement's own order: the most processor time first, what belongs to no driver last.</summary>
+    /// <summary>The rows in the measurement's own order: the driver with the longest call that took too long first, what belongs to no driver last.</summary>
     private IReadOnlyList<DriverDelayItemViewModel> _rows = [];
 
     private void ShowRows()

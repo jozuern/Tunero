@@ -69,7 +69,7 @@
   },
   "input.layoutHotkeyOff": {
     "title": { "en": "Stop switching the keyboard language by accident", "de": "Versehentliches Wechseln der Tastatursprache verhindern" },
-    "notice": { "en": "Alt+Shift and Ctrl+Shift no longer change it. Windows+Space still does.", "de": "Alt+Umschalt und Strg+Umschalt ändern sie nicht mehr. Mit Windows+Leertaste geht es weiterhin." }
+    "notice": { "en": "Alt+Shift and Ctrl+Shift no longer change the language. Windows+Space still does.", "de": "Alt+Umschalt und Strg+Umschalt ändern die Sprache nicht mehr. Mit Windows+Leertaste geht es weiterhin." }
   },
 
   // 04-memory-storage.json
@@ -291,7 +291,7 @@
   },
   "privacy.tailoredExperiencesOff": {
     "title": { "en": "Turn off tips and ads based on how you use Windows", "de": "Auf dich zugeschnittene Tipps und Werbung ausschalten" },
-    "notice": { "en": "Microsoft no longer uses your diagnostic data for them. Tips and ads can still appear.", "de": "Microsoft nutzt deine Diagnosedaten nicht mehr dafür. Tipps und Werbung können trotzdem noch erscheinen." }
+    "notice": { "en": "Microsoft no longer uses your diagnostic data to choose tips and ads. They can still appear.", "de": "Microsoft sucht Tipps und Werbung nicht mehr nach deinen Diagnosedaten aus. Erscheinen können sie trotzdem." }
   },
   "privacy.feedbackNotificationsOff": {
     "title": { "en": "Stop Windows from asking for your opinion", "de": "Windows nicht mehr nach deiner Meinung fragen lassen" },
@@ -487,7 +487,7 @@
   },
   "edge.localSuggestionsOff": {
     "title": { "en": "Hide visited pages while you type in Edge", "de": "Besuchte Seiten beim Tippen in Edge nicht vorschlagen" },
-    "notice": { "en": "Nobody sees them by accident, but you type addresses in full. Works only without a private Microsoft account in Edge.", "de": "Niemand sieht sie zufällig, du musst Adressen aber ganz tippen. Gilt nur ohne privates Microsoft-Konto in Edge." }
+    "notice": { "en": "Nobody sees visited pages while you type, but you type addresses in full. Works only without a private Microsoft account in Edge.", "de": "Beim Tippen sieht niemand zufällig besuchte Seiten, du musst Adressen aber ganz tippen. Gilt nur ohne privates Microsoft-Konto in Edge." }
   },
   "edge.errorPageServicesOff": {
     "title": { "en": "Stop asking Microsoft when a page does not load", "de": "Microsoft nicht fragen, wenn eine Seite nicht lädt" },
@@ -601,7 +601,7 @@
   },
   "ai.clickToDoOff": {
     "title": { "en": "Stop Windows from offering actions for what is on screen", "de": "Keine Aktionen mehr zum Bildschirminhalt vorschlagen lassen" },
-    "notice": { "en": "Windows takes no more pictures of your screen for these suggestions. Click to Do is gone.", "de": "Windows macht dafür keine Bilder vom Bildschirm mehr. Die Funktion Click to Do ist weg." }
+    "notice": { "en": "Windows takes no more pictures of your screen for these suggestions. Click to Do is gone.", "de": "Windows macht für solche Vorschläge keine Bilder vom Bildschirm mehr. Die Funktion Click to Do ist weg." }
   },
   "perm.cameraOff": {
     "title": { "en": "Keep Store apps away from the camera", "de": "Apps aus dem Store nicht an die Kamera lassen" },
@@ -679,11 +679,11 @@
   },
   "privacy.privacyExperienceOff": {
     "title": { "en": "Skip the privacy questions when you sign in", "de": "Fragen zum Datenschutz bei der Anmeldung überspringen" },
-    "notice": { "en": "Windows no longer stops you with them after a large update. You find the choices in Settings.", "de": "Windows hält dich nach einem großen Update nicht mehr damit auf. Die Auswahl findest du in den Einstellungen." }
+    "notice": { "en": "Windows no longer stops you with privacy questions after a large update. You find the choices in Settings.", "de": "Windows hält dich nach einem großen Update nicht mehr mit Fragen zum Datenschutz auf. Die Auswahl findest du in den Einstellungen." }
   },
   "privacy.recentFilesOff": {
     "title": { "en": "Hide which files you opened last", "de": "Zuletzt geöffnete Dateien ausblenden" },
-    "notice": { "en": "They no longer show up in the Start menu, on the taskbar and in File Explorer.", "de": "Sie stehen nicht mehr im Startmenü, in der Taskleiste und im Datei-Explorer." }
+    "notice": { "en": "The files you opened last no longer show up in the Start menu, on the taskbar and in File Explorer.", "de": "Zuletzt geöffnete Dateien stehen nicht mehr im Startmenü, in der Taskleiste und im Datei-Explorer." }
   },
   "privacy.lockScreenCameraOff": {
     "title": { "en": "Block the camera while the PC is locked", "de": "Die Kamera sperren, solange der PC gesperrt ist" },
@@ -727,7 +727,7 @@
   },
   "storage.appArchivingOff": {
     "title": { "en": "Keep apps you rarely use fully installed", "de": "Selten genutzte Apps vollständig installiert lassen" },
-    "notice": { "en": "They open right away, even without internet, and keep using space on the drive.", "de": "Sie öffnen sich sofort, auch ohne Internet, und belegen weiter Platz auf dem Laufwerk." }
+    "notice": { "en": "Apps you rarely use open right away, even without internet, and keep using space on the drive.", "de": "Selten genutzte Apps öffnen sich sofort, auch ohne Internet, und belegen weiter Platz auf dem Laufwerk." }
   },
   "focus.updateNotificationsReduced": {
     "title": { "en": "See fewer messages about Windows updates", "de": "Weniger Meldungen zu Windows-Updates sehen" },
@@ -739,7 +739,7 @@
   },
   "focus.lockScreenToastsOff": {
     "title": { "en": "Hide messages while the PC is locked", "de": "Nachrichten bei gesperrtem PC verbergen" },
-    "notice": { "en": "Nobody can read them on the lock screen. You see them after you sign in.", "de": "Auf dem Sperrbildschirm kann sie niemand mitlesen. Du siehst sie, sobald du angemeldet bist." }
+    "notice": { "en": "Nobody can read your messages on the lock screen. You see them after you sign in.", "de": "Auf dem Sperrbildschirm kann niemand deine Nachrichten mitlesen. Du siehst sie, sobald du angemeldet bist." }
   },
   "focus.notificationCenterOff": {
     "title": { "en": "Remove the list of notifications from the taskbar", "de": "Die Liste der Benachrichtigungen aus der Taskleiste nehmen" },
@@ -813,7 +813,7 @@
   },
   "input.accessibilityShortcutsOff": {
     "title": { "en": "Stop the window that opens when you press Shift five times", "de": "Kein Fenster mehr, wenn du fünfmal Umschalt drückst" },
-    "notice": { "en": "It no longer interrupts a game. If you need Sticky Keys, you turn them on in Settings.", "de": "Es unterbricht kein Spiel mehr. Brauchst du die Einrastfunktion, schaltest du sie in den Einstellungen ein." }
+    "notice": { "en": "Pressing Shift five times no longer interrupts a game. If you need Sticky Keys, you turn them on in Settings.", "de": "Fünfmal Umschalt unterbricht kein Spiel mehr. Brauchst du die Einrastfunktion, schaltest du sie in den Einstellungen ein." }
   },
   "system.longPaths": {
     "title": { "en": "Allow files deep inside many folders", "de": "Dateien in tief verschachtelten Ordnern erlauben" },
@@ -955,7 +955,7 @@
   },
   "personalize.snapLayoutsOff": {
     "title": { "en": "Hide the box for arranging windows", "de": "Das Kästchen zum Anordnen von Fenstern ausblenden" },
-    "notice": { "en": "It no longer opens at the top of the screen or at the button that enlarges a window.", "de": "Es geht nicht mehr auf, wenn du ein Fenster nach oben ziehst oder auf den Knopf zum Vergrößern zeigst." }
+    "notice": { "en": "The box for arranging windows no longer opens at the top of the screen or at the button that enlarges a window.", "de": "Das Feld zum Anordnen geht nicht mehr auf, wenn du ein Fenster nach oben ziehst oder auf den Knopf zum Vergrößern zeigst." }
   },
   "explorer.compactView": {
     "title": { "en": "Move files in File Explorer closer together", "de": "Dateien im Datei-Explorer enger zusammenrücken" },
@@ -971,11 +971,11 @@
   },
   "personalize.dynamicLightingOff": {
     "title": { "en": "Stop Windows from controlling the colored lights", "de": "Windows die bunte Beleuchtung nicht mehr steuern lassen" },
-    "notice": { "en": "The program from the maker of your keyboard, mouse or PC then controls them alone.", "de": "Das übernimmt dann allein das Programm vom Hersteller deiner Tastatur, Maus oder deines PCs." }
+    "notice": { "en": "The program from the maker of your keyboard, mouse or PC then controls the lights alone.", "de": "Die Beleuchtung steuert dann allein das Programm vom Hersteller deiner Tastatur, Maus oder deines PCs." }
   },
   "personalize.communicationsDuckingOff": {
     "title": { "en": "Keep games and music loud during a call", "de": "Spiele und Musik beim Telefonieren laut lassen" },
-    "notice": { "en": "Windows no longer turns them down. A quiet voice can then be harder to understand.", "de": "Windows macht sie nicht mehr leiser. Eine leise Stimme verstehst du dann vielleicht schlechter." }
+    "notice": { "en": "Windows no longer turns games and music down during a call. A quiet voice can then be harder to understand.", "de": "Windows macht Spiele und Musik bei einem Anruf nicht mehr leiser. Eine leise Stimme verstehst du dann vielleicht schlechter." }
   },
   "personalize.desktopThisPc": {
     "title": { "en": "Put the symbol for your drives on the desktop", "de": "Das Symbol für deine Laufwerke auf den Desktop legen" },
@@ -995,7 +995,7 @@
   },
   "personalize.hoverTimeShort": {
     "title": { "en": "Show the small help texts at the mouse sooner", "de": "Kleine Hilfetexte an der Maus früher zeigen" },
-    "notice": { "en": "In some programs they appear faster, sometimes also when you only move the mouse across.", "de": "In manchen Programmen erscheinen sie schneller, ab und zu auch, wenn du die Maus nur vorbeibewegst." }
+    "notice": { "en": "In some programs the small help texts appear faster, sometimes also when you only move the mouse across.", "de": "In manchen Programmen erscheinen kleine Hilfetexte schneller, ab und zu auch, wenn du die Maus nur vorbeibewegst." }
   },
   "personalize.startWebsitesHidden": {
     "title": { "en": "Hide suggested websites in the Start menu", "de": "Vorgeschlagene Websites im Startmenü ausblenden" },
@@ -1003,7 +1003,7 @@
   },
   "personalize.startCategoryViewHidden": {
     "title": { "en": "List apps in the Start menu from A to Z", "de": "Apps im Startmenü von A bis Z zeigen" },
-    "notice": { "en": "Windows no longer sorts them into groups such as games or work.", "de": "Windows sortiert sie nicht mehr in Gruppen nach Themen." }
+    "notice": { "en": "The Start menu no longer sorts apps into groups such as games or work.", "de": "Das Startmenü sortiert Apps nicht mehr in Gruppen nach Themen." }
   },
 
   // 23-more-settings.json
@@ -1067,7 +1067,7 @@
   },
   "visual.wallpaperFullQuality": {
     "title": { "en": "Show your background picture in full quality", "de": "Dein Hintergrundbild in voller Qualität zeigen" },
-    "notice": { "en": "You may see it on a large monitor. Choose the picture once more afterwards, or nothing changes.", "de": "Auf einem großen Monitor siehst du vielleicht den Unterschied. Wähl das Bild danach neu aus, sonst ändert sich nichts." }
+    "notice": { "en": "You may see the difference on a large monitor. Choose the picture once more afterwards, or nothing changes.", "de": "Auf einem großen Monitor siehst du vielleicht den Unterschied. Wähl das Bild danach neu aus, sonst ändert sich nichts." }
   },
   "personalize.settingsHomeHidden": {
     "title": { "en": "Open Settings without the start page", "de": "Die Einstellungen ohne Startseite öffnen" },

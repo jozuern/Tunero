@@ -401,6 +401,38 @@ public class UndoTests
         Assert.Equal("B=1;", RegistryTokenAction.WithToken("A=1;B=1;A=3;", "A", null));
     }
 
+    /// <summary>
+    /// Taking a change back names its values as the question before it did: a power plan by its name, a time with its unit.
+    /// The backup itself keeps ids and bare numbers, which nobody reads.
+    /// </summary>
+    [Fact]
+    public async Task AnUndoNamesTheValuesAsTheQuestionDid()
+    {
+        using var fx = new EngineFixture();
+        fx.PowerSettings.Describes = true;
+        var plan = Tweak("test.plan", new PowerSchemeAction { DuplicateFrom = "highPerformance", Name = "Tunero Test" });
+        var boost = Tweak("test.boost", new PowerSettingAction { Subgroup = "SUB_PROCESSOR", Setting = "PERFBOOSTMODE", Ac = 2 });
+        var hover = Tweak("test.hover", new SystemParameterAction { Parameter = SystemParameter.MouseHoverTime, Value = 100 });
+        fx.Power.Ac[(FakePower.Balanced, FakePowerSettings.Processor, FakePowerSettings.Boost)] = 1;
+        foreach (var t in new[] { boost, hover, plan })
+        {
+            var asked = Assert.Single(fx.Engine.Preview(t), l => !l.Kept);
+            Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(t, Facts, Options)).Outcome);
+            var saved = Assert.Single(fx.Engine.Saved(fx.Store.Get(t.Id)!));
+            Assert.Equal((asked.After, asked.Before), (saved.Before, saved.After));
+        }
+        Assert.Equal(("Aggressive", "Enabled"), Values(boost));
+        Assert.Equal(("100 ms", "400 ms"), Values(hover));
+        Assert.Equal(("Tunero Test", "@plan.balanced"), Values(plan));
+
+        // An entry of an old version without its action, or one nobody can read any more: what the file says.
+        var entry = fx.Store.Get(hover.Id)!.Entries.Single();
+        entry.Action = null;
+        Assert.Equal("400", fx.Engine.Saved(new Backup.TweakBackup { TweakId = hover.Id, Entries = [entry] }).Single().After);
+
+        (string, string) Values(TweakDefinition t) => fx.Engine.Saved(fx.Store.Get(t.Id)!).Select(l => (l.Before, l.After)).Single();
+    }
+
     [Fact]
     public async Task CreatedPlanIsRemovedEvenIfTheUserSwitchedPlans()
     {

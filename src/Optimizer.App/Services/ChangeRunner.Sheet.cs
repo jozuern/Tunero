@@ -186,12 +186,8 @@ public sealed partial class ChangeRunner
     private SheetRow UndoRowFor(TweakDefinition t, TweakBackup backup, string? group = null) => new(t, ShownTitle(t), takesBack: true)
     {
         Notice = Loc.Instance.Format("Sheet_UndoNotice", DateText.DateAndClock(backup.LastApplied.LocalDateTime)),
-        Tags = UndoBadges([t]), Values = ValuesOf(backup), Group = group,
+        Tags = UndoBadges([t]), Values = services.Engine.Saved(backup), Group = group,
     };
-
-    /// <summary>What Tunero wrote and what it kept, as an undo writes it back.</summary>
-    private static List<ChangeLine> ValuesOf(TweakBackup backup) =>
-        [.. backup.Entries.Select(e => new ChangeLine(e.Description, e.Applied?.Display ?? "?", e.Original.Display, e.Label))];
 
     /// <summary>The lines of several changes, each with the title of its change on top.</summary>
     private static List<ChangeLine> LinesOf(IEnumerable<SheetRow> rows) =>
@@ -550,7 +546,7 @@ public sealed partial class ChangeRunner
     {
         // The newest first, in the order the engine undoes them.
         var rows = backups.Select(x => x.Tweak is { } t ? UndoRowFor(t, x.Backup)
-            : new SheetRow(Undescribed(x.Backup.TweakId), x.Backup.TweakId, takesBack: true) { Values = ValuesOf(x.Backup) }).ToList();
+            : new SheetRow(Undescribed(x.Backup.TweakId), x.Backup.TweakId, takesBack: true) { Values = services.Engine.Saved(x.Backup) }).ToList();
         var tweaks = backups.Select(x => x.Tweak).OfType<TweakDefinition>().ToList();
         var gone = appsGone ?? AppsGone();
         return UndoRequest(Loc.Instance["UndoAll_Title"], Loc.Instance["UndoAll_Text"], rows, UndoBadges(tweaks),

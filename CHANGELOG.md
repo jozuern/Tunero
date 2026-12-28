@@ -29,6 +29,7 @@
 - **Startup files** of any size come back exactly as they were.
 - **Startup and tasks:** names without long ids, for example "Microsoft Edge Update".
 - **Tweaks** no longer hangs at some window widths.
+- **Undo** names power plans and times as the question before the change did.
 
 ## 1.8.5
 
