@@ -23,7 +23,7 @@
       "nameRegex": "Ultra [579] 2\\d5(K|KF|F|T)?\\b",
       "minRevision": "0x114",
       "critical": false,
-      "sources": [ "https://community.intel.com/t5/Blogs/Tech-Innovation/Client/Field-Update-1-of-2-Intel-Core-Ultra-200S-Series-Performance/post/1650490" ]
+      "sources": [ "https://community.intel.com/t5/Blogs/Tech-Innovation/Client/Field-Update-1-of-2-Intel-Core-Ultra-200S-Series-Performance/post/1650490", "https://www.tomshardware.com/pc-components/cpus/intels-arrow-lake-fix-doesnt-fix-overall-gaming-performance-or-correct-the-companys-bad-marketing-claims-core-ultra-200s-still-trails-amd-and-previous-gen-chips" ]
     }
   ],
   "x3dMultiCcdModels": [ "7900X3D", "7950X3D", "9900X3D", "9950X3D" ],

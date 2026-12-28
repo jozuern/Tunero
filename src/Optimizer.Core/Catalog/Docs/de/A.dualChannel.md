@@ -25,7 +25,7 @@ Windows verrät uns nicht, ob dein RAM beide Kanäle nutzt. Ein Tool wie CPU-Z z
 
 ## Warum das wichtig ist
 ::: goal gaming
-Desktop-Prozessoren lesen den Speicher über zwei Kanäle gleichzeitig. Stecken nur in einem Kanal Module, halbiert sich die maximale Speicherbandbreite [1]. Spiele, die von der Speicherbandbreite abhängen, werden langsamer, integrierte Grafik noch stärker. Meist leiden zuerst die 1-%-Lows. Wie stark das bremst, hängt vom Spiel ab, einen gemessenen Wert haben wir dafür nicht. Zwei Module in den falschen Steckplätzen (beide in Kanal A) sind so langsam wie ein einzelnes.
+Desktop-Prozessoren lesen den Speicher über zwei Kanäle gleichzeitig. Stecken nur in einem Kanal Module, halbiert sich die maximale Speicherbandbreite [1]. In einem Test mit 13 Spielen und einer sehr schnellen Grafikkarte kostete ein Modul statt zwei 8 bis 11 % der FPS, bei einem Ryzen 7 9800X3D nur 2,8 %, weil er dank seines großen Caches seltener auf den Speicher zugreift [3]. Wo die Grafikkarte bremst, ist der Verlust klein [3]. Integrierte Grafik nutzt denselben Speicher und verliert viel mehr: Ein Ryzen 5 2400G schaffte mit zwei Modulen rund 80 % mehr FPS [4]. Zwei Module in den falschen Steckplätzen (beide in Kanal A) sind so langsam wie ein einzelnes.
 :::
 ::: goal everyday,battery,quiet
 Desktop-Prozessoren lesen den Speicher über zwei Kanäle gleichzeitig. Stecken nur in einem Kanal Module, halbiert sich die maximale Speicherbandbreite [1]. Das merkst du bei Arbeiten, die viele Daten bewegen, etwa beim Videoschnitt [1], und bei integrierter Grafik, die denselben Speicher mitbenutzt. Zwei Module in den falschen Steckplätzen (beide in Kanal A) sind so langsam wie ein einzelnes.
@@ -36,7 +36,11 @@ Wir lesen die Steckplatznamen jedes Moduls (`DeviceLocator` und `BankLabel`) aus
 
 ## So behebst du es
 ::: variant single
-1. Ergänze ein zweites Modul mit gleichem Typ, gleicher Größe und gleicher Geschwindigkeit (am besten kaufst du ein passendes Zweier-Kit) [1].
+::: if x3d
+Mit diesem Prozessor lohnt es sich nicht, nur dafür Speicher zu kaufen: Ein ähnlicher verlor in Spielen weniger als 3 % [3]. Ein zweites Modul lohnt sich, wenn du mehr Speicher brauchst.
+
+:::
+1. Ergänze ein zweites Modul mit gleichem Typ, gleicher Größe und gleicher Geschwindigkeit [1]. Sicherer ist ein passendes Zweier-Kit: Zwei einzeln gekaufte Module laufen nicht immer zusammen [3].
 2. Setze es in den Steckplatz, den das Handbuch für zwei Module vorsieht.
 :::
 ::: variant sameChannel
@@ -54,3 +58,5 @@ Starte den Scan erneut. Die Steckplätze sollten zwei verschiedene Kanäle zeige
 ## Quellen
 1. https://www.corsair.com/us/en/explorer/diy-builder/memory/what-is-dual-channel-ram/
 2. https://www.asus.com/support/faq/1047257/
+3. https://www.tomshardware.com/pc-components/ddr5/single-dimm-ddr5-gaming-works-better-than-you-probably-think-amds-3d-v-cache-chips-drop-less-than-3-percent-one-ddr5-dimm-beats-dual-channel-ddr4-ram
+4. https://gamersnexus.net/guides/3244-amd-r5-2400g-memory-kit-benchmarks-and-single-vs-dual-channel

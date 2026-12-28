@@ -151,7 +151,7 @@ export const scenario = {
   findings: [
     { id: 'A.xmp', status: 'Problem' as CheckStatus, impact: 3, fix: 'own' as const, effect: 'none' as Effect },
     { id: 'F1.refresh', status: 'Problem' as CheckStatus, impact: 5, fix: 'apply' as const, effect: 'refresh-rate' as Effect },
-    { id: 'F6.turbo', status: 'Problem' as CheckStatus, impact: 4, fix: 'tweak' as const, tweak: 'power.turboRestore', effect: 'turbo' as Effect },
+    { id: 'F6.turbo', status: 'Problem' as CheckStatus, impact: 3, fix: 'tweak' as const, tweak: 'power.turboRestore', effect: 'turbo' as Effect },
     { id: 'F16.startupPrograms', status: 'Info' as CheckStatus, impact: 1, fix: 'startup' as const, effect: 'tray' as Effect },
   ],
   /** What the demo desktop shows of a tweak. The rest of the sets changes Windows in places the demo does not have. */

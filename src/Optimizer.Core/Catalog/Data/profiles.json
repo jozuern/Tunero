@@ -38,7 +38,7 @@
         { "id": "power.hibernateOff", "impact": -1, "reasonKey": "avoid.laptopHibernate" }
       ],
       "findings": {
-        "F29.onBattery": 4,
+        "F29.onBattery": 5,
         "F30.batteryWear": 1
       }
     },
@@ -82,7 +82,7 @@
         "A.driverPolicy": 2,
         "A.gpuResets": 2,
         "A.raptorlake": 5,
-        "A.arrowlake": 2
+        "A.arrowlake": 1
       }
     },
     {
@@ -144,7 +144,7 @@
         "A.driverPolicy": 2,
         "A.gpuResets": 2,
         "A.raptorlake": 5,
-        "A.arrowlake": 2
+        "A.arrowlake": 1
       }
     },
     {
@@ -181,7 +181,7 @@
         "A.driverPolicy": 2,
         "A.gpuResets": 2,
         "A.raptorlake": 5,
-        "A.arrowlake": 2
+        "A.arrowlake": 1
       }
     },
     {
@@ -234,7 +234,7 @@
         "A.driverPolicy": 2,
         "A.gpuResets": 2,
         "A.raptorlake": 5,
-        "A.arrowlake": 2
+        "A.arrowlake": 1
       }
     }
   ]

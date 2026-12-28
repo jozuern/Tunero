@@ -36,17 +36,17 @@ test('checks sit in the row of their highest rating, with the lower ones noted',
     ['P.rescue', 'protection'],
     ['P.updates', 'protection'],
   ]);
-  assert.ok(board.rows.find((row) => row.level === 2)!.checks.some((entry) => entry.id === 'A.arrowlake'));
+  assert.ok(board.rows.find((row) => row.level === 1)!.checks.some((entry) => entry.id === 'A.arrowlake'));
 });
 
 // The board's title and text state facts the catalog decides, so a test fails when they stop being true.
-test('no tweak rates 5, and Restore processor turbo rates 4 on some PCs and 0 elsewhere', () => {
+test('no tweak rates 5, and Restore processor turbo rates 3 on some PCs and 0 elsewhere', () => {
   const board = ratingBoard('en');
   assert.equal(board.rows[0].tweaks.length, 0);
   assert.ok(en.board.title.includes('No tweak') && de.board.title.includes('Kein Tweak'));
   const turbo = tweakImpacts('en').find((tweak) => tweak.id === 'power.turboRestore');
   assert.equal(turbo?.impact, 0);
-  assert.equal(turbo?.higher?.impact, 4);
+  assert.equal(turbo?.higher?.impact, 3);
   // The text names the tweak as the board right below it does.
   for (const [lang, copy] of [['en', en], ['de', de]] as const) {
     const entry = ratingBoard(lang).rows.flatMap((row) => row.tweaks).find((tweak) => tweak.id === 'power.turboRestore');

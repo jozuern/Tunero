@@ -1114,8 +1114,8 @@
     "notice": { "en": "It works only for games on a list from Intel. The maker of your mainboard or laptop offers the driver for it.", "de": "Er wirkt nur bei Spielen auf einer Liste von Intel. Den Treiber dafür bietet der Hersteller deines Mainboards oder Laptops an." }
   },
   "A.arrowlake": {
-    "title": { "en": "Your Intel processor runs better with a newer BIOS", "de": "Dein Intel-Prozessor läuft mit einem neueren BIOS besser" },
-    "notice": { "en": "Intel fixed faults that made it slower than planned. The latest fix matters mainly in games.", "de": "Intel hat Fehler behoben, die ihn langsamer machten als geplant. Die neueste Korrektur hilft vor allem in Spielen." }
+    "title": { "en": "There is a newer BIOS for your Intel processor", "de": "Für deinen Intel-Prozessor gibt es ein neueres BIOS" },
+    "notice": { "en": "It fixes faults, but changed little in games in a test. Update when the PC crashes, not for more speed.", "de": "Es behebt Fehler, änderte in einem Test in Spielen aber wenig. Ein Update lohnt sich bei Abstürzen, nicht für mehr Tempo." }
   },
   "A.biosAge": {
     "title": { "en": "There may be a newer BIOS for this PC", "de": "Für diesen PC gibt es vielleicht ein neueres BIOS" },
@@ -1127,7 +1127,7 @@
   },
   "A.dualChannel": {
     "title": { "en": "Your memory uses only one of two paths", "de": "Dein Arbeitsspeicher nutzt nur einen von zwei Wegen" },
-    "notice": { "en": "It delivers its data half as fast as it could. A second module or another slot helps, most of all in some games.", "de": "Er liefert Daten nur halb so schnell wie möglich. Ein zweiter Riegel oder ein anderer Steckplatz hilft, vor allem in manchen Spielen." }
+    "notice": { "en": "In tests games ran about a tenth slower, with some processors hardly at all. A second module or another slot helps.", "de": "In Tests liefen Spiele etwa ein Zehntel langsamer, mit manchen Prozessoren kaum. Ein zweiter Riegel oder ein anderer Steckplatz hilft." }
   },
   "A.gpuResets": {
     "title": { "en": "The graphics card or its driver reported faults", "de": "Die Grafikkarte oder ihr Treiber hat Fehler gemeldet" },
@@ -1162,8 +1162,8 @@
     "notice": { "en": "Without it, the processor can age too fast and the PC can become unstable. Do not wait long with the update.", "de": "Ohne ihn kann der Prozessor zu schnell altern und der PC instabil werden. Warte mit dem Update nicht lange." }
   },
   "A.rebar": {
-    "title": { "en": "A feature of the graphics card is not turned on", "de": "Eine Funktion der Grafikkarte ist nicht eingeschaltet" },
-    "notice": { "en": "Some games run faster with it, a few a little slower. Many PCs have a setting for it in the BIOS, laptops do not.", "de": "Manche Spiele laufen damit schneller, einzelne etwas langsamer. Viele PCs haben dafür eine Einstellung im BIOS, Laptops nicht." }
+    "title": { "en": "Resizable BAR is off, a setting for the graphics card", "de": "Resizable BAR ist aus, eine Einstellung der Grafikkarte" },
+    "notice": { "en": "Some games run faster with it, a few a little slower. Many PCs have it in the BIOS, the menu before Windows starts.", "de": "Manche Spiele laufen damit schneller, einzelne etwas langsamer. Viele PCs haben sie im BIOS, dem Menü vor dem Windows-Start." }
   },
   "A.restartPending": {
     "title": { "en": "Windows is waiting for a restart", "de": "Windows wartet auf einen Neustart" },
@@ -1180,6 +1180,18 @@
   "A.storageErrors": {
     "title": { "en": "Windows had trouble with a drive", "de": "Windows hatte Probleme mit einem Laufwerk" },
     "notice": { "en": "Back up important files to be safe. The details say whether the drive is damaged or only answered late.", "de": "Sichere wichtige Dateien lieber gleich. In den Details steht, ob das Laufwerk defekt ist oder nur zu spät geantwortet hat." }
+  },
+  "A.storageErrors.defect": {
+    "title": { "en": "A drive has damaged spots", "de": "Ein Laufwerk hat defekte Stellen" },
+    "notice": { "en": "Back up your files now. Checking the drive costs nothing. If it is broken, you need a new one.", "de": "Sichere jetzt deine Dateien. Das Prüfen kostet nichts. Ist das Laufwerk defekt, brauchst du ein neues." }
+  },
+  "A.storageErrors.fileSystem": {
+    "title": { "en": "The list of files on a drive is damaged", "de": "Das Verzeichnis der Dateien auf einem Laufwerk ist defekt" },
+    "notice": { "en": "Files can get lost. Back them up first, then let Windows check and repair the drive.", "de": "Dateien können verloren gehen. Sichere sie zuerst und lass Windows das Laufwerk dann prüfen und reparieren." }
+  },
+  "A.storageErrors.timeouts": {
+    "title": { "en": "A drive answered too late several times", "de": "Ein Laufwerk hat mehrmals zu spät geantwortet" },
+    "notice": { "en": "A loose cable, the drive itself or its driver can be behind it. Back up important files to be safe.", "de": "Dahinter kann ein lockeres Kabel stecken, das Laufwerk selbst oder sein Treiber. Sichere wichtige Dateien lieber gleich." }
   },
   "A.systemHdd": {
     "title": { "en": "Windows runs from a slow hard disk", "de": "Windows läuft von einer langsamen Festplatte" },
@@ -1207,8 +1219,8 @@
     "notice": { "en": "Such games can stutter badly. Setting \"Textures\" one step lower in the game often helps.", "de": "Solche Spiele können stark ruckeln. Oft hilft es, im Spiel die „Texturen“ eine Stufe niedriger zu stellen." }
   },
   "A.virtualization": {
-    "title": { "en": "A feature for protection and some games is off", "de": "Eine Funktion für Schutz und manche Spiele ist aus" },
-    "notice": { "en": "Some games may refuse to start, and one protection of Windows cannot run. You turn the feature on in the BIOS.", "de": "Manche Spiele starten vielleicht nicht, und ein Schutz von Windows kann nicht laufen. Eingeschaltet wird die Funktion im BIOS." }
+    "title": { "en": "Virtualization is turned off", "de": "Virtualisierung ist ausgeschaltet" },
+    "notice": { "en": "Some games and a protection of Windows need it. You turn it on in the BIOS, the menu before Windows starts.", "de": "Manche Spiele und ein Schutz von Windows brauchen sie. Einschalten kannst du sie im BIOS, dem Menü vor dem Windows-Start." }
   },
   "A.xmp": {
     "title": { "en": "Your memory may run slower than it could", "de": "Dein Arbeitsspeicher kann vielleicht schneller laufen" },
@@ -1235,7 +1247,7 @@
     "notice": { "en": "Games do not work properly, and the PC has more work to draw the picture. If no monitor uses the chip, you notice nothing.", "de": "Spiele laufen nicht richtig, und das Bild macht dem PC mehr Arbeit. Hängt kein Monitor an dem Chip, merkst du nichts." }
   },
   "F6.turbo": {
-    "title": { "en": "A setting slows the processor down", "de": "Eine Einstellung bremst den Prozessor" },
+    "title": { "en": "Turbo is off: the processor runs slower than it can", "de": "Turbo ist aus: Der Prozessor läuft langsamer, als er kann" },
     "notice": { "en": "Large jobs take longer, and some games run slower. In return you may hear the fan less often.", "de": "Aufwendige Arbeiten dauern länger, und manche Spiele laufen langsamer. Dafür hörst du den Lüfter vielleicht seltener." }
   },
   "F7.nvidiaGlobal": {
@@ -1339,11 +1351,11 @@
     "notice": { "en": "The laptop runs for a shorter time without a socket. No setting brings that back, only a new battery does.", "de": "Der Laptop läuft ohne Steckdose kürzer. Keine Einstellung bringt das zurück, nur ein neuer Akku." }
   },
   "F31.memoryIntegrity": {
-    "title": { "en": "A protection of Windows can cost some speed in games", "de": "Ein Schutz von Windows kann in Spielen etwas Tempo kosten" },
-    "notice": { "en": "It protects the core of Windows from harmful drivers. Microsoft recommends leaving it on.", "de": "Er schützt den Kern von Windows vor schädlichen Treibern. Microsoft empfiehlt, ihn eingeschaltet zu lassen." }
+    "title": { "en": "Memory integrity is on and can cost speed in games", "de": "Speicherintegrität ist an und kann in Spielen Tempo kosten" },
+    "notice": { "en": "It protects the core of Windows from harmful drivers. Microsoft recommends leaving it on.", "de": "Sie schützt den Kern von Windows vor schädlichen Treibern. Microsoft empfiehlt, sie eingeschaltet zu lassen." }
   },
   "F32.dlssModel": {
-    "title": { "en": "A picture setting for games slows down your card", "de": "Eine Bildeinstellung für Spiele bremst deine Grafikkarte" },
+    "title": { "en": "DLSS uses a model that is slow on your graphics card", "de": "DLSS nutzt ein Modell, das deine Grafikkarte bremst" },
     "notice": { "en": "Games with DLSS often look better with it but run clearly slower. You decide between picture and speed.", "de": "Spiele mit DLSS sehen damit oft besser aus, laufen aber deutlich langsamer. Du entscheidest: schöneres Bild oder mehr Tempo." }
   },
   "G.access": {
@@ -1361,6 +1373,22 @@
   "P.protection": {
     "title": { "en": "A protection of Windows is off or out of date", "de": "Ein Schutz von Windows ist aus oder veraltet" },
     "notice": { "en": "The PC is easier to attack until that is fixed. The details say whether it is the virus scanner, the firewall or something else.", "de": "Der PC ist so lange leichter angreifbar. In den Details steht, ob es am Virenscanner, an der Firewall oder an etwas anderem liegt." }
+  },
+  "P.protection.antivirus": {
+    "title": { "en": "The virus protection is off or out of date", "de": "Der Virenschutz ist aus oder veraltet" },
+    "notice": { "en": "Harmful programs get in more easily. Maybe the trial of a virus scanner has run out. Windows Security shows what is wrong.", "de": "Schadprogramme haben es leichter. Vielleicht ist die Testversion eines Virenscanners abgelaufen. Windows-Sicherheit zeigt, was los ist." }
+  },
+  "P.protection.firewall": {
+    "title": { "en": "The firewall is off", "de": "Die Firewall ist aus" },
+    "notice": { "en": "It keeps strangers in the network away from this PC. You turn it on again in Windows Security.", "de": "Sie hält Fremde im Netzwerk von diesem PC fern. Wieder einschalten kannst du sie in Windows-Sicherheit." }
+  },
+  "P.protection.uac": {
+    "title": { "en": "Windows asks too rarely before programs change it", "de": "Windows fragt zu selten nach, wenn Programme es ändern" },
+    "notice": { "en": "The question whether a program may make changes holds up harmful ones. It is off or set too low.", "de": "Die Frage, ob ein Programm Änderungen vornehmen darf, hält Schadprogramme auf. Sie ist aus oder zu niedrig eingestellt." }
+  },
+  "P.protection.updates": {
+    "title": { "en": "Updates do not install on their own", "de": "Updates werden nicht von selbst installiert" },
+    "notice": { "en": "Until you install them yourself, fixes for security holes are missing.", "de": "Solange du sie nicht selbst installierst, fehlen Korrekturen für Sicherheitslücken." }
   },
   "P.remoteTools": {
     "title": { "en": "Someone could control this PC from elsewhere", "de": "Jemand könnte diesen PC aus der Ferne steuern" },

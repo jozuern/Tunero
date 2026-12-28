@@ -19,7 +19,8 @@
 - **Tweaks, startup, services and tasks** are tables: sort, filter, change several at once. Windows' own services can be changed too.
 - **Navigation** by what you want to do. The search finds the old names.
 - **"Expert mode"** is now "Allow risky changes".
-- **Ratings** follow new sources, down as well as up.
+- **Ratings** follow new tests, down as well as up: one memory module costs 8 to 11 % in games but hardly anything with an X3D processor, and playing on battery costs the most. Where nobody measured it, the page says that the rating is our estimate.
+- **Plain words** name the thing: "Turbo is off" instead of "A setting slows the processor down". A fault of a part is no longer called free to fix.
 - **Anti-cheats:** what Vanguard, FACEIT, EA Javelin, Easy Anti-Cheat and BattlEye ask for is read again from their makers' pages.
 - **The check for a new version at start** is on for new installations. Settings turns it off.
 

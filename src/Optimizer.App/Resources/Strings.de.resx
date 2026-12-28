@@ -4041,7 +4041,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Todo_ImproveOne" xml:space="preserve"><value>Eine Einstellung, die Tunero verbessern kann</value></data>
   <data name="Todo_UpToYou" xml:space="preserve"><value>Über {0} Einstellungen entscheidest du</value></data>
   <data name="Todo_UpToYouOne" xml:space="preserve"><value>Über eine Einstellung entscheidest du</value></data>
-  <data name="Todo_Against" xml:space="preserve"><value>„{0}“ passt nicht zu „{1}“</value></data>
+  <data name="Todo_Against" xml:space="preserve"><value>Arbeitet gegen „{1}“: {0}</value></data>
   <data name="Todo_WhyRisky" xml:space="preserve"><value>Die Änderung ist riskant, schau sie dir deshalb einzeln an.</value></data>
   <data name="Todo_WhyAntiCheat" xml:space="preserve"><value>Die Änderung kann für den Cheat-Schutz mancher Spiele eine Rolle spielen.</value></data>
   <data name="Todo_WhyDeletes" xml:space="preserve"><value>Die Änderung löscht Daten, und „Rückgängig“ holt sie nicht zurück.</value></data>

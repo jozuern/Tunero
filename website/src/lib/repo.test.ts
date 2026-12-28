@@ -91,7 +91,7 @@ test('holds reads the conditions of the catalog', () => {
 });
 
 test('a rating for some PCs counts only where its condition holds', () => {
-  assert.equal(tweakImpactOn('power.turboRestore', { 'finding.F6.turbo.problem': true }, 'en')?.impact, 4);
+  assert.equal(tweakImpactOn('power.turboRestore', { 'finding.F6.turbo.problem': true }, 'en')?.impact, 3);
   assert.equal(tweakImpactOn('power.turboRestore', { 'finding.F6.turbo.problem': false }, 'en'), undefined);
 });
 

@@ -86,7 +86,7 @@ public class CpuTests
     {
         var f = new MicrocodeCheck().Evaluate(Profile(Cpu("Intel(R) Core(TM) Ultra 9 285K", Vendor.Intel, 6, 198, 0x113)), CatalogData.Current).Single();
         Assert.Equal("A.arrowlake", f.Id);
-        Assert.Equal(FindingStatus.Problem, f.Status);
+        Assert.Equal(FindingStatus.Info, f.Status);
     }
 }
 

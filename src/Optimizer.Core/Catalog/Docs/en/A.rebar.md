@@ -57,8 +57,6 @@ We read the size of the graphics card's memory windows (PCI memory resources) th
 ::: if mbr
 1. **Back up your files now:** the next command changes how the system drive is divided. It uses MBR, and turning off CSM (legacy boot) would make Windows unbootable. In a command prompt run as administrator, check the drive with `mbr2gpt /validate /allowFullOS` and convert it with `mbr2gpt /convert /allowFullOS`, then switch the firmware to UEFI. If the drive is encrypted, its protection must be paused for this [8].
 :::
-1. Update the BIOS to a version with Resizable BAR support. If the board maker offers no such version, the platform does not support it.
-::: include supportPage
 ::: if cardUpdate
 1. Your card may need an update of its own firmware (VBIOS) first [1]. NVIDIA's update tool page and the card maker's support page have it [2].
 :::
@@ -72,6 +70,8 @@ We read the size of the graphics card's memory windows (PCI memory resources) th
 ::: ifnot menuPath
 1. Enable **Above 4G Decoding** and **Re-Size BAR Support**. Some boards call it Smart Access Memory or Clever Access Memory (ASRock: C.A.M.) [6].
 :::
+1. Only if the BIOS has no such setting: update it to a version with Resizable BAR support and look again. If the board maker offers no such version, the platform does not support it.
+::: include supportPage
 1. Make sure **CSM** is disabled (pure UEFI boot) and the Windows disk uses GPT [2][6].
 1. Update the graphics driver.
 

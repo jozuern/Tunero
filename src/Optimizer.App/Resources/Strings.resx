@@ -4041,7 +4041,7 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Todo_ImproveOne" xml:space="preserve"><value>One setting Tunero can improve</value></data>
   <data name="Todo_UpToYou" xml:space="preserve"><value>{0} settings are up to you</value></data>
   <data name="Todo_UpToYouOne" xml:space="preserve"><value>One setting is up to you</value></data>
-  <data name="Todo_Against" xml:space="preserve"><value>“{0}” does not fit “{1}”</value></data>
+  <data name="Todo_Against" xml:space="preserve"><value>Works against “{1}”: {0}</value></data>
   <data name="Todo_WhyRisky" xml:space="preserve"><value>The change is risky, so look at it on its own.</value></data>
   <data name="Todo_WhyAntiCheat" xml:space="preserve"><value>The change can matter to the cheat protection of some games.</value></data>
   <data name="Todo_WhyDeletes" xml:space="preserve"><value>The change deletes data, and Undo cannot bring it back.</value></data>

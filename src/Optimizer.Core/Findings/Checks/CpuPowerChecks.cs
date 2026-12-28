@@ -22,8 +22,11 @@ public sealed class MicrocodeCheck : IPhysicalHardwareCheck
         // The BIOS revision matters: an OS-loaded update does not fix the BIOS voltage behavior. Without it, the running
         // revision still proves a problem (an OS update only raises it, so the BIOS revision is not higher), but not a fix.
         var bios = p.Cpu.MicrocodeBios;
-        var status = bios is { } b ? b < rule.MinRevisionValue ? FindingStatus.Problem : FindingStatus.Ok
-            : p.Cpu.MicrocodeCurrent is { } current && current < rule.MinRevisionValue ? FindingStatus.Problem
+        // An older BIOS is a problem where the processor can take damage. Intel's fixes for the speed of Core Ultra 200S are a
+        // note: all of them together changed games by about 3 % in either direction (Tom's Hardware, two boards).
+        var older = rule.Critical ? FindingStatus.Problem : FindingStatus.Info;
+        var status = bios is { } b ? b < rule.MinRevisionValue ? older : FindingStatus.Ok
+            : p.Cpu.MicrocodeCurrent is { } current && current < rule.MinRevisionValue ? older
             : FindingStatus.Unknown;
         yield return new Finding
         {
@@ -31,7 +34,7 @@ public sealed class MicrocodeCheck : IPhysicalHardwareCheck
             Kind = FindingKind.Advisor,
             Status = status,
             Critical = rule.Critical && status == FindingStatus.Problem,
-            Impact = rule.Critical ? null : 2,
+            Impact = rule.Critical ? null : 1,
             // The critical rule is about a processor that can become unstable, the other one about speed.
             Effects = rule.Critical ? [Effect.Stability] : [Effect.Fps],
             Facts =
@@ -186,7 +189,7 @@ public sealed class TurboDisabledCheck : IFindingCheck
     {
         if (p.Power is null || p.Power.MaxProcessorStateAc is null)
         {
-            yield return new Finding { Id = Id, Kind = FindingKind.Finding, Status = FindingStatus.Unknown, Impact = 4, Effects = [Effect.Fps] };
+            yield return new Finding { Id = Id, Kind = FindingKind.Finding, Status = FindingStatus.Unknown, Impact = 3, Effects = [Effect.Fps] };
             yield break;
         }
         var maxState = p.Power.MaxProcessorStateAc.Value;
@@ -196,7 +199,8 @@ public sealed class TurboDisabledCheck : IFindingCheck
             Id = Id,
             Kind = FindingKind.Finding,
             Status = maxState < 100 || boostOff ? FindingStatus.Problem : FindingStatus.Ok,
-            Impact = 4,
+            // An estimate: we found no published test of games without turbo.
+            Impact = 3,
             Effects = [Effect.Fps, Effect.Lows],
             Facts =
             [

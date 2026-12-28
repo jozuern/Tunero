@@ -25,7 +25,7 @@ Windows does not tell us whether your memory uses both channels. A tool such as 
 
 ## Why it matters
 ::: goal gaming
-Desktop processors read memory through two channels at the same time. With modules in only one channel, peak memory bandwidth is cut in half [1]. Games that depend on memory bandwidth, and integrated graphics even more, become slower, and 1 % lows usually suffer first. How much depends on the game; we have no measured figure for it. Two modules in the wrong slots (both in channel A) are as slow as a single module.
+Desktop processors read memory through two channels at the same time. With modules in only one channel, peak memory bandwidth is cut in half [1]. In a test with 13 games and a very fast graphics card, one module instead of two cost 8 to 11 % of the frame rate, and 2.8 % with a Ryzen 7 9800X3D, whose large cache needs the memory less often [3]. Where the graphics card is the limit, the loss is small [3]. Integrated graphics use the same memory and lose far more: a Ryzen 5 2400G drew about 80 % more frames with two modules [4]. Two modules in the wrong slots (both in channel A) are as slow as a single module.
 :::
 ::: goal everyday,battery,quiet
 Desktop processors read memory through two channels at the same time. With modules in only one channel, peak memory bandwidth is cut in half [1]. You notice it in work that moves a lot of data, such as video editing [1], and with integrated graphics, which use the same memory. Two modules in the wrong slots (both in channel A) are as slow as a single module.
@@ -36,7 +36,11 @@ We read every module's slot names (`DeviceLocator` and `BankLabel`) from Windows
 
 ## How to fix
 ::: variant single
-1. Add a second module of the same type, size and speed (ideally buy a matched kit of two) [1].
+::: if x3d
+With this processor it is not worth buying memory for this alone: a similar one lost less than 3 % in games [3]. A second module pays off when you need more memory.
+
+:::
+1. Add a second module of the same type, size and speed [1]. A matched kit of two is the safer choice: two modules bought one by one do not always run together [3].
 2. Install it in the slot the board manual lists for two modules.
 :::
 ::: variant sameChannel
@@ -54,3 +58,5 @@ Run the scan again. The slots should show two different channels. Tools like CPU
 ## Sources
 1. https://www.corsair.com/us/en/explorer/diy-builder/memory/what-is-dual-channel-ram/
 2. https://www.asus.com/support/faq/1047257/
+3. https://www.tomshardware.com/pc-components/ddr5/single-dimm-ddr5-gaming-works-better-than-you-probably-think-amds-3d-v-cache-chips-drop-less-than-3-percent-one-ddr5-dimm-beats-dual-channel-ddr4-ram
+4. https://gamersnexus.net/guides/3244-amd-r5-2400g-memory-kit-benchmarks-and-single-vs-dual-channel

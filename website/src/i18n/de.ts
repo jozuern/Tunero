@@ -99,8 +99,8 @@ const de: Strings = {
   board: {
     title: 'Eine 5 bekommen nur Probleme, die der Scan findet. Kein Tweak.',
     body: (tweaks, matter) => [
-      'Prüfungen und Tweaks teilen sich eine Skala von 0 bis 5. Am meisten holst du heraus, wenn der Scan ein Problem findet, etwa einen Monitor, der unter seiner Refresh-Rate läuft, oder eine CPU, die am Basistakt hängt. Die App zeigt die Zahl als Balken mit einem Wort: Klein, Spürbar oder Groß.',
-      `${matter} der ${tweaks} Tweaks können in Spielen etwas bringen, manche nur auf bestimmten PCs: „CPU-Turbo wiederherstellen“ hat eine 4, wenn der Energiesparplan die CPU am Basistakt hält, sonst eine 0. Die App bewertet jeden Tweak für deinen PC.`,
+      'Prüfungen und Tweaks teilen sich eine Skala von 0 bis 5. Am meisten holst du heraus, wenn der Scan ein Problem findet, etwa einen Monitor, der unter seiner Refresh-Rate läuft, oder einen Laptop, der im Akkubetrieb spielt. Die App zeigt die Zahl als Balken mit einem Wort, von Klein bis Sehr groß.',
+      `${matter} der ${tweaks} Tweaks können in Spielen etwas bringen, manche nur auf bestimmten PCs: „CPU-Turbo wiederherstellen“ hat eine 3, wenn der Energiesparplan die CPU am Basistakt hält, sonst eine 0. Die App bewertet jeden Tweak für deinen PC.`,
     ],
     all: (checks, tweaks) => `Alle ${checks} Prüfungen und ${tweaks} Tweaks, die bewerteten jeweils bei ihrer höchsten Wertung. Jeder Name führt zu seiner Erklärseite mit Quellen.`,
     rowLabel: (level) => `Wirkung ${level}`,
@@ -134,7 +134,7 @@ const de: Strings = {
       {
         id: 'schneller',
         q: 'Laufen meine Spiele damit schneller?',
-        a: 'Wenn der Scan ein echtes Problem findet, oft deutlich: Ein Monitor auf 60 Hz, RAM ohne XMP- oder EXPO-Profil oder eine CPU, die am Basistakt hängt, kostet viele FPS. Die meisten Tweaks betreffen Datenschutz und Windows und sind für Spiele mit 0 bewertet. „Vorher und nachher“ unter Spiele misst, was eine Änderung in deinen eigenen Spielen bringt.',
+        a: 'Wenn der Scan ein echtes Problem findet, oft deutlich: ein Monitor auf 60 Hz, ein Laptop im Akkubetrieb oder RAM ohne XMP- oder EXPO-Profil. Die meisten Tweaks betreffen Datenschutz und Windows und sind für Spiele mit 0 bewertet. „Vorher und nachher“ unter Spiele misst, was eine Änderung in deinen eigenen Spielen bringt.',
       },
       {
         id: 'laptop',

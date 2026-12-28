@@ -23,7 +23,7 @@ public static class RuntimeFixes
             : EarlierRefreshRateId(d),
         Docs = RefreshRateDoc,
         Category = "Fixes",
-        Impact = new ImpactInfo { Gaming = 5, Basis = "situational", Effect = ["fps", "latency"] },
+        Impact = new ImpactInfo { Gaming = 5, Basis = "situational", Effect = ["smooth", "latency"] },
         Risk = Risk.Safe,
         Hidden = true,
         Actions =

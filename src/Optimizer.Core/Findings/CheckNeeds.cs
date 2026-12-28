@@ -67,7 +67,7 @@ public static class CheckNeeds
         [LowRamCheck.Id] = [(ScanPart.Memory, For.Always)],
         // How fast the memory may run is up to the processor and the board.
         [XmpCheck.Id] = [(ScanPart.Memory, For.Always), (ScanPart.System, For.AnyResult), (ScanPart.Cpu, For.AnyResult), (ScanPart.Firmware, For.AnyResult)],
-        [DualChannelCheck.Id] = [(ScanPart.Memory, For.Always), (ScanPart.System, For.AnyResult)],
+        [DualChannelCheck.Id] = [(ScanPart.Memory, For.Always), (ScanPart.System, For.AnyResult), (ScanPart.Cpu, For.AnyResult), (ScanPart.Gpu, For.AnyResult)],
         [MixedMemoryCheck.Id] = [(ScanPart.Memory, For.Always), (ScanPart.System, For.AnyResult)],
         [UsableMemoryCheck.Id] = [(ScanPart.Memory, For.Always), (ScanPart.System, For.AnyResult), (ScanPart.Gpu, For.AnyResult)],
         [RyzenMemoryCheck.Id] = [(ScanPart.Memory, For.AnyResult), (ScanPart.System, For.AnyResult), (ScanPart.Cpu, For.AnyResult)],

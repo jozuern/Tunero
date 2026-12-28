@@ -8,7 +8,8 @@ public enum FixPlace { Tunero, Windows, Driver, Bios, Hardware, Purchase, Game, 
 /// <summary>How long the fix takes, in coarse classes: our own estimate, rounded up.</summary>
 public enum FixTime { Minute, TenMinutes, Hour, Longer }
 
-public enum FixCost { Free, Buy }
+/// <summary><see cref="PartMaybe"/>: looking for the fault costs nothing, a broken part does.</summary>
+public enum FixCost { Free, PartMaybe, Buy }
 
 /// <summary>The worst that can happen in the normal steps: the PC does not start until something is set back, or files are lost.</summary>
 public enum FixRisk { None, MayNotStart, Data }

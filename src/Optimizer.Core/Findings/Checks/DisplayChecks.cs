@@ -19,7 +19,7 @@ public sealed class RefreshRateCheck : IFindingCheck
     {
         if (p.Displays is null)
         {
-            yield return new Finding { Id = Id, Kind = FindingKind.Finding, Status = FindingStatus.Unknown, Impact = 5, Effects = [Effect.Fps, Effect.Latency] };
+            yield return new Finding { Id = Id, Kind = FindingKind.Finding, Status = FindingStatus.Unknown, Impact = 5, Effects = [Effect.Smooth, Effect.Latency] };
             yield break;
         }
         foreach (var d in p.Displays)
@@ -50,7 +50,7 @@ public sealed class RefreshRateCheck : IFindingCheck
                 Status = status,
                 Variant = onBattery ? "battery" : null,
                 Impact = onBattery ? 0 : 5,
-                Effects = [Effect.Fps, Effect.Latency],
+                Effects = [Effect.Smooth, Effect.Latency],
                 Facts = facts,
                 Fix = status == FindingStatus.Problem ? RuntimeFixes.RefreshRate(d) : null,
                 Params = new Dictionary<string, string>

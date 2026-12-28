@@ -16,10 +16,10 @@ public sealed partial class PlainTextTests
     /// <summary>
     /// Abbreviations a text may use: those people say themselves (PC, USB, PIN, SMS, KI and AI, MB, WLAN), the names of
     /// makers and keys, and the few that have no other word and stand on the box or in the menu somebody has to look for
-    /// (SSD, BIOS, VPN, HDR, G-SYNC, DLSS). Everything else gets words.
+    /// (SSD, BIOS, VPN, HDR, G-SYNC, DLSS, Resizable BAR). Everything else gets words.
     /// </summary>
     private static readonly HashSet<string> KnownShortWords =
-        ["PC", "USB", "PIN", "SMS", "KI", "AI", "MB", "WLAN", "NVIDIA", "AMD", "F8", "SSD", "BIOS", "VPN", "HDR", "SYNC", "DLSS"];
+        ["PC", "USB", "PIN", "SMS", "KI", "AI", "MB", "WLAN", "NVIDIA", "AMD", "F8", "SSD", "BIOS", "VPN", "HDR", "SYNC", "DLSS", "BAR"];
 
     /// <summary>The kinds of tweak built at run time: an id as the app builds it, and the entry with its words.</summary>
     private static readonly (string Id, string Entry)[] Built =
@@ -56,7 +56,11 @@ public sealed partial class PlainTextTests
         TweakCatalog.Current.Tweaks.Select(t => t.Id).Concat(DocLint.RequiredDocIds()).Concat(Built.Select(b => b.Entry)).Concat(OfVariants).Distinct(StringComparer.Ordinal);
 
     /// <summary>Results that need other words than the rest of their check.</summary>
-    private static readonly string[] OfVariants = ["A.unexpectedRestarts.once"];
+    private static readonly string[] OfVariants =
+    [
+        "A.unexpectedRestarts.once", "A.storageErrors.defect", "A.storageErrors.fileSystem", "A.storageErrors.timeouts",
+        "P.protection.antivirus", "P.protection.firewall", "P.protection.uac", "P.protection.updates",
+    ];
 
     [Fact]
     public void EveryTweakAndEveryCheckHasPlainWordsAndNothingElseDoes()

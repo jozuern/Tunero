@@ -57,8 +57,6 @@ Wir lesen die Größe der Speicherfenster der Grafikkarte (PCI-Speicherressource
 ::: if mbr
 1. **Sichere jetzt deine Dateien:** Der nächste Befehl ändert die Aufteilung des Systemlaufwerks. Es nutzt MBR, und wenn du CSM (Legacy-Start) abschaltest, startet Windows nicht mehr. Prüfe das Laufwerk in einer Eingabeaufforderung, die du als Administrator öffnest, mit `mbr2gpt /validate /allowFullOS`, wandle es mit `mbr2gpt /convert /allowFullOS` um und stelle die Firmware danach auf UEFI. Ist das Laufwerk verschlüsselt, muss der Schutz dafür angehalten sein [8].
 :::
-1. Aktualisiere das BIOS auf eine Version mit Resizable-BAR-Unterstützung. Bietet der Mainboard-Hersteller keine an, unterstützt die Plattform es nicht.
-::: include supportPage
 ::: if cardUpdate
 1. Deine Grafikkarte braucht eventuell zuerst ein Update ihrer eigenen Firmware (VBIOS) [1]. Das findest du auf NVIDIAs Seite zum Update-Tool und beim Kartenhersteller [2].
 :::
@@ -72,6 +70,8 @@ Wir lesen die Größe der Speicherfenster der Grafikkarte (PCI-Speicherressource
 ::: ifnot menuPath
 1. Schalte **Above 4G Decoding** und **Re-Size BAR Support** ein. Manche Mainboards nennen es Smart Access Memory oder Clever Access Memory (ASRock: C.A.M.) [6].
 :::
+1. Nur wenn das BIOS keine solche Einstellung hat: Aktualisiere es auf eine Version mit Resizable-BAR-Unterstützung und sieh noch einmal nach. Bietet der Mainboard-Hersteller keine an, unterstützt die Plattform es nicht.
+::: include supportPage
 1. Stelle sicher, dass **CSM** aus ist (reiner UEFI-Start) und das Windows-Laufwerk GPT nutzt [2][6].
 1. Aktualisiere den Grafiktreiber.
 

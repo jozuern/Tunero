@@ -105,7 +105,7 @@ public sealed class EdidRefreshCheck : IFindingCheck
                 Status = status,
                 Variant = DisplayLink.Connection(d.OutputTechnology),
                 Impact = 4,
-                Effects = [Effect.Fps, Effect.Latency],
+                Effects = [Effect.Smooth, Effect.Latency],
                 Facts =
                 [
                     new("fact.display", d.FriendlyName),
@@ -1096,7 +1096,8 @@ public sealed class ThrottleCheck : IFindingCheck
                 : !t.CpuKnown ? null : !t.CpuJudged ? "noLoad" : t.GpuPower ? p.IsLaptop ? "gpuPowerLaptop" : "gpuPower" : null,
             LastSign = (game is not null && game.Measured > t.Measured ? game : t).Measured.UtcDateTime,
             Severity = status == FindingStatus.Problem ? SeverityOf(t) : null,
-            Impact = 4,
+            // An estimate: we found no published test that measures it in games.
+            Impact = 3,
             Effects = [Effect.Fps, Effect.Lows],
             Facts =
             [

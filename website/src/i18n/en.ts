@@ -119,8 +119,8 @@ const en = {
   board: {
     title: 'Only problems the scan finds rate 5. No tweak does.',
     body: (tweaks: number, matter: number) => [
-      'Checks and tweaks share one scale from 0 to 5. The biggest gains come from problems the scan finds, such as a monitor below its refresh rate or a processor stuck at its base clock. The app shows the number as bars with a word: Small, Noticeable or Large.',
-      `${matter} of the ${tweaks} tweaks can matter for games, some only on certain PCs: Restore processor turbo rates 4 where the power plan holds the processor at its base clock, and 0 everywhere else. The app rates each tweak for your PC.`,
+      'Checks and tweaks share one scale from 0 to 5. The biggest gains come from problems the scan finds, such as a monitor below its refresh rate or a laptop that plays on battery. The app shows the number as bars with a word, from Small to Very large.',
+      `${matter} of the ${tweaks} tweaks can matter for games, some only on certain PCs: Restore processor turbo rates 3 where the power plan holds the processor at its base clock, and 0 everywhere else. The app rates each tweak for your PC.`,
     ],
     all: (checks: number, tweaks: number) => `All ${checks} checks and ${tweaks} tweaks, each rated one at its highest rating. Every name links to its explanation page with sources.`,
     rowLabel: (level: number) => `Rated ${level}`,
@@ -160,7 +160,7 @@ const en = {
       {
         id: 'faster',
         q: 'Will it make my games faster?',
-        a: 'When the scan finds a real problem, often noticeably: a monitor stuck at 60 Hz, memory without its XMP or EXPO profile, or a processor held at its base clock costs a lot of frame rate. Most tweaks are about privacy and Windows and are rated 0 for games. "Before and after" under Games measures what a change brings in your own games.',
+        a: 'When the scan finds a real problem, often noticeably: a monitor stuck at 60 Hz, a laptop that plays on battery, or memory without its XMP or EXPO profile. Most tweaks are about privacy and Windows and are rated 0 for games. "Before and after" under Games measures what a change brings in your own games.',
       },
       {
         id: 'laptop',

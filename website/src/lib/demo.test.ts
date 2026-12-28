@@ -40,7 +40,7 @@ test('the turbo finding is fixed by the tweak the catalog says fixes it', () => 
 test('on the demo PC turbo restore takes the rating the catalog gives it when turbo is blocked', () => {
   const restore = buildDemo('en').tweaks.find((t) => t.id === 'power.turboRestore')!;
   assert.equal(tweak('power.turboRestore').impact, 0);
-  assert.equal(restore.impact, 4);
+  assert.equal(restore.impact, 3);
   // The problem it fixes carries the same number.
   assert.equal(buildDemo('en').findings.find((f) => f.id === 'F6.turbo')!.impact, restore.impact);
   assert.match(restore.ratingReason ?? '', /boost is blocked on this PC/);

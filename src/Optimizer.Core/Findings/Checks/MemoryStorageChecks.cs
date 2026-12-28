@@ -242,7 +242,7 @@ public sealed class DualChannelCheck : IPhysicalHardwareCheck
             Kind = FindingKind.Advisor,
             Status = status,
             Variant = variant,
-            Impact = 4,
+            Impact = Impact(p, c),
             Effects = [Effect.Fps, Effect.Lows],
             Facts =
             [
@@ -250,8 +250,21 @@ public sealed class DualChannelCheck : IPhysicalHardwareCheck
                 .. modules.Select((m, i) => new Fact("fact.ramSlot",
                     channels[i] is { } ch ? Docs.Labels.Compose("ramSlotChannel", m.DeviceLocator, m.BankLabel, ch.ToString()) : $"{m.DeviceLocator} / {m.BankLabel}: ?")),
             ],
-            Params = new Dictionary<string, string> { ["board"] = p.Firmware?.Board ?? "" },
+            Params = new Dictionary<string, string> { ["board"] = p.Firmware?.Board ?? "", ["x3d"] = IsX3d(p, c) ? "yes" : "" },
         };
+    }
+
+    private static bool IsX3d(HardwareProfile p, CatalogData c) => p.Cpu is { } cpu && X3d.Classify(cpu, c) != X3dLayout.None;
+
+    /// <summary>
+    /// Measured with one module against two: 8 to 11 % slower in games, 2.8 % with a Ryzen 7 9800X3D, whose large cache hides
+    /// it (Tom's Hardware, 13 games at 1080p). Integrated graphics live from this memory: two modules were about 80 % ahead
+    /// (GamersNexus, Ryzen 5 2400G).
+    /// </summary>
+    private static int Impact(HardwareProfile p, CatalogData c)
+    {
+        if (p.Gpus is { Count: > 0 } gpus && gpus.All(g => g.Kind == GpuKind.Integrated)) return 4;
+        return IsX3d(p, c) ? 1 : 3;
     }
 }
 

@@ -169,7 +169,7 @@
             "fact": "finding.F6.turbo.problem",
             "eq": true
           },
-          "gaming": 4,
+          "gaming": 3,
           "reasonKey": "impact.turboCapped"
         }
       ],

@@ -29,7 +29,8 @@ public sealed class OnBatteryCheck : IFindingCheck
                 false => p.Gpus is { } gpus && !gpus.Any(g => g.Kind == GpuKind.Discrete) ? FindingStatus.Info : FindingStatus.Problem,
                 null => FindingStatus.Unknown,
             },
-            Impact = 4,
+            // Published tests: 67 and 71 % fewer frames in 2018, 40 % and more with a laptop from 2026.
+            Impact = 5,
             Effects = [Effect.Fps, Effect.Lows],
             Facts =
             [

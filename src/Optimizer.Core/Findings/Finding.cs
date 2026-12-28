@@ -52,10 +52,13 @@ public static class FactValues
     public static string Bios(FirmwareInfo? firmware) => firmware?.BiosLabel is { Length: > 0 } label ? label : "@unknown";
 }
 
-/// <summary>Effect tags.</summary>
+/// <summary>
+/// Effect tags. <see cref="Smooth"/>: the screen shows more of the pictures, but the game does not draw more of them, so a
+/// measurement of the frame rate shows no difference (a higher refresh rate).
+/// </summary>
 public static class Effect
 {
-    public const string Fps = "fps", Lows = "lows", Latency = "latency", Stutter = "stutter",
+    public const string Fps = "fps", Smooth = "smooth", Lows = "lows", Latency = "latency", Stutter = "stutter",
         Stability = "stability", Input = "input", Prerequisite = "prerequisite", None = "none";
 }
 
