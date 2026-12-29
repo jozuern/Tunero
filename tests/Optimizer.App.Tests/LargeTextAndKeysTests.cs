@@ -177,6 +177,9 @@ public sealed class LargeTextAndKeysTests(RealWindow real)
         if (cancelledBefore)
         {
             await Press(Key.Space);
+            // The switch is off until the cancelled change is over, and only then has the focus again: an idle window is not enough.
+            await Until(() => sheet is not null, "the question");
+            await fixture.Settled();
             await Settle();
             Assert.Same(Switch(), Focus);
             cancel = false;
