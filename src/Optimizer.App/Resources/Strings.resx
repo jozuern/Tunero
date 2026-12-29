@@ -349,6 +349,11 @@
   <data name="Past_KindCleanup" xml:space="preserve"><value>Cleanups</value></data>
   <data name="Past_KindAppRemoved" xml:space="preserve"><value>Apps removed</value></data>
   <data name="Past_KindProgramUninstalled" xml:space="preserve"><value>Programs uninstalled</value></data>
+  <data name="Past_KindDriver" xml:space="preserve"><value>Drivers</value></data>
+  <data name="Past_DriverUpdated" xml:space="preserve"><value>Driver installed: {0}</value></data>
+  <data name="Past_DriverNotUpdated" xml:space="preserve"><value>Driver not installed: {0}</value></data>
+  <data name="Past_DriverBack" xml:space="preserve"><value>Previous driver put back: {0}</value></data>
+  <data name="Past_DriverNotBack" xml:space="preserve"><value>Previous driver not put back: {0}</value></data>
   <data name="Past_KindQuickFix" xml:space="preserve"><value>Fixes and repairs</value></data>
   <data name="Past_KindUpdated" xml:space="preserve"><value>Updates of Tunero</value></data>
   <data name="Past_Count" xml:space="preserve"><value>Entries: {0}</value></data>
@@ -1000,11 +1005,11 @@ These apps are removed for all users and new accounts. Their own data on this PC
     <value>Drivers</value>
   </data>
   <data name="Drv_Hint" xml:space="preserve">
-    <value>How old your graphics, network, audio, storage and chipset drivers are. Tunero never installs drivers; Open driver page takes you to the maker's downloads.</value>
+    <value>How old your graphics, network, audio, storage and chipset drivers are. Check for driver updates asks Windows Update for newer ones; Open driver page takes you to the maker's downloads.</value>
   </data>
   <data name="Drv_SummaryOk" xml:space="preserve"><value>Windows reports no problem with any device, and no graphics, network or audio driver is older than two years. Update one only if something misbehaves or a game asks for a newer driver.</value></data>
-  <data name="Drv_SummaryOld" xml:space="preserve"><value>Older than two years: {0}. Look for a newer version at the device's maker.</value></data>
-  <data name="Drv_SummaryProblem" xml:space="preserve"><value>Not working: {0}. Look for a driver at the maker of the device or mainboard.</value></data>
+  <data name="Drv_SummaryOld" xml:space="preserve"><value>Older than two years: {0}. Check for driver updates, or look for a newer version at the device's maker.</value></data>
+  <data name="Drv_SummaryProblem" xml:space="preserve"><value>Not working: {0}. Check for driver updates, or look for a driver at the maker of the device or mainboard.</value></data>
   <data name="Drv_GroupProblem" xml:space="preserve"><value>Devices that do not work</value></data>
   <data name="Drv_StateNoDriver" xml:space="preserve"><value>No driver installed (code {0})</value></data>
   <data name="Drv_StateNotStarted" xml:space="preserve"><value>Cannot start (code {0})</value></data>
@@ -2500,6 +2505,42 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Drv_GroupOther" xml:space="preserve"><value>No known update source</value></data>
   <data name="Drv_GroupWindows" xml:space="preserve"><value>Part of Windows, updated with Windows Update</value></data>
   <data name="Drv_GroupBoard" xml:space="preserve"><value>Update source: your mainboard maker</value></data>
+  <data name="Drv_Check" xml:space="preserve"><value>Check for driver updates</value></data>
+  <data name="Drv_CheckHint" xml:space="preserve"><value>Asks Windows Update (Microsoft) which drivers it has for your devices. Nothing is installed.</value></data>
+  <data name="Drv_Checking" xml:space="preserve"><value>Asking Windows Update. This can take a minute.</value></data>
+  <data name="Drv_NoOffers" xml:space="preserve"><value>Tunero found no driver to install from Windows Update. A newer one may be on the maker's page.</value></data>
+  <data name="Drv_Offers" xml:space="preserve"><value>Drivers from Windows Update: {0}</value></data>
+  <data name="Drv_CheckFailed" xml:space="preserve"><value>Windows Update did not answer. Error code: {0}</value></data>
+  <data name="Drv_CheckOff" xml:space="preserve"><value>Windows Update is turned off on this PC, so Tunero cannot ask it.</value></data>
+  <data name="Drv_OfferText" xml:space="preserve"><value>Windows Update has version {0} ({1})</value></data>
+  <data name="Drv_OfferTextNoVersion" xml:space="preserve"><value>Windows Update has a driver ({0})</value></data>
+  <data name="Drv_InstallButton" xml:space="preserve"><value>Update</value></data>
+  <data name="Drv_InstallNew" xml:space="preserve"><value>Install</value></data>
+  <data name="Drv_InstallTitle" xml:space="preserve"><value>Install this driver for {0}?</value></data>
+  <data name="Drv_InstallText" xml:space="preserve"><value>Windows downloads "{0}" ({1}) from Microsoft and installs it. The device can stop working for a moment, so finish calls and downloads first.
+
+With System Protection on, Tunero asks Windows for a restore point first.</value></data>
+  <data name="Drv_InstallBackNote" xml:space="preserve"><value>If the new driver is worse, "Go back to the previous driver" is in the menu of the device.</value></data>
+  <data name="Drv_Back" xml:space="preserve"><value>Go back to the previous driver</value></data>
+  <data name="Drv_BackTitle" xml:space="preserve"><value>Go back to the previous driver of {0}?</value></data>
+  <data name="Drv_BackText" xml:space="preserve"><value>Windows keeps one driver per device from before the last update and puts it back now. The device can stop working for a moment.
+
+Windows Update may offer the newer driver again.</value></data>
+  <data name="Drv_BackButton" xml:space="preserve"><value>Go back</value></data>
+  <data name="Drv_Updated" xml:space="preserve"><value>New driver installed: {0}.</value></data>
+  <data name="Drv_WentBack" xml:space="preserve"><value>The previous driver is back: {0}.</value></data>
+  <data name="Drv_RestartNote" xml:space="preserve"><value>Restart the PC to finish.</value></data>
+  <data name="Drv_Gone" xml:space="preserve"><value>Windows Update no longer has this driver for {0}.</value></data>
+  <data name="Drv_NoPrevious" xml:space="preserve"><value>Windows has kept no earlier driver for {0}: it does so only when the device worked with it. Nothing was changed.</value></data>
+  <data name="Drv_Busy" xml:space="preserve"><value>Windows is installing other updates right now. Try again when it is done.</value></data>
+  <data name="Drv_RestartFirst" xml:space="preserve"><value>Windows needs a restart before it installs anything. Restart the PC and try again.</value></data>
+  <data name="Drv_ChangeFailed" xml:space="preserve"><value>That did not work for {0}. Windows reports error code {1}.</value></data>
+  <data name="Drv_GroupOffers" xml:space="preserve"><value>Drivers for other devices</value></data>
+  <data name="Drv_RestorePointName" xml:space="preserve"><value>Tunero: before a driver change</value></data>
+  <data name="Work_Driver" xml:space="preserve"><value>Installing a driver</value></data>
+  <data name="Work_DriverBack" xml:space="preserve"><value>Going back to the previous driver</value></data>
+  <data name="Work_DriverDownload" xml:space="preserve"><value>Downloading from Microsoft</value></data>
+  <data name="Work_DriverInstall" xml:space="preserve"><value>Windows is installing the driver</value></data>
   <data name="Tweak_AlreadyOnShort" xml:space="preserve"><value>Already set</value></data>
   <data name="Tweak_PartlyOnTip" xml:space="preserve"><value>Some of its values are already set, the others are not. Apply in the details sets the rest; Undo then restores the values it changed.</value></data>
   <data name="Tweak_AlreadyOnTip" xml:space="preserve"><value>This was already set before Tunero changed anything, by Windows, a policy or another program. Tunero has no earlier value to restore, so it leaves it as it is.</value></data>

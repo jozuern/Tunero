@@ -57,6 +57,7 @@ public enum HistoryResult
 [JsonDerivedType(typeof(AppRemovedRecord), "appRemoved")]
 [JsonDerivedType(typeof(ProgramUninstalledRecord), "programUninstalled")]
 [JsonDerivedType(typeof(QuickFixRecord), "quickFix")]
+[JsonDerivedType(typeof(DriverRecord), "driver")]
 [JsonDerivedType(typeof(UpdatedRecord), "updated")]
 public abstract record HistoryRecord
 {
@@ -153,6 +154,15 @@ public sealed record AppRemovedRecord : ActionRecord
 public sealed record ProgramUninstalledRecord : ActionRecord
 {
     public required string Name { get; init; }
+}
+
+/// <summary>A device got a driver from Windows Update, or the driver before it back.</summary>
+public sealed record DriverRecord : ActionRecord
+{
+    public required string Device { get; init; }
+
+    /// <summary>The driver before the last update was put back.</summary>
+    public bool Back { get; init; }
 }
 
 /// <summary>A repair of the Tools page ran.</summary>

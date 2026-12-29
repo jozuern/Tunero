@@ -349,6 +349,11 @@
   <data name="Past_KindCleanup" xml:space="preserve"><value>Bereinigungen</value></data>
   <data name="Past_KindAppRemoved" xml:space="preserve"><value>Entfernte Apps</value></data>
   <data name="Past_KindProgramUninstalled" xml:space="preserve"><value>Deinstallierte Programme</value></data>
+  <data name="Past_KindDriver" xml:space="preserve"><value>Treiber</value></data>
+  <data name="Past_DriverUpdated" xml:space="preserve"><value>Treiber installiert: {0}</value></data>
+  <data name="Past_DriverNotUpdated" xml:space="preserve"><value>Treiber nicht installiert: {0}</value></data>
+  <data name="Past_DriverBack" xml:space="preserve"><value>Vorheriger Treiber wieder eingesetzt: {0}</value></data>
+  <data name="Past_DriverNotBack" xml:space="preserve"><value>Vorheriger Treiber nicht wieder eingesetzt: {0}</value></data>
   <data name="Past_KindQuickFix" xml:space="preserve"><value>Reparaturen</value></data>
   <data name="Past_KindUpdated" xml:space="preserve"><value>Updates von Tunero</value></data>
   <data name="Past_Count" xml:space="preserve"><value>Einträge: {0}</value></data>
@@ -1000,11 +1005,11 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Mit den Apps werd
     <value>Treiber</value>
   </data>
   <data name="Drv_Hint" xml:space="preserve">
-    <value>So alt sind deine Grafik-, Netzwerk-, Audio-, Speicher- und Chipsatztreiber. Tunero installiert selbst nie Treiber. Mit „Treiberseite öffnen“ kommst du zu den Downloads des Herstellers.</value>
+    <value>So alt sind deine Grafik-, Netzwerk-, Audio-, Speicher- und Chipsatztreiber. „Nach Treiberupdates suchen“ fragt Windows Update nach neueren. Mit „Treiberseite öffnen“ kommst du zu den Downloads des Herstellers.</value>
   </data>
   <data name="Drv_SummaryOk" xml:space="preserve"><value>Windows meldet bei keinem Gerät ein Problem, und kein Grafik-, Netzwerk- oder Audiotreiber ist älter als zwei Jahre. Aktualisiere einen nur, wenn etwas nicht richtig läuft oder ein Spiel einen neueren verlangt.</value></data>
-  <data name="Drv_SummaryOld" xml:space="preserve"><value>Älter als zwei Jahre: {0}. Suche beim Hersteller des Geräts nach einer neueren Version.</value></data>
-  <data name="Drv_SummaryProblem" xml:space="preserve"><value>Funktioniert nicht: {0}. Suche beim Hersteller des Geräts oder Mainboards nach einem Treiber.</value></data>
+  <data name="Drv_SummaryOld" xml:space="preserve"><value>Älter als zwei Jahre: {0}. Suche hier nach Treiberupdates oder beim Hersteller des Geräts nach einer neueren Version.</value></data>
+  <data name="Drv_SummaryProblem" xml:space="preserve"><value>Funktioniert nicht: {0}. Suche hier nach Treiberupdates oder beim Hersteller des Geräts oder Mainboards nach einem Treiber.</value></data>
   <data name="Drv_GroupProblem" xml:space="preserve"><value>Geräte, die nicht funktionieren</value></data>
   <data name="Drv_StateNoDriver" xml:space="preserve"><value>Kein Treiber installiert (Code {0})</value></data>
   <data name="Drv_StateNotStarted" xml:space="preserve"><value>Startet nicht (Code {0})</value></data>
@@ -2500,6 +2505,42 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Drv_GroupOther" xml:space="preserve"><value>Keine bekannte Update-Quelle</value></data>
   <data name="Drv_GroupWindows" xml:space="preserve"><value>Teil von Windows, Updates kommen mit Windows Update</value></data>
   <data name="Drv_GroupBoard" xml:space="preserve"><value>Update-Quelle: der Hersteller deines Mainboards</value></data>
+  <data name="Drv_Check" xml:space="preserve"><value>Nach Treiberupdates suchen</value></data>
+  <data name="Drv_CheckHint" xml:space="preserve"><value>Fragt Windows Update (Microsoft), welche Treiber es für deine Geräte hat. Dabei wird nichts installiert.</value></data>
+  <data name="Drv_Checking" xml:space="preserve"><value>Windows Update wird gefragt. Das kann eine Minute dauern.</value></data>
+  <data name="Drv_NoOffers" xml:space="preserve"><value>Tunero hat bei Windows Update keinen Treiber zum Installieren gefunden. Einen neueren gibt es vielleicht auf der Seite des Herstellers.</value></data>
+  <data name="Drv_Offers" xml:space="preserve"><value>Treiber von Windows Update: {0}</value></data>
+  <data name="Drv_CheckFailed" xml:space="preserve"><value>Windows Update hat nicht geantwortet. Fehlercode: {0}</value></data>
+  <data name="Drv_CheckOff" xml:space="preserve"><value>Windows Update ist auf diesem PC ausgeschaltet, deshalb kann Tunero nicht nachfragen.</value></data>
+  <data name="Drv_OfferText" xml:space="preserve"><value>Windows Update hat Version {0} ({1})</value></data>
+  <data name="Drv_OfferTextNoVersion" xml:space="preserve"><value>Windows Update hat einen Treiber ({0})</value></data>
+  <data name="Drv_InstallButton" xml:space="preserve"><value>Aktualisieren</value></data>
+  <data name="Drv_InstallNew" xml:space="preserve"><value>Installieren</value></data>
+  <data name="Drv_InstallTitle" xml:space="preserve"><value>Diesen Treiber für {0} installieren?</value></data>
+  <data name="Drv_InstallText" xml:space="preserve"><value>Windows lädt „{0}“ ({1}) von Microsoft herunter und installiert den Treiber. Das Gerät kann dabei kurz ausfallen. Beende also vorher Anrufe und Downloads.
+
+Ist der Computerschutz an, bittet Tunero Windows vorher um einen Wiederherstellungspunkt.</value></data>
+  <data name="Drv_InstallBackNote" xml:space="preserve"><value>Läuft es mit dem neuen Treiber schlechter, findest du „Zurück zum vorherigen Treiber“ im Menü des Geräts.</value></data>
+  <data name="Drv_Back" xml:space="preserve"><value>Zurück zum vorherigen Treiber</value></data>
+  <data name="Drv_BackTitle" xml:space="preserve"><value>Zurück zum vorherigen Treiber von {0}?</value></data>
+  <data name="Drv_BackText" xml:space="preserve"><value>Windows hebt pro Gerät einen Treiber von vor der letzten Aktualisierung auf und setzt ihn jetzt wieder ein. Das Gerät kann dabei kurz ausfallen.
+
+Windows Update bietet den neueren Treiber danach eventuell wieder an.</value></data>
+  <data name="Drv_BackButton" xml:space="preserve"><value>Vorherigen Treiber einsetzen</value></data>
+  <data name="Drv_Updated" xml:space="preserve"><value>Neuer Treiber installiert: {0}.</value></data>
+  <data name="Drv_WentBack" xml:space="preserve"><value>Der vorherige Treiber ist wieder da: {0}.</value></data>
+  <data name="Drv_RestartNote" xml:space="preserve"><value>Starte den PC neu, um das abzuschließen.</value></data>
+  <data name="Drv_Gone" xml:space="preserve"><value>Windows Update hat diesen Treiber für {0} nicht mehr.</value></data>
+  <data name="Drv_NoPrevious" xml:space="preserve"><value>Windows hat für {0} keinen früheren Treiber aufgehoben. Das macht es nur, wenn das Gerät damit funktioniert hat. Es wurde nichts geändert.</value></data>
+  <data name="Drv_Busy" xml:space="preserve"><value>Windows installiert gerade andere Updates. Versuch es danach noch einmal.</value></data>
+  <data name="Drv_RestartFirst" xml:space="preserve"><value>Windows braucht einen Neustart, bevor es etwas installiert. Starte den PC neu und versuch es noch einmal.</value></data>
+  <data name="Drv_ChangeFailed" xml:space="preserve"><value>Das hat bei {0} nicht geklappt. Windows meldet den Fehlercode {1}.</value></data>
+  <data name="Drv_GroupOffers" xml:space="preserve"><value>Treiber für weitere Geräte</value></data>
+  <data name="Drv_RestorePointName" xml:space="preserve"><value>Tunero: vor einer Treiberänderung</value></data>
+  <data name="Work_Driver" xml:space="preserve"><value>Treiber wird installiert</value></data>
+  <data name="Work_DriverBack" xml:space="preserve"><value>Der vorherige Treiber wird wieder eingesetzt</value></data>
+  <data name="Work_DriverDownload" xml:space="preserve"><value>Treiber wird von Microsoft heruntergeladen</value></data>
+  <data name="Work_DriverInstall" xml:space="preserve"><value>Windows installiert den Treiber</value></data>
   <data name="Tweak_AlreadyOnShort" xml:space="preserve"><value>Schon eingestellt</value></data>
   <data name="Tweak_PartlyOnTip" xml:space="preserve"><value>Ein Teil der Werte ist schon gesetzt, der Rest nicht. Mit „Anwenden“ in den Details setzt du den Rest; „Rückgängig“ stellt dann nur die Werte wieder her, die Tunero geändert hat.</value></data>
   <data name="Tweak_AlreadyOnTip" xml:space="preserve"><value>Das war schon so eingestellt, bevor Tunero etwas geändert hat, von Windows, einer Richtlinie oder einem anderen Programm. Tunero hat deshalb keinen früheren Wert zum Wiederherstellen und lässt es unverändert.</value></data>

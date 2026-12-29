@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Driver updates (Apps, Drivers):** "Check for driver updates" asks Windows Update which drivers it has for your devices. You install them one device at a time and can go back to the previous driver. Graphics drivers still come from their maker.
+
 ## 2.0.25
 
 Simple for everyone, every option for those who want it, and one place to undo it all. This is 2.0 again without the faults of 2.0.19, which was withdrawn on the day it came out.

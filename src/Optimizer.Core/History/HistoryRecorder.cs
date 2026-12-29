@@ -158,6 +158,10 @@ public sealed class HistoryRecorder(HistoryStore? store, string app, string wind
     /// <summary>The program is gone from the list of installed programs (not only its uninstaller started).</summary>
     public void ProgramUninstalled(string name) => Write([new ProgramUninstalledRecord { Name = name }]);
 
+    /// <summary>A driver of Windows Update was installed for a device, or (<paramref name="back"/>) the one before it put back.</summary>
+    public void DriverChanged(string device, bool back, bool ok) =>
+        Write([new DriverRecord { Device = device, Back = back, Result = ok ? HistoryResult.Done : HistoryResult.Failed }]);
+
     /// <param name="fix"><see cref="Tools.QuickFix.Id"/> or one of <see cref="OtherFixes"/>.</param>
     public void QuickFixRan(string fix, bool ok) => Write([new QuickFixRecord { Fix = fix, Result = ok ? HistoryResult.Done : HistoryResult.Failed }]);
 

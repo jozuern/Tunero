@@ -245,6 +245,12 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
     /// <summary>Reads the drivers and builds their rows, the verdict above them or the reason they could not be read.</summary>
     internal async Task LoadDriversAsync()
     {
+        if (_driverDemo is { } demo)
+        {
+            (_drivers, _problemDevices) = demo;
+            ShowDrivers(_drivers);
+            return;
+        }
         var problems = ReadProblemDevicesAsync();
         (_drivers, _driversFailure) = await ReadDriversAsync();
         _problemDevices = await problems;
@@ -289,6 +295,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         ShowManagers();
         ShowApps();
         RelabelFilters();
+        SayDriverUpdates(_driverUpdatesSay);
         ShowDrivers(_drivers);
         // A result being installed, or showing how its install went, keeps its row: the install writes to it.
         for (var i = 0; i < SearchResults.Count; i++)
@@ -475,6 +482,11 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
             {
                 GroupHeader = Drivers.Count == 0 ? Loc.Instance["Drv_GroupProblem"] : null,
                 GroupUrl = Drivers.Count == 0 && !string.IsNullOrEmpty(board) ? board : null,
+                Page = this,
+                DeviceId = d.InstanceId,
+                NeedsDriver = d.HasNoDriver,
+                Offer = _offers.GetValueOrDefault(d.InstanceId),
+                CanGoBack = drivers.FirstOrDefault(r => r.DeviceId.Equals(d.InstanceId, StringComparison.OrdinalIgnoreCase)) is { } row && DriverOffers.CanGoBack(row),
             });
         drivers = drivers.Where(d => !problems.Any(p => p.InstanceId.Equals(d.DeviceId, StringComparison.OrdinalIgnoreCase))).ToList();
         var today = DateTime.Today;
@@ -490,16 +502,23 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
                 var url = g.Key.Url;
                 var days = d.AgeDays(today);
                 var old = DriverItem.IsOld(days, d.Class);
-                var (date, age) = g.Key.Windows ? ("", "") : DriverItem.Describe(d.Date, days, old);
+                var offer = _offers.GetValueOrDefault(d.DeviceId);
+                // "Check for an update" only as long as none was found.
+                var (date, age) = g.Key.Windows ? ("", "") : DriverItem.Describe(d.Date, days, old && offer is null);
                 Drivers.Add(new DriverItem(d.Device, Loc.Instance[$"DrvClass_{d.Class}"] is var c && c != $"DrvClass_{d.Class}" ? c : d.Class,
                     d.Provider ?? "", d.Version ?? "", date, age, old)
                 {
                     GroupHeader = !first ? null : g.Key.Windows ? Loc.Instance["Drv_GroupWindows"] : GroupTitle(url),
                     GroupUrl = first ? url : null,
+                    Page = this,
+                    DeviceId = d.DeviceId,
+                    Offer = offer,
+                    CanGoBack = DriverOffers.CanGoBack(d),
                 });
                 first = false;
             }
         }
+        ShowOtherDevices();
         DriversSummary = Summary(Drivers, _driversFailure is null && _problemDevices is not null);
     }
 

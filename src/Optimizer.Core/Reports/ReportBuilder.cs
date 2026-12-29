@@ -275,6 +275,8 @@ public static partial class ReportBuilder
                 CleanupRecord c => new ReportChange(c.Bytes is { } bytes ? T("cleanedBytes", ByteSize.Format(bytes), Areas(c)) : T("cleaned", Areas(c)), null, T("undo.files")),
                 AppRemovedRecord a => Removed(a.Name),
                 ProgramUninstalledRecord p => new ReportChange(Gate.Program(p.Name) is { Length: > 0 } name ? T("uninstalled", name) : T("uninstalledUnnamed"), null, T("undo.program")),
+                // Without the device: some carry the name of a person ("Anna's headset").
+                DriverRecord d => new ReportChange(T((d.Back, failed) switch { (false, false) => "driverUpdated", (false, true) => "driverNotUpdated", (true, false) => "driverBack", _ => "driverNotBack" })),
                 QuickFixRecord q => new ReportChange(T(failed ? "fixFailed" : "fixed", _input.RepairTitle(q.Fix, _lang) ?? T("fixUnnamed"))),
                 _ => null,
             };

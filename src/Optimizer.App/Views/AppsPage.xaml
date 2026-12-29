@@ -358,9 +358,18 @@
                         <!-- The driver read failed on its own: said here only, the rest of the page and Remove apps work as usual -->
                         <v:NoteBar Title="" Message="{Binding Apps.DriversError}" Severity="Warning" IsClosable="False" Margin="0,0,0,8"
                                     IsOpen="{Binding Apps.DriversError, Converter={StaticResource NullToBool}}" />
-                        <!-- The verdict first: whether any driver that matters is old, before the list of ages -->
-                        <ui:TextBlock FontTypography="Body" Text="{Binding Apps.DriversSummary}" TextWrapping="Wrap" Margin="0,0,0,4"
-                                      Visibility="{Binding Apps.DriversSummary, Converter={StaticResource NullToVisibility}}" />
+                        <!-- Started here only: Windows Update says which drivers it has; the rows then show Update for what it found -->
+                        <DockPanel Margin="0,0,0,12">
+                            <ui:Button DockPanel.Dock="Right" Content="{l:Tr Drv_Check}" Icon="{ui:SymbolIcon ArrowSync20}" Command="{Binding Apps.CheckDriversCommand}" VerticalAlignment="Top" Margin="16,0,0,0"
+                                       IsEnabled="{Binding Apps.IsCheckingDrivers, Converter={StaticResource InverseBool}}" ToolTip="{l:Tr Drv_CheckHint}" />
+                            <StackPanel VerticalAlignment="Center">
+                                <!-- The verdict first: whether any driver that matters is old, before the list of ages -->
+                                <ui:TextBlock FontTypography="Body" Text="{Binding Apps.DriversSummary}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                              Visibility="{Binding Apps.DriversSummary, Converter={StaticResource NullToVisibility}}" />
+                                <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Apps.DriverUpdatesText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                                              Visibility="{Binding Apps.DriverUpdatesText, Converter={StaticResource NullToVisibility}}" />
+                            </StackPanel>
+                        </DockPanel>
                         <v:ItemList ItemsSource="{Binding Apps.Drivers}">
                             <v:ItemList.ItemTemplate>
                                 <DataTemplate>
@@ -375,12 +384,31 @@
                                             <ui:CardControl.Header>
                                                 <StackPanel>
                                                     <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Device}" TextWrapping="Wrap" />
-                                                    <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding MetaText, Mode=OneWay}" />
+                                                    <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding MetaText, Mode=OneWay}"
+                                                                  Visibility="{Binding MetaText, Mode=OneWay, Converter={StaticResource NullToVisibility}}" />
+                                                    <ui:TextBlock FontTypography="Caption" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding OfferText, Mode=OneWay}"
+                                                                  Visibility="{Binding OfferText, Mode=OneWay, Converter={StaticResource NullToVisibility}}" />
                                                 </StackPanel>
                                             </ui:CardControl.Header>
                                             <!-- The age, what the tab is about: on the right of every card, so the ages line up in one column -->
-                                            <ui:TextBlock x:Name="Age" FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding AgeText, Mode=OneWay}"
-                                                          TextWrapping="Wrap" TextAlignment="Right" MaxWidth="320" Margin="16,0,0,0" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <ui:TextBlock x:Name="Age" FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding AgeText, Mode=OneWay}"
+                                                              TextWrapping="Wrap" TextAlignment="Right" VerticalAlignment="Center" MaxWidth="280" Margin="16,0,0,0" />
+                                                <ui:Button Content="{Binding InstallButton, Mode=OneWay}" AutomationProperties.Name="{Binding InstallName, Mode=OneWay}" Icon="{ui:SymbolIcon ArrowDownload20}" Margin="16,0,0,0"
+                                                           Command="{Binding Page.UpdateDriverCommand}" CommandParameter="{Binding}" IsEnabled="{Binding Page.CanChangeDrivers}" v:WhyOff.Admin="{l:Tr Banner_AdminToApply}"
+                                                           Visibility="{Binding Offer, Converter={StaticResource NullToVisibility}}" />
+                                                <!-- The menu's place stays free on rows without it, so the ages line up -->
+                                                <Border Width="32" Margin="8,0,0,0">
+                                                    <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon MoreHorizontal20}" Padding="0" Width="32" Height="32" BorderThickness="0" AutomationProperties.Name="{Binding MoreName, Mode=OneWay}"
+                                                               ToolTip="{l:Tr Startup_MoreOptions}" Visibility="{Binding CanGoBack, Converter={StaticResource BoolToVisibility}}" Click="OnDriverMenu">
+                                                        <ui:Button.ContextMenu>
+                                                            <ContextMenu>
+                                                                <MenuItem Header="{l:Tr Drv_Back}" Icon="{ui:SymbolIcon ArrowUndo20}" Command="{Binding Page.GoBackDriverCommand}" CommandParameter="{Binding}" IsEnabled="{Binding Page.CanChangeDrivers}" />
+                                                            </ContextMenu>
+                                                        </ui:Button.ContextMenu>
+                                                    </ui:Button>
+                                                </Border>
+                                            </StackPanel>
                                         </ui:CardControl>
                                     </DockPanel>
                                     <!-- More than two years old, for graphics, network or audio: the age text says to check for an update, and

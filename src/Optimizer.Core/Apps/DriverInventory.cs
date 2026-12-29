@@ -10,7 +10,7 @@ public sealed record DriverRow(string Device, string Class, string? Provider, st
 
 /// <summary>
 /// Drivers that matter for gaming (graphics, network, audio, storage controllers, Bluetooth, chipset packages) with
-/// their age and where to update them. Read-only; the app never installs drivers itself.
+/// their age and where to update them. Read-only: <see cref="IDriverUpdates"/> installs.
 /// <para>
 /// Read from the device manager (cfgmgr32, the properties Device Manager shows) and not from WMI's Win32_PnPSignedDriver:
 /// that query took more than a second (it reads every device's driver before filtering), and on the test PC it reported
@@ -53,6 +53,23 @@ public static class DriverInventory
         }
         return rows.DistinctBy(d => (d.Device, d.Version)).OrderBy(d => Array.FindIndex(Classes, c => c.Name == d.Class))
             .ThenBy(d => d.Device, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    /// <summary>The hardware IDs of a device and then its compatible IDs, the most exact one first; empty when it is gone.</summary>
+    public static IReadOnlyList<string> DeviceIds(string instanceId) =>
+        Native.CM_Locate_DevNodeW(out var dev, instanceId, 0) != Native.CrSuccess ? [] : [.. PnpDevices.Texts(dev, PnpDevices.PidHardwareIds), .. PnpDevices.Texts(dev, PnpDevices.PidCompatibleIds)];
+
+    /// <summary>The connected devices with one of these hardware or compatible IDs, whatever their kind: the class stays empty.</summary>
+    public static IReadOnlyList<DriverRow> WithIds(IReadOnlySet<string> ids)
+    {
+        var rows = new List<DriverRow>();
+        foreach (var id in ids.Count == 0 ? [] : PnpDevices.Present())
+        {
+            if (Native.CM_Locate_DevNodeW(out var dev, id, 0) != Native.CrSuccess || !DeviceIds(id).Any(ids.Contains)) continue;
+            rows.Add(new DriverRow(PnpDevices.Name(dev) ?? id, "", PnpDevices.Text(dev, DriverProperties, PidDriverProvider), PnpDevices.Text(dev, PnpDevices.PidManufacturer),
+                PnpDevices.Text(dev, DriverProperties, PidDriverVersion), Date(dev), PnpDevices.Text(dev, DriverProperties, PidDriverInfPath), id.ToUpperInvariant()));
+        }
+        return rows;
     }
 
     /// <summary>A device with a driver worth looking after: a real one, and of the SYSTEM class only one with a maker's package.</summary>

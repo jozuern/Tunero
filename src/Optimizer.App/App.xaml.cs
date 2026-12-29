@@ -272,11 +272,12 @@ public partial class App : Application
         // and, with --confirm-shot, saves the review before the build.
         if (args.Has("--media-demo")) vm.InstallMedia.UseDemo(args.Value("--media-demo") is { } demo && !demo.StartsWith("--", StringComparison.Ordinal) ? demo : null);
         // Developer aid: Install and update with fixed package managers and a sample Chocolatey update list (nothing is read or
-        // run); --pm-demo expand opens the folded cards, pick shows updates and ticked apps.
+        // run); --pm-demo expand opens the folded cards, pick shows updates and ticked apps, drivers made-up drivers with updates.
         if (args.Has("--pm-demo"))
         {
             var parts = (args.Value("--pm-demo") ?? "").Split(',');
             vm.Apps.UseManagerDemo(expand: parts.Contains("expand"), pick: parts.Contains("pick"));
+            if (parts.Contains("drivers")) vm.Apps.UseDriverDemo();
         }
         // Developer aid: one part of the scan that never answers, as a stuck drive does.
         if (_developerRun) Optimizer.Core.Hardware.ScanPart.NeverAnswers = args.Value("--scan-hangs");

@@ -1,7 +1,7 @@
 namespace Optimizer.Core.History;
 
 /// <summary>What a record is, for the filter of the Changes page.</summary>
-public enum HistoryKind { Scan, Change, Undo, Reapply, Cleanup, AppRemoved, ProgramUninstalled, QuickFix, Updated }
+public enum HistoryKind { Scan, Change, Undo, Reapply, Cleanup, AppRemoved, ProgramUninstalled, Driver, QuickFix, Updated }
 
 /// <summary>Which records to list. The days are the reader's local days, both included; null leaves that side open.</summary>
 public sealed record HistoryFilter(DateOnly? From = null, DateOnly? To = null, IReadOnlySet<HistoryKind>? Kinds = null)
@@ -34,6 +34,7 @@ public static class HistoryRuns
         CleanupRecord => HistoryKind.Cleanup,
         AppRemovedRecord => HistoryKind.AppRemoved,
         ProgramUninstalledRecord => HistoryKind.ProgramUninstalled,
+        DriverRecord => HistoryKind.Driver,
         QuickFixRecord => HistoryKind.QuickFix,
         UpdatedRecord => HistoryKind.Updated,
         _ => throw new ArgumentOutOfRangeException(nameof(record), record.GetType().Name, null),

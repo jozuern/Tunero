@@ -27,6 +27,7 @@ internal static class HistoryText
             CleanupRecord c => c.Bytes is { } bytes ? t.Format("Past_CleanedBytes", ByteSize.Format(bytes), Areas(c, lang)) : t.Format("Past_Cleaned", Areas(c, lang)),
             AppRemovedRecord a => t.Format("Past_AppRemoved", CatalogData.Current.Appx.Apps.FirstOrDefault(k => k.Matches(a.Name))?.Label(lang) ?? a.Name),
             ProgramUninstalledRecord p => t.Format("Past_Uninstalled", p.Name),
+            DriverRecord d => t.Format((d.Back, failed) switch { (false, false) => "Past_DriverUpdated", (false, true) => "Past_DriverNotUpdated", (true, false) => "Past_DriverBack", _ => "Past_DriverNotBack" }, d.Device),
             QuickFixRecord q => t.Format(failed ? "Past_FixFailed" : "Past_Fixed", Fix(q.Fix)),
             UpdatedRecord u => t.Format("Past_Updated", u.From, u.To),
             _ => throw new ArgumentOutOfRangeException(nameof(record), record.GetType().Name, null),

@@ -40,7 +40,7 @@ Tunero asks for administrator rights because most settings it changes are for th
 - **Games:** what each anti-cheat asks for, the drive and graphics card of every game, NVIDIA driver settings, and a test that measures a game before and after a change.
 - **Startup, services and tasks:** tables you can sort, filter and change several rows of at once, with signature checks and the other places programs hook into, as in Autoruns.
 - **Remove and clean up:** 130 removable apps, desktop programs with what they left behind, 13 cleanup categories and a map of what takes up space.
-- **Install and update:** common apps in one go, and one button for the updates of winget, Chocolatey, Scoop and the Microsoft Store.
+- **Install and update:** common apps in one go, and one button for the updates of winget, Chocolatey, Scoop and the Microsoft Store. Drivers from Windows Update, one device at a time, with a way back.
 - **Measure and repair:** frame rate benchmark, what limits a game, driver delays, live readings, every power plan setting, network and Windows repairs.
 - **Reinstall Windows:** builds a Windows 11 ISO without the apps you don't want, and sets up the new PC with your profile and apps.
 - **Move to another PC:** export and import your changes, in the app or on the [command line](#command-line).

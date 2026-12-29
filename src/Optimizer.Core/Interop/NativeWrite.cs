@@ -19,6 +19,34 @@ internal static partial class NativeWrite
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool GetProcessTimes(IntPtr process, out long creation, out long exit, out long kernel, out long user);
 
+    // ---------- setupapi and newdev: back to the driver before the last update ----------
+    internal static readonly IntPtr InvalidHandle = new(-1);
+    internal const uint RollbackFlagNoUi = 1;
+
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct SP_DEVINFO_DATA
+    {
+        public uint cbSize;
+        public Guid ClassGuid;
+        public uint DevInst;
+        public nint Reserved;
+    }
+
+    [LibraryImport("setupapi.dll", SetLastError = true)]
+    internal static partial IntPtr SetupDiCreateDeviceInfoList(IntPtr classGuid, IntPtr window);
+
+    [LibraryImport("setupapi.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool SetupDiOpenDeviceInfoW(IntPtr set, string instanceId, IntPtr window, uint flags, ref SP_DEVINFO_DATA device);
+
+    [LibraryImport("setupapi.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool SetupDiDestroyDeviceInfoList(IntPtr set);
+
+    [LibraryImport("newdev.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool DiRollbackDriver(IntPtr set, ref SP_DEVINFO_DATA device, IntPtr window, uint flags, [MarshalAs(UnmanagedType.Bool)] out bool needsRestart);
+
     // ---------- advapi32: registry ----------
     [LibraryImport("advapi32.dll")]
     internal static partial int RegFlushKey(Microsoft.Win32.SafeHandles.SafeRegistryHandle key);

@@ -220,6 +220,28 @@ public sealed record DriverItem(string Device, string ClassText, string Provider
 
     public string? GroupUrl { get; init; }
 
+    /// <summary>The page, for the row's menu: a menu stands outside the page's own tree.</summary>
+    public AppsViewModel? Page { get; init; }
+
+    public string DeviceId { get; init; } = "";
+
+    /// <summary>What Windows Update has for the device; null when it has nothing or was not asked.</summary>
+    public Optimizer.Core.Apps.DriverOffer? Offer { get; init; }
+
+    /// <summary>"Windows Update has version 24.40.0.4 (23 MB)".</summary>
+    public string? OfferText => Offer is not { } o ? null : o.Version is { } version
+        ? Loc.Instance.Format("Drv_OfferText", version, Optimizer.Core.Platform.ByteSize.Format(o.Bytes))
+        : Loc.Instance.Format("Drv_OfferTextNoVersion", Optimizer.Core.Platform.ByteSize.Format(o.Bytes));
+
+    /// <summary>Windows found no driver for the device: the first one is installed, not updated.</summary>
+    public bool NeedsDriver { get; init; }
+
+    internal string InstallKey => NeedsDriver ? "Drv_InstallNew" : "Drv_InstallButton";
+    public string InstallButton => Loc.Instance[InstallKey];
+    public string InstallName => $"{InstallButton}, {Device}";
+    public bool CanGoBack { get; init; }
+    public string MoreName => Loc.Instance.Format("Startup_MoreOptionsName", Device);
+
     /// <summary>The device does not work: its state stands where a driver's age does, in the same caution color.</summary>
     public bool IsProblem { get; init; }
 
