@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@astrojs/svelte": "9.1.7",
-    "astro": "7.5.2",
+    "astro": "7.5.3",
     "svelte": "5.63.0"
   },
   "devDependencies": {
@@ -24,7 +24,7 @@
     "@fluentui/svg-icons": "1.1.348",
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
-    "svelte-check": "4.8.1",
+    "svelte-check": "4.8.2",
     "typescript": "6.0.3"
   },
   "overrides": {
